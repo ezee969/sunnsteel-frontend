@@ -185,7 +185,6 @@
 	},
 	"dashboardPage": {
 		"heroTitle": "Inicio",
-		"heroSubtitle": "La grandeza no se regala. Se forja.",
 		"bootstrapError": "No pudimos preparar tu progreso de entrenamiento. Inténtalo de nuevo.",
 		"retry": "Reintentar",
 		"welcomeNamed": "¡Te damos la bienvenida de nuevo, {name}!",

@@ -185,7 +185,6 @@
 	},
 	"dashboardPage": {
 		"heroTitle": "Dashboard",
-		"heroSubtitle": "Greatness isn't given. It's forged.",
 		"bootstrapError": "Unable to prepare your workout progress. Please try again.",
 		"retry": "Retry",
 		"welcomeNamed": "Welcome back, {name}!",

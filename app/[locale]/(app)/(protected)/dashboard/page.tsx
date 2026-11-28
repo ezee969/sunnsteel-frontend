@@ -84,7 +84,7 @@ export default function Dashboard() {
 		// masthead, closer to each other than the regions below them are.
 		<div className="flex flex-col gap-3 sm:gap-8">
 			{/* Classical Hero — static, so it paints immediately */}
-			<HeroSection title={t('heroTitle')} subtitle={t('heroSubtitle')} />
+			<HeroSection title={t('heroTitle')} />
 
 			{/*
 			 * Everything below is gated on one readiness flag so the dashboard
