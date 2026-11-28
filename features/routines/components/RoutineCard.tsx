@@ -22,7 +22,6 @@ import {
 	nextScheduledDay,
 	validateRoutineDayDate,
 	validateWorkoutDate,
-	weekdayName,
 } from '@/lib/utils/date'
 import { useComponentPreloading } from '@/lib/utils/dynamic-imports'
 import { planLabel } from '@/lib/utils/routine-deloads'
@@ -95,10 +94,7 @@ export function RoutineCard({
 	const rotationNext = nextRotationDay(plan)
 	const nextDay = nextScheduledDay(plan.days, todayDow)
 
-	// Determine if the start button should be disabled based on validation and routine state
-	const isStartDisabled =
-		(isStarting && startActingId === routine.id) ||
-		(!isActiveRoutine && !canStartToday)
+	const isStartDisabled = isStarting && startActingId === routine.id
 
 	return (
 		// §11.5 — routine cards are a `ruled` list: no fill, no box, a rule
@@ -254,7 +250,11 @@ export function RoutineCard({
 							<span className="absolute left-2 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-current opacity-70 animate-pulse-opacity" />
 							{t('resume')}
 						</Button>
-					) : (
+					) : canStartToday ? (
+						// §36: Start shows only on a day it can start. On any other
+						// day it was the card's largest control, disabled, explained
+						// only by a hover tooltip a phone never shows -- and the
+						// schedule note above already says when the next session is.
 						<Button
 							type="button"
 							variant="outline"
@@ -263,25 +263,14 @@ export function RoutineCard({
 							aria-label={t('startSession')}
 							onClick={e => {
 								e.preventDefault()
-								if (canStartToday) {
-									onStartSession(routine, todayRoutineDay?.id)
-								}
+								onStartSession(routine, todayRoutineDay?.id)
 							}}
 							onKeyDown={e => {
 								onPressEnterOrSpace(() => {
-									if (canStartToday) {
-										onStartSession(routine, todayRoutineDay?.id)
-									}
+									onStartSession(routine, todayRoutineDay?.id)
 								})(e)
 							}}
 							disabled={isStartDisabled}
-							title={
-								!canStartToday
-									? t('notScheduledForToday', {
-											day: weekdayName(todayDow, 'long', tDate),
-										})
-									: undefined
-							}
 							{...preloadOnHover('activeWorkoutSession')}
 						>
 							{isStarting && startActingId === routine.id ? (
@@ -298,7 +287,7 @@ export function RoutineCard({
 							)}
 							{lastStartReused ? t('resume') : t('start')}
 						</Button>
-					)}
+					) : null}
 					<Button
 						type="button"
 						variant="ghost"

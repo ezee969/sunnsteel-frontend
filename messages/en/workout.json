@@ -1,7 +1,7 @@
 {
 	"metrics": {
 		"statusCompleted": "Completed",
-		"statusAborted": "Aborted",
+		"statusAborted": "Ended early",
 		"statusInProgress": "In progress",
 		"statusUnknown": "Unknown",
 		"unknownDay": "Unknown Day",
@@ -435,7 +435,7 @@
 		"statusAll": "All",
 		"statusInProgress": "In Progress",
 		"statusCompleted": "Completed",
-		"statusAborted": "Aborted",
+		"statusAborted": "Ended early",
 		"sortFinishedDesc": "Finished (newest)",
 		"sortFinishedAsc": "Finished (oldest)",
 		"sortStartedDesc": "Started (newest)",
@@ -490,7 +490,6 @@
 	"historyPage": {
 		"title": "History",
 		"subtitle": "Your training archive. Browse and filter your sessions.",
-		"description": "Browse your past workout sessions with filters.",
 		"heading": "Workout History",
 		"filter": "Filter",
 		"loading": "Loading workout history…"

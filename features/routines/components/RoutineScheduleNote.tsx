@@ -84,7 +84,7 @@ export function RoutineScheduleNote({
 	return (
 		<div
 			className={cn(
-				'flex items-center justify-between gap-2 text-ink-3',
+				'flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-3',
 				className,
 			)}
 		>

@@ -12,6 +12,7 @@ import React, {
 	useMemo,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from 'react'
 
 import {
@@ -35,6 +36,19 @@ import {
 
 import { Input } from './input'
 
+/** Below `sm`: the field is a phone's width and the long placeholder cut. */
+const NARROW_QUERY = '(max-width: 639.98px)'
+
+function readNarrow(): boolean {
+	return window.matchMedia?.(NARROW_QUERY).matches ?? false
+}
+
+function subscribeNarrow(onChange: () => void) {
+	const media = window.matchMedia?.(NARROW_QUERY)
+	media?.addEventListener('change', onChange)
+	return () => media?.removeEventListener('change', onChange)
+}
+
 /**
  * The header's one search field (NAV-01 to NAV-03). Typing shows grouped
  * suggestions under it; Enter opens the full results, or the suggestion the
@@ -44,6 +58,9 @@ import { Input } from './input'
  */
 export function SearchBar() {
 	const t = useTranslations('shell.search')
+	// §36: on a phone the long placeholder ended in "Search me…"; the
+	// accessible name keeps the full scope at every width.
+	const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, () => false)
 	const [query, setQuery] = useState('')
 	const [debouncedQuery, setDebouncedQuery] = useState('')
 	const [isFocused, setIsFocused] = useState(false)
@@ -168,7 +185,7 @@ export function SearchBar() {
 							? suggestionOptionId(listId, activeIndex)
 							: undefined
 					}
-					placeholder={t('placeholder')}
+					placeholder={narrow ? t('placeholderShort') : t('placeholder')}
 					aria-label={t('label')}
 					// v1.1 §26.6: a field too narrow for its placeholder ends it with
 					// an ellipsis rather than a cut letter; the right padding still

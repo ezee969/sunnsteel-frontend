@@ -68,6 +68,7 @@
 	},
 	"search": {
 		"placeholder": "Search members, exercises, routines…",
+		"placeholderShort": "Search…",
 		"viewAll": "View all results for \"{query}\"",
 		"label": "Search members, exercises, routines and your workouts",
 		"listLabel": "Suggestions for \"{query}\"",

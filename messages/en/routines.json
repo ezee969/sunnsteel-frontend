@@ -269,7 +269,6 @@
 		"resume": "Resume",
 		"start": "Start",
 		"startSession": "Start session",
-		"notScheduledForToday": "This workout is not scheduled for {day}",
 		"unmarkFavorite": "Unmark favorite",
 		"markFavorite": "Mark as favorite",
 		"statusLabel": "Status",

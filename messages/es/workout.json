@@ -1,7 +1,7 @@
 {
 	"metrics": {
 		"statusCompleted": "Completado",
-		"statusAborted": "Descartado",
+		"statusAborted": "Finalizado antes",
 		"statusInProgress": "En curso",
 		"statusUnknown": "Desconocido",
 		"unknownDay": "Día desconocido",
@@ -435,7 +435,7 @@
 		"statusAll": "Todos",
 		"statusInProgress": "En curso",
 		"statusCompleted": "Completado",
-		"statusAborted": "Descartado",
+		"statusAborted": "Finalizado antes",
 		"sortFinishedDesc": "Terminado (más reciente)",
 		"sortFinishedAsc": "Terminado (más antiguo)",
 		"sortStartedDesc": "Iniciado (más reciente)",
@@ -490,7 +490,6 @@
 	"historyPage": {
 		"title": "Historial",
 		"subtitle": "Tu archivo de entrenamiento. Explora y filtra tus sesiones.",
-		"description": "Explora tus sesiones de entrenamiento anteriores con filtros.",
 		"heading": "Historial de entrenamientos",
 		"filter": "Filtrar",
 		"loading": "Cargando historial de entrenamientos…"

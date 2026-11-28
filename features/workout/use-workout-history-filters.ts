@@ -7,7 +7,7 @@ import type {
 	WorkoutSessionListStatus,
 } from '@/lib/api/types/workout.type'
 
-export function useWorkoutHistoryFilters(initialIsMobile: boolean) {
+export function useWorkoutHistoryFilters() {
 	const router = useRouter()
 	const pathname = usePathname()
 	const search = useSearchParams()
@@ -42,13 +42,17 @@ export function useWorkoutHistoryFilters(initialIsMobile: boolean) {
 	const hasInitRef = useRef(false)
 	const didMountRef = useRef(false)
 
+	// Closed below 768 unless the address says otherwise. Read from the window,
+	// not from `useSidebar`: its `isMobile` is false on the first render, and
+	// this runs once, so it opened the panel on every phone and the filters
+	// filled the first screen.
 	useEffect(() => {
 		if (hasInitRef.current) return
 		if (!search.has('filters')) {
-			setIsFiltersOpen(!initialIsMobile)
+			setIsFiltersOpen(!window.matchMedia('(max-width: 767px)').matches)
 		}
 		hasInitRef.current = true
-	}, [initialIsMobile, search])
+	}, [search])
 
 	useEffect(() => {
 		if (!didMountRef.current) {

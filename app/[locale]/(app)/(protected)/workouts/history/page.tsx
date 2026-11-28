@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { useWorkoutHistoryFilters } from '@/features/workout/use-workout-history-filters'
 import { WorkoutHistoryFilters } from '@/features/workout/workout-history-filters'
 import { WorkoutHistoryList } from '@/features/workout/workout-history-list'
-import { useSidebar } from '@/hooks/use-sidebar'
 import { useRoutines } from '@/lib/api/hooks/useRoutines'
 import { useSessions } from '@/lib/api/hooks/useWorkoutSession'
 import type {
@@ -20,7 +19,6 @@ import { hasActiveHistoryFilters } from '@/lib/utils/empty-states'
 
 function WorkoutHistoryContent() {
 	const t = useTranslations('workout.historyPage')
-	const { isMobile } = useSidebar()
 
 	const {
 		status,
@@ -43,7 +41,7 @@ function WorkoutHistoryContent() {
 		buildParams,
 		handleClearAll,
 		handleToggleFilters,
-	} = useWorkoutHistoryFilters(isMobile)
+	} = useWorkoutHistoryFilters()
 
 	const filtersContentRef = useRef<HTMLDivElement | null>(null)
 	const [filtersMaxHeight, setFiltersMaxHeight] = useState<number>(0)
@@ -161,17 +159,19 @@ function WorkoutHistoryContent() {
 				subtitle={<>{t('subtitle')}</>}
 			/>
 			{/* §11.5 — the archive is a ruled ledger, so the panel that used to box
-			    the whole list is gone. The section heading and its rule carry the
-			    region instead. */}
-			<section>
-				<p className="type-body-sm text-ink-3">{t('description')}</p>
+			    the whole list is gone. The rule carries the region; its heading is
+			    for screen readers only, since the masthead already says History
+			    and a visible one said it a third time. */}
+			<section aria-labelledby="workout-history-heading">
 				{/* UX-03 and design system §20.2: the list is the page, so the page
 				    scrolls and this row stays pinned with the Filter control on it.
 				    `shell-pin` cancels <main>'s gutter; below `sm` `shell-bleed`
 				    reaches its edges, and from `sm` `-mx-4` cancels this page's
 				    own padding, so rows pass under an opaque edge (§26.3). */}
-				<div className="rule-heading shell-pin shell-bleed z-10 flex items-center justify-between gap-3 bg-background pb-2 pt-2 sm:-mx-4 sm:px-4">
-					<h2 className="type-section text-foreground">{t('heading')}</h2>
+				<div className="rule-heading shell-pin shell-bleed z-10 flex items-center justify-end gap-3 bg-background pb-2 pt-2 sm:-mx-4 sm:px-4">
+					<h2 id="workout-history-heading" className="sr-only">
+						{t('heading')}
+					</h2>
 					<Button
 						variant="outline"
 						size="sm"

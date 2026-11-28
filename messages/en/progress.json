@@ -345,7 +345,7 @@
 	},
 	"performanceHistory": {
 		"completed": "Completed",
-		"aborted": "Aborted",
+		"aborted": "Ended early",
 		"workoutDay": "Workout day",
 		"durationUnavailable": "Duration unavailable",
 		"completedSets": "Completed sets",

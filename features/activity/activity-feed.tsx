@@ -29,7 +29,8 @@ export function ActivityFeed() {
 	return (
 		<section aria-labelledby="activity-following" className="space-y-4">
 			<div className="rule-heading pb-4">
-				<h2 id="activity-following" className="type-section text-foreground">
+				{/* Screen readers only: the page tab above already says Following (§36). */}
+				<h2 id="activity-following" className="sr-only">
 					{t('following')}
 				</h2>
 				{/* UX-17 (§23.4): one line shown, the full scope one tap away. */}

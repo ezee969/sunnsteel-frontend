@@ -3404,6 +3404,34 @@ The running head's treatment (§26.2), the masthead (§11.11), the sidebar's
 active row (§11.10), the sidebar collapse chevron, and the phone, where the
 running head was already hidden below `sm`.
 
+### 36.4 The same rule below the masthead (2026-11-28)
+
+The owner approved carrying the rule one step further: a page says a name
+once.
+
+- **A section heading that repeats the masthead or the current page tab is
+  for screen readers only.** History's "Workout history" heading and the line
+  under it ("Browse your past workout sessions with filters.") repeated the
+  masthead and its subtitle; Activity's "Following" and "Yours" headings
+  repeated the tab above them. Each stays as an `sr-only` `h2` naming its
+  section, so the landmark keeps its name; History's pinned row keeps its
+  rule and its Filter control, aligned to the end.
+- **One word for a workout ended early.** History's status and filter, and an
+  exercise's performance history, said "Aborted" where Schedule and the
+  Dashboard said "Ended early"; all now say "Ended early" (Spanish
+  "Finalizado antes", or "Terminada antes" for a session).
+- **A control that cannot act today is not shown.** The routine card's Start
+  showed every day, disabled on a day the routine does not train, explained
+  only by a hover `title` a phone and a screen reader never get. It now shows
+  only when today can start; the schedule note says when the next session is,
+  with its value right after its label rather than across the card.
+- **The header search's placeholder fits a phone.** Below `sm` it reads
+  "Search…"; from `sm` the full scope. The accessible name keeps the full
+  scope at every width, and the §26.6 ellipsis still covers a field narrower
+  than either.
+- **History's filters start closed below 768**, as they were meant to: the
+  panel read the phone's width before it was known and opened on every phone.
+
 ## 37. Amendment — Gym ranks (2026-11-28)
 
 Owner-approved on 2026-11-28, outside an implementation batch as §17

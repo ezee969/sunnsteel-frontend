@@ -1084,7 +1084,9 @@ for (const width of REGRESSION_WIDTHS) {
 		)
 
 		// The header search suggestions are a custom panel, not a Radix menu.
-		const search = page.getByPlaceholder(msg('shell.search.placeholder'))
+		const search = page
+			.locator('header')
+			.getByRole('combobox', { name: msg('shell.search.label') })
 		await search.fill('ez')
 		// NAV-02: every suggestion list ends in "See all results", whatever
 		// it found.
@@ -1219,19 +1221,17 @@ for (const width of REGRESSION_WIDTHS) {
 			await expect(trigger).toBeFocused()
 
 			// A text field: the header search sits before the account menu.
-			const toField = await tabTo(
-				page,
-				`input[placeholder="${msg('shell.search.placeholder')}"]`,
-				{
-					backwards: true,
-					max: 6,
-				},
-			)
+			const toField = await tabTo(page, 'header input[role="combobox"]', {
+				backwards: true,
+				max: 6,
+			})
 			expect(toField.reached, 'Shift+Tab never reached the search field').toBe(
 				true,
 			)
 			await expectFocusIndicator(
-				page.getByPlaceholder(msg('shell.search.placeholder')),
+				page
+					.locator('header')
+					.getByRole('combobox', { name: msg('shell.search.label') }),
 				'search field',
 			)
 		})

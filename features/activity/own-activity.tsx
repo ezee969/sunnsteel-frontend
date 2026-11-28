@@ -286,7 +286,8 @@ export function OwnActivity() {
 	return (
 		<section aria-labelledby="activity-yours" className="space-y-4">
 			<div className="rule-heading pb-4">
-				<h2 id="activity-yours" className="type-section text-foreground">
+				{/* Screen readers only: the page tab above already says Yours (§36). */}
+				<h2 id="activity-yours" className="sr-only">
 					{t('yours')}
 				</h2>
 				{/* UX-17 (§23.4): one line shown, who "Everyone" reaches one tap away. */}
