@@ -690,6 +690,18 @@
     }
   }
 
+  /* §38: the section page's column. Every page the sidebar names starts its
+     masthead at one left edge: the left edge of the §10 content column
+     (1200px, centred once <main> is wider than that, the shell's gutter
+     alone below). A page that reads best narrower sets `--page-measure`
+     and keeps that left edge rather than centring on its own width, which
+     put the masthead at a different place on each page. */
+  .page-column {
+    max-width: var(--page-measure, var(--content-max));
+    margin-inline-start: max(0px, calc((100% - var(--content-max)) / 2));
+    margin-inline-end: auto;
+  }
+
   /* v1.1 §26.3: one gutter. The protected shell's <main> pads its content by
      --shell-gutter, 16px on a phone (the topbar's own edge) and 24px from
      `sm`. A row pinned at the top of <main> cancels it with these two rather
@@ -700,6 +712,10 @@
   .shell-main {
     --shell-gutter: 1rem;
     padding: var(--shell-gutter);
+    /* §38: a page that scrolls and one that does not centre `.page-column`
+       in the same width, so a classic scrollbar does not move the masthead
+       half its width between them. Overlay scrollbars reserve nothing. */
+    scrollbar-gutter: stable;
   }
   @media (min-width: 640px) {
     .shell-main {

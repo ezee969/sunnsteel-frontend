@@ -82,7 +82,7 @@ export default function Dashboard() {
 	return (
 		// v1.1 §26.4: the inscription, the greeting and the rank read as one
 		// masthead, closer to each other than the regions below them are.
-		<div className="flex flex-col gap-3 sm:gap-8">
+		<div className="page-column flex flex-col gap-3 sm:gap-8">
 			{/* Classical Hero — static, so it paints immediately */}
 			<HeroSection title={t('heroTitle')} />
 

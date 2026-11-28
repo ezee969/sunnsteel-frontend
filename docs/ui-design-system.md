@@ -3592,3 +3592,48 @@ existing exceptions.
 4. **Code names**: the `Renaissance*` identifiers in contracts and the
    frontend stay until a separate cleanup; renaming them is not part of this
    amendment.
+
+## 38. Amendment — One page column (2026-11-28)
+
+An owner-approved change to §10 and §11.11. It adds no width: it says where
+a section page's column sits.
+
+### 38.1 Why
+
+Every section page centred its own width -- 768, 896, 1152 or none -- so the
+masthead (§11.11) started at a different place on each page. At 1280, with
+the sidebar open, it sat 280px from the left on Dashboard, 296 on History
+(which also padded itself 16px lower), 312 on Notifications and Settings, 320
+on Activity and 384 on Messages. Moving through the sidebar, the page title
+jumped. Discover had no masthead at all: a section-rank heading with an icon,
+the only page the sidebar names without one.
+
+### 38.2 What changed
+
+- **One column, one left edge.** Every page the sidebar or a page tab names
+  sits in `.page-column` ([shared.css](../app/styles/shared.css)): the §10
+  content column, `--content-max` (1200px), whose left edge is the shell's
+  gutter until <main> is wider than 1200 and then where a centred 1200px
+  column would start. The masthead starts there on every page, at every
+  width.
+- **A narrower page keeps its measure, not its own centre.** A page that
+  reads best narrower sets `--page-measure` (Messages and History 768px,
+  History back to 1200 from `xl` for its ledger columns; Activity,
+  Notifications, Moderation, Plans and Settings 896px). It is narrower on the
+  right only; its masthead's rule ends where its content does.
+- **<main> always reserves its scrollbar** (`scrollbar-gutter: stable`).
+  Without it a page that scrolls centred its column about 8px left of one
+  that did not, wherever the column is centred (above 1504px with the
+  sidebar open).
+- **No page pads itself.** History's own 16px padding is gone, so its
+  masthead sits where every other page's does, and its pinned row needs only
+  the shell's `shell-bleed`.
+- **Discover has the masthead**, `HeroSection` with its name, and its scope
+  line under it. The compass icon went with the old heading: no masthead
+  carries one.
+
+### 38.3 What does not change
+
+The gutters (§10 and §26.3), `--content-max`, the masthead's treatment
+(§11.11), and pages inside a section (a routine, a workout, a history detail),
+which keep `.ledger-page`.

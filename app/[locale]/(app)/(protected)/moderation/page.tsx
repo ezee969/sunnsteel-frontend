@@ -40,14 +40,14 @@ function ModerationViews() {
 	if (isLoading) return <Skeleton className="h-40" />
 	if (!user?.isModerator) {
 		return (
-			<div className="mx-auto max-w-4xl">
+			<div className="page-column [--page-measure:56rem]">
 				<p className="type-body-sm text-ink-3">{t('notFound')}</p>
 			</div>
 		)
 	}
 
 	return (
-		<div className="mx-auto flex max-w-4xl flex-col gap-6 sm:gap-8">
+		<div className="page-column flex flex-col gap-6 [--page-measure:56rem] sm:gap-8">
 			<HeroSection
 				title={<>{t('title')}</>}
 				subtitle={<>{tModeration('queueScope')}</>}

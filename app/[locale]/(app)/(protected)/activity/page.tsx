@@ -37,7 +37,7 @@ function ActivityViews() {
 export default function ActivityPage() {
 	const t = useTranslations('social.activityPage')
 	return (
-		<div className="mx-auto flex max-w-4xl flex-col gap-6 sm:gap-8">
+		<div className="page-column flex flex-col gap-6 [--page-measure:56rem] sm:gap-8">
 			<HeroSection title={<>{t('title')}</>} subtitle={<>{t('subtitle')}</>} />
 			<Suspense fallback={<Skeleton className="h-40" />}>
 				<ActivityViews />

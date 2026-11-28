@@ -49,7 +49,7 @@ export default function WorkoutsIndexPage() {
 		// Final review 8: a page-specific composition on the page grid, not a
 		// centred placeholder. The message is the page inscription (§11.11) and
 		// the actions share its left axis, capped to a readable measure.
-		<div className="flex flex-col gap-6">
+		<div className="page-column flex flex-col gap-6">
 			<div className="rule-heading pb-4">
 				<h1 className="type-page corner-brackets inline-block text-foreground">
 					{t('title')}

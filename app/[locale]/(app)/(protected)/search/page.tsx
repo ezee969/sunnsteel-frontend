@@ -26,7 +26,7 @@ export default function SearchPage() {
 	return (
 		// Final review 8: the page inscription on the page grid (§11.11), not
 		// a centred icon placeholder.
-		<div className="mx-auto max-w-6xl">
+		<div className="page-column">
 			<div className="rule-heading pb-4">
 				<h1 className="type-page corner-brackets inline-block text-foreground">
 					{t('title')}

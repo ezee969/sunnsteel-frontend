@@ -18,7 +18,7 @@ export default function SettingsLayout({
 	const t = useTranslations('settings.page')
 	const tTabs = useTranslations('settings.tabs')
 	return (
-		<div className="mx-auto flex max-w-4xl flex-col gap-8">
+		<div className="page-column flex flex-col gap-8 [--page-measure:56rem]">
 			<div className="rule-heading pb-4">
 				<h1 className="type-page corner-brackets inline-block text-foreground">
 					{t('title')}

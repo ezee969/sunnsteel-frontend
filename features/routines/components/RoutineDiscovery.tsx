@@ -13,12 +13,13 @@ import {
 	TRAINING_EXPERIENCE_LEVEL_VALUES,
 	TRAINING_GOAL_VALUES,
 } from '@sunsteel/contracts'
-import { Compass, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import HeroSection from '@/components/layout/HeroSection'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -74,18 +75,19 @@ export function RoutineDiscovery() {
 	) => setFilters(current => ({ ...current, [key]: value }))
 
 	return (
-		<div className="space-y-8">
-			<header className="space-y-2">
-				<h1 className="type-section flex items-center gap-2 text-foreground">
-					<Compass className="size-5 text-ink-3" aria-hidden /> {t('title')}
-				</h1>
+		<div className="page-column space-y-8">
+			{/* §11.11: a section page names itself with the masthead, as every
+			    other page the sidebar names does. It was a section-rank heading
+			    with an icon, the only one. */}
+			<div className="space-y-3">
+				<HeroSection title={t('title')} />
 				{/* UX-17 (§23.4): one line shown; the scope and the estimate rule are
 				    one tap away. */}
 				<Explanation summary={t('scopeSummary')}>
 					<p>{discoveryScopeNote(t)}</p>
 					<p>{durationEstimateNote(t)}</p>
 				</Explanation>
-			</header>
+			</div>
 
 			<section aria-label={t('filtersLabel')} className="space-y-4">
 				<div className="space-y-2">

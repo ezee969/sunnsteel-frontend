@@ -20,7 +20,7 @@ export default function ProgressLayout({
 	const t = useTranslations('progress.page')
 	const tTabs = useTranslations('progress.tabs')
 	return (
-		<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
+		<div className="page-column flex flex-col gap-6 sm:gap-8">
 			<HeroSection title={<>{t('title')}</>} subtitle={<>{t('subtitle')}</>} />
 			<PageTabs label={t('sectionsLabel')} tabs={progressTabs(tTabs)} />
 			<ProgressControlsProvider>{children}</ProgressControlsProvider>

@@ -152,7 +152,7 @@ function WorkoutHistoryContent() {
 	}
 
 	return (
-		<div className="mx-auto max-w-3xl pb-4 sm:p-4 xl:max-w-[var(--content-max)]">
+		<div className="page-column pb-4 [--page-measure:48rem] xl:[--page-measure:var(--content-max)]">
 			<HeroSection
 				sectionClassName="mb-4 sm:mb-6"
 				title={<>{t('title')}</>}
@@ -168,7 +168,7 @@ function WorkoutHistoryContent() {
 				    `shell-pin` cancels <main>'s gutter; below `sm` `shell-bleed`
 				    reaches its edges, and from `sm` `-mx-4` cancels this page's
 				    own padding, so rows pass under an opaque edge (§26.3). */}
-				<div className="rule-heading shell-pin shell-bleed z-10 flex items-center justify-end gap-3 bg-background pb-2 pt-2 sm:-mx-4 sm:px-4">
+				<div className="rule-heading shell-pin shell-bleed z-10 flex items-center justify-end gap-3 bg-background pb-2 pt-2">
 					<h2 id="workout-history-heading" className="sr-only">
 						{t('heading')}
 					</h2>
@@ -246,7 +246,7 @@ export default function WorkoutHistoryPage() {
 	return (
 		<Suspense
 			fallback={
-				<div className="mx-auto max-w-3xl pb-4 sm:p-4 xl:max-w-[var(--content-max)]">
+				<div className="page-column pb-4 [--page-measure:48rem] xl:[--page-measure:var(--content-max)]">
 					<div className="type-body-sm flex h-40 items-center justify-center text-ink-3">
 						{t('loading')}
 					</div>
