@@ -71,20 +71,27 @@
   border-radius: var(--radius-sm);
 }
 .type-site-display {
-  font-family: var(--font-cinzel), 'Cinzel', ui-serif, Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
   font-size: clamp(30px, 8vw, 70px);
   line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  text-transform: none;
   text-wrap: balance;
 }
 /* The brand's rule under the carved word: drawn as a layer of its own so it
    can draw from the left (§12.2), in the word's colour as it cools. */
+/* §35: the brand word inside the headline keeps the wordmark's face, so the
+   name reads as the brand even where every other word is Archivo. */
 .type-site-display mark {
   position: relative;
   background: none;
   color: inherit;
+  font-family: var(--font-cinzel), 'Cinzel', ui-serif, Georgia, serif;
+  font-weight: 600;
+  font-size: 0.88em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .type-site-display mark::after {
   content: '';
@@ -386,10 +393,10 @@
 }
 .site-phone-title {
   margin-top: 28px;
-  font-family: var(--font-cinzel), 'Cinzel', ui-serif, Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
   font-size: 21px;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
 }
 .site-record {
   position: absolute;
@@ -687,12 +694,12 @@
   color: var(--foreground);
 }
 .type-site-heading {
-  font-family: var(--font-cinzel), 'Cinzel', ui-serif, Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
   font-size: clamp(28px, 4.6vw, 64px);
   line-height: 1.05;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  text-transform: none;
   text-wrap: balance;
 }
 /* The brand's rule under a section heading (it draws in the motion phase). */
@@ -774,10 +781,10 @@
   line-height: 1.4;
 }
 .site-screen-title {
-  font-family: var(--font-cinzel), 'Cinzel', ui-serif, Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
   font-size: 20px;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 .site-screen-caption {
@@ -2495,7 +2502,7 @@
   overflow: visible;
   clip-path: inset(-0.6em -0.6em 0 -0.6em);
 }
-/* Deeper than the headings' 110%: Cinzel's accents (the Á of ENTRENÁ) stand
+/* Deeper than the headings' 110%: the accents (the Á of ENTRENÁ) stand
    above the line box and showed over the mask in the first frame. */
 @keyframes site-hero-word {
   from {

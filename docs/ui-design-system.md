@@ -291,14 +291,17 @@ one agreed to within 0.02 last time, but agreement is checked, not assumed.
 
 ## 5. Typography
 
-Five faces, five jobs. The fifth, the body face, was added by §23 (UX-14,
-2026-09-30); until then this read "four faces, four jobs, no new font payload".
+Six faces, six jobs. The sixth, the heading face, was added by §35
+(2026-11-28), which also narrowed Cinzel to the brand; the fifth, the body
+face, by §23 (UX-14, 2026-09-30). Until then this read "four faces, four jobs,
+no new font payload".
 
 ### 5.1 Loaded weights — a constraint, not a preference
 
 | Face | Loaded | Job |
 | --- | --- | --- |
-| Cinzel | **600 only** | Page and section inscriptions; wordmark (§18) |
+| Archivo | **700, 800 only** | Page and section headings (§35) |
+| Cinzel | **600 only** | Wordmark (§18) and the brand word in the landing headline (§35) |
 | Bebas Neue | **400 only** | Large numerals only |
 | Source Sans 3 | Variable (one file) | Body, body small (§23) |
 | Oswald | 400, 500, 600, 700 | Labels, item titles, buttons |
@@ -312,8 +315,8 @@ once already (CL-07), and is **not** taken here.
 
 | Rank | Face / weight | Mobile | Desktop | Line | Tracking | Case |
 | --- | --- | --- | --- | --- | --- | --- |
-| Page title | Cinzel 600 | 24 | 32 | 1.20 | 0.045em | UPPER |
-| Section heading | Cinzel 600 | 16 | 18 | 1.25 | 0.06em | UPPER |
+| Page title | Archivo 800 | 24 | 32 | 1.15 | -0.02em | Sentence |
+| Section heading | Archivo 700 | 16 | 18 | 1.25 | -0.01em | Sentence |
 | Panel / item title | Oswald 600 | 15 | 16 | 1.30 | 0.02em | Sentence |
 | Body | Source Sans 3 400 | 15 | 15 | 1.60 | 0 | Sentence |
 | Body small | Source Sans 3 400 | 14 | 14 | 1.50 | 0 | Sentence |
@@ -347,8 +350,9 @@ scale is therefore now **scoped**, not just sized:
   reflowing as digits change.
 - **Large numerals** are Bebas, and only where a number is the headline of its
   own block. Bebas-on-everything was the old habit; it does not return.
-- **Cinzel** appears at most twice per screen: the page inscription and, where a
-  screen has them, section headings. Never below 16px.
+- **Archivo** takes two ranks only: the page title and, where a screen has
+  them, section headings. Never below 16px. **Cinzel** is the wordmark's and
+  appears on no heading (§35).
 
 ### 5.4 Durations render in a fixed slot
 
@@ -2910,15 +2914,15 @@ loaded (§5.1):
 
 | Rank | Face / weight | Size | Line | Tracking | Case | Use |
 | --- | --- | --- | --- | --- | --- | --- |
-| `type-site-display` | Cinzel 600 | `clamp(30px, 8vw, 70px)` (70px is the approved comp's, measured 2026-11-21) | 1.02 | 0.02em | UPPER | The landing's `h1` |
-| `type-site-heading` | Cinzel 600 | `clamp(28px, 4.6vw, 64px)` | 1.05 | 0.03em | UPPER | Section `h2`s and the other pages' `h1` |
+| `type-site-display` | Archivo 800 (the brand word Cinzel 600, §35) | `clamp(30px, 8vw, 70px)` (70px is the approved comp's, measured 2026-11-21) | 1.02 | -0.025em | Sentence | The landing's `h1` |
+| `type-site-heading` | Archivo 800 | `clamp(28px, 4.6vw, 64px)` | 1.05 | -0.02em | Sentence | Section `h2`s and the other pages' `h1` |
 | `type-site-lead` | Source Sans 3 400 | 18px, 20px from `md` | 1.5 | 0 | Sentence | Sublines, at most 52 characters a line |
 | `type-site-numeral` | Bebas Neue 400 | `clamp(40px, 2.9vw, 64px)` (44px at 1536, the comp's) | 0.95 | 0.02em | — | The proof band's figures |
 
 Display headings wrap naturally with `text-wrap: balance` and are measured in
 Spanish at 320 and 390; a line that does not fit wraps, and type is never
-shrunk to make it fit (the app's rule). Cinzel still appears at most twice a
-screen (§5.3): the page's inscription and its section headings. Labels,
+shrunk to make it fit (the app's rule). Headings still take at most two ranks a
+screen (§5.3): the page's title and its section headings. Labels,
 buttons, data and body keep their ranks.
 
 ### 33.4 Colour on the site
@@ -3308,6 +3312,53 @@ face, radius or motion changes.
   its `selection` suite double-clicks controls that a second click leaves
   harmless and the page heading.
 
+---
+
+## 35. Amendment — Headings in Archivo (2026-11-28)
+
+An owner-approved identity change, taken outside an implementation batch as
+§17 requires. It re-values the heading rows of §5.1, §5.2 and §33.3.
+
+### 35.1 Why
+
+Cinzel set every page title, section heading and site headline in Roman
+capitals. The owner disliked it everywhere but the logo, and three costs
+were already on record:
+
+1. **The wordmark had no voice of its own** (§18.1, defect 1): it shared its
+   face and case with every heading on the screen.
+2. **Headings and labels spoke alike.** Cinzel capitals over Oswald capitals
+   made two uppercase, tracked voices compete in every region.
+3. **Width.** Cinzel's capitals truncated titles (QA 5) and ran Spanish long.
+
+Newsreader (an editorial serif) and Archivo (a grotesque) were compared on the
+dashboard; the owner chose Archivo because a serif read as a reading app
+rather than a training one.
+
+### 35.2 What changed
+
+- **Page titles are Archivo 800, section headings Archivo 700**, both in the
+  copy's own sentence case with slightly negative tracking (§5.2). 700 on
+  section headings because 800 at 16px grows heavy when a page carries
+  several.
+- **The site's display and section headings are Archivo 800** (§33.3), and
+  so are the phone mock-ups' screen titles, which stand for page titles.
+- **Cinzel stays for the brand only**: the wordmark (§18, unchanged) and the
+  brand word inside the landing headline (`type-site-display mark`, Cinzel
+  600 capitals at 0.88em), so the name reads as the brand inside a headline
+  of Archivo.
+- **Payload**: Archivo 700 and 800 are added (latin); Cinzel stays at 600.
+- **No copy changed.** Heading copy was already written in sentence case;
+  catalog names that are Title Case (achievements, ranks) are proper names
+  and keep it.
+
+### 35.3 What does not change
+
+The `type-*` class names, every other rank (Oswald labels, buttons and item
+titles, Bebas numerals, Space Mono data, Source Sans 3 body), the
+inscription's double rule and corner brackets, and the generated icons, which
+draw the mark without the word.
+
 ## 36. Amendment — The running head only inside a section (2026-11-28)
 
 An owner-approved change to §26.2, which it narrows. §11.10 and §26.2 still
@@ -3345,3 +3396,159 @@ conversation -- and there it says where that thing belongs.
 The running head's treatment (§26.2), the masthead (§11.11), the sidebar's
 active row (§11.10), the sidebar collapse chevron, and the phone, where the
 running head was already hidden below `sm`.
+
+## 37. Amendment — Gym ranks (DRAFT, 2026-11-28)
+
+> **Status: draft, not approved, nothing implemented.** Until the owner
+> approves it, §19 and §24 stand as written. It is taken outside an
+> implementation batch as §17 requires, and it replaces the Renaissance
+> imagery of the ranks only; the rest of the product's identity is unchanged.
+
+### 37.0 Why
+
+The owner is retiring the Renaissance framing of the ranks (Initiate …
+Laureate, the *testa di cavallo* crest, the illuminated-page decoration) for
+the language of the gym floor: Golden Era bodybuilding and today's gym and
+creator culture. The rank measures the same thing as before -- counted
+sessions, active weeks and, from the fourth rank, completed work sets
+(`ACH-12`) -- and never strength, load, physique or placing. The new art must
+not claim any of those either.
+
+### 37.1 Titles and the title style
+
+Context for the visual rules below; the copy itself belongs to
+[docs/reference/i18n.md](reference/i18n.md) and `i18n/catalog.ts`.
+
+| Rank ID | Masculine | Feminine | Neutral |
+| --- | --- | --- | --- |
+| `INITIATE` | Day One · *Día uno* | Day One · *Día uno* | Day One · *Día uno* |
+| `APPRENTICE` | Gym Bro · *Gym bro* | Gym Girlie · *Chica del gym* | Gym Regular · *Habitual del gimnasio* |
+| `ARTISAN` | Pump Chaser · *A la caza del pump* | Pump Princess · *Princesa del pump* | Pump Chaser · *A la caza del pump* |
+| `MAESTRO` | Gym Rat · *Rata de gimnasio* | Gym Rat · *Rata de gimnasio* | Gym Rat · *Rata de gimnasio* |
+| `VIRTUOSO` | Gym Freak · *Bestia del gimnasio* | Iron Queen · *Reina del hierro* | Iron Veteran · *Vieja guardia del hierro* |
+| `LAUREATE` | Greek God · *Dios griego* | Greek Goddess · *Diosa griega* | Gym Legend · *Leyenda del gimnasio* |
+
+- **The member picks the style** (Masculine, Feminine, Neutral). It defaults
+  from the profile's sex and is Neutral when none is set. Where sex is set but
+  body metrics are not shared with everyone, the member is asked once, with
+  the default preselected, so a shown title never reveals a hidden field.
+- **The choice is a Settings choice** (§28.2 `ToggleRow`, saved on change as
+  §28.7 requires). It changes the displayed title and description only.
+- **One crest and one decoration per rank**, whatever the style (§37.3,
+  §37.4): prestige must read the same in every style, and the title already
+  carries the voice.
+- Titles are proper names and keep Title Case (§35.2). They stay ink; §19.2
+  rule 1 is unchanged.
+
+### 37.2 The palette (amends §19.1)
+
+**The six values of §19.1 and §22.2 are kept unchanged**, and the tokens keep
+their names, which follow the stable rank IDs. Only the pigment names
+(Silverpoint … Tyrian purple) are retired.
+
+The obvious gym palette -- iron, steel, copper, brass, gold -- is not
+available: the warm half of the wheel already belongs to `destructive` (28),
+`warning` (52), `honour` (90) and `success` (152), and §19.2 rule 2 forbids a
+rank borrowing any of them. The verified cool ladder therefore stays. Iron and
+steel are carried by the drawing, not the hue.
+
+### 37.3 The crest family: the plate earns its pieces (supersedes §19.3's family)
+
+Inline SVG on `currentColor` in a 24-unit box, in
+[features/achievements/rank-crest.tsx](../features/achievements/rank-crest.tsx),
+as before. One **weight plate** -- a round plate with a broad rim and a
+centre hole -- sits at a fixed place, and each rank adds to it, so the ladder
+reads from the silhouette alone and survives `ink-3`:
+
+| Rank | Crest | Reading |
+| --- | --- | --- |
+| `INITIATE` | The plate as an outline, with its centre hole | The first plate on the bar |
+| `APPRENTICE` | The plate tinted (the 22% field) with two grip notches cut through the rim | Your plate, at your gym |
+| `ARTISAN` | A solid plate with a flexed arm cut out of its face | The pump |
+| `MAESTRO` | Rank 3's plate with two crossed bars behind it, widening the silhouette | Real work: the first rank that counts sets |
+| `VIRTUOSO` | Rank 4 with a pair of wings, one each side | Above the floor |
+| `LAUREATE` | The plate becomes an ancient coin: a classical head-and-shoulders profile wearing a victor's fillet cut into its face, with the bars, the wings and a short olive crown over the rim | The drachma: the plate as a Greek coin, the statue ideal |
+
+- **§19.3's other rules hold**: two tones only (the rank colour, and that
+  colour at 22% for the rank-2 field), mask cut-outs from rank 3 with one
+  `useId` mask per crest, no glow, shadow, gradient or animation, minimum
+  16px, and the sizes in use (40, 32, 24, 20px).
+- **At 16-20px the cut-out face is texture**; the outline -- notches, bars,
+  wings, crown -- carries the rank.
+- **The coin's profile is one profile** that reads as neither sex at crest
+  size; the title says God, Goddess or Legend.
+- **Never drawn:** a round head with two round ears (a famous trademark), a
+  wing that resembles a sportswear mark, trophies, belts or podiums (placing),
+  syringes, pills or anything that reads as drugs, anatomy beyond a
+  silhouette, text or numbers.
+
+### 37.4 The profile decoration (supersedes §24.2's arts and §24.4's motif table)
+
+Each rank borrows one craft of the gym instead of one Renaissance art, and is
+richer than the rank below it. §24.1, §24.3, §24.5, §24.7 and §24.8 are
+unchanged, and the frame structure of §24.2 (double rule at ranks 1-2, framed
+panel from rank 3, full border at rank 6) is kept so the header layout
+constants hold.
+
+| Rank | Craft | Frame | Corners and head | Ground | Portrait |
+| --- | --- | --- | --- | --- | --- |
+| `INITIATE` | Chalk | The double rule in pigment, a chalk mark at its centre | — | — | A hairline ring with four plate notches |
+| `APPRENTICE` | Knurling | The double rule carrying a diamond knurl band, a bar collar at each end | — | — | A collar ring |
+| `ARTISAN` | Cast iron | Framed panel on `surface`: an outer and an inner rule | Quarter plates with grip notches; a bolt band along the foot | Rubber-floor speckle | A plate rim with notches |
+| `MAESTRO` | The rack | Framed panel | Bar ends with collars; the gym-rat mascot curled around a plate in a cartouche at the head | The floor-tile grid | A ring over two crossed bars |
+| `VIRTUOSO` | Iron and wings | Framed panel on `surface-sunk`, chain bands at head and foot | Winged plates; a winged medallion at the head | Knurl diamonds, sown | A winged ring |
+| `LAUREATE` | The temple | A full Greek-key border on a pigment field, all four sides | Doric capitals; the coin profile in an olive-crowned medallion at the head; fluted column shafts down the sides | Column fluting | An olive ring under a fillet |
+
+The rat appears only here, at decoration size, where it can be read; never in
+the crest.
+
+**Motion** keeps §24.4's entrance, tempo, pause off screen and reduced-motion
+rules, and two motifs per rank:
+
+| Rank | Motif 1 | Motif 2 |
+| --- | --- | --- |
+| `INITIATE` | The notched ring turns | The chalk mark breathes |
+| `APPRENTICE` | The collar ring turns | The knurl band rolls |
+| `ARTISAN` | The plate rim turns | The corner plates turn |
+| `MAESTRO` | The portrait ring turns | The bar collars turn |
+| `VIRTUOSO` | The winged ring turns | The chain rolls along its bands |
+| `LAUREATE` | The olive ring turns | The Greek key rolls along the border |
+
+**Assets** stay generated (§24.6): the curves change to plates, knurl,
+bolts, chain, wings, Greek key, capitals, fluting, olive, the mascot and the
+profile; the placeholder colours, per-rank modules and the rule against
+hand-editing are unchanged.
+
+### 37.5 Unchanged
+
+§19.2's six rules, §24.1 (only the holder's header, only a visible rank),
+§24.3 (colour), §24.5 (higher contrast), §24.7 and §24.8 (layout), the rank
+IDs, the requirements, the Rank privacy row (`ACH-10`), and §33's use of the
+ranks on the public site, which shows the new crests and decoration under its
+existing exceptions.
+
+### 37.6 Verification
+
+- §19.4's contrast figures stand, because the values do not change.
+- Each crest drawn at 16, 20, 24, 32 and 40px in both themes, in its pigment
+  and in `ink-3`; the six in a row in `ink-3` must be orderable by silhouette
+  alone.
+- The generator's placeholder-colour test passes for every new module.
+- The longest titles (*Vieja guardia del hierro*, *Habitual del gimnasio*)
+  fit the Settings picker, the dashboard masthead and the profile header at
+  320 and 390 without truncation; Spanish sweep for those routes.
+- Scoped sweep: achievements, profile, dashboard, settings and the site's
+  ranks section, in both languages.
+
+### 37.7 Open decisions for the owner
+
+1. **Rank 6's medallion in the decoration**: one profile for every style
+   (this draft), or a God, a Goddess and a neutral profile chosen by the
+   title style (three generated modules for that rank).
+2. **Masculine rank 2 in Spanish**: the loanword *Gym bro*, or the
+   rioplatense *Fierrero*, which is not neutral Latin American.
+3. **Descriptions**: one per rank, or one per rank and style (18 per
+   language).
+4. **Code names**: the `Renaissance*` identifiers in contracts and the
+   frontend stay until a separate cleanup; renaming them is not part of this
+   amendment.

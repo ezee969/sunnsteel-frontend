@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import {
+	Archivo,
 	Bebas_Neue,
 	Cinzel,
 	Oswald,
@@ -56,12 +57,11 @@ const bebasNeue = Bebas_Neue({
 	display: 'swap',
 })
 
-// 600 is now the only weight used: the page and section inscriptions, and —
-// since the 2026-09-17 wordmark re-cut — the wordmark too, which used to be the
-// sole consumer of 900. It used to load six weights, then two (CL-07). Cinzel
-// is referenced by literal family name from inline styles — that resolves,
-// because next/font emits the @font-face with the real `Cinzel` family, not a
-// hashed one. `--font-cinzel` is exposed but never referenced in CSS.
+// The brand's own voice and nothing else since the 2026-11-28 heading change
+// (design system §35): the wordmark, and the brand word inside the landing
+// headline. 600 is the only weight used. The CSS names the real `Cinzel`
+// family after the variable, which resolves because next/font emits the
+// @font-face under that name, not a hashed one.
 const cinzel = Cinzel({
 	variable: '--font-cinzel',
 	subsets: ['latin'],
@@ -69,7 +69,16 @@ const cinzel = Cinzel({
 	display: 'swap',
 })
 
-const FONT_VARIABLES = `${oswald.variable} ${sourceSans.variable} ${spaceMono.variable} ${bebasNeue.variable} ${cinzel.variable}`
+// §35: the heading face. 800 for page titles and the site's display headings,
+// 700 for section headings; no other weight is used.
+const archivo = Archivo({
+	variable: '--font-archivo',
+	subsets: ['latin'],
+	weight: ['700', '800'],
+	display: 'swap',
+})
+
+const FONT_VARIABLES = `${oswald.variable} ${sourceSans.variable} ${spaceMono.variable} ${bebasNeue.variable} ${cinzel.variable} ${archivo.variable}`
 
 /**
  * I18N-03: title, description and the OpenGraph alt text follow the language;
