@@ -3501,16 +3501,18 @@ reads from the silhouette alone and survives `ink-3`:
 | `INITIATE` | The plate as an outline, with its centre hole | The first plate on the bar |
 | `APPRENTICE` | The plate tinted (the 22% field) with two grip notches cut through the rim | Your plate, at your gym |
 | `ARTISAN` | A solid plate with a flexed arm cut out of its face | The pump |
-| `MAESTRO` | Rank 3's plate with two crossed bars behind it, widening the silhouette | Real work: the first rank that counts sets |
+| `MAESTRO` | Rank 3's plate loaded on a straight bar seen front-on, with a collar each side, widening the silhouette | Real work: the first rank that counts sets |
 | `VIRTUOSO` | Rank 4 with a pair of wings, one each side | Above the floor |
-| `LAUREATE` | The plate becomes an ancient coin: a classical head-and-shoulders profile wearing a victor's fillet cut into its face, with the bars, the wings and a short olive crown over the rim | The drachma: the plate as a Greek coin, the statue ideal |
+| `LAUREATE` | The plate becomes an ancient coin: a classical head-and-shoulders profile wearing a victor's fillet cut into its face, with the bar, the wings and a short olive crown over the rim | The drachma: the plate as a Greek coin, the statue ideal |
 
 - **§19.3's other rules hold**: two tones only (the rank colour, and that
   colour at 22% for the rank-2 field), mask cut-outs from rank 3 with one
   `useId` mask per crest, no glow, shadow, gradient or animation, minimum
   16px, and the sizes in use (40, 32, 24, 20px).
-- **At 16-20px the cut-out face is texture**; the outline -- notches, bars,
+- **At 16-20px the cut-out face is texture**; the outline -- notches, bar,
   wings, crown -- carries the rank.
+- **One straight bar, not crossed bars** (owner, 2026-11-28): on the
+  prototype board the crossed pair read as legs once the wings joined it.
 - **The coin's profile is one profile** that reads as neither sex at crest
   size; the title says God, Goddess or Legend.
 - **Never drawn:** a round head with two round ears (a famous trademark), a
@@ -3531,7 +3533,7 @@ constants hold.
 | `INITIATE` | Chalk | The double rule in pigment, a chalk mark at its centre | — | — | A hairline ring with four plate notches |
 | `APPRENTICE` | Knurling | The double rule carrying a diamond knurl band, a bar collar at each end | — | — | A collar ring |
 | `ARTISAN` | Cast iron | Framed panel on `surface`: an outer and an inner rule | Quarter plates with grip notches; a bolt band along the foot | Rubber-floor speckle | A plate rim with notches |
-| `MAESTRO` | The rack | Framed panel | Bar ends with collars; the gym-rat mascot curled around a plate in a cartouche at the head | The floor-tile grid | A ring over two crossed bars |
+| `MAESTRO` | The rack | Framed panel | Bar ends with collars; the gym-rat mascot curled around a plate in a cartouche at the head | The floor-tile grid | A ring on a bar, a collar each side |
 | `VIRTUOSO` | Iron and wings | Framed panel on `surface-sunk`, chain bands at head and foot | Winged plates; a winged medallion at the head | Knurl diamonds, sown | A winged ring |
 | `LAUREATE` | The temple | A full Greek-key border on a pigment field, all four sides | Doric capitals; the coin profile in an olive-crowned medallion at the head; fluted column shafts down the sides | Column fluting | An olive ring under a fillet |
 
