@@ -3584,10 +3584,11 @@ existing exceptions.
 1. **Rank 6's medallion in the decoration**: one profile for every style
    (this draft), or a God, a Goddess and a neutral profile chosen by the
    title style (three generated modules for that rank).
-2. **Masculine rank 2 in Spanish**: the loanword *Gym bro*, or the
-   rioplatense *Fierrero*, which is not neutral Latin American.
-3. **Descriptions**: one per rank, or one per rank and style (18 per
-   language).
+2. **Masculine rank 2 in Spanish** -- *decided 2026-11-28*: the loanword
+   *Gym bro*, kept over the rioplatense *Fierrero*, which is not neutral
+   Latin American.
+3. **Descriptions** -- *decided 2026-11-28*: one per rank (6 per language),
+   whatever the title style.
 4. **Code names**: the `Renaissance*` identifiers in contracts and the
    frontend stay until a separate cleanup; renaming them is not part of this
    amendment.
