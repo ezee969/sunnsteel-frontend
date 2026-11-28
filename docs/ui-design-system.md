@@ -1198,6 +1198,10 @@ mode CLAUDE.md describes — every route 500s and the pages photograph as blank)
 
 ## 19. Amendment — rank identity (2026-09-23)
 
+> Amended by §37 (2026-11-28): the pigment names and the crest family (§19.3)
+> are superseded; the values (§19.1), the rules (§19.2) and the verification
+> (§19.4) stand.
+
 An owner-approved addition for `ACH-09`, taken outside an implementation batch
 as §17 requires. The six Renaissance ranks (`INITIATE` … `LAUREATE`) each get a
 crest and a colour so the rank reads at a glance, the way ranked leagues give
@@ -1845,6 +1849,9 @@ sentence case.
 ---
 
 ## 24. Amendment — rank decoration (2026-10-01)
+
+> Amended by §37 (2026-11-28): the arts of §24.2 and the motif table of §24.4
+> are superseded by §37.4; everything else here stands.
 
 Owner-approved for `ACH-11` on 2026-10-01, outside an implementation batch as
 §17 requires. The approval was given against two references. The comps sit in
@@ -3397,12 +3404,13 @@ The running head's treatment (§26.2), the masthead (§11.11), the sidebar's
 active row (§11.10), the sidebar collapse chevron, and the phone, where the
 running head was already hidden below `sm`.
 
-## 37. Amendment — Gym ranks (DRAFT, 2026-11-28)
+## 37. Amendment — Gym ranks (2026-11-28)
 
-> **Status: draft, not approved, nothing implemented.** Until the owner
-> approves it, §19 and §24 stand as written. It is taken outside an
-> implementation batch as §17 requires, and it replaces the Renaissance
-> imagery of the ranks only; the rest of the product's identity is unchanged.
+Owner-approved on 2026-11-28, outside an implementation batch as §17
+requires. **Not yet implemented**: until it ships, the code still draws §19's
+crests and §24's decoration. It replaces the Renaissance imagery of the ranks
+only; the rest of the product's identity is unchanged. §37.7's decisions are
+still open and are settled before the slices that need them.
 
 ### 37.0 Why
 
