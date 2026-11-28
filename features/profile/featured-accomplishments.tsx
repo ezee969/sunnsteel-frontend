@@ -1,4 +1,8 @@
-import type { FeaturedProfileItem, WeightUnit } from '@sunsteel/contracts'
+import type {
+	FeaturedProfileItem,
+	RankTitleStyle,
+	WeightUnit,
+} from '@sunsteel/contracts'
 import { Bookmark } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
@@ -20,6 +24,8 @@ interface FeaturedAccomplishmentsProps {
 	 * account — the row still states what the routine is.
 	 */
 	routineHref?: (routineId: string) => string
+	/** ACH-13: the holder's rank title style. */
+	rankStyle?: RankTitleStyle
 }
 
 export function FeaturedAccomplishments({
@@ -27,6 +33,7 @@ export function FeaturedAccomplishments({
 	weightUnit,
 	isOwnProfile,
 	routineHref,
+	rankStyle = 'NEUTRAL',
 }: FeaturedAccomplishmentsProps) {
 	const locale = useLocale() as Locale
 	const tExercises = useTranslations('catalog.exercises')
@@ -82,7 +89,7 @@ export function FeaturedAccomplishments({
 												item.routine.name
 											)
 										) : (
-											rankText(item.rank, tRanks).title
+											rankText(item.rank, tRanks, rankStyle).title
 										)}
 									</h3>
 									<p className="type-body-sm text-ink-2">
@@ -108,7 +115,7 @@ export function FeaturedAccomplishments({
 														.description
 												: item.kind === 'ROUTINE'
 													? describeRoutineSummary(item.routine, tSharing)
-													: rankText(item.rank, tRanks).description}
+													: rankText(item.rank, tRanks, rankStyle).description}
 									</p>
 								</div>
 							</div>

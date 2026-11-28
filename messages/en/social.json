@@ -320,7 +320,7 @@
 		"kindRecord": "Personal record",
 		"kindAchievement": "Achievement",
 		"kindRoutine": "Routine",
-		"kindRank": "Renaissance rank",
+		"kindRank": "Rank",
 		"recognizedFromHistory": "Recognized from history",
 		"featuredEmpty": "Choose records, earned medals, a shared routine, or a reached rank in <link>Settings</link> to build this profile ledger."
 	},
@@ -502,7 +502,7 @@
 		"private": "Achievements are private.",
 		"emptyOwn": "Complete training to begin your verified achievement ledger.",
 		"empty": "No verified achievements yet.",
-		"currentRank": "Current Renaissance rank",
+		"currentRank": "Current rank",
 		"comebacks": "Comebacks",
 		"truncated": "Shows comebacks detected in the 500 most recent completed sessions."
 	},

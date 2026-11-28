@@ -29,6 +29,7 @@ import {
 	DaysStep,
 	EquipmentStep,
 	GoalsStep,
+	RankTitlesStep,
 	RecommendationStep,
 	TargetStep,
 	UnitsStep,
@@ -146,6 +147,10 @@ export function OnboardingFlow() {
 				return <UnitsStep key={id} profile={user} onDone={() => done(id)} />
 			case 'goals':
 				return <GoalsStep key={id} profile={user} onDone={() => done(id)} />
+			case 'rank-titles':
+				return (
+					<RankTitlesStep key={id} profile={user} onDone={() => done(id)} />
+				)
 			case 'days':
 				return (
 					<DaysStep

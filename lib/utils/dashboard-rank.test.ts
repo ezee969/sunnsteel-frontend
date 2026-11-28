@@ -58,14 +58,31 @@ describe('dashboard rank (DASH-11)', () => {
 	it('states the current rank, its evidence and the next rank exactly', () => {
 		expect(buildDashboardRank(translators('en'), response())).toEqual({
 			rankId: 'APPRENTICE',
-			title: 'Apprentice',
+			title: 'Gym Regular',
 			evidence: '18 sessions · 9 active weeks',
 			next: {
 				rankId: 'ARTISAN',
-				title: 'Artisan',
+				title: 'Pump Chaser',
 				requirements: '7 more sessions · 5 more active weeks',
 			},
 		})
+	})
+
+	it('names both ranks in the member’s own title style (ACH-13)', () => {
+		const feminine = buildDashboardRank(
+			translators('en'),
+			response(),
+			'FEMININE',
+		)
+		expect(feminine?.title).toBe('Gym Girlie')
+		expect(feminine?.next?.title).toBe('Pump Princess')
+		const masculine = buildDashboardRank(
+			translators('es'),
+			response(),
+			'MASCULINE',
+		)
+		expect(masculine?.title).toBe('Gym bro')
+		expect(masculine?.next?.title).toBe('A la caza del pump')
 	})
 
 	it('says a requirement is met rather than counting down to zero', () => {

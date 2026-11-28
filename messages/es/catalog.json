@@ -105,28 +105,52 @@
 	},
 	"ranks": {
 		"INITIATE": {
-			"title": "Iniciado",
-			"description": "Aquí comienza tu lugar en el registro de entrenamiento."
+			"title": {
+				"MASCULINE": "Día uno",
+				"FEMININE": "Día uno",
+				"NEUTRAL": "Día uno"
+			},
+			"description": "Todo registro de entrenamiento empieza con un primer entrenamiento."
 		},
 		"APPRENTICE": {
-			"title": "Aprendiz",
-			"description": "Aprendiendo el oficio con práctica regular."
+			"title": {
+				"MASCULINE": "Gym bro",
+				"FEMININE": "Chica del gym",
+				"NEUTRAL": "Habitual del gimnasio"
+			},
+			"description": "Presente, semana tras semana."
 		},
 		"ARTISAN": {
-			"title": "Artesano",
-			"description": "Construyendo una práctica de entrenamiento confiable."
+			"title": {
+				"MASCULINE": "A la caza del pump",
+				"FEMININE": "Princesa del pump",
+				"NEUTRAL": "A la caza del pump"
+			},
+			"description": "Entrenar ya es parte de tu semana."
 		},
 		"MAESTRO": {
-			"title": "Maestro",
-			"description": "Sosteniendo un trabajo con propósito durante muchas semanas."
+			"title": {
+				"MASCULINE": "Rata de gimnasio",
+				"FEMININE": "Rata de gimnasio",
+				"NEUTRAL": "Rata de gimnasio"
+			},
+			"description": "Muchas semanas de trabajo constante y completo."
 		},
 		"VIRTUOSO": {
-			"title": "Virtuoso",
-			"description": "Mostrando una disciplina duradera temporada tras temporada."
+			"title": {
+				"MASCULINE": "Bestia del gimnasio",
+				"FEMININE": "Reina del hierro",
+				"NEUTRAL": "Vieja guardia del hierro"
+			},
+			"description": "Temporada tras temporada de entrenamiento sostenido."
 		},
 		"LAUREATE": {
-			"title": "Laureado",
-			"description": "Una práctica de entrenamiento duradera, anotada en el registro."
+			"title": {
+				"MASCULINE": "Dios griego",
+				"FEMININE": "Diosa griega",
+				"NEUTRAL": "Leyenda del gimnasio"
+			},
+			"description": "Una práctica de entrenamiento duradera, construida entrenamiento a entrenamiento."
 		}
 	},
 	"starToggle": {

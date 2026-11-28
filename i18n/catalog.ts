@@ -1,3 +1,5 @@
+import type { RankTitleStyle } from '@sunsteel/contracts'
+
 import type { Translator } from './translator'
 
 /**
@@ -50,16 +52,22 @@ export function achievementText(
 	}
 }
 
-/** A rank's title and description from its stable id. */
+/**
+ * A rank's title and description from its stable id, the title in the
+ * holder's style (ACH-13, design system §37.1): the member's own on their own
+ * screens, `PublicUserProfile.rankTitleStyle` on another member's profile, and
+ * Neutral where nobody holds it (the public site). One description per rank.
+ */
 export function rankText(
 	rank: { id: string; title: string; description?: string },
 	t: Translator<'catalog.ranks'>,
+	style: RankTitleStyle = 'NEUTRAL',
 ): { title: string; description: string } {
 	const lookup = t as unknown as Lookup
-	if (!lookup.has(`${rank.id}.title`))
+	if (!lookup.has(`${rank.id}.title.${style}`))
 		return { title: rank.title, description: rank.description ?? '' }
 	return {
-		title: lookup(`${rank.id}.title`),
+		title: lookup(`${rank.id}.title.${style}`),
 		description: lookup(`${rank.id}.description`),
 	}
 }

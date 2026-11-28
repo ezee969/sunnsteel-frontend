@@ -1,5 +1,6 @@
 import {
 	ACHIEVEMENT_DEFINITIONS,
+	RANK_TITLE_STYLES,
 	RENAISSANCE_RANK_DEFINITIONS,
 } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
@@ -38,7 +39,7 @@ describe('catalog labels (I18N-07)', () => {
 		expect(byId('streak_days:5').title).toBe('Racha de 5 días')
 	})
 
-	it('keeps English rank names and gives each a Spanish one', () => {
+	it('keeps the contract’s English as Neutral and names every style in both languages', () => {
 		const en = translatorFor('en', 'catalog.ranks')
 		const es = translatorFor('es', 'catalog.ranks')
 		for (const rank of RENAISSANCE_RANK_DEFINITIONS) {
@@ -46,9 +47,23 @@ describe('catalog labels (I18N-07)', () => {
 				title: rank.title,
 				description: rank.description,
 			})
-			expect(rankText(rank, es).title).not.toBe('')
+			for (const style of RANK_TITLE_STYLES) {
+				expect(rankText(rank, en, style).title).not.toBe('')
+				expect(rankText(rank, es, style).title).not.toBe('')
+				// One description per rank, whatever the style (§37.7).
+				expect(rankText(rank, es, style).description).toBe(
+					rankText(rank, es).description,
+				)
+			}
 		}
-		expect(rankText(RENAISSANCE_RANK_DEFINITIONS[5], es).title).toBe('Laureado')
+		const top = RENAISSANCE_RANK_DEFINITIONS[5]
+		expect(rankText(top, en, 'MASCULINE').title).toBe('Greek God')
+		expect(rankText(top, en, 'FEMININE').title).toBe('Greek Goddess')
+		expect(rankText(top, es, 'FEMININE').title).toBe('Diosa griega')
+		expect(rankText(top, es).title).toBe('Leyenda del gimnasio')
+		expect(
+			rankText(RENAISSANCE_RANK_DEFINITIONS[1], es, 'MASCULINE').title,
+		).toBe('Gym bro')
 	})
 
 	it('names catalog exercises in Spanish and leaves anything else as stored', () => {

@@ -105,28 +105,52 @@
 	},
 	"ranks": {
 		"INITIATE": {
-			"title": "Initiate",
-			"description": "Your place in the training ledger begins here."
+			"title": {
+				"MASCULINE": "Day One",
+				"FEMININE": "Day One",
+				"NEUTRAL": "Day One"
+			},
+			"description": "Every training record starts with a first workout."
 		},
 		"APPRENTICE": {
-			"title": "Apprentice",
-			"description": "Learning the craft through regular practice."
+			"title": {
+				"MASCULINE": "Gym Bro",
+				"FEMININE": "Gym Girlie",
+				"NEUTRAL": "Gym Regular"
+			},
+			"description": "Showing up, week after week."
 		},
 		"ARTISAN": {
-			"title": "Artisan",
-			"description": "Building a dependable training practice."
+			"title": {
+				"MASCULINE": "Pump Chaser",
+				"FEMININE": "Pump Princess",
+				"NEUTRAL": "Pump Chaser"
+			},
+			"description": "Training has become part of your week."
 		},
 		"MAESTRO": {
-			"title": "Maestro",
-			"description": "Sustaining purposeful work across many weeks."
+			"title": {
+				"MASCULINE": "Gym Rat",
+				"FEMININE": "Gym Rat",
+				"NEUTRAL": "Gym Rat"
+			},
+			"description": "Many weeks of steady, completed work."
 		},
 		"VIRTUOSO": {
-			"title": "Virtuoso",
-			"description": "Showing enduring discipline through repeated seasons."
+			"title": {
+				"MASCULINE": "Gym Freak",
+				"FEMININE": "Iron Queen",
+				"NEUTRAL": "Iron Veteran"
+			},
+			"description": "Season after season of training, kept up."
 		},
 		"LAUREATE": {
-			"title": "Laureate",
-			"description": "A lasting training practice recorded in the ledger."
+			"title": {
+				"MASCULINE": "Greek God",
+				"FEMININE": "Greek Goddess",
+				"NEUTRAL": "Gym Legend"
+			},
+			"description": "A lasting training practice, built one workout at a time."
 		}
 	},
 	"starToggle": {

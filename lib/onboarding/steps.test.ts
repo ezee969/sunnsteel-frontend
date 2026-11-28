@@ -101,8 +101,14 @@ describe('who sees which steps', () => {
 			...ONBOARDING_STEP_IDS,
 		])
 		expect(pendingSteps(state({ stepsDone: ['units', 'goals'] }))[0].id).toBe(
-			'days',
+			'rank-titles',
 		)
+	})
+
+	it('asks a member who completed version 1 only how their rank titles read (ACH-13)', () => {
+		expect(
+			pendingSteps(state({ completedVersion: 1 })).map(step => step.id),
+		).toEqual(['rank-titles'])
 	})
 
 	it('offers an account only the steps added after the version it completed', () => {

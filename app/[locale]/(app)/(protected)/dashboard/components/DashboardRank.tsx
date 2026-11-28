@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { useAchievements } from '@/lib/api/hooks/useAchievements'
+import { useOwnRankTitleStyle } from '@/lib/api/hooks/useRankTitleStyle'
 import { buildDashboardRank } from '@/lib/utils/dashboard-rank'
 
 /**
@@ -23,6 +24,7 @@ export default function DashboardRank() {
 	const t = useTranslations('planning.dashboardRank')
 	const tRank = useTranslations('achievements.rank')
 	const tCatalogRanks = useTranslations('catalog.ranks')
+	const style = useOwnRankTitleStyle()
 	const { data, isPending, isError, refetch, isFetching } = useAchievements()
 
 	if (isPending) {
@@ -57,6 +59,7 @@ export default function DashboardRank() {
 	const rank = buildDashboardRank(
 		{ rank: tRank, catalogRanks: tCatalogRanks },
 		data,
+		style,
 	)
 	if (!rank) return null
 

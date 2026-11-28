@@ -26,6 +26,7 @@ import {
 	UpdateProfileDiscoveryRequest,
 	UpdateProfilePrivacyRequest,
 	UpdateProfileRequest,
+	UpdateRankTitleStyleRequest,
 	UpdateWeekStartRequest,
 	UserProfile,
 	UserSearchResponse,
@@ -82,6 +83,20 @@ export const userService = {
 			body: JSON.stringify(data),
 			secure: true,
 		})
+	},
+
+	/** ACH-13: how the account's rank titles read. */
+	async updateRankTitleStyle(
+		data: UpdateRankTitleStyleRequest,
+	): Promise<UserProfile> {
+		return httpClient.request<UserProfile>(
+			'/users/preferences/rank-title-style',
+			{
+				method: 'PUT',
+				body: JSON.stringify(data),
+				secure: true,
+			},
+		)
 	},
 
 	/** PREF-04: the weekday the account's weeks start on. */

@@ -80,6 +80,11 @@
 			"later": "Not now, go to the dashboard",
 			"picked": "You picked {template}.",
 			"laterPro": "Not now, see the Pro trial"
+		},
+		"rank-titles": {
+			"title": "Rank titles",
+			"description": "Your rank is earned by showing up. Choose how its title reads; you can change it in Settings.",
+			"legend": "Title style"
 		}
 	},
 	"notice": {

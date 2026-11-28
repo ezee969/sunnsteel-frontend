@@ -80,6 +80,11 @@
 			"later": "Ahora no, ir al inicio",
 			"picked": "Elegiste {template}.",
 			"laterPro": "Ahora no, ver la prueba de Pro"
+		},
+		"rank-titles": {
+			"title": "Títulos de rango",
+			"description": "Tu rango se gana entrenando con constancia. Elige cómo se lee su título; puedes cambiarlo en Ajustes.",
+			"legend": "Estilo de los títulos"
 		}
 	},
 	"notice": {

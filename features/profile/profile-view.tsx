@@ -5,6 +5,7 @@ import {
 	LengthUnit,
 	PublicProfileAchievements,
 	PublicUserProfile,
+	RankTitleStyle,
 	UserProfile,
 	WeightUnit,
 	WorkoutProgressResponse,
@@ -51,6 +52,7 @@ import {
 import { exerciseLabel, rankText } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
 import { dateFnsLocale, numberFormatter } from '@/i18n/date-locale'
+import { ownRankTitleStyle } from '@/lib/api/hooks/useRankTitleStyle'
 import { cn } from '@/lib/utils'
 import { formatTimeAgo } from '@/lib/utils/date'
 import { formatHeight } from '@/lib/utils/length-unit'
@@ -147,6 +149,14 @@ export function ProfileView(props: ProfileViewProps) {
 	const headerRank = isOwnProfile
 		? (props.achievements?.rank ?? null)
 		: (publicUser!.rank ?? null)
+	/**
+	 * ACH-13: the holder's rank title style, wherever this profile names the
+	 * rank. The owner's own choice (or what their sex suggests); for anyone
+	 * else, the style the server decided this viewer reads.
+	 */
+	const rankStyle: RankTitleStyle = isOwnProfile
+		? ownRankTitleStyle(ownerProfile)
+		: (publicUser!.rankTitleStyle ?? 'NEUTRAL')
 	/**
 	 * ACH-11 (§24): the rank dresses the header only when the header shows it,
 	 * so a rank the viewer may not see never decorates anything.
@@ -353,11 +363,11 @@ export function ProfileView(props: ProfileViewProps) {
 										href="/achievements"
 										className="type-panel text-foreground underline-offset-4 hover:underline"
 									>
-										{rankText(headerRank, tRanks).title}
+										{rankText(headerRank, tRanks, rankStyle).title}
 									</Link>
 								) : (
 									<span className="type-panel text-foreground">
-										{rankText(headerRank, tRanks).title}
+										{rankText(headerRank, tRanks, rankStyle).title}
 									</span>
 								)}
 							</p>
@@ -622,11 +632,13 @@ export function ProfileView(props: ProfileViewProps) {
 						weightUnit={weightUnit}
 						isOwnProfile={isOwnProfile}
 						routineHref={featuredRoutineHref}
+						rankStyle={rankStyle}
 					/>
 
 					<ProfileAchievements
 						data={achievements}
 						canView={canViewAchievements}
+						rankStyle={rankStyle}
 						isOwnProfile={isOwnProfile}
 					/>
 

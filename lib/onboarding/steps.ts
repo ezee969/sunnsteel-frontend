@@ -20,11 +20,12 @@ import type { userService } from '@/lib/api/services/userService'
  * `onboarding.steps`. The frontend `CLAUDE.md` "Closing a slice" holds the
  * rule.
  */
-export const ONBOARDING_VERSION = 1
+export const ONBOARDING_VERSION = 2
 
 export const ONBOARDING_STEP_IDS = [
 	'units',
 	'goals',
+	'rank-titles',
 	'days',
 	'equipment',
 	'target',
@@ -63,6 +64,14 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
 		id: 'goals',
 		since: 1,
 		configures: { kind: 'profile', fields: ['trainingIdentity'] },
+		settingsHref: '/settings',
+	},
+	{
+		// ACH-13: how rank titles read. Version 2, so every member who completed
+		// version 1 is asked this once -- the one-time question of §37.1.
+		id: 'rank-titles',
+		since: 2,
+		configures: { kind: 'request', service: 'updateRankTitleStyle' },
 		settingsHref: '/settings',
 	},
 	{

@@ -1,4 +1,4 @@
-import type { AchievementsResponse } from '@sunsteel/contracts'
+import type { AchievementsResponse, RankTitleStyle } from '@sunsteel/contracts'
 
 import { rankText } from '@/i18n/catalog'
 import type { Translator } from '@/i18n/translator'
@@ -40,6 +40,8 @@ export interface DashboardRankTranslators {
 export function buildDashboardRank(
 	t: DashboardRankTranslators,
 	data?: AchievementsResponse,
+	/** ACH-13: the member's own rank title style. */
+	style: RankTitleStyle = 'NEUTRAL',
 ): DashboardRank | null {
 	if (!data?.analyticsReady || !data.rank) return null
 
@@ -48,13 +50,13 @@ export function buildDashboardRank(
 
 	return {
 		rankId: rank.currentRank.id,
-		title: rankText(rank.currentRank, t.catalogRanks).title,
+		title: rankText(rank.currentRank, t.catalogRanks, style).title,
 		evidence: formatRankEvidence(rank, t.rank),
 		next:
 			rank.nextRank && requirements
 				? {
 						rankId: rank.nextRank.id,
-						title: rankText(rank.nextRank, t.catalogRanks).title,
+						title: rankText(rank.nextRank, t.catalogRanks, style).title,
 						requirements,
 					}
 				: null,

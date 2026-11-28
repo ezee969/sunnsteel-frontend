@@ -149,7 +149,7 @@
 			"bodyMetrics": "Controla edad, sexo, peso y estatura. Tu correo nunca se comparte.",
 			"bodyProgress": "Controla la tendencia de tu peso y tus medidas a lo largo del tiempo en tu perfil. Es independiente de los datos corporales, que abarcan solo tu peso actual.",
 			"routines": "Limita quién puede encontrar y abrir las rutinas que compartes, y la actividad de tus rutinas compartidas. Cada rutina también tiene su propio ajuste.",
-			"rank": "Controla el rango renacentista que aparece junto a tu nombre, en tu sección de logros, en un rango destacado y en tu tarjeta de perfil. Empieza en Todos.",
+			"rank": "Controla el rango que aparece junto a tu nombre, en tu sección de logros, en un rango destacado y en tu tarjeta de perfil. Empieza en Todos.",
 			"achievements": "Controla los hitos obtenidos y los regresos en tu perfil, y limita la actividad de tus logros, rachas y regresos. Tu rango tiene su propio ajuste."
 		},
 		"updatedTitle": "Privacidad actualizada",
@@ -375,7 +375,7 @@
 			"record": "Récord personal",
 			"achievement": "Logro",
 			"routine": "Rutina",
-			"rank": "Rango renacentista"
+			"rank": "Rango"
 		},
 		"missing": {
 			"record": "El récord ya no está disponible",
@@ -496,5 +496,17 @@
 		"weekNote": "Tu calendario, Esta semana y cada número semanal la siguen. Tu rango siempre cuenta semanas de lunes a domingo, igual para todos los miembros.",
 		"weekFailed": "No se pudo guardar el inicio de semana",
 		"saving": "Guardando…"
+	},
+	"rankTitles": {
+		"title": "Títulos de rango",
+		"description": "Cómo se lee el título de tu rango, para ti y para quien pueda verlo. El rango, lo que pide y su emblema son iguales en todos los estilos.",
+		"styles": {
+			"MASCULINE": "Masculino",
+			"FEMININE": "Femenino",
+			"NEUTRAL": "Neutro"
+		},
+		"ladder": "Tus rangos: {ladder}",
+		"notChosen": "Hasta que elijas, quien no puede ver tu sexo lee los títulos neutros.",
+		"saveFailed": "No se pudieron guardar tus títulos de rango"
 	}
 }

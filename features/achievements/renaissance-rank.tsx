@@ -5,6 +5,7 @@ import { Explanation } from '@/components/layout/explanation'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { rankText } from '@/i18n/catalog'
+import { useOwnRankTitleStyle } from '@/lib/api/hooks/useRankTitleStyle'
 import {
 	formatNextRankRequirements,
 	formatRankEvidence,
@@ -18,6 +19,7 @@ interface RenaissanceRankProps {
 export function RenaissanceRank({ rank, isPending }: RenaissanceRankProps) {
 	const t = useTranslations('achievements.rank')
 	const tRanks = useTranslations('catalog.ranks')
+	const style = useOwnRankTitleStyle()
 	if (isPending) {
 		return (
 			<section aria-label={t('loadingAria')} className="space-y-4">
@@ -49,11 +51,11 @@ export function RenaissanceRank({ rank, isPending }: RenaissanceRankProps) {
 					<div className="mt-2 flex items-center gap-3">
 						<RankCrest rankId={rank.currentRank.id} className="size-10" />
 						<h3 className="type-panel text-foreground">
-							{rankText(rank.currentRank, tRanks).title}
+							{rankText(rank.currentRank, tRanks, style).title}
 						</h3>
 					</div>
 					<p className="type-body-sm mt-2 text-ink-2">
-						{rankText(rank.currentRank, tRanks).description}
+						{rankText(rank.currentRank, tRanks, style).description}
 					</p>
 					<p className="type-data mt-3 text-foreground">
 						{formatRankEvidence(rank, t)}
@@ -71,11 +73,11 @@ export function RenaissanceRank({ rank, isPending }: RenaissanceRankProps) {
 									className="size-10"
 								/>
 								<h3 className="type-panel text-foreground">
-									{rankText(rank.nextRank, tRanks).title}
+									{rankText(rank.nextRank, tRanks, style).title}
 								</h3>
 							</div>
 							<p className="type-body-sm mt-2 text-ink-2">
-								{rankText(rank.nextRank, tRanks).description}
+								{rankText(rank.nextRank, tRanks, style).description}
 							</p>
 							<p className="type-data mt-3 text-foreground">
 								{nextRequirements}

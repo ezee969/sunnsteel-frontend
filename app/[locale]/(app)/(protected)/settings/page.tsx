@@ -34,6 +34,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast'
 import { FeaturedRecordsSettingsCard } from '@/features/settings/featured-records-settings-card'
+import { RankTitlesCard } from '@/features/settings/rank-titles-card'
 import { SettingsTab } from '@/features/settings/settings-tab'
 import { TrainingIdentitySettingsCard } from '@/features/settings/training-identity-settings-card'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
@@ -661,6 +662,8 @@ export default function SettingsProfilePage() {
 			{user ? (
 				<TrainingIdentitySettingsCard identity={user.trainingIdentity} />
 			) : null}
+
+			{user ? <RankTitlesCard profile={user} /> : null}
 
 			{user ? (
 				<FeaturedRecordsSettingsCard

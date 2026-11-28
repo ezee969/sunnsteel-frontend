@@ -5,6 +5,7 @@ import {
 	type FeaturedProfileSelection,
 	type PersonalRecordEntry,
 	type ProfileVisibility,
+	type RankTitleStyle,
 	type RenaissanceRankDefinition,
 	type Routine,
 	type WeightUnit,
@@ -40,6 +41,7 @@ import {
 	useReplaceFeaturedProfileItems,
 } from '@/lib/api/hooks/useFeaturedProfileItems'
 import { usePublicUser } from '@/lib/api/hooks/usePublicUser'
+import { useOwnRankTitleStyle } from '@/lib/api/hooks/useRankTitleStyle'
 import { useRoutines } from '@/lib/api/hooks/useRoutines'
 import { formatAchievementDate } from '@/lib/utils/achievements'
 import {
@@ -109,6 +111,8 @@ type CatalogT = {
 	exercises: Translator<'catalog.exercises'>
 	achievements: Translator<'catalog.achievements'>
 	ranks: Translator<'catalog.ranks'>
+	/** ACH-13: the member's own rank title style. */
+	rankStyle: RankTitleStyle
 }
 
 function selectedItemPresentation(
@@ -158,8 +162,12 @@ function selectedItemPresentation(
 	return {
 		rankId: rank?.id,
 		kindLabel: t('kind.rank'),
-		title: rank ? rankText(rank, catalog.ranks).title : t('missing.rank'),
-		detail: rank ? rankText(rank, catalog.ranks).description : t('stale'),
+		title: rank
+			? rankText(rank, catalog.ranks, catalog.rankStyle).title
+			: t('missing.rank'),
+		detail: rank
+			? rankText(rank, catalog.ranks, catalog.rankStyle).description
+			: t('stale'),
 	}
 }
 
@@ -185,6 +193,7 @@ export function FeaturedRecordsSettingsCard({
 		exercises: useTranslations('catalog.exercises'),
 		achievements: useTranslations('catalog.achievements'),
 		ranks: useTranslations('catalog.ranks'),
+		rankStyle: useOwnRankTitleStyle(),
 	}
 	const [drafts, setDrafts] = useState<FeaturedProfileSelection[]>([])
 
@@ -682,10 +691,16 @@ export function FeaturedRecordsSettingsCard({
 													/>
 													<div className="min-w-0">
 														<p className="type-panel text-foreground">
-															{rankText(rank, catalog.ranks).title}
+															{
+																rankText(rank, catalog.ranks, catalog.rankStyle)
+																	.title
+															}
 														</p>
 														<p className="type-body-sm text-ink-2">
-															{rankText(rank, catalog.ranks).description}
+															{
+																rankText(rank, catalog.ranks, catalog.rankStyle)
+																	.description
+															}
 														</p>
 													</div>
 												</div>
@@ -694,7 +709,11 @@ export function FeaturedRecordsSettingsCard({
 													variant="outline"
 													size="sm"
 													aria-label={t('featureRankLabel', {
-														title: rankText(rank, catalog.ranks).title,
+														title: rankText(
+															rank,
+															catalog.ranks,
+															catalog.rankStyle,
+														).title,
 													})}
 													disabled={slotsFull || hasSelectedRank}
 													onClick={() =>

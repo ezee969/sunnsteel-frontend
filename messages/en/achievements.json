@@ -33,15 +33,15 @@
 		"nextSetsMet": "Set requirement met",
 		"nextJoin": "{sessions} · {weeks}",
 		"nextJoinSets": "{sessions} · {weeks} · {sets}",
-		"loadingAria": "Loading Renaissance rank",
-		"title": "Renaissance rank",
-		"summary": "Earned through completed sessions across active training weeks and, from Maestro, completed sets, never weight moved. A rank you reach is yours to keep.",
+		"loadingAria": "Loading your rank",
+		"title": "Rank",
+		"summary": "Earned through completed sessions across active training weeks and, from Gym Rat, completed sets, never weight moved. A rank you reach is yours to keep.",
 		"definition": "A session counts once it has at least one completed set, warm-ups aside, and an active week has at least one such session.",
 		"current": "Current rank",
 		"next": "Next rank",
 		"ladder": "Rank ladder",
 		"highest": "Highest rank reached",
-		"highestBody": "Your participation has completed the Renaissance rank path."
+		"highestBody": "Your participation has reached the top of the rank ladder."
 	},
 	"comeback": {
 		"evidence": "{inactiveDays} full days away · {activeDays} active days in {windowDays} days",

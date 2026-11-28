@@ -9,6 +9,7 @@ import {
 	type LengthUnit,
 	PLATE_SETS,
 	PROFILE_TRAINING_GOALS_MAX,
+	type RankTitleStyle,
 	TRAINING_EXPERIENCE_LEVEL_VALUES,
 	TRAINING_GOAL_VALUES,
 	type TrainingExperienceLevel,
@@ -29,11 +30,16 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
 import { daysOfWeekInOrder } from '@/features/routines/wizard/constants/training-days'
+import { RankTitleStylePicker } from '@/features/settings/rank-title-style-picker'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { Locale } from '@/i18n/config'
 import { intlLocale } from '@/i18n/date-locale'
 import { useMeasurableGoals } from '@/lib/api/hooks/useMeasurableGoals'
 import { useAddMeasurableGoal } from '@/lib/api/hooks/useOnboarding'
+import {
+	ownRankTitleStyle,
+	useUpdateRankTitleStyle,
+} from '@/lib/api/hooks/useRankTitleStyle'
 import {
 	useChangeTimeZone,
 	useUpdateWeekStart,
@@ -341,6 +347,47 @@ export function GoalsStep({ profile, onDone }: StepProps) {
 					))}
 				</NativeSelect>
 			</div>
+		</StepFrame>
+	)
+}
+
+/**
+ * ACH-13: how the member's rank titles read (design system §37.1). Preselected
+ * from the profile's sex; Continue stores the choice, Skip leaves it unchosen,
+ * so other people keep reading Neutral while the sex is not public.
+ */
+export function RankTitlesStep({ profile, onDone }: StepProps) {
+	const t = useTranslations('onboarding.steps.rank-titles')
+	const failed = useSaveFailed()
+	const update = useUpdateRankTitleStyle()
+	const [style, setStyle] = useState<RankTitleStyle>(ownRankTitleStyle(profile))
+
+	const save = async () => {
+		try {
+			await update.mutateAsync(style)
+			onDone()
+		} catch (error) {
+			failed(error)
+		}
+	}
+
+	return (
+		<StepFrame
+			title={t('title')}
+			description={t('description')}
+			onContinue={() => void save()}
+			onSkip={onDone}
+			pending={update.isPending}
+		>
+			<p id="onboarding-rank-titles" className="type-label text-ink-2">
+				{t('legend')}
+			</p>
+			<RankTitleStylePicker
+				value={style}
+				onChange={setStyle}
+				disabled={update.isPending}
+				labelId="onboarding-rank-titles"
+			/>
 		</StepFrame>
 	)
 }

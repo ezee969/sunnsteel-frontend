@@ -320,7 +320,7 @@
 		"kindRecord": "Récord personal",
 		"kindAchievement": "Logro",
 		"kindRoutine": "Rutina",
-		"kindRank": "Rango renacentista",
+		"kindRank": "Rango",
 		"recognizedFromHistory": "Reconocido por el historial",
 		"featuredEmpty": "Elige récords, medallas obtenidas, una rutina compartida o un rango alcanzado en <link>Ajustes</link> para armar este registro del perfil."
 	},
@@ -502,7 +502,7 @@
 		"private": "Los logros son privados.",
 		"emptyOwn": "Completa entrenamientos para empezar tu registro de logros verificados.",
 		"empty": "Todavía no hay logros verificados.",
-		"currentRank": "Rango renacentista actual",
+		"currentRank": "Rango actual",
 		"comebacks": "Regresos",
 		"truncated": "Muestra los regresos detectados en las 500 sesiones completadas más recientes."
 	},

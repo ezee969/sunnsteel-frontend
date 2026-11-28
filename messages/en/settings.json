@@ -149,7 +149,7 @@
 			"bodyMetrics": "Controls age, sex, weight, and height. Your email is never shared.",
 			"bodyProgress": "Controls your weight trend and measurements over time on your profile. Separate from body metrics, which covers only your current weight.",
 			"routines": "Caps who can find and open the routines you share, and your shared-routine activity. Each routine also has its own setting.",
-			"rank": "Controls the Renaissance rank shown beside your name, in your Achievements section, on a featured rank and on your profile card. Starts at Everyone.",
+			"rank": "Controls the rank shown beside your name, in your Achievements section, on a featured rank and on your profile card. Starts at Everyone.",
 			"achievements": "Controls your earned milestones and comebacks on your profile, and caps your achievement, streak and comeback activity. Your rank has its own setting."
 		},
 		"updatedTitle": "Privacy updated",
@@ -375,7 +375,7 @@
 			"record": "Personal record",
 			"achievement": "Achievement",
 			"routine": "Routine",
-			"rank": "Renaissance rank"
+			"rank": "Rank"
 		},
 		"missing": {
 			"record": "Record no longer available",
@@ -496,5 +496,17 @@
 		"weekNote": "Your schedule, This week and every weekly number follow it. Your rank always counts Monday-to-Sunday weeks, the same for every member.",
 		"weekFailed": "Your week start could not be saved",
 		"saving": "Saving…"
+	},
+	"rankTitles": {
+		"title": "Rank titles",
+		"description": "How your rank's title reads, to you and to anyone who can see your rank. The rank, what it takes and its crest are the same in every style.",
+		"styles": {
+			"MASCULINE": "Masculine",
+			"FEMININE": "Feminine",
+			"NEUTRAL": "Neutral"
+		},
+		"ladder": "Your ranks: {ladder}",
+		"notChosen": "Until you choose, people who can't see your sex read Neutral titles.",
+		"saveFailed": "Couldn't save your rank titles"
 	}
 }

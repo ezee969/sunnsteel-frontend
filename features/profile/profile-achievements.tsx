@@ -2,6 +2,7 @@ import type {
 	ComebackRecognition,
 	EarnedAchievement,
 	PublicProfileAchievements,
+	RankTitleStyle,
 } from '@sunsteel/contracts'
 import { Award, Check, Medal, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
@@ -22,6 +23,8 @@ interface ProfileAchievementsProps {
 	data?: PublicProfileAchievements
 	canView: boolean
 	isOwnProfile: boolean
+	/** ACH-13: the holder's rank title style. */
+	rankStyle?: RankTitleStyle
 }
 
 function MilestoneRow({
@@ -117,6 +120,7 @@ export function ProfileAchievements({
 	data,
 	canView,
 	isOwnProfile,
+	rankStyle = 'NEUTRAL',
 }: ProfileAchievementsProps) {
 	const tCategories = useTranslations('achievements.categories')
 	const tRanks = useTranslations('catalog.ranks')
@@ -151,10 +155,10 @@ export function ProfileAchievements({
 							<div>
 								<p className="type-body-sm text-ink-3">{t('currentRank')}</p>
 								<h3 className="type-panel text-foreground">
-									{rankText(data.rank, tRanks).title}
+									{rankText(data.rank, tRanks, rankStyle).title}
 								</h3>
 								<p className="type-body-sm mt-1 text-ink-2">
-									{rankText(data.rank, tRanks).description}
+									{rankText(data.rank, tRanks, rankStyle).description}
 								</p>
 							</div>
 						</div>
