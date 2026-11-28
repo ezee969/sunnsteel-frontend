@@ -69,7 +69,7 @@ async function capture(
 		await expect(
 			page,
 			`${opts.slug} redirected to /login — the saved session has expired. ` +
-				'Re-run "npm run ui:login".',
+				'Re-run "npm run ui:sign-in" (the sweep account; "npm run ui:login" only without .env.e2e.local).',
 		).not.toHaveURL(/\/login/)
 	}
 

@@ -157,7 +157,7 @@ export async function findActiveSessionId(
 ): Promise<string | null> {
 	if (!existsSync(STATE_PATH)) {
 		throw new Error(
-			`No saved session at ${STATE_PATH}. Run "npm run ui:login" first — ` +
+			`No saved session at ${STATE_PATH}. Run "npm run ui:sign-in" first (or "npm run ui:login" without .env.e2e.local) — ` +
 				'without it every protected route redirects to /login.',
 		)
 	}
@@ -212,7 +212,7 @@ export async function findActiveSessionId(
 			throw new Error(
 				`The app signed the saved session out (auth traffic: ` +
 					`${auth.join(', ') || 'none observed'}). A 400 from /auth/v1/token ` +
-					'means the sign-in has expired — run "npm run ui:login". A failed ' +
+					'means the sign-in has expired — run "npm run ui:sign-in" (or "npm run ui:login" without .env.e2e.local). A failed ' +
 					'verify or /api/session means the backend or dev server was not ' +
 					'ready; re-run once both answer.',
 			)

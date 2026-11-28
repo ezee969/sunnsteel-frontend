@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+
 import type { FullConfig } from '@playwright/test'
 
 import {
@@ -55,8 +58,29 @@ async function compileShellPages() {
  * run just wrote, and refuses to continue. Here the manifest is still whatever
  * the previous run left behind, which is what the check is about.
  */
+/**
+ * Every run starts signed in as the sweep's own account (e2e/sign-in.mjs), so
+ * no run depends on a saved token another run may have spent. Without the
+ * credentials file the saved sign-in is used as before.
+ */
+function signInSweepAccount() {
+	if (!existsSync('.env.e2e.local')) return
+	const run = spawnSync(process.execPath, ['e2e/sign-in.mjs'], {
+		stdio: 'inherit',
+	})
+	if (run.status !== 0) {
+		throw new Error('Could not sign the sweep account in (see above).')
+	}
+}
+
 export default async function globalSetup(config: FullConfig) {
 	const configured = config.projects.map(project => project.name)
+	if (
+		runsProject(config.argv, configured, 'regression') ||
+		runsProject(config.argv, configured, 'portfolio')
+	) {
+		signInSweepAccount()
+	}
 	if (runsProject(config.argv, configured, 'regression')) {
 		await compileShellPages()
 	}

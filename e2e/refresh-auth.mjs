@@ -20,12 +20,24 @@
  *   2. npm run ui:refresh
  *   3. npm run ui:regression
  */
+import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 
 import { chromium } from '@playwright/test'
 
 const BASE_URL = process.env.UI_BASE_URL ?? 'http://localhost:3000'
 const STATE_PATH = '.auth/state.json'
+
+// The sweep has its own account now (e2e/sign-in.mjs): with its credentials
+// present, a fresh sign-in replaces renewing a shared token, which is what
+// kept getting revoked. Without them, renew the saved sign-in as before.
+if (existsSync('.env.e2e.local')) {
+	const run = spawnSync(process.execPath, ['e2e/sign-in.mjs'], {
+		stdio: 'inherit',
+	})
+	process.exit(run.status ?? 1)
+}
 
 /**
  * Whether a captured storage state is worth writing over the saved one. A

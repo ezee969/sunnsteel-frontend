@@ -703,7 +703,7 @@ for (const route of ROUTES) {
 					await load(page, path!)
 					expect(
 						pathOf(page),
-						'redirected to /login — re-run "npm run ui:login"',
+						'redirected to /login — re-run "npm run ui:sign-in" (or "npm run ui:login" without .env.e2e.local)',
 					).not.toMatch(/^\/login/)
 					await expectSoundLayout(page)
 					return

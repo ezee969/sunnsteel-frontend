@@ -281,7 +281,7 @@ for (const target of PORTFOLIO_TARGETS) {
 			} else {
 				expect(
 					pathname,
-					'redirected to /login — re-run "npm run ui:login"',
+					'redirected to /login — re-run "npm run ui:sign-in" (or "npm run ui:login" without .env.e2e.local)',
 				).not.toMatch(/^\/login/)
 			}
 
