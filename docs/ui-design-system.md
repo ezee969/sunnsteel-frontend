@@ -3435,8 +3435,9 @@ once.
 ## 37. Amendment — Gym ranks (2026-11-28)
 
 Owner-approved on 2026-11-28, outside an implementation batch as §17
-requires. **Not yet implemented**: until it ships, the code still draws §19's
-crests and §24's decoration. It replaces the Renaissance imagery of the ranks
+requires. **Partly implemented**: the §37.3 crest ships in `RankCrest`
+(2026-11-28); the titles (§37.1) and the decoration (§37.4) do not yet, so
+the code still prints the old rank names and draws §24's decoration. It replaces the Renaissance imagery of the ranks
 only; the rest of the product's identity is unchanged. §37.7's decisions are
 still open and are settled before the slices that need them.
 

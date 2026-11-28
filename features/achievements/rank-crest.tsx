@@ -6,48 +6,31 @@ import { cn } from '@/lib/utils'
 import { rankCrestColorClass, rankCrestTier } from '@/lib/utils/rank-identity'
 
 /*
- * ACH-09 crest geometry, design system §19.3. One testa di cavallo shield - the
- * Italian Renaissance horse-head shield - at a fixed place in a 24-unit box;
- * each rank adds to it, so the ladder reads from the silhouette alone:
- * Initiate a single point, Apprentice a tinted field and a chevron, Artisan a
- * solid field with a bordure, a palla and the chevron cut into it, Maestro
- * laurel sprigs tied at the base, Virtuoso a star, Laureate a jewelled crown
- * and the full wreath. The sprigs and star were generated once from curves and
- * are stored as plain paths; the right sprig is the left one mirrored.
+ * Crest geometry, design system §37.3 (which supersedes §19.3's shield). One
+ * weight plate at a fixed place in a 24-unit box; each rank adds to it, so
+ * the ladder reads from the silhouette alone, in its pigment or in ink-3:
+ * Day One the plate as an outline, rank 2 a tinted plate with grip notches,
+ * rank 3 a solid plate with a flexed arm cut out, rank 4 a bar and collars
+ * behind it, rank 5 wings, rank 6 a coin with a classical profile and an
+ * olive crown. Whatever sits behind the plate is cut back from it by a ring,
+ * so the plate keeps its own edge. The wing is drawn once and mirrored.
  */
-const SHIELD =
-	'M6.5 6C8.3 6.9 10.2 5.6 12 5.6C13.8 5.6 15.7 6.9 17.5 6C16.8 8.3 16.6 9.7 17.2 12C17.9 15 16.6 19 12 21.4C7.4 19 6.1 15 6.8 12C7.4 9.7 7.2 8.3 6.5 6Z'
-const SPRIG_STEM = 'M14 23.6C7.2 23.2 2.6 19 2.7 12.8'
-const SPRIG_STEM_FULL = `${SPRIG_STEM}C2.8 9.6 3.6 7.2 5.4 5.2`
-const SPRIG_LEAVES =
-	'M6.78 21.22Q5.33 20.52 3.99 21.42Q5.44 22.12 6.78 21.22ZM4.13 18.36Q3.06 17.15 1.48 17.46Q2.55 18.67 4.13 18.36ZM2.86 14.94Q2.3 13.43 0.72 13.14Q1.28 14.66 2.86 14.94Z'
-const SPRIG_TIP = 'M2.7 12.8Q3.52 11.41 2.75 10Q1.92 11.39 2.7 12.8Z'
-const SPRIG_LEAVES_FULL =
-	'M3.08 9.72Q3.09 8.08 1.76 7.13Q1.75 8.77 3.08 9.72ZM4.44 6.45Q5 4.92 4.08 3.57Q3.51 5.11 4.44 6.45ZM5.4 5.2Q6.93 4.69 7.27 3.12Q5.74 3.62 5.4 5.2Z'
-const STAR =
-	'M12 0.6L12.47 1.85L13.81 1.91L12.76 2.75L13.12 4.04L12 3.3L10.88 4.04L11.24 2.75L10.19 1.91L11.53 1.85Z'
-const CROWN = 'M7.6 4.5L7 1.9L9.6 3.2L12 1.3L14.4 3.2L17 1.9L16.4 4.5Z'
-
-function Sprig({ full }: { full: boolean }) {
-	return (
-		<>
-			<path
-				d={full ? SPRIG_STEM_FULL : SPRIG_STEM}
-				stroke="currentColor"
-				strokeWidth={1.3}
-				strokeLinecap="round"
-			/>
-			<path
-				d={
-					full
-						? `${SPRIG_LEAVES}${SPRIG_LEAVES_FULL}`
-						: SPRIG_LEAVES + SPRIG_TIP
-				}
-				fill="currentColor"
-			/>
-		</>
-	)
-}
+const CX = 12
+const CY = 13
+const ARM =
+	'M8.2 9.2C8.1 8.2 8.9 7.4 9.9 7.4C10.9 7.4 11.6 8.1 11.5 9.1C11.4 9.8 11 10.3 10.6 10.5L10.6 12.6C11.2 11.3 12 10.6 13 10.6C14.2 10.6 15.1 11.5 15.4 12.6L15.5 13.3L15.5 15.9L9.2 15.9C8.6 15.9 8.1 15.4 8.2 14.8L8.5 10.4C8.3 10.1 8.2 9.7 8.2 9.2Z'
+const PROFILE =
+	'M8.3 18.2C8.4 16.9 9.3 16.1 10.4 15.6L10.6 14C9.7 13.4 9.2 12.4 9.2 11.2C9.2 9.4 10.5 8.1 12.2 8.1C13.7 8.1 14.7 9.1 14.8 10.4L15.6 12.5L14.7 12.8L14.6 13.9C14.5 14.5 14 14.8 13.4 14.7L12.7 14.6L12.7 15.4C14 15.8 15 16.8 15.4 18.2Z'
+const WING =
+	'M7.6 7.4C5.6 5.6 3.2 4.6 0.8 4.6C1.4 5.8 2.2 6.6 3.2 7L2.4 7.4C3.2 8.3 4.2 8.7 5.2 8.8L4.6 9.3C5.3 10 6 10.4 6.8 10.5Z'
+/** The olive crown: five leaves on an arc over the rim, as [x, y, angle]. */
+const LEAVES: Array<[number, number, number]> = [
+	[8.9, 4.9, -38],
+	[10.4, 3.7, -18],
+	[12, 3.3, 0],
+	[13.6, 3.7, 18],
+	[15.1, 4.9, 38],
+]
 
 interface RankCrestProps {
 	/** The contract's stable rank ID (`INITIATE` … `LAUREATE`). */
@@ -70,9 +53,11 @@ export function RankCrest({
 	reached = true,
 	className,
 }: RankCrestProps) {
-	const maskId = `rank-crest-${useId().replace(/:/g, '')}`
+	const id = `rank-crest-${useId().replace(/:/g, '')}`
 	const tier = rankCrestTier(rankId)
 	if (tier < 0) return null
+
+	const behind = tier >= 3
 
 	return (
 		<svg
@@ -87,92 +72,146 @@ export function RankCrest({
 				className,
 			)}
 		>
+			<defs>
+				{behind ? (
+					<mask
+						id={`${id}-behind`}
+						maskUnits="userSpaceOnUse"
+						x="0"
+						y="0"
+						width="24"
+						height="24"
+					>
+						<rect width="24" height="24" fill="#fff" />
+						<circle cx={CX} cy={CY} r="7.9" fill="#000" />
+					</mask>
+				) : null}
+				{tier === 1 ? (
+					<mask
+						id={`${id}-rim`}
+						maskUnits="userSpaceOnUse"
+						x="0"
+						y="0"
+						width="24"
+						height="24"
+					>
+						<rect width="24" height="24" fill="#fff" />
+						<rect
+							x="10.3"
+							y="5.2"
+							width="3.4"
+							height="1.6"
+							rx="0.8"
+							fill="#000"
+						/>
+						<rect
+							x="10.3"
+							y="19.2"
+							width="3.4"
+							height="1.6"
+							rx="0.8"
+							fill="#000"
+						/>
+					</mask>
+				) : null}
+				{tier >= 2 ? (
+					<mask
+						id={`${id}-face`}
+						maskUnits="userSpaceOnUse"
+						x="0"
+						y="0"
+						width="24"
+						height="24"
+					>
+						<circle cx={CX} cy={CY} r="7" fill="#fff" />
+						<circle
+							cx={CX}
+							cy={CY}
+							r={tier === 5 ? 6.25 : 5.9}
+							stroke="#000"
+							strokeWidth={0.75}
+						/>
+						{tier === 5 ? (
+							<>
+								<path d={PROFILE} fill="#000" />
+								<path d="M9.6 10.6L14.4 9.7" stroke="#fff" strokeWidth={0.55} />
+							</>
+						) : (
+							<path d={ARM} fill="#000" transform="translate(0.3 0.8)" />
+						)}
+					</mask>
+				) : null}
+			</defs>
+			{behind ? (
+				<g mask={`url(#${id}-behind)`} fill="currentColor">
+					<rect x="1" y="12.2" width="22" height="1.6" rx="0.4" />
+					<rect x="2.9" y="10.6" width="1.6" height="4.8" rx="0.3" />
+					<rect x="19.5" y="10.6" width="1.6" height="4.8" rx="0.3" />
+					{tier >= 4 ? (
+						<>
+							<path d={WING} />
+							<path d={WING} transform="matrix(-1 0 0 1 24 0)" />
+						</>
+					) : null}
+					{tier === 5
+						? LEAVES.map(([x, y, angle]) => (
+								<ellipse
+									key={`${x}-${y}`}
+									cx={x}
+									cy={y}
+									rx="1.15"
+									ry="0.55"
+									transform={`rotate(${angle} ${x} ${y})`}
+								/>
+							))
+						: null}
+				</g>
+			) : null}
 			{tier === 0 ? (
 				<>
-					<path
-						d={SHIELD}
+					<circle
+						cx={CX}
+						cy={CY}
+						r="6.2"
 						stroke="currentColor"
 						strokeWidth={1.6}
-						strokeLinejoin="round"
 					/>
-					<circle cx="12" cy="13.4" r="1.4" fill="currentColor" />
+					<circle
+						cx={CX}
+						cy={CY}
+						r="1.5"
+						stroke="currentColor"
+						strokeWidth={1.2}
+					/>
 				</>
 			) : tier === 1 ? (
 				<>
-					<path
-						d={SHIELD}
+					<circle
+						cx={CX}
+						cy={CY}
+						r="5.8"
 						fill="currentColor"
 						fillOpacity={0.22}
-						stroke="currentColor"
-						strokeWidth={1.6}
-						strokeLinejoin="round"
 					/>
-					<path
-						d="M9 16.4L12 13.4L15 16.4"
+					<circle
+						cx={CX}
+						cy={CY}
+						r="5.8"
 						stroke="currentColor"
-						strokeWidth={1.8}
+						strokeWidth={2.4}
+						mask={`url(#${id}-rim)`}
 					/>
+					<circle cx={CX} cy={CY} r="1.3" fill="currentColor" />
 				</>
 			) : (
-				<>
-					<defs>
-						<mask
-							id={maskId}
-							maskUnits="userSpaceOnUse"
-							x="0"
-							y="0"
-							width="24"
-							height="24"
-						>
-							<path
-								d={SHIELD}
-								fill="#fff"
-								stroke="#fff"
-								strokeWidth={1.6}
-								strokeLinejoin="round"
-							/>
-							<path
-								d={SHIELD}
-								stroke="#000"
-								strokeWidth={1.4}
-								transform="translate(12 13.5) scale(0.7) translate(-12 -13.5)"
-							/>
-							<path
-								d="M9.6 16L12 13.6L14.4 16"
-								stroke="#000"
-								strokeWidth={1.6}
-							/>
-							<circle cx="12" cy="10.4" r="1.1" fill="#000" />
-						</mask>
-					</defs>
-					<path
-						d={SHIELD}
-						fill="currentColor"
-						stroke="currentColor"
-						strokeWidth={1.6}
-						strokeLinejoin="round"
-						mask={`url(#${maskId})`}
-					/>
-				</>
+				<circle
+					cx={CX}
+					cy={CY}
+					r="7"
+					fill="currentColor"
+					mask={`url(#${id}-face)`}
+				/>
 			)}
-			{tier >= 3 ? (
-				<>
-					<Sprig full={tier === 5} />
-					<g transform="matrix(-1 0 0 1 24 0)">
-						<Sprig full={tier === 5} />
-					</g>
-					<circle cx="12" cy="23.1" r="0.9" fill="currentColor" />
-				</>
-			) : null}
-			{tier === 4 ? <path d={STAR} fill="currentColor" /> : null}
-			{tier === 5 ? (
-				<>
-					<path d={CROWN} fill="currentColor" />
-					<circle cx="7" cy="1.5" r="0.7" fill="currentColor" />
-					<circle cx="12" cy="0.9" r="0.7" fill="currentColor" />
-					<circle cx="17" cy="1.5" r="0.7" fill="currentColor" />
-				</>
-			) : null}
 		</svg>
 	)
 }
