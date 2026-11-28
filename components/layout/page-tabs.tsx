@@ -109,7 +109,9 @@ export function PageTabs({
 				</NativeSelect>
 			</div>
 			{/* Between md and lg the sidebar leaves 512-768px, where Settings'
-			    five Spanish tabs ran 8px wide: the tabs narrow there. */}
+			    five Spanish tabs ran 8px wide: the tabs narrow there. Since §38
+			    <main> also reserves its scrollbar (about 15px), so at 768 they ran
+			    4px wide again at 10px a side; 8px a side leaves about 16px. */}
 			<ul ref={listRef} className="relative hidden gap-1 sm:flex">
 				{marker ? (
 					<li
@@ -130,7 +132,7 @@ export function PageTabs({
 								aria-current={isCurrent ? 'page' : undefined}
 								data-clickable="true"
 								className={cn(
-									'type-button -mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-3 outline-none transition-colors duration-[var(--motion-fast)] ease-standard focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:min-h-10 md:max-lg:px-2.5',
+									'type-button -mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-3 outline-none transition-colors duration-[var(--motion-fast)] ease-standard focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:min-h-10 md:max-lg:px-2',
 									isCurrent
 										? cn(
 												'text-foreground',
