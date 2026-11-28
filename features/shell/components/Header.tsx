@@ -23,7 +23,8 @@ import { useUser } from '@/lib/api/hooks/useUser'
 import { cn } from '@/lib/utils'
 
 interface HeaderProps {
-	title: string
+	/** The running head, or null on a page whose masthead names it (§36). */
+	title: string | null
 	isMobile: boolean
 	isSidebarOpen: boolean
 	setIsMobileMenuOpen: (isOpen: boolean) => void
@@ -93,10 +94,14 @@ export default function Header({
 				    already carries. */}
 				{/* v1.1 §26.2: a running head, as a printed book carries its chapter
 				    at the top of the page -- quiet, in the page's own case. It was a third Cinzel inscription above
-				    the page's own masthead, usually the same word (§5.3 allows two). */}
-				<p className="type-panel mr-4 hidden min-w-0 max-w-[18rem] truncate text-ink-2 sm:block">
-					{title}
-				</p>
+				    the page's own masthead, usually the same word (§5.3 allows two).
+				    §36: and only inside a section -- on a section page the masthead
+				    and the sidebar's active row already name it. */}
+				{title ? (
+					<p className="type-panel mr-4 hidden min-w-0 max-w-[18rem] truncate text-ink-2 sm:block">
+						{title}
+					</p>
+				) : null}
 				<div className="min-w-0 flex-1 sm:ml-0 sm:max-w-sm">
 					<SearchBar />
 				</div>

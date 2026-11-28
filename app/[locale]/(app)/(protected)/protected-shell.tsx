@@ -21,6 +21,7 @@ import { StaleSessionRecoveryDialog } from '@/features/workout/stale-session-rec
 import { useSidebar } from '@/hooks/use-sidebar'
 import { useActiveSession } from '@/lib/api/hooks/useWorkoutSession'
 import { cn } from '@/lib/utils'
+import { runningHeadKey } from '@/lib/utils/running-head'
 import { useSupabaseAuth } from '@/providers/supabase-auth-provider'
 
 interface DashboardLayoutProps {
@@ -77,31 +78,9 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 		return ''
 	}
 
-	// Compute header title based on pathname. No fallback title: a route
-	// missing from this list should show none rather than another page's.
-	const getTitleFromPath = (path: string) => {
-		if (path.startsWith('/workouts/sessions')) return t('titles.activeSession')
-		if (path.startsWith('/workouts/history')) return t('titles.workoutHistory')
-		if (path.startsWith('/workouts')) return t('titles.workouts')
-		if (path.startsWith('/routines/new')) return t('titles.newRoutine')
-		if (path.startsWith('/routines/edit')) return t('titles.editRoutine')
-		if (path.startsWith('/routines/discover'))
-			return t('titles.discoverRoutines')
-		if (path.startsWith('/routines')) return t('titles.routines')
-		if (path.startsWith('/progress')) return t('titles.progress')
-		if (path.startsWith('/exercises')) return t('titles.exercises')
-		if (path.startsWith('/schedule')) return t('titles.schedule')
-		if (path.startsWith('/achievements')) return t('titles.achievements')
-		if (path.startsWith('/notifications')) return t('titles.notifications')
-		if (path.startsWith('/messages')) return t('titles.messages')
-		if (path.startsWith('/activity')) return t('titles.activity')
-		if (path.startsWith('/moderation')) return t('titles.moderation')
-		if (path.startsWith('/settings')) return t('titles.settings')
-		if (path.startsWith('/profile')) return t('titles.profile')
-		if (path.startsWith('/search')) return t('titles.search')
-		if (path.startsWith('/dashboard')) return t('titles.dashboard')
-		return ''
-	}
+	// The running head (§26.2, §36): only inside a section, never on a page
+	// whose masthead already names it.
+	const runningHead = runningHeadKey(pathname)
 
 	const [activeNav, setActiveNav] = useState(() =>
 		getActiveNavFromPath(pathname),
@@ -228,7 +207,7 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 					{/* Top progress bar for immediate feedback */}
 					<TopProgressBar active={isNavActive} />
 					<Header
-						title={getTitleFromPath(pathname)}
+						title={runningHead ? t(`titles.${runningHead}`) : null}
 						isMobile={isMobile}
 						isSidebarOpen={isSidebarOpen}
 						setIsMobileMenuOpen={setIsMobileMenuOpen}

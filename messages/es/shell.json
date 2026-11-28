@@ -51,20 +51,10 @@
 		"workouts": "Entrenamientos",
 		"newRoutine": "Nueva rutina",
 		"editRoutine": "Editar rutina",
-		"discoverRoutines": "Descubrir rutinas",
 		"routines": "Rutinas",
-		"progress": "Progreso",
 		"exercises": "Ejercicios",
-		"schedule": "Calendario",
-		"achievements": "Logros",
-		"notifications": "Notificaciones",
 		"messages": "Mensajes",
-		"activity": "Actividad",
-		"moderation": "Moderación",
-		"settings": "Ajustes",
-		"profile": "Perfil",
-		"search": "Buscar",
-		"dashboard": "Inicio"
+		"profile": "Perfil"
 	},
 	"layout": {
 		"cleanupFailedTitle": "Falta un paso para cerrar la sesión",

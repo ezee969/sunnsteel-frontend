@@ -2136,7 +2136,8 @@ word ("ROUTINES" over "ROUTINES"). §5.3 allows Cinzel twice per screen.
 - **The topbar title is a running head**, as a printed book carries its
   chapter at the top of each page: `type-panel` (Oswald 600, 15/16px) in the
   page's own case, in `--ink-2`. It still names the page, at every width from
-  `sm`, with the same text; it no longer competes with the masthead. A tracked
+  `sm`, with the same text; it no longer competes with the masthead. (§36,
+  2026-11-28: only inside a section -- a section page shows none.) A tracked
   uppercase label was tried first and rejected: it is the eyebrow device
   Frontend Design names as a template tell, and it shouted in the chrome.
 - **Inscriptions balance their lines** (`text-wrap: balance` on `type-page`
@@ -3306,3 +3307,41 @@ face, radius or motion changes.
   tab and `data-clickable` link does not select; the page's `h1` does), and
   its `selection` suite double-clicks controls that a second click leaves
   harmless and the page heading.
+
+## 36. Amendment — The running head only inside a section (2026-11-28)
+
+An owner-approved change to §26.2, which it narrows. §11.10 and §26.2 still
+describe the running head's face, case, colour and place.
+
+### 36.1 Why
+
+§26.2 quieted the topbar title but kept it on every page from `sm`, so on a
+section page the desktop still named the page three times: the sidebar's
+active row, the running head and the masthead, all the same word
+("Dashboard" over "Dashboard"). The running head only adds something where the
+masthead names a thing rather than its section -- a routine, a workout, a
+conversation -- and there it says where that thing belongs.
+
+### 36.2 What changed
+
+- **A section page shows no running head.** A section page is one the
+  sidebar or a page tab names: Dashboard, Workouts, Workout history, Routines,
+  Discover routines, Exercises, Schedule, Achievements, Notifications,
+  Messages, Activity, Moderation, Search, Plans, Welcome, and every tab of
+  Progress and Settings (§21), which share one masthead.
+- **A page inside a section keeps it**, naming the section: the live
+  workout, a finished workout, the routine builder and editor, a routine, an
+  exercise, a conversation and what it carries, a new message, and a profile
+  with its relationship lists.
+- **The decision is one pure function**, `runningHeadKey`
+  ([lib/utils/running-head.ts](../lib/utils/running-head.ts)), keyed by exact
+  path so a new section page has to be named there. A route it does not know
+  shows none, as before.
+- **Nothing takes its place.** The topbar keeps its height; the search field
+  starts where the running head would have.
+
+### 36.3 What does not change
+
+The running head's treatment (§26.2), the masthead (§11.11), the sidebar's
+active row (§11.10), the sidebar collapse chevron, and the phone, where the
+running head was already hidden below `sm`.

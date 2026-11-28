@@ -51,20 +51,10 @@
 		"workouts": "Workouts",
 		"newRoutine": "New Routine",
 		"editRoutine": "Edit Routine",
-		"discoverRoutines": "Discover Routines",
 		"routines": "Routines",
-		"progress": "Progress",
 		"exercises": "Exercises",
-		"schedule": "Schedule",
-		"achievements": "Achievements",
-		"notifications": "Notifications",
 		"messages": "Messages",
-		"activity": "Activity",
-		"moderation": "Moderation",
-		"settings": "Settings",
-		"profile": "Profile",
-		"search": "Search",
-		"dashboard": "Dashboard"
+		"profile": "Profile"
 	},
 	"layout": {
 		"cleanupFailedTitle": "Session cleanup needs one more step",
