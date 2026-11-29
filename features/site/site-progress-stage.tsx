@@ -19,6 +19,7 @@ import { prefersStill } from './site-motion'
  */
 const WEEKS = MUSCLE_WEEKS.map((_, index) => index + 1)
 const FINAL = WEEKS.length
+const WEEK_SETS = MUSCLE_WEEKS.map(muscleSets)
 
 function StrengthLine({ values, week }: { values: number[]; week: number }) {
 	const min = Math.min(...values) - 0.5
@@ -147,7 +148,10 @@ export function SiteProgressStage({
 			</div>
 			<div ref={map} className="dark site-progress-map">
 				<MuscleMap
-					sets={muscleSets(MUSCLE_WEEKS[week - 1])}
+					sets={WEEK_SETS[week - 1]}
+					// Every week keeps room in the list, so picking one (or
+					// the weeks playing) never moves the page below the map.
+					reserve={WEEK_SETS.filter((_, index) => index !== week - 1)}
 					emptyText={t('empty')}
 					untrainedText={muscles => t('untrained', { muscles })}
 				/>

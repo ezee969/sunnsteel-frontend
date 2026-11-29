@@ -207,6 +207,11 @@ interface MuscleMapProps {
 	emptyText: string
 	/** The sentence naming the muscles without sets. */
 	untrainedText: (muscles: string) => string
+	/**
+	 * Other weeks this map will show in place: the list keeps room for the
+	 * tallest, so changing weeks never moves what follows.
+	 */
+	reserve?: readonly MuscleSets[]
 }
 
 /**
@@ -219,17 +224,12 @@ export function MuscleMap({
 	header,
 	emptyText,
 	untrainedText,
+	reserve,
 }: MuscleMapProps) {
 	const t = useTranslations('progress.bodyMap')
-	const tMuscles = useTranslations('routines.muscles')
-	const locale = useLocale() as Locale
 	const [active, setActive] = useState<MuscleGroup | null>(null)
 	const rows = trainedMuscles(sets)
 	const untrained = untrainedMuscles(sets)
-	const format = numberFormatter(locale, { maximumFractionDigits: 1 })
-	const names = new Intl.ListFormat(intlLocale(locale), {
-		type: 'conjunction',
-	}).format(untrained.map(muscle => getFriendlyMuscleName(muscle, tMuscles)))
 
 	return (
 		// Its own width decides the layout: a full Progress section puts the list
@@ -269,46 +269,103 @@ export function MuscleMap({
 					</div>
 					<BodyMapLegend />
 				</div>
-				<div className="min-w-0 space-y-3">
-					{rows.length === 0 ? (
-						<p className="type-body-sm text-ink-3">{emptyText}</p>
-					) : (
-						<ul aria-label={t('listLabel')}>
-							{rows.map(row => (
-								<li
-									key={row.muscle}
-									onPointerEnter={() => setActive(row.muscle)}
-									onPointerLeave={() => setActive(null)}
-									className={cn(
-										'rule-row flex items-baseline justify-between gap-4 px-1 py-1.5',
-										active === row.muscle && 'bg-surface-sunk',
-									)}
-								>
-									<span className="type-body-sm flex items-center gap-2 text-ink">
-										<span
-											className={cn(
-												'size-3 shrink-0 border border-rule',
-												INTENSITY_SWATCH[bodyMapLevel(row.sets)],
-											)}
-											aria-hidden
-										/>
-										{getFriendlyMuscleName(row.muscle, tMuscles)}
-									</span>
-									<span className="type-data text-ink">
-										{t('sets', {
-											sets: row.sets,
-											formatted: format.format(row.sets),
-										})}
-									</span>
-								</li>
-							))}
-						</ul>
-					)}
-					{rows.length > 0 && untrained.length > 0 ? (
-						<p className="type-body-sm text-ink-3">{untrainedText(names)}</p>
-					) : null}
+				{/* Every list shares one grid cell, so the cell is as tall as the
+				    tallest; only the first is seen and read. */}
+				<div className="grid min-w-0">
+					<MuscleList
+						sets={sets}
+						active={active}
+						onActiveChange={setActive}
+						emptyText={emptyText}
+						untrainedText={untrainedText}
+					/>
+					{reserve?.map((other, index) => (
+						<MuscleList
+							key={index}
+							sets={other}
+							active={null}
+							emptyText={emptyText}
+							untrainedText={untrainedText}
+							hidden
+						/>
+					))}
 				</div>
 			</div>
+		</div>
+	)
+}
+
+function MuscleList({
+	sets,
+	active,
+	onActiveChange,
+	emptyText,
+	untrainedText,
+	hidden = false,
+}: {
+	sets: MuscleSets
+	active: MuscleGroup | null
+	onActiveChange?: (muscle: MuscleGroup | null) => void
+	emptyText: string
+	untrainedText: (muscles: string) => string
+	/** Holds room for another state: invisible, unread and unreachable. */
+	hidden?: boolean
+}) {
+	const t = useTranslations('progress.bodyMap')
+	const tMuscles = useTranslations('routines.muscles')
+	const locale = useLocale() as Locale
+	const rows = trainedMuscles(sets)
+	const untrained = untrainedMuscles(sets)
+	const format = numberFormatter(locale, { maximumFractionDigits: 1 })
+	const names = new Intl.ListFormat(intlLocale(locale), {
+		type: 'conjunction',
+	}).format(untrained.map(muscle => getFriendlyMuscleName(muscle, tMuscles)))
+
+	return (
+		<div
+			aria-hidden={hidden || undefined}
+			className={cn(
+				'col-start-1 row-start-1 min-w-0 space-y-3',
+				hidden && 'invisible',
+			)}
+		>
+			{rows.length === 0 ? (
+				<p className="type-body-sm text-ink-3">{emptyText}</p>
+			) : (
+				<ul aria-label={hidden ? undefined : t('listLabel')}>
+					{rows.map(row => (
+						<li
+							key={row.muscle}
+							onPointerEnter={() => onActiveChange?.(row.muscle)}
+							onPointerLeave={() => onActiveChange?.(null)}
+							className={cn(
+								'rule-row flex items-baseline justify-between gap-4 px-1 py-1.5',
+								active === row.muscle && 'bg-surface-sunk',
+							)}
+						>
+							<span className="type-body-sm flex items-center gap-2 text-ink">
+								<span
+									className={cn(
+										'size-3 shrink-0 border border-rule',
+										INTENSITY_SWATCH[bodyMapLevel(row.sets)],
+									)}
+									aria-hidden
+								/>
+								{getFriendlyMuscleName(row.muscle, tMuscles)}
+							</span>
+							<span className="type-data text-ink">
+								{t('sets', {
+									sets: row.sets,
+									formatted: format.format(row.sets),
+								})}
+							</span>
+						</li>
+					))}
+				</ul>
+			)}
+			{rows.length > 0 && untrained.length > 0 ? (
+				<p className="type-body-sm text-ink-3">{untrainedText(names)}</p>
+			) : null}
 		</div>
 	)
 }
