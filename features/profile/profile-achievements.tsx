@@ -151,7 +151,11 @@ export function ProfileAchievements({
 				<>
 					{data?.rank ? (
 						<div className="rule-row flex gap-3 py-4">
-							<RankCrest rankId={data.rank.id} className="mt-0.5 size-8" />
+							<RankCrest
+								rankId={data.rank.id}
+								titleStyle={rankStyle}
+								className="mt-0.5 size-8"
+							/>
 							<div>
 								<p className="type-body-sm text-ink-3">{t('currentRank')}</p>
 								<h3 className="type-panel text-foreground">

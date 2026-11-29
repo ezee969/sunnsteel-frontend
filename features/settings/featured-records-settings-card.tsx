@@ -369,6 +369,7 @@ export function FeaturedRecordsSettingsCard({
 													{'rankId' in presentation && presentation.rankId ? (
 														<RankCrest
 															rankId={presentation.rankId}
+															titleStyle={catalog.rankStyle}
 															className="mt-0.5 size-5"
 														/>
 													) : null}
@@ -687,6 +688,7 @@ export function FeaturedRecordsSettingsCard({
 												<div className="flex min-w-0 gap-3">
 													<RankCrest
 														rankId={rank.id}
+														titleStyle={catalog.rankStyle}
 														className="mt-0.5 size-5"
 													/>
 													<div className="min-w-0">

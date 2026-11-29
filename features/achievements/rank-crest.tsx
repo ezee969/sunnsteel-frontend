@@ -1,5 +1,6 @@
 'use client'
 
+import type { RankTitleStyle } from '@sunsteel/contracts'
 import { useId } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -40,6 +41,8 @@ interface RankCrestProps {
 	 * drawn in ink-3 rather than its pigment (§19.2 rule 4).
 	 */
 	reached?: boolean
+	/** §37.8: the holder's title style, which picks the palette (Neutral by default). */
+	titleStyle?: RankTitleStyle
 	className?: string
 }
 
@@ -51,6 +54,7 @@ interface RankCrestProps {
 export function RankCrest({
 	rankId,
 	reached = true,
+	titleStyle = 'NEUTRAL',
 	className,
 }: RankCrestProps) {
 	const id = `rank-crest-${useId().replace(/:/g, '')}`
@@ -68,7 +72,7 @@ export function RankCrest({
 			data-rank={rankId}
 			className={cn(
 				'size-6 shrink-0',
-				rankCrestColorClass(rankId, reached),
+				rankCrestColorClass(rankId, reached, titleStyle),
 				className,
 			)}
 		>

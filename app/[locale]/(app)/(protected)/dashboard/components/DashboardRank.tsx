@@ -74,7 +74,11 @@ export default function DashboardRank() {
 				className="group flex flex-col gap-4 border-y border-rule px-1 py-4 transition-colors duration-[var(--motion-fast)] ease-standard hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-6"
 			>
 				<div className="flex min-w-0 flex-1 items-center gap-4">
-					<RankCrest rankId={rank.rankId} className="size-12" />
+					<RankCrest
+						rankId={rank.rankId}
+						titleStyle={style}
+						className="size-12"
+					/>
 					<div className="min-w-0">
 						<p className="type-body-sm text-ink-3">{tRank('current')}</p>
 						<p className="type-panel mt-0.5 text-foreground">{rank.title}</p>
@@ -89,7 +93,11 @@ export default function DashboardRank() {
 				<div className="flex min-w-0 items-center gap-3 sm:max-w-[50%]">
 					{rank.next ? (
 						<>
-							<RankCrest rankId={rank.next.rankId} reached={false} />
+							<RankCrest
+								rankId={rank.next.rankId}
+								reached={false}
+								titleStyle={style}
+							/>
 							<div className="min-w-0">
 								<p className="type-body-sm text-ink-3">
 									{t('next', { title: rank.next.title })}

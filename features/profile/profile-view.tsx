@@ -161,7 +161,7 @@ export function ProfileView(props: ProfileViewProps) {
 	 * ACH-11 (§24): the rank dresses the header only when the header shows it,
 	 * so a rank the viewer may not see never decorates anything.
 	 */
-	const decoration = rankDecoration(headerRank)
+	const decoration = rankDecoration(headerRank, rankStyle)
 	const decorationAssets = useRankDecorationAssets(decoration?.slug)
 	const headerRef = React.useRef<HTMLElement>(null)
 	useRankDecorationMotion(headerRef, decorationAssets !== null)
@@ -357,7 +357,11 @@ export function ProfileView(props: ProfileViewProps) {
 						    (§19.2), and your own links to how it is earned. */}
 						{headerRank ? (
 							<p className="flex items-center gap-2 pt-1">
-								<RankCrest rankId={headerRank.id} className="size-7" />
+								<RankCrest
+									rankId={headerRank.id}
+									titleStyle={rankStyle}
+									className="size-7"
+								/>
 								{isOwnProfile ? (
 									<Link
 										href="/achievements"

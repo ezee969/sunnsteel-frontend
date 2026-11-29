@@ -60,7 +60,11 @@ export function FeaturedAccomplishments({
 						>
 							<div className="flex min-w-0 gap-3">
 								{item.kind === 'RANK' ? (
-									<RankCrest rankId={item.rank.id} className="mt-0.5" />
+									<RankCrest
+										rankId={item.rank.id}
+										titleStyle={rankStyle}
+										className="mt-0.5"
+									/>
 								) : null}
 								<div className="min-w-0">
 									<p className="type-body-sm text-ink-3">

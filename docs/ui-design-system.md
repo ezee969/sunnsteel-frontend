@@ -3473,7 +3473,8 @@ Context for the visual rules below; the copy itself belongs to
   §28.7 requires). It changes the displayed title and description only.
 - **One crest and one decoration per rank**, whatever the style (§37.3,
   §37.4): prestige must read the same in every style, and the title already
-  carries the voice.
+  carries the voice. **Their colour follows the style since §37.8**
+  (2026-11-29): the shapes stay one per rank.
 - Titles are proper names and keep Title Case (§35.2). They stay ink; §19.2
   rule 1 is unchanged.
 
@@ -3599,6 +3600,48 @@ existing exceptions.
 4. **Code names** -- *done 2026-11-28*: the `Renaissance*` identifiers became
    `RANK_DEFINITIONS`, `RankDefinition`, `RankId`, `RankProgress`,
    `rankProgress` and the like (`@sunsteel/contracts@0.118.0`).
+
+### 37.8 Colour by title style (2026-11-29, `ACH-15`)
+
+Owner-approved on 2026-11-29: masculine colours for the Masculine titles and
+feminine ones for the Feminine titles. It amends §37.1's "one look per rank"
+for colour only, and §37.2's "values unchanged" for those two styles.
+
+- **The colour follows the holder's title style**, exactly as the title does
+  (§37.1): the member's own on their screens, `PublicUserProfile.rankTitleStyle`
+  on someone else's profile, Neutral on the public site. It is never read
+  from the sex, so it reveals nothing the title does not.
+- **Neutral keeps §19.1's six values**, and `--rank-<id>` keeps its name.
+- **Masculine is iron and steel; Feminine is orchid and rose.** Each ladder
+  still rises in depth and chroma, and the warm half of the wheel stays out
+  of reach (§37.2): no gold, bronze or brass (`honour`), no forest green
+  (`success`), no red (`destructive`).
+
+| Rank | Masculine (`--rank-<id>-masculine`) light / dark | Feminine (`--rank-<id>-feminine`) light / dark |
+| --- | --- | --- |
+| 1 | Iron `oklch(0.55 0.015 250)` / `oklch(0.79 0.015 250)` | Pearl `oklch(0.53 0.02 330)` / `oklch(0.77 0.02 330)` |
+| 2 | Steel `oklch(0.46 0.065 235)` / `oklch(0.69 0.065 235)` | Lilac `oklch(0.51 0.08 300)` / `oklch(0.76 0.08 300)` |
+| 3 | Petrol `oklch(0.51 0.08 200)` / `oklch(0.77 0.085 202)` | Orchid `oklch(0.5 0.13 322)` / `oklch(0.73 0.12 322)` |
+| 4 | Cobalt `oklch(0.47 0.14 255)` / `oklch(0.72 0.125 255)` | Rose `oklch(0.5 0.14 355)` / `oklch(0.74 0.12 355)` |
+| 5 | Royal navy `oklch(0.4 0.15 272)` / `oklch(0.63 0.16 274)` | Fuchsia `oklch(0.47 0.18 338)` / `oklch(0.7 0.16 338)` |
+| 6 | Midnight steel `oklch(0.3 0.08 250)` / `oklch(0.86 0.06 232)` | Plum `oklch(0.33 0.12 330)` / `oklch(0.82 0.08 340)` |
+
+**Higher contrast (§22.2)** re-values the light marks under 4.5:1: Iron
+`oklch(0.485 0.015 250)`, Petrol `oklch(0.48 0.08 200)`, Pearl
+`oklch(0.49 0.02 330)` and Lilac `oklch(0.495 0.08 300)`. Every dark value
+already clears 4.5:1.
+
+**Verification**, with §19.4's method (worst case over `background`,
+`surface`, `surface-sunk`; ΔEok to the nearest locked role):
+
+| | Light contrast | Dark contrast | Nearest locked role (light / dark) |
+| --- | --- | --- | --- |
+| Masculine 1–6 | 3.52, 5.10, 4.02, 5.01, 6.99, 9.90 | 9.29, 6.55, 8.94, 7.23, 4.95, 11.86 | ink-3 0.075 (rank 1) … success 0.077 (rank 3, dark) |
+| Feminine 1–6 | 3.87, 4.30, 4.66, 4.71, 5.49, 9.41 | 8.58, 8.15, 7.12, 7.35, 6.21, 9.93 | ink-3 0.056 (rank 1, as §19.4 accepts for the unpigmented start) … destructive 0.093 (Rose, light) |
+
+Neighbouring ranks sit at least 0.062 ΔEok apart in both themes; as in
+§19.4, the silhouette and the printed name carry the order where colour
+vision converges them.
 
 ## 38. Amendment — One page column (2026-11-28)
 

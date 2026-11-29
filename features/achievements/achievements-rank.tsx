@@ -49,7 +49,11 @@ export function AchievementsRank({ rank, isPending }: AchievementsRankProps) {
 				<div className="border-b border-rule py-4 lg:border-r lg:border-b-0 lg:pr-6">
 					<p className="type-label text-ink-3">{t('current')}</p>
 					<div className="mt-2 flex items-center gap-3">
-						<RankCrest rankId={rank.currentRank.id} className="size-10" />
+						<RankCrest
+							rankId={rank.currentRank.id}
+							titleStyle={style}
+							className="size-10"
+						/>
 						<h3 className="type-panel text-foreground">
 							{rankText(rank.currentRank, tRanks, style).title}
 						</h3>
@@ -70,6 +74,7 @@ export function AchievementsRank({ rank, isPending }: AchievementsRankProps) {
 								<RankCrest
 									rankId={rank.nextRank.id}
 									reached={false}
+									titleStyle={style}
 									className="size-10"
 								/>
 								<h3 className="type-panel text-foreground">

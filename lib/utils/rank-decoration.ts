@@ -1,6 +1,12 @@
+import type { RankTitleStyle } from '@sunsteel/contracts'
 import type { CSSProperties } from 'react'
 
-import { isRankId, rankCrestTier, type RankId } from './rank-identity'
+import {
+	isRankId,
+	rankCrestTier,
+	type RankId,
+	rankPigmentVar,
+} from './rank-identity'
 
 /**
  * ACH-11 (design system §24). A member's rank dresses their own profile
@@ -52,11 +58,13 @@ export const RANK_GROUND_OPACITY = {
  */
 export function rankDecoration(
 	rank: { id: string } | null | undefined,
+	/** §37.8: the holder's title style, which picks the palette. */
+	style: RankTitleStyle = 'NEUTRAL',
 ): RankDecoration | null {
 	if (!rank || !isRankId(rank.id)) return null
 	const tier = rankCrestTier(rank.id)
 	const slug = rank.id.toLowerCase() as RankDecorationSlug
-	const pigment = `var(--rank-${slug})`
+	const pigment = rankPigmentVar(rank.id, style)
 	return {
 		rankId: rank.id,
 		tier,

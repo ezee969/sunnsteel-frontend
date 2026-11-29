@@ -1,11 +1,16 @@
-import { RANK_DEFINITIONS } from '@sunsteel/contracts'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { RANK_DEFINITIONS, RANK_TITLE_STYLES } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import {
 	isRankId,
 	RANK_CREST_COLOR_CLASS,
+	RANK_CREST_COLOR_CLASS_BY_STYLE,
 	rankCrestColorClass,
 	rankCrestTier,
+	rankPigmentVar,
 	UNREACHED_RANK_CREST_CLASS,
 } from './rank-identity'
 
@@ -45,5 +50,47 @@ describe('rank identity', () => {
 		expect(isRankId('ARTISAN')).toBe(true)
 		expect(isRankId('toString')).toBe(false)
 		expect(rankCrestColorClass('toString')).toBe(UNREACHED_RANK_CREST_CLASS)
+	})
+
+	it('colours each title style from its own palette (§37.8)', () => {
+		const ids = RANK_DEFINITIONS.map(rank => rank.id)
+		for (const style of RANK_TITLE_STYLES) {
+			const classes = RANK_CREST_COLOR_CLASS_BY_STYLE[style]
+			expect(Object.keys(classes).sort()).toEqual([...ids].sort())
+			expect(new Set(Object.values(classes)).size).toBe(ids.length)
+			for (const className of Object.values(classes))
+				expect(className).not.toMatch(/honour|success|warning|destructive/)
+		}
+		expect(RANK_CREST_COLOR_CLASS_BY_STYLE.NEUTRAL).toBe(RANK_CREST_COLOR_CLASS)
+		expect(rankCrestColorClass('MAESTRO', true, 'MASCULINE')).toBe(
+			'text-rank-maestro-masculine',
+		)
+		expect(rankCrestColorClass('LAUREATE', true, 'FEMININE')).toBe(
+			'text-rank-laureate-feminine',
+		)
+		// Unreached stays ink-3 in every style.
+		expect(rankCrestColorClass('MAESTRO', false, 'FEMININE')).toBe(
+			UNREACHED_RANK_CREST_CLASS,
+		)
+		expect(rankPigmentVar('ARTISAN')).toBe('var(--rank-artisan)')
+		expect(rankPigmentVar('ARTISAN', 'FEMININE')).toBe(
+			'var(--rank-artisan-feminine)',
+		)
+	})
+
+	it('defines every style token the classes name, in light, dark and higher contrast', () => {
+		const css = readFileSync(
+			join(process.cwd(), 'app', 'styles', 'shared.css'),
+			'utf8',
+		)
+		for (const id of RANK_DEFINITIONS.map(rank => rank.id.toLowerCase()))
+			for (const style of ['masculine', 'feminine']) {
+				const token = `--rank-${id}-${style}:`
+				// :root, .dark and the @theme alias at least.
+				expect(css.split(token).length - 1, token).toBeGreaterThanOrEqual(2)
+				expect(css).toContain(
+					`--color-rank-${id}-${style}: var(--rank-${id}-${style});`,
+				)
+			}
 	})
 })

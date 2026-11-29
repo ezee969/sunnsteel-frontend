@@ -52,6 +52,23 @@ describe('rank decoration (ACH-11)', () => {
 		}
 	})
 
+	it('paints the decoration in the holder title style palette (§37.8)', () => {
+		const virtuoso = rankDecoration({ id: 'VIRTUOSO' }, 'MASCULINE')!
+		expect(virtuoso.style).toMatchObject({
+			'--rank-pigment': 'var(--rank-virtuoso-masculine)',
+			'--corner-bracket': 'var(--rank-virtuoso-masculine)',
+		})
+		expect(rankDecoration({ id: 'LAUREATE' }, 'FEMININE')!.style).toMatchObject(
+			{ '--rank-pigment': 'var(--rank-laureate-feminine)' },
+		)
+		// The shape, tier and ground do not change with the style.
+		const neutral = rankDecoration({ id: 'VIRTUOSO' })!
+		expect(virtuoso.tier).toBe(neutral.tier)
+		expect(virtuoso.style['--rank-cut' as never]).toBe(
+			neutral.style['--rank-cut' as never],
+		)
+	})
+
 	it('frames the header as a panel from Artisan up, cut into a neutral ground', () => {
 		const framed = LADDER.map(id => rankDecoration({ id })!.framed)
 		expect(framed).toEqual([false, false, true, true, true, true])
