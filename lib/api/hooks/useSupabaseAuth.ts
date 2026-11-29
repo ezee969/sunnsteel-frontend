@@ -2,10 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-import {
-	type AuthResponse,
-	supabaseAuthService,
-} from '@/lib/api/services/supabaseAuthService'
+import { supabaseAuthService } from '@/lib/api/services/supabaseAuthService'
 import { sanitizeInternalRedirect } from '@/lib/utils/internal-redirect'
 import { logger } from '@/lib/utils/logger'
 
