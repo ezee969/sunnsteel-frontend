@@ -1,8 +1,8 @@
-import { RENAISSANCE_RANK_DEFINITIONS } from '@sunsteel/contracts'
+import { RANK_DEFINITIONS } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import {
-	isRenaissanceRankId,
+	isRankId,
 	RANK_CREST_COLOR_CLASS,
 	rankCrestColorClass,
 	rankCrestTier,
@@ -11,7 +11,7 @@ import {
 
 describe('rank identity', () => {
 	it('gives every rank on the contract ladder its own pigment token', () => {
-		const ids = RENAISSANCE_RANK_DEFINITIONS.map(rank => rank.id)
+		const ids = RANK_DEFINITIONS.map(rank => rank.id)
 		expect(Object.keys(RANK_CREST_COLOR_CLASS).sort()).toEqual([...ids].sort())
 		for (const id of ids) {
 			expect(RANK_CREST_COLOR_CLASS[id]).toBe(`text-rank-${id.toLowerCase()}`)
@@ -26,9 +26,9 @@ describe('rank identity', () => {
 	})
 
 	it('escalates the crest in ladder order, keyed by ID rather than title', () => {
-		expect(
-			RENAISSANCE_RANK_DEFINITIONS.map(rank => rankCrestTier(rank.id)),
-		).toEqual([0, 1, 2, 3, 4, 5])
+		expect(RANK_DEFINITIONS.map(rank => rankCrestTier(rank.id))).toEqual([
+			0, 1, 2, 3, 4, 5,
+		])
 		expect(rankCrestTier('Laureate')).toBe(-1)
 		expect(rankCrestTier('EMPEROR')).toBe(-1)
 	})
@@ -42,8 +42,8 @@ describe('rank identity', () => {
 	})
 
 	it('recognises only the ladder IDs', () => {
-		expect(isRenaissanceRankId('ARTISAN')).toBe(true)
-		expect(isRenaissanceRankId('toString')).toBe(false)
+		expect(isRankId('ARTISAN')).toBe(true)
+		expect(isRankId('toString')).toBe(false)
 		expect(rankCrestColorClass('toString')).toBe(UNREACHED_RANK_CREST_CLASS)
 	})
 })

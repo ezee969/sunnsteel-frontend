@@ -1,10 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import {
-	isRenaissanceRankId,
-	rankCrestTier,
-	type RenaissanceRankId,
-} from './rank-identity'
+import { isRankId, rankCrestTier, type RankId } from './rank-identity'
 
 /**
  * ACH-11 (design system §24). A member's rank dresses their own profile
@@ -17,7 +13,7 @@ export type RankDecorationSlug =
 	'initiate' | 'apprentice' | 'artisan' | 'maestro' | 'virtuoso' | 'laureate'
 
 export interface RankDecoration {
-	rankId: RenaissanceRankId
+	rankId: RankId
 	/** 0 for Initiate up to 5 for Laureate, in ladder order. */
 	tier: number
 	slug: RankDecorationSlug
@@ -57,7 +53,7 @@ export const RANK_GROUND_OPACITY = {
 export function rankDecoration(
 	rank: { id: string } | null | undefined,
 ): RankDecoration | null {
-	if (!rank || !isRenaissanceRankId(rank.id)) return null
+	if (!rank || !isRankId(rank.id)) return null
 	const tier = rankCrestTier(rank.id)
 	const slug = rank.id.toLowerCase() as RankDecorationSlug
 	const pigment = `var(--rank-${slug})`

@@ -4,7 +4,7 @@ import type {
 	ComebackRecognition,
 	EarnedAchievement,
 	PublicProfileAchievements,
-	RenaissanceRankProgress,
+	RankProgress,
 } from '@sunsteel/contracts'
 
 import type { Locale } from '@/i18n/config'
@@ -166,12 +166,12 @@ export function formatComebackEvidence(
  * ACH-12: completed sets are part of a rank from Maestro, so they are named
  * only where the rank held or the next one asks for them.
  */
-const asksForSets = (rank: RenaissanceRankProgress): boolean =>
+const asksForSets = (rank: RankProgress): boolean =>
 	rank.currentRank.minimumCompletedSets > 0 ||
 	(rank.nextRank?.minimumCompletedSets ?? 0) > 0
 
 export function formatRankEvidence(
-	rank: RenaissanceRankProgress,
+	rank: RankProgress,
 	t: Translator<'achievements.rank'>,
 ): string {
 	const values = { sessions: rank.completedSessions, weeks: rank.activeWeeks }
@@ -181,7 +181,7 @@ export function formatRankEvidence(
 }
 
 export function formatNextRankRequirements(
-	rank: RenaissanceRankProgress,
+	rank: RankProgress,
 	t: Translator<'achievements.rank'>,
 ): string | null {
 	if (!rank.nextRank) return null

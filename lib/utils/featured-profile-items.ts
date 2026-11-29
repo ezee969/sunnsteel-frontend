@@ -5,7 +5,7 @@ import type {
 } from '@sunsteel/contracts'
 import {
 	FEATURED_PROFILE_ITEMS_MAX,
-	RENAISSANCE_RANK_DEFINITIONS,
+	RANK_DEFINITIONS,
 } from '@sunsteel/contracts'
 
 export function featuredProfileSelectionKey(
@@ -57,14 +57,12 @@ export function addFeaturedProfileItem(
 	return [...items, { kind, referenceId, position: items.length }]
 }
 
-export function reachedRenaissanceRanks(currentRankId?: string) {
+export function ranksReached(currentRankId?: string) {
 	if (!currentRankId) return []
-	const currentIndex = RENAISSANCE_RANK_DEFINITIONS.findIndex(
+	const currentIndex = RANK_DEFINITIONS.findIndex(
 		rank => rank.id === currentRankId,
 	)
-	return currentIndex < 0
-		? []
-		: RENAISSANCE_RANK_DEFINITIONS.slice(0, currentIndex + 1)
+	return currentIndex < 0 ? [] : RANK_DEFINITIONS.slice(0, currentIndex + 1)
 }
 
 export function buildFeaturedProfileRequest(

@@ -1,7 +1,4 @@
-import type {
-	AchievementsResponse,
-	RenaissanceRankProgress,
-} from '@sunsteel/contracts'
+import type { AchievementsResponse, RankProgress } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { translatorFor } from '@/i18n/translator'
@@ -16,7 +13,7 @@ const translators = (locale: 'en' | 'es'): DashboardRankTranslators => ({
 	catalogRanks: translatorFor(locale, 'catalog.ranks'),
 })
 
-const rank: RenaissanceRankProgress = {
+const rank: RankProgress = {
 	currentRank: {
 		id: 'APPRENTICE',
 		title: 'Apprentice',

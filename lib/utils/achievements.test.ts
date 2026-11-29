@@ -2,9 +2,9 @@ import type {
 	AchievementCategoryProgress,
 	ComebackRecognition,
 	EarnedAchievement,
-	RenaissanceRankProgress,
+	RankProgress,
 } from '@sunsteel/contracts'
-import { renaissanceRankProgress } from '@sunsteel/contracts'
+import { rankProgress } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { translatorFor } from '@/i18n/translator'
@@ -276,7 +276,7 @@ describe('achievement presentation', () => {
 			activeWeeksRemaining: 1,
 			completedSets: 0,
 			setsRemaining: 0,
-		} satisfies RenaissanceRankProgress
+		} satisfies RankProgress
 
 		expect(formatRankEvidence(rank, tRank)).toBe('10 sessions · 7 active weeks')
 		expect(formatNextRankRequirements(rank, tRank)).toBe(
@@ -301,7 +301,7 @@ describe('achievement presentation', () => {
 			activeWeeksRemaining: 0,
 			completedSets: 0,
 			setsRemaining: 0,
-		} satisfies RenaissanceRankProgress
+		} satisfies RankProgress
 
 		expect(formatNextRankRequirements(rank, tRank)).toBeNull()
 	})
@@ -354,7 +354,7 @@ describe('achievement presentation', () => {
 			activeWeeksRemaining: 0,
 			completedSets: 0,
 			setsRemaining: 0,
-		} satisfies RenaissanceRankProgress
+		} satisfies RankProgress
 
 		expect(formatMilestoneProgressEvidence(progress, 'es', esProgress)).toBe(
 			'10 / 25 sesiones',
@@ -379,7 +379,7 @@ describe('achievement presentation', () => {
 
 describe('rank sets (ACH-12)', () => {
 	const at = (completedSessions: number, activeWeeks: number, sets: number) =>
-		renaissanceRankProgress({
+		rankProgress({
 			completedSessions,
 			activeWeeks,
 			completedSets: sets,
@@ -414,7 +414,7 @@ describe('rank sets (ACH-12)', () => {
 	})
 
 	it('keeps a reached rank and words what the next one needs from the totals', () => {
-		const kept = renaissanceRankProgress(
+		const kept = rankProgress(
 			{ completedSessions: 28, activeWeeks: 15, completedSets: 90 },
 			'MAESTRO',
 		)

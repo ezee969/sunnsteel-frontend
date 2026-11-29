@@ -1,4 +1,4 @@
-import type { RenaissanceRankProgress } from '@sunsteel/contracts'
+import type { RankProgress } from '@sunsteel/contracts'
 import { useTranslations } from 'next-intl'
 
 import { Explanation } from '@/components/layout/explanation'
@@ -11,12 +11,12 @@ import {
 	formatRankEvidence,
 } from '@/lib/utils/achievements'
 
-interface RenaissanceRankProps {
-	rank?: RenaissanceRankProgress | null
+interface AchievementsRankProps {
+	rank?: RankProgress | null
 	isPending: boolean
 }
 
-export function RenaissanceRank({ rank, isPending }: RenaissanceRankProps) {
+export function AchievementsRank({ rank, isPending }: AchievementsRankProps) {
 	const t = useTranslations('achievements.rank')
 	const tRanks = useTranslations('catalog.ranks')
 	const style = useOwnRankTitleStyle()
@@ -34,9 +34,9 @@ export function RenaissanceRank({ rank, isPending }: RenaissanceRankProps) {
 	const nextRequirements = formatNextRankRequirements(rank, t)
 
 	return (
-		<section aria-labelledby="renaissance-rank" className="space-y-4">
+		<section aria-labelledby="achievements-rank" className="space-y-4">
 			<div className="rule-heading pb-4">
-				<h2 id="renaissance-rank" className="type-panel text-foreground">
+				<h2 id="achievements-rank" className="type-panel text-foreground">
 					{t('title')}
 				</h2>
 				{/* UX-07: the rule in one line, the definition one tap away. */}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { RENAISSANCE_RANK_DEFINITIONS } from '@sunsteel/contracts'
+import { RANK_DEFINITIONS } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -10,7 +10,7 @@ import {
 	rankDecoration,
 } from './rank-decoration'
 
-const LADDER = RENAISSANCE_RANK_DEFINITIONS.map(rank => rank.id)
+const LADDER = RANK_DEFINITIONS.map(rank => rank.id)
 const GENERATED = join(
 	__dirname,
 	'..',
@@ -143,7 +143,7 @@ describe('generated rank decoration assets', () => {
 		// Rank 3's corner plates and rank 4's bar collars turn as a second motif.
 		expect(generated('artisan').pieces.corner.svg).toMatch(/class="spin"/)
 		expect(generated('maestro').pieces.corner.svg).toMatch(/class="spin"/)
-		// The Renaissance vault's twinkle and the festoons are gone.
+		// §24's twinkling vault and festoons are gone.
 		expect(generated('virtuoso').tiles.twinkleA).toBeUndefined()
 		expect(generated('laureate').pieces.garland).toBeUndefined()
 	})

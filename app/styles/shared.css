@@ -77,7 +77,7 @@
   --color-warning-strong: var(--warning-strong);
   --color-scrim: var(--scrim);
 
-  /* §19. Rank identity (ACH-09): one mark-grade pigment per Renaissance rank,
+  /* §19. Rank identity (ACH-09): one mark-grade pigment per rank,
      cleared to 3:1 and never used as text. A rank colour means that rank and
      nothing else, and only a rank the member holds is drawn in it. */
   --color-rank-initiate: var(--rank-initiate);

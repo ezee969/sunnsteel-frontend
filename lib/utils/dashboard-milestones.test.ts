@@ -1,7 +1,7 @@
 import type {
 	AchievementCategoryProgress,
 	AchievementsResponse,
-	RenaissanceRankProgress,
+	RankProgress,
 } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
@@ -22,7 +22,7 @@ const en = translators('en')
 const tEmpty = translatorFor('en', 'planning.dashboardMilestones')
 const esEmpty = translatorFor('es', 'planning.dashboardMilestones')
 
-const rank: RenaissanceRankProgress = {
+const rank: RankProgress = {
 	currentRank: {
 		id: 'APPRENTICE',
 		title: 'Apprentice',

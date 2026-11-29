@@ -1,7 +1,4 @@
-import {
-	ACHIEVEMENT_DEFINITIONS,
-	RENAISSANCE_RANK_DEFINITIONS,
-} from '@sunsteel/contracts'
+import { ACHIEVEMENT_DEFINITIONS, RANK_DEFINITIONS } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { proofCells } from './proof-figures'
@@ -31,7 +28,7 @@ describe('proof band cells (SITE-01 §12.3)', () => {
 		expect(cells.some(c => c.kind === 'number' && c.mock)).toBe(false)
 		expect(cells[0]).toMatchObject({ value: ACHIEVEMENT_DEFINITIONS.length })
 		expect(cells[1]).toMatchObject({
-			value: RENAISSANCE_RANK_DEFINITIONS.length,
+			value: RANK_DEFINITIONS.length,
 		})
 	})
 })

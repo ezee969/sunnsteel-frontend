@@ -1,9 +1,9 @@
 'use client'
 
 import {
+	RANK_DEFINITIONS,
 	RANK_TITLE_STYLES,
 	type RankTitleStyle,
-	RENAISSANCE_RANK_DEFINITIONS,
 } from '@sunsteel/contracts'
 import { useTranslations } from 'next-intl'
 
@@ -30,7 +30,7 @@ export function RankTitleStylePicker({
 }) {
 	const t = useTranslations('settings.rankTitles')
 	const tRanks = useTranslations('catalog.ranks')
-	const ladder = RENAISSANCE_RANK_DEFINITIONS.map(
+	const ladder = RANK_DEFINITIONS.map(
 		rank => rankText(rank, tRanks, value).title,
 	)
 

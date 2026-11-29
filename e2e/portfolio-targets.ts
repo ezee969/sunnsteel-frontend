@@ -670,7 +670,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		features: ['ACH-01', 'ACH-02', 'ACH-04', 'ACH-05', 'ACH-09'],
 		ready: ['Current rank', 'Next milestones'],
 		caption:
-			'Verified milestones, Renaissance ranks with their own crest and pigment, and the next goal per category.',
+			'Verified milestones, gym ranks with their own crest and pigment, and the next goal per category.',
 	},
 	{
 		slug: 'plans',
@@ -823,7 +823,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		signedOut: true,
 		ready: [/@/, /Workouts|Sessions|Volume/, 'Share Profile'],
 		caption:
-			"The public member profile as a signed-out visitor sees it: the member's rank under their name, and the header dressed in that rank's Renaissance ornament.",
+			"The public member profile as a signed-out visitor sees it: the member's rank under their name, and the header dressed in that rank's gym-craft ornament.",
 	},
 	{
 		slug: 'settings-display',

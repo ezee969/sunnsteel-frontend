@@ -5,8 +5,8 @@ import {
 	type FeaturedProfileSelection,
 	type PersonalRecordEntry,
 	type ProfileVisibility,
+	type RankDefinition,
 	type RankTitleStyle,
-	type RenaissanceRankDefinition,
 	type Routine,
 	type WeightUnit,
 } from '@sunsteel/contracts'
@@ -49,7 +49,7 @@ import {
 	buildFeaturedProfileRequest,
 	featuredProfileSelectionKey,
 	moveFeaturedProfileItem,
-	reachedRenaissanceRanks,
+	ranksReached,
 	removeFeaturedProfileItem,
 } from '@/lib/utils/featured-profile-items'
 import {
@@ -119,7 +119,7 @@ function selectedItemPresentation(
 	item: FeaturedProfileSelection,
 	recordsById: Map<string, PersonalRecordEntry>,
 	achievementsById: Map<string, EarnedAchievement>,
-	ranksById: Map<string, RenaissanceRankDefinition>,
+	ranksById: Map<string, RankDefinition>,
 	routinesById: Map<string, Routine>,
 	weightUnit: WeightUnit,
 	locale: Locale,
@@ -222,7 +222,7 @@ export function FeaturedRecordsSettingsCard({
 		[routines, accountRoutinesRule],
 	)
 	const reachedRanks = useMemo(
-		() => reachedRenaissanceRanks(achievementsQuery.data?.rank?.currentRank.id),
+		() => ranksReached(achievementsQuery.data?.rank?.currentRank.id),
 		[achievementsQuery.data?.rank?.currentRank.id],
 	)
 	const recordsById = useMemo(

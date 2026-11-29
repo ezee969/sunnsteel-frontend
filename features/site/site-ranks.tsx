@@ -1,4 +1,4 @@
-import { renaissanceRankProgress } from '@sunsteel/contracts'
+import { rankProgress } from '@sunsteel/contracts'
 import { getTranslations } from 'next-intl/server'
 
 import { rankText } from '@/i18n/catalog'
@@ -30,7 +30,7 @@ export async function SiteRanks() {
 		const text = rankText(rank, tRanks)
 		const next = RANKS[index + 1] ?? null
 		// A member exactly on this rank's requirement, through the app's rule.
-		const progress = renaissanceRankProgress({
+		const progress = rankProgress({
 			completedSessions: rank.minimumSessions,
 			activeWeeks: rank.minimumActiveWeeks,
 			completedSets: rank.minimumCompletedSets,

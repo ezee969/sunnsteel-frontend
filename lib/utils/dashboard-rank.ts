@@ -4,7 +4,7 @@ import { rankText } from '@/i18n/catalog'
 import type { Translator } from '@/i18n/translator'
 
 import { formatNextRankRequirements, formatRankEvidence } from './achievements'
-import type { RenaissanceRankId } from './rank-identity'
+import type { RankId } from './rank-identity'
 
 /**
  * DASH-11. The member's rank leads the dashboard. It places what `ACH-02`
@@ -13,13 +13,13 @@ import type { RenaissanceRankId } from './rank-identity'
  * There are no percentages and no deadlines (`ACH-04`).
  */
 export interface DashboardRank {
-	rankId: RenaissanceRankId
+	rankId: RankId
 	title: string
 	/** Completed sessions and active weeks, as `/achievements` states them. */
 	evidence: string
 	/** Null once the ladder is finished. */
 	next: {
-		rankId: RenaissanceRankId
+		rankId: RankId
 		title: string
 		/** What remains for each requirement. */
 		requirements: string

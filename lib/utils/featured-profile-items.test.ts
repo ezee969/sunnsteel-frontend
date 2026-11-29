@@ -5,7 +5,7 @@ import {
 	addFeaturedProfileItem,
 	buildFeaturedProfileRequest,
 	moveFeaturedProfileItem,
-	reachedRenaissanceRanks,
+	ranksReached,
 	removeFeaturedProfileItem,
 } from '@/lib/utils/featured-profile-items'
 
@@ -49,12 +49,12 @@ describe('featured profile selections', () => {
 	})
 
 	it('offers every rank through the current one and never a future title', () => {
-		expect(reachedRenaissanceRanks('ARTISAN').map(rank => rank.id)).toEqual([
+		expect(ranksReached('ARTISAN').map(rank => rank.id)).toEqual([
 			'INITIATE',
 			'APPRENTICE',
 			'ARTISAN',
 		])
-		expect(reachedRenaissanceRanks('UNKNOWN')).toEqual([])
+		expect(ranksReached('UNKNOWN')).toEqual([])
 	})
 
 	it('sends only stable references and array order to the API', () => {

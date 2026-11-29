@@ -7,7 +7,7 @@ import {
 	type MuscleGroup,
 	PLANS,
 	PLATE_SETS,
-	RENAISSANCE_RANK_DEFINITIONS,
+	RANK_DEFINITIONS,
 	REVOCATION_WINDOW_DAYS,
 	SUBSCRIPTION_TRIAL_DAYS,
 	TRAINING_PARTNERS_MAX,
@@ -152,7 +152,7 @@ export function nextDoubleProgressionWeight(
 }
 
 /** §12.7: the ladder, in order, straight from contracts. */
-export const RANKS = RENAISSANCE_RANK_DEFINITIONS
+export const RANKS = RANK_DEFINITIONS
 
 /** §12.4 Earn: a real rank and a real milestone of the catalog. */
 export const EARN_EXAMPLE = { rankId: 'ARTISAN', milestoneId: 'sessions:50' }
@@ -184,7 +184,7 @@ export const LANDING_FACTS = {
 	customExercisesMax: CUSTOM_EXERCISES_MAX,
 	revocationDays: REVOCATION_WINDOW_DAYS,
 	trialDays: SUBSCRIPTION_TRIAL_DAYS,
-	ranks: RENAISSANCE_RANK_DEFINITIONS.length,
+	ranks: RANK_DEFINITIONS.length,
 	muscleWeeksFree: PLANS.FREE.limits.MUSCLE_HISTORY_WEEKS ?? 0,
 	muscleWeeksPro: PLANS.PRO.limits.MUSCLE_HISTORY_WEEKS ?? 0,
 	freeVersions: PLANS.FREE.limits.ROUTINE_VERSIONS ?? 0,

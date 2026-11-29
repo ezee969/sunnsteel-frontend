@@ -1,7 +1,7 @@
 import {
 	ACHIEVEMENT_DEFINITIONS,
 	MUSCLE_GROUPS,
-	RENAISSANCE_RANK_DEFINITIONS,
+	RANK_DEFINITIONS,
 } from '@sunsteel/contracts'
 
 /**
@@ -31,7 +31,7 @@ const RESERVES: ProofCell[] = [
 	},
 	{
 		kind: 'number',
-		value: RENAISSANCE_RANK_DEFINITIONS.length,
+		value: RANK_DEFINITIONS.length,
 		label: 'ranks',
 		mock: false,
 	},

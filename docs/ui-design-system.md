@@ -3596,9 +3596,9 @@ existing exceptions.
    Latin American.
 3. **Descriptions** -- *decided 2026-11-28*: one per rank (6 per language),
    whatever the title style.
-4. **Code names**: the `Renaissance*` identifiers in contracts and the
-   frontend stay until a separate cleanup; renaming them is not part of this
-   amendment.
+4. **Code names** -- *done 2026-11-28*: the `Renaissance*` identifiers became
+   `RANK_DEFINITIONS`, `RankDefinition`, `RankId`, `RankProgress`,
+   `rankProgress` and the like (`@sunsteel/contracts@0.118.0`).
 
 ## 38. Amendment — One page column (2026-11-28)
 
