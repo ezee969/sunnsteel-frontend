@@ -153,6 +153,8 @@ function TileLayer({
 	offset?: number
 }) {
 	const shift = `${tile.w * offset}px 0`
+	const vertical = repeat === 'repeat-y'
+	const size = vertical ? tile.h : tile.w
 	return (
 		<div
 			className={cn('rank-deco-paint absolute', className)}
@@ -161,9 +163,11 @@ function TileLayer({
 					maskImage: tile.uri,
 					maskSize: `${tile.w}px ${tile.h}px`,
 					maskRepeat: repeat,
-					maskPosition:
-						repeat === 'repeat-y' ? `0 ${tile.h * offset}px` : shift,
-					'--rank-roll': `${tile.w}px`,
+					maskPosition: vertical ? `0 ${tile.h * offset}px` : shift,
+					// A rolling band moves one tile on from where its offset put
+					// it, so the loop is seamless whatever the offset.
+					'--rank-roll-start': `${size * offset}px`,
+					'--rank-roll': `${size * (offset + 1)}px`,
 				} as CSSProperties
 			}
 		/>
@@ -321,14 +325,6 @@ export function RankHeaderDecoration({
 						className="rank-deco-ground absolute inset-x-[30px] inset-y-9"
 					>
 						<TileLayer tile={t.ground} className="inset-0" />
-						<TileLayer
-							tile={t.twinkleA}
-							className="rank-deco-twinkle inset-0"
-						/>
-						<TileLayer
-							tile={t.twinkleB}
-							className="rank-deco-twinkle-late inset-0"
-						/>
 					</div>
 					<div data-part="frame" className="absolute inset-0">
 						<VaultBands band={32} tile={t.band} className={WIDE} />
@@ -393,27 +389,6 @@ export function RankHeaderDecoration({
 						className={COMPACT}
 						style={{ left: 'calc(50% - 120px)', top: -5 }}
 					/>
-					{/* Festoons hang under the head only where they fit beside it. */}
-					<div
-						data-part="garland"
-						className="absolute inset-0 hidden @min-[760px]:block"
-					>
-						<PieceSvg piece={p.garland} style={{ left: 78, top: 35 }} />
-						<PieceSvg
-							piece={p.garland}
-							style={{ right: 78, top: 35, transform: 'scaleX(-1)' }}
-						/>
-						<PieceSvg
-							piece={p.garland}
-							className="hidden @min-[1020px]:block"
-							style={{ left: 228, top: 35 }}
-						/>
-						<PieceSvg
-							piece={p.garland}
-							className="hidden @min-[1020px]:block"
-							style={{ right: 228, top: 35, transform: 'scaleX(-1)' }}
-						/>
-					</div>
 				</>
 			)
 	}
@@ -428,7 +403,7 @@ export function RankHeaderDecoration({
 	)
 }
 
-/** Virtuoso's rinceau bands at the head and the foot, on a pigment field. */
+/** Rank 5's chain bands at the head and the foot, on a pigment field; the chain rolls (§37.4). */
 function VaultBands({
 	band,
 	tile,
@@ -457,7 +432,7 @@ function VaultBands({
 							tile={tile}
 							repeat="repeat-x"
 							offset={i * 0.5}
-							className="inset-0"
+							className="rank-deco-roll inset-0"
 						/>
 					</div>
 				</div>
@@ -466,7 +441,7 @@ function VaultBands({
 	)
 }
 
-/** Laureate's border: rinceaux on a pigment field round all four sides. */
+/** Rank 6's border: a Greek key on a pigment field round all four sides; the key rolls along it (§37.4). */
 function IlluminatedBorder({
 	band,
 	tile,
@@ -499,7 +474,11 @@ function IlluminatedBorder({
 				className="absolute"
 				style={{ top: 0, left: run, right: run, height: band }}
 			>
-				<TileLayer tile={tile} repeat="repeat-x" className="inset-0" />
+				<TileLayer
+					tile={tile}
+					repeat="repeat-x"
+					className="rank-deco-roll inset-0"
+				/>
 			</div>
 			<div
 				className="absolute"
@@ -509,14 +488,18 @@ function IlluminatedBorder({
 					tile={tile}
 					repeat="repeat-x"
 					offset={0.5}
-					className="inset-0"
+					className="rank-deco-roll inset-0"
 				/>
 			</div>
 			<div
 				className="absolute"
 				style={{ left: 0, top: run, bottom: run, width: band }}
 			>
-				<TileLayer tile={vertical} repeat="repeat-y" className="inset-0" />
+				<TileLayer
+					tile={vertical}
+					repeat="repeat-y"
+					className="rank-deco-roll-y inset-0"
+				/>
 			</div>
 			<div
 				className="absolute"
@@ -526,7 +509,7 @@ function IlluminatedBorder({
 					tile={vertical}
 					repeat="repeat-y"
 					offset={0.5}
-					className="inset-0"
+					className="rank-deco-roll-y inset-0"
 				/>
 			</div>
 		</div>

@@ -3435,9 +3435,9 @@ once.
 ## 37. Amendment — Gym ranks (2026-11-28)
 
 Owner-approved on 2026-11-28, outside an implementation batch as §17
-requires. **Partly implemented**: the §37.3 crest ships in `RankCrest` and the
-§37.1 titles and their style setting in `ACH-13` (2026-11-28); the
-decoration (§37.4) does not yet, so profiles still draw §24's decoration. It replaces the Renaissance imagery of the ranks
+requires. **Implemented on 2026-11-28**: the §37.3 crest in `RankCrest`, the
+§37.1 titles and their style setting (`ACH-13`) and the §37.4 decoration
+(`ACH-14`). It replaces the Renaissance imagery of the ranks
 only; the rest of the product's identity is unchanged. §37.7's decisions are
 still open and are settled before the slices that need them.
 
@@ -3552,6 +3552,13 @@ rules, and two motifs per rank:
 | `MAESTRO` | The portrait ring turns | The bar collars turn |
 | `VIRTUOSO` | The winged ring turns | The chain rolls along its bands |
 | `LAUREATE` | The olive ring turns | The Greek key rolls along the border |
+
+**As built (`ACH-14`)**: each rank keeps §24's piece names and sizes, so
+§24.8's one header height holds. Day One's chalk mark is a tally (four
+strokes and the fifth across). The rank-6 capitals carry a short fluted
+shaft below them, which is how the shafts run down the sides; the festoons
+and the aureole of §24 are gone, and the rank-5 vault no longer twinkles.
+The Greek key rolls down the side bands as well as along the head and foot.
 
 **Assets** stay generated (§24.6): the curves change to plates, knurl,
 bolts, chain, wings, Greek key, capitals, fluting, olive, the mascot and the

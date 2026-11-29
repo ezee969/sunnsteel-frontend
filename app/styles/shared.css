@@ -986,14 +986,20 @@
     opacity: 0.6;
   }
 }
-@keyframes rank-deco-twinkle {
-  50% {
-    opacity: 0.2;
-  }
-}
 @keyframes rank-deco-roll {
+  from {
+    mask-position: var(--rank-roll-start, 0px) 0;
+  }
   to {
     mask-position: var(--rank-roll) 0;
+  }
+}
+@keyframes rank-deco-roll-y {
+  from {
+    mask-position: 0 var(--rank-roll-start, 0px);
+  }
+  to {
+    mask-position: 0 var(--rank-roll);
   }
 }
 .rank-deco[data-playing] [data-part='frame'] {
@@ -1009,10 +1015,6 @@
     var(--ease-standard) both;
   animation-delay: calc(var(--rank-draw) * 0.25);
 }
-.rank-deco[data-playing] [data-part='garland'] {
-  animation: rank-deco-draw 640ms var(--ease-standard) both;
-  animation-delay: var(--rank-draw);
-}
 .rank-deco[data-playing] [data-part='aureole'],
 .rank-deco[data-playing] [data-part='ground'] {
   animation: rank-deco-appear 600ms var(--ease-standard) both;
@@ -1027,14 +1029,11 @@
 .rank-deco[data-inview] .breathe {
   animation: rank-deco-breathe 8s ease-in-out infinite;
 }
-.rank-deco[data-inview] .rank-deco-twinkle {
-  animation: rank-deco-twinkle 9s ease-in-out infinite;
-}
-.rank-deco[data-inview] .rank-deco-twinkle-late {
-  animation: rank-deco-twinkle 9s ease-in-out -4.5s infinite;
-}
 .rank-deco[data-inview] .rank-deco-roll {
   animation: rank-deco-roll 7s linear infinite;
+}
+.rank-deco[data-inview] .rank-deco-roll-y {
+  animation: rank-deco-roll-y 7s linear infinite;
 }
 /* Reduced motion from either source: the finished decoration, at once. The
    two blocks change together, like the reduced-motion pair above. */

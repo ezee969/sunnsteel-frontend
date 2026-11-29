@@ -120,7 +120,7 @@ describe('generated rank decoration assets', () => {
 		}
 	})
 
-	it('give every rank the same amount of ambient motion: two motifs (§24.4)', () => {
+	it('give every rank the same amount of ambient motion: two motifs (§24.4, §37.4)', () => {
 		const motifs = (slug: string) => {
 			const data = generated(slug)
 			const svg = Object.values(data.pieces)
@@ -131,16 +131,20 @@ describe('generated rank decoration assets', () => {
 				breathes: /class="breathe"/.test(svg),
 			}
 		}
-		// Initiate: the compass ring turns, the fleuron breathes.
-		expect(motifs('initiate')).toEqual({ turns: true, breathes: true })
-		// Laureate: the aureole turns and breathes, the corner flowers turn.
-		expect(motifs('laureate')).toEqual({ turns: true, breathes: true })
-		// Virtuoso's second motif is its twinkling vault, a tile.
-		expect(generated('virtuoso').tiles.twinkleA).toBeDefined()
-		expect(generated('virtuoso').tiles.twinkleB).toBeDefined()
-		// Apprentice's second motif is its rolling wave band, a tile.
+		// Every rank's portrait ring turns.
+		for (const slug of slugs) expect(motifs(slug).turns).toBe(true)
+		// Day One: the chalk mark breathes.
+		expect(motifs('initiate').breathes).toBe(true)
+		// Rank 2 rolls its knurl band, rank 5 its chain, rank 6 its Greek key:
+		// tiles the component rolls.
 		expect(generated('apprentice').tiles.band).toBeDefined()
-		for (const slug of ['apprentice', 'artisan', 'maestro', 'virtuoso'])
-			expect(motifs(slug).turns).toBe(true)
+		expect(generated('virtuoso').tiles.band).toBeDefined()
+		expect(generated('laureate').tiles.bandVertical).toBeDefined()
+		// Rank 3's corner plates and rank 4's bar collars turn as a second motif.
+		expect(generated('artisan').pieces.corner.svg).toMatch(/class="spin"/)
+		expect(generated('maestro').pieces.corner.svg).toMatch(/class="spin"/)
+		// The Renaissance vault's twinkle and the festoons are gone.
+		expect(generated('virtuoso').tiles.twinkleA).toBeUndefined()
+		expect(generated('laureate').pieces.garland).toBeUndefined()
 	})
 })

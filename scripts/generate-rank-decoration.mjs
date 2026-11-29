@@ -1,6 +1,11 @@
-// ACH-11 (design system §24): draws each rank's profile-header decoration and
-// writes one JSON module per rank to features/profile/rank-decoration/generated/.
-// Run with `npm run rank-decoration:generate`; never hand-edit the output.
+// ACH-11 / ACH-13 (design system §24, §37.4): draws each rank's profile-header
+// decoration and writes one JSON module per rank to
+// features/profile/rank-decoration/generated/. Run with
+// `npm run rank-decoration:generate`; never hand-edit the output.
+//
+// Each rank borrows one gym craft (§37.4): chalk, knurling, cast iron, the
+// rack, iron and wings, the temple. The piece names and sizes the component
+// places are kept from §24, so the header layout (§24.8) holds.
 //
 // Two kinds of asset come out of it:
 // - pieces: inline SVG markup in placeholder colours (#010101 the rank
@@ -13,7 +18,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import * as G from './rank-decoration/geom.mjs'
-import * as M from './rank-decoration/motifs.mjs'
+import * as X from './rank-decoration/gym.mjs'
 import * as N from './rank-decoration/ornament.mjs'
 
 const { P, deg, r2 } = G
@@ -30,7 +35,6 @@ const col = '#010101'
 const cut = '#020202'
 const shade = '#030303'
 const o = { col, cut, shade, field: 0.12 }
-const mask = { col: '#fff', cut: '#000', shade: null }
 
 /** The avatar the portrait pieces are drawn around: 96px, as on desktop. */
 const AR = 48
@@ -43,453 +47,216 @@ function piece(w, h, svg, extra = {}) {
 	return { w: r2(w), h: r2(h), svg, ...extra }
 }
 
-/** A seamless tile: the motif is drawn at every position and its eight neighbours, clipped by the viewBox. */
-function tile(w, h, positions, draw) {
-	let s = `<rect width="${r2(w)}" height="${r2(h)}" fill="#000"/>`
-	for (const [x, y, ...rest] of positions)
-		for (const dx of [-w, 0, w])
-			for (const dy of [-h, 0, h]) s += draw(P(x + dx, y + dy), ...rest)
-	return tileOf(w, h, s)
+const at = (c, R, a) =>
+	P(c.x + Math.cos(deg(a)) * R, c.y + Math.sin(deg(a)) * R)
+
+/** A pill-shaped notch on a ring, laid along it. */
+function notch(p, a, L, W, fill, stroke = null) {
+	return `<rect x="${r2(p.x - L / 2)}" y="${r2(p.y - W / 2)}" width="${r2(L)}" height="${r2(W)}" rx="${r2(W / 2)}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1"` : ''} transform="rotate(${r2(a + 90)} ${r2(p.x)} ${r2(p.y)})"/>`
 }
 
-function tileOf(w, h, inner) {
-	const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w)}" height="${r2(h)}" viewBox="0 0 ${r2(w)} ${r2(h)}">${inner}</svg>`
-	return {
-		w: r2(w),
-		h: r2(h),
-		uri: `url("data:image/svg+xml,${encodeURIComponent(doc)}")`,
-	}
-}
-
-function wreath(
-	c,
-	R,
-	oo,
-	{ both = false, top = 18, count = 11, size = 14, start = 14 } = {},
-) {
-	let s = ''
-	for (const sd of [-1, 1]) {
-		const pts = []
-		const a0 = deg(90 - start)
-		const a1 = deg(-90 + top)
-		for (let i = 0; i <= 60; i++) {
-			const a = a0 + (a1 - a0) * (i / 60)
-			pts.push(
-				P(
-					c.x + R * Math.cos(sd > 0 ? a : Math.PI - a),
-					c.y + R * Math.sin(sd > 0 ? a : Math.PI - a),
-				),
-			)
-		}
-		s += G.laurel(pts, {
-			count,
-			Lmax: size,
-			Lmin: size * 0.6,
-			spread: 36,
-			col: oo.col,
-			cut: oo.cut,
-			shade: oo.shade,
-			stem: 1.5,
-			both,
-			bend: 0.1,
-		})
+/** A thick ring with `n` notches cut through it. */
+function notchedRing(c, R, width, n, offset = 0) {
+	let s = G.circle(c, R, { fill: 'none', stroke: col, 'stroke-width': width })
+	for (let i = 0; i < n; i++) {
+		const a = offset + (i * 360) / n
+		s += notch(at(c, R, a), a, width * 2.2, width * 0.55, cut)
 	}
 	return s
-}
-
-function rinceau(x0, x1, yc, h, oo, phase = 0) {
-	const { col: c, cut: k, shade: sh } = oo
-	const period = h * 3.6
-	const A = h * 0.18
-	let s = ''
-	const pts = []
-	for (let x = x0; x <= x1; x += 1)
-		pts.push(P(x, yc + A * Math.sin(((x - x0) / period) * Math.PI * 2 + phase)))
-	s += G.path(
-		G.taper(pts, () => h * 0.045, 300),
-		{ fill: c },
-	)
-	let n = 0
-	for (
-		let x = x0 + period * 0.12;
-		x < x1 - period * 0.42;
-		x += period / 2, n++
-	) {
-		const sd = n % 2 === 0 ? -1 : 1
-		const by = yc + A * Math.sin(((x - x0) / period) * Math.PI * 2 + phase)
-		const r0 = h * 0.26
-		const cc = P(x + period * 0.2, by + sd * h * 0.1)
-		const a0 = sd < 0 ? Math.PI * 0.8 : -Math.PI * 0.8
-		const sp = G.spiral(cc, r0, r0 * 0.25, a0, sd * Math.PI * 1.5, 60)
-		s += G.path(
-			G.taper([P(x, by), ...sp], u => h * 0.04 * (1 - 0.7 * u) + 0.15, 80),
-			{ fill: c },
-		)
-		const eye = sp[sp.length - 1]
-		if (n % 2 === 0) s += N.flower(eye, h * 0.17, { col: c, cut: k, shade: sh })
-		else s += G.berry(eye, h * 0.06, c, k)
-		s += G.leaf({
-			at: P(x + 1, by),
-			ang: deg(sd < 0 ? -150 : 150),
-			L: h * 0.42,
-			W: h * 0.17,
-			bend: 0.12,
-			side: -sd,
-			col: c,
-			cut: k,
-			shade: sh,
-			hatch: false,
-			outline: 0.5,
-		})
-		s += G.leaf({
-			at: P(x + 1, by),
-			ang: deg(sd < 0 ? -110 : 110),
-			L: h * 0.3,
-			W: h * 0.12,
-			bend: 0.12,
-			side: -sd,
-			col: c,
-			cut: k,
-			shade: sh,
-			hatch: false,
-			outline: 0.5,
-		})
-		const m = sp[Math.round(sp.length * 0.28)]
-		s += G.leaf({
-			at: m,
-			ang: Math.atan2(m.y - cc.y, m.x - cc.x) + deg(sd * 30),
-			L: h * 0.3,
-			W: h * 0.13,
-			bend: 0.1,
-			side: sd,
-			col: c,
-			cut: k,
-			shade: sh,
-			hatch: false,
-			outline: 0.45,
-		})
-	}
-	return s
-}
-
-/** A rinceau band tile one period wide, `band` tall; vertical when `vertical`. */
-function rinceauTile(band, vertical = false) {
-	const h = band - (band > 30 ? 10 : 8)
-	const period = h * 3.6
-	const inner = `<rect width="${vertical ? band : r2(period)}" height="${vertical ? r2(period) : band}" fill="#000"/>`
-	const art = rinceau(-period, 2 * period, band / 2, h, mask)
-	return vertical
-		? tileOf(
-				band,
-				period,
-				inner + `<g transform="matrix(0 1 -1 0 ${band} 0)">${art}</g>`,
-			)
-		: tileOf(period, band, inner + art)
-}
-
-// ---- corner pieces
-
-function strapCorner(k) {
-	const T = (x, y) => P(x * k, y * k)
-	const c = T(24, 24)
-	const band = (d, w) =>
-		G.path(d, {
-			fill: 'none',
-			stroke: cut,
-			'stroke-width': w + 4,
-			'stroke-linejoin': 'round',
-		}) +
-		G.path(d, {
-			fill: 'none',
-			stroke: col,
-			'stroke-width': w,
-			'stroke-linejoin': 'round',
-		}) +
-		G.path(d, {
-			fill: 'none',
-			stroke: cut,
-			'stroke-width': 0.8,
-			'stroke-linejoin': 'round',
-		})
-	const a0 = 13 * k
-	const sq = [
-		P(c.x - a0, c.y - a0),
-		P(c.x + a0, c.y - a0),
-		P(c.x + a0, c.y + a0),
-		P(c.x - a0, c.y + a0),
-	]
-	const dd = a0 * Math.SQRT2
-	const lz = [
-		P(c.x, c.y - dd),
-		P(c.x + dd, c.y),
-		P(c.x, c.y + dd),
-		P(c.x - dd, c.y),
-	]
-	let knot = band(G.pathFromPoly(sq), 3.4) + band(G.pathFromPoly(lz), 3.4)
-	const e = dd - a0
-	const g4 = 4.2 * k
-	for (const [x0, y0, x1, y1] of [
-		[a0, -e - g4, a0, -e + g4],
-		[e - g4, a0, e + g4, a0],
-		[-a0, e - g4, -a0, e + g4],
-		[-e - g4, -a0, -e + g4, -a0],
-	])
-		knot += band(
-			`M${r2(c.x + x0)} ${r2(c.y + y0)}L${r2(c.x + x1)} ${r2(c.y + y1)}`,
-			3.4,
-		)
-	const R = 15.5 * k * 0.42
-	knot += band(
-		`M${r2(c.x - R)} ${r2(c.y)}a${r2(R)} ${r2(R)} 0 1 0 ${r2(2 * R)} 0a${r2(R)} ${r2(R)} 0 1 0 ${r2(-2 * R)} 0`,
-		2.2,
-	)
-	knot += G.circle(c, 6.4 * k * 0.8, {
-		fill: col,
-		stroke: cut,
-		'stroke-width': 0.8,
-	})
-	knot += G.circle(G.add(c, P(-1.6 * k, -1.6 * k)), 1.4 * k, { fill: cut })
-	let s = spin(knot)
-	for (const p of [T(60, 7.5), T(7.5, 60)])
-		s += G.circle(p, 6 * k * 0.8, { fill: cut }) + N.flower(p, 5 * k * 0.8, o)
-	const tip = P(c.x + a0 + 1.5, c.y + a0 + 1.5)
-	s += G.leaf({
-		at: tip,
-		ang: deg(45),
-		L: 15 * k,
-		W: 6.5 * k,
-		col,
-		cut,
-		shade,
-		hatch: false,
-		outline: 0.6,
-	})
-	for (const sd of [-1, 1])
-		s += G.leaf({
-			at: tip,
-			ang: deg(45 + sd * 48),
-			L: 10 * k,
-			W: 4.6 * k,
-			col,
-			cut,
-			shade,
-			hatch: false,
-			outline: 0.6,
-		})
-	return piece(66 * k, 66 * k, s)
-}
-
-function acanthusCorner(long, short) {
-	let s = ''
-	s += N.scroll({
-		from: P(30, 16),
-		c: P(long - 34, 34),
-		r0: 18,
-		dir: 1,
-		startAng: -Math.PI / 2 - 0.2,
-		sweep: 1.55,
-		stem: 2.6,
-		col,
-		cut,
-		shade,
-		end: 'flower',
-		leaves: 2,
-		lead: [P(28, 15), P(60, 6), P(long - 70, 10), P(long - 37.5, 16.3)],
-	})
-	s += N.scroll({
-		from: P(16, 30),
-		c: P(32, short - 22),
-		r0: 13,
-		dir: -1,
-		startAng: Math.PI + 0.2,
-		sweep: 1.5,
-		stem: 2.2,
-		col,
-		cut,
-		shade,
-		end: 'bud',
-		leaves: 1,
-		lead: [P(15, 28), P(7, 42), P(10, short - 44), P(19.1, short - 22)],
-	})
-	s += G.circle(P(18, 18), 17, { fill: cut })
-	s += spin(N.flower(P(18, 18), 15, { col, cut, shade, n: 6 }))
-	return piece(long + 6, short + 6, s)
 }
 
 // ---- the six ranks
 
+/** Day One -- chalk: a tally on the rule, and a ring with four plate notches. */
 function initiate() {
-	const fleuron = `<rect x="6" y="3" width="128" height="10" fill="${cut}"/><g class="breathe">${M.fleuron(P(70, 8), 124, o)}</g>`
+	let tally = ''
+	for (let i = 0; i < 4; i++) {
+		const x = 61 + i * 5
+		tally += G.path(
+			G.taper(
+				[P(x, 4.2), P(x + 0.6, 11.8)],
+				u => 0.75 * (1 - 0.35 * u) + 0.2,
+				12,
+			),
+			{ fill: col },
+		)
+	}
+	tally += G.path(
+		G.taper([P(57, 10.6), P(83, 5.2)], u => 0.7 * (1 - 0.3 * u) + 0.2, 20),
+		{ fill: col },
+	)
+	const rand = N.rng(5)
+	for (let i = 0; i < 14; i++)
+		tally += G.circle(
+			P(50 + rand() * 40, 4.5 + rand() * 7),
+			0.25 + rand() * 0.35,
+			{
+				fill: col,
+				'fill-opacity': 0.7,
+			},
+		)
+	const mark = `<rect x="6" y="3" width="128" height="10" fill="${cut}"/><g class="breathe">${tally}</g>`
 	const c = P(57, 57)
 	let r = G.circle(c, AR + 5, { fill: 'none', stroke: col, 'stroke-width': 1 })
 	for (let i = 0; i < 4; i++) {
-		const a = (i * Math.PI) / 2
-		const p = P(c.x + Math.cos(a) * (AR + 5), c.y + Math.sin(a) * (AR + 5))
-		r += `<rect x="${r2(p.x - 2.6)}" y="${r2(p.y - 2.6)}" width="5.2" height="5.2" fill="${col}" stroke="${cut}" stroke-width="1" transform="rotate(45 ${r2(p.x)} ${r2(p.y)})"/>`
+		const a = i * 90
+		r += notch(at(c, AR + 5, a), a, 8, 3.6, col, cut)
 	}
 	return {
 		pieces: {
-			fleuron: piece(140, 16, fleuron),
+			fleuron: piece(140, 16, mark),
 			ring: piece(114, 114, spin(r)),
 		},
 		tiles: {},
 	}
 }
 
+/** Gym Regular -- knurling: a knurl band with bar collars, a collar ring. */
 function apprentice() {
 	const c = P(61, 61)
+	let collar = G.circle(c, AR + 6, {
+		fill: 'none',
+		stroke: col,
+		'stroke-width': 4,
+	})
+	collar += G.circle(c, AR + 6, {
+		fill: 'none',
+		stroke: cut,
+		'stroke-width': 0.6,
+	})
+	for (const a of [-90, 90]) {
+		const p = at(c, AR + 6, a)
+		collar += `<rect x="${r2(p.x - 6)}" y="${r2(p.y - 4)}" width="12" height="8" rx="2" fill="${col}" stroke="${cut}" stroke-width="1"/>`
+		collar += X.bolt(p, 2.4, o)
+	}
 	const ring =
-		spin(N.cordRing(c, AR + 6, { col, cut, w: 3.4 })) +
+		spin(collar) +
 		G.circle(c, AR + 11.5, { fill: 'none', stroke: col, 'stroke-width': 0.8 })
-	const wave = tileOf(
-		26,
-		16,
-		`<rect width="26" height="16" fill="#000"/>${N.runningDog(-52, 78, 14.5, 14, { col: '#fff', period: 26, weight: 1.6, light: 0.2 })}`,
-	)
 	return {
 		pieces: {
-			boss: piece(10, 10, G.berry(P(5, 5), 4, col, cut)),
+			boss: piece(10, 10, X.collarSide(P(5, 5), 6, 9.4, o)),
 			ring: piece(122, 122, ring),
 		},
-		tiles: { band: wave },
+		tiles: { band: X.knurlTile(16) },
 	}
 }
 
+/** A cast-iron corner: a plate on two straps ending in bolts. */
+function castCorner(k) {
+	const c = P(24 * k, 24 * k)
+	let s = X.bar(24 * k, 58 * k, 7.5 * k, 3.2 * k, o)
+	s += X.barV(7.5 * k, 24 * k, 58 * k, 3.2 * k, o)
+	s += G.circle(c, 18.5 * k, { fill: cut })
+	s += spin(X.plate(c, 16.5 * k, o, { slots: 2, slotAng: -45 }))
+	for (const p of [P(60 * k, 7.5 * k), P(7.5 * k, 60 * k)])
+		s += G.circle(p, 5.4 * k, { fill: cut }) + X.bolt(p, 4.4 * k, o)
+	return piece(66 * k, 66 * k, s)
+}
+
+/** Pump Chaser -- cast iron: plate corners, a bolt band, rubber-floor speckle. */
 function artisan() {
 	const c = P(64, 64)
-	let pr = G.pearlRing(c, AR + 9, 44, 2.3, col, cut)
-	for (let i = 0; i < 4; i++) {
-		const a = (i * Math.PI) / 2 + Math.PI / 4
-		const p = P(c.x + Math.cos(a) * (AR + 9), c.y + Math.sin(a) * (AR + 9))
-		pr += G.circle(p, 5.5, { fill: cut }) + G.berry(p, 4.6, col, cut)
-	}
 	const ring =
 		G.circle(c, AR + 4, { fill: 'none', stroke: col, 'stroke-width': 0.8 }) +
 		G.circle(c, AR + 14, { fill: 'none', stroke: col, 'stroke-width': 0.8 }) +
-		spin(pr)
-	const lozenge = p => {
-		let s = G.path(
-			`M${r2(p.x)} ${r2(p.y - 10.8)}L${r2(p.x + 15)} ${r2(p.y)}L${r2(p.x)} ${r2(p.y + 10.8)}L${r2(p.x - 15)} ${r2(p.y)}Z`,
-			{ fill: 'none', stroke: '#fff', 'stroke-width': 0.7 },
-		)
-		for (let i = 0; i < 4; i++)
-			s += G.circle(G.add(p, G.rot(P(1.6, 0), (i * Math.PI) / 2)), 1.2, {
-				fill: '#fff',
-			})
-		return s
-	}
+		spin(notchedRing(c, AR + 9, 6, 4, 45))
 	return {
 		pieces: {
-			corner: strapCorner(1.35),
-			cornerCompact: strapCorner(1.05),
+			corner: castCorner(1.35),
+			cornerCompact: castCorner(1.05),
 			ring: piece(128, 128, ring),
 		},
 		tiles: {
-			ground: tile(
-				30,
-				43.2,
-				[
-					[15, 10.8],
-					[0, 32.4],
-				],
-				lozenge,
-			),
-			band: tileOf(
-				20,
-				8,
-				`<rect width="20" height="8" fill="#000"/>${M.beadReel(-20, 40, 4, { ...mask, h: 8, step: 20 })}`,
-			),
+			ground: X.speckleTile(30, 30, 7, 9),
+			band: X.boltBandTile(8),
 		},
 	}
 }
 
+/** A corner of the rack: a bar along each edge, sleeved and collared, and a collar end-on where they meet. */
+function rackCorner(long, short) {
+	const c = P(18, 18)
+	let s = X.bar(30, long - 28, 18, 5, o)
+	s += X.bar(long - 28, long - 2, 18, 9, o)
+	s += X.collarSide(P(long - 28, 18), 6, 15, o)
+	s += X.barV(18, 30, short - 22, 5, o)
+	s += X.barV(18, short - 22, short - 2, 9, o)
+	s += X.collarSide(P(18, short - 22), 15, 6, o)
+	s += G.circle(c, 17, { fill: cut })
+	s += spin(X.collarEnd(c, 12, o))
+	return piece(long + 6, short + 6, s)
+}
+
+/** Gym Rat -- the rack: bar ends at the corners, the mascot in the head cartouche, the floor-tile grid. */
 function maestro() {
 	const cc = P(100, 22)
-	let head = `<ellipse cx="${cc.x}" cy="${cc.y}" rx="44" ry="25" fill="${cut}"/>`
+	let head = X.bar(30, 170, cc.y, 4.5, o)
+	for (const sd of [-1, 1]) {
+		head += sd < 0 ? X.bar(4, 30, cc.y, 8.5, o) : X.bar(170, 196, cc.y, 8.5, o)
+		head += X.collarSide(P(cc.x + sd * 70, cc.y), 6, 15, o)
+	}
+	head += `<ellipse cx="${cc.x}" cy="${cc.y}" rx="44" ry="25" fill="${cut}"/>`
 	head += `<ellipse cx="${cc.x}" cy="${cc.y}" rx="40" ry="21" fill="${col}" class="field2" stroke="${col}" stroke-width="1.5"/>`
 	head += `<ellipse cx="${cc.x}" cy="${cc.y}" rx="36" ry="17.5" fill="none" stroke="${col}" stroke-width="0.6"/>`
-	head += M.giglio(P(cc.x, cc.y + 0.5), 32, o)
-	for (const sd of [-1, 1])
-		head += N.acanthus({
-			at: P(cc.x + sd * 42, cc.y + 2),
-			ang: sd < 0 ? Math.PI - deg(8) : deg(8),
-			L: 46,
-			W: 20,
-			curl: 0.18,
-			lobes: 3,
-			flip: sd < 0 ? 1 : -1,
-			col,
-			cut,
-			shade,
-		})
+	const pc = P(cc.x - 7, cc.y + 3)
+	head += X.plate(pc, 11, o)
+	head += X.rat(pc, 11, o)
 	const c = P(86, 86)
-	const ring =
-		G.circle(c, AR + 4, { fill: 'none', stroke: col, 'stroke-width': 1.3 }) +
-		spin(G.pearlRing(c, AR + 8.5, 46, 1.7, col, cut)) +
-		wreath(c, AR + 18, o, { top: 40, count: 9, size: 17 }) +
-		N.banderoleTails(P(c.x, c.y + AR + 18), o, 0.75)
+	let ring = ''
+	for (const sd of [-1, 1]) {
+		const near = c.x + sd * (AR + 13)
+		const mid = c.x + sd * (AR + 22)
+		const far = c.x + sd * (AR + 34)
+		ring += sd < 0 ? X.bar(mid, near, c.y, 5, o) : X.bar(near, mid, c.y, 5, o)
+		ring += sd < 0 ? X.bar(far, mid, c.y, 9, o) : X.bar(mid, far, c.y, 9, o)
+		ring += X.collarSide(P(mid, c.y), 6, 15, o)
+	}
+	ring += G.circle(c, AR + 4, {
+		fill: 'none',
+		stroke: col,
+		'stroke-width': 1.3,
+	})
+	ring += spin(notchedRing(c, AR + 9, 4, 6))
 	return {
 		pieces: {
-			corner: acanthusCorner(190, 96),
-			cornerBottom: acanthusCorner(130, 80),
-			cornerCompact: acanthusCorner(120, 70),
-			cornerBottomCompact: acanthusCorner(90, 60),
+			corner: rackCorner(190, 96),
+			cornerBottom: rackCorner(130, 80),
+			cornerCompact: rackCorner(120, 70),
+			cornerBottomCompact: rackCorner(90, 60),
 			head: piece(200, 50, head),
 			ring: piece(172, 172, ring),
 		},
-		tiles: {
-			ground: tile(
-				58,
-				88,
-				[
-					[29, 22],
-					[0, 66],
-				],
-				p => M.giglio(p, 18, { col: '#fff', cut: '#000' }),
-			),
-		},
+		tiles: { ground: X.floorGridTile(40) },
 	}
 }
 
+/** Gym Freak / Iron Queen / Iron Veteran -- iron and wings: chain bands, winged plates, knurl diamonds. */
 function virtuoso() {
-	const block = b =>
-		piece(
-			b,
-			b,
-			`<rect width="${b}" height="${b}" fill="${cut}"/><rect width="${b}" height="${b}" fill="${col}" class="field2" stroke="${col}" stroke-width="1.5"/>${G.star8(P(b / 2, b / 2), b * 0.36, o)}`,
-		)
+	const block = b => {
+		const m = P(b / 2, b / 2 + b * 0.06)
+		let s = `<rect width="${b}" height="${b}" fill="${cut}"/><rect width="${b}" height="${b}" fill="${col}" class="field2" stroke="${col}" stroke-width="1.5"/>`
+		for (const sd of [-1, 1])
+			s += X.wing(P(m.x + sd * b * 0.16, m.y), b * 0.32, sd, o)
+		s += X.plate(m, b * 0.2, o, { slots: 0 })
+		return piece(b, b, s)
+	}
 	const cc = P(90, 36)
 	let head = ''
 	for (const sd of [-1, 1])
-		head += N.acanthus({
-			at: P(cc.x + sd * 26, cc.y + 6),
-			ang: sd < 0 ? Math.PI - deg(12) : deg(12),
-			L: 58,
-			W: 24,
-			curl: 0.2,
-			lobes: 3,
-			flip: sd < 0 ? 1 : -1,
-			col,
-			cut,
-			shade,
-			tipCurl: 1,
-		})
-	head += G.circle(cc, 30, { fill: cut })
-	head += spin(N.aureole(cc, 20, 30, 32, { col }))
-	head += G.circle(cc, 20, { fill: cut, stroke: col, 'stroke-width': 1.4 })
-	head += `<circle cx="${cc.x}" cy="${cc.y}" r="20" fill="${col}" class="field2"/>`
-	head += G.star8(cc, 15, o)
+		head += X.wing(P(cc.x + sd * 20, cc.y + 2), 62, sd, o)
+	head += G.circle(cc, 24, { fill: cut })
+	head += X.plate(cc, 21, o, { slots: 4, slotAng: -45 })
 	const c = P(85, 85)
-	let ring =
-		G.circle(c, AR + 4, { fill: 'none', stroke: col, 'stroke-width': 1.3 }) +
-		G.pearlRing(c, AR + 8.5, 48, 1.8, col, cut)
-	ring += wreath(c, AR + 19, o, { top: 15, count: 12, size: 16 })
-	ring +=
-		G.circle(P(c.x, c.y - AR - 21), 11, { fill: cut }) +
-		G.star8(P(c.x, c.y - AR - 21), 11, o)
-	ring += N.banderoleTails(P(c.x, c.y + AR + 19), o, 0.8)
-	const star = (p, r) =>
-		G.star8(p, r, { col: '#fff', cut: '#000', inner: false })
+	let ring = G.circle(c, AR + 4, {
+		fill: 'none',
+		stroke: col,
+		'stroke-width': 1.3,
+	})
+	ring += spin(notchedRing(c, AR + 9, 3.5, 4))
+	for (const sd of [-1, 1])
+		ring += X.wing(P(c.x + sd * (AR + 8), c.y - 18), 26, sd, o)
+	const top = P(c.x, c.y - AR - 21)
+	ring += G.circle(top, 11, { fill: cut }) + X.plate(top, 9.5, o)
 	return {
 		pieces: {
 			block: block(32),
@@ -498,120 +265,90 @@ function virtuoso() {
 			ring: piece(170, 170, ring),
 		},
 		tiles: {
-			ground: tile(
-				92,
-				76,
-				[
-					[23, 19, 5.6],
-					[46, 57, 4.2],
-				],
-				star,
-			),
-			twinkleA: tile(92, 76, [[69, 19, 5.6]], star),
-			twinkleB: tile(92, 76, [[0, 57, 4.2]], star),
-			band: rinceauTile(32),
-			bandCompact: rinceauTile(26),
+			ground: X.knurlDiamondsTile(92, 76),
+			band: X.chainTile(32),
+			bandCompact: X.chainTile(26),
 		},
 	}
 }
 
+/** Greek God / Greek Goddess / Gym Legend -- the temple: a Greek-key border, Doric capitals, the coin profile under an olive crown, fluting. */
 function laureate() {
-	const medallion = band => {
-		const R = band * 0.62
-		const c = P(R + 4, R + 4)
-		let s = G.circle(c, R + 3, { fill: cut })
-		s += `<circle cx="${r2(c.x)}" cy="${r2(c.y)}" r="${r2(R)}" fill="${col}" class="field2" stroke="${col}" stroke-width="1.6"/>`
-		s += G.pearlRing(c, R - 4.5, Math.round(R * 1.6), 1.5, col, cut)
-		s += spin(N.flower(c, R * 0.62, { col, cut, shade, n: 6 }))
-		return piece(2 * R + 8, 2 * R + 8, s)
-	}
 	const cc = P(120, 25)
 	let head = ''
 	for (const sd of [-1, 1])
-		head += N.acanthus({
-			at: P(cc.x + sd * 50, cc.y + 6),
-			ang: sd < 0 ? Math.PI - deg(10) : deg(10),
-			L: 64,
-			W: 26,
-			curl: 0.2,
-			lobes: 3,
-			flip: sd < 0 ? 1 : -1,
-			col,
-			cut,
-			shade,
-			tipCurl: 1,
-		})
+		head += X.olive(
+			G.cubicsToPoly([
+				[
+					P(cc.x + sd * 52, cc.y + 4),
+					P(cc.x + sd * 75, cc.y + 10),
+					P(cc.x + sd * 100, cc.y + 4),
+					P(cc.x + sd * 112, cc.y - 6),
+				],
+			]),
+			o,
+			{ count: 9, size: 13 },
+		)
 	head += `<ellipse cx="${cc.x}" cy="${cc.y}" rx="54" ry="30" fill="${cut}"/>`
 	head += `<ellipse cx="${cc.x}" cy="${cc.y}" rx="50" ry="26.5" fill="${col}" class="field2" stroke="${col}" stroke-width="1.6"/>`
 	head += `<ellipse cx="${cc.x}" cy="${cc.y}" rx="45" ry="21.5" fill="none" stroke="${col}" stroke-width="0.6"/>`
-	head += M.crown(P(cc.x, cc.y + 3), 44, o)
-	for (const sd of [-1, 1])
-		head += G.laurel(
-			G.cubicsToPoly([
-				[
-					P(cc.x + sd * 6, cc.y + 19),
-					P(cc.x + sd * 24, cc.y + 21),
-					P(cc.x + sd * 40, cc.y + 12),
-					P(cc.x + sd * 42, cc.y - 8),
-				],
-			]),
-			{ count: 7, Lmax: 10, Lmin: 6, col, cut, shade, stem: 1, berries: false },
-		)
-	// one festoon between two hang points 150px apart
-	const a = P(8, 8)
-	const b = P(158, 8)
-	let swag = N.garland(a, b, 26, { ...o, size: 13, seed: 11, wraps: 2 })
-	for (const p of [a, b]) {
-		swag += G.ribbon(
-			G.cubicsToPoly([
-				[
-					P(p.x, p.y + 2),
-					P(p.x + 4, p.y + 12),
-					P(p.x - 4, p.y + 24),
-					P(p.x + 1, p.y + 36),
-				],
-			]),
-			5,
-			o,
-		)
-		swag += G.circle(p, 7.5, { fill: cut }) + N.flower(p, 7, o)
-	}
-	const c = P(104, 104)
-	const aureole = spin(
-		`<g class="breathe">${N.aureole(c, AR + 16, AR + 56, 48, { col })}</g>`,
+	head += X.profileCoin(P(cc.x, cc.y + 4), 15, o)
+	head += X.olive(
+		G.cubicsToPoly([
+			[
+				P(cc.x - 16, cc.y - 9),
+				P(cc.x - 10, cc.y - 18),
+				P(cc.x + 10, cc.y - 18),
+				P(cc.x + 16, cc.y - 9),
+			],
+		]),
+		o,
+		{ count: 6, size: 6.5, both: false },
 	)
-	let ring =
-		G.circle(c, AR + 3.5, { fill: 'none', stroke: col, 'stroke-width': 1.6 }) +
-		N.cordRing(c, AR + 8.5, { col, cut, w: 3 }) +
-		G.pearlRing(c, AR + 13.5, 56, 1.6, col, cut)
-	ring += wreath(c, AR + 24, o, { both: true, top: 22, count: 12, size: 15 })
-	ring +=
-		G.circle(P(c.x, c.y - AR - 30), 16, { fill: cut }) +
-		M.crown(P(c.x, c.y - AR - 29), 34, o)
+	const c = P(104, 104)
+	let wreath = ''
+	for (const sd of [-1, 1]) {
+		const pts = []
+		for (let i = 0; i <= 60; i++) {
+			const a = deg(90 - 14) + (deg(-90 + 22) - deg(90 - 14)) * (i / 60)
+			const R = AR + 24
+			pts.push(
+				P(
+					c.x + R * Math.cos(sd > 0 ? a : Math.PI - a),
+					c.y + R * Math.sin(sd > 0 ? a : Math.PI - a),
+				),
+			)
+		}
+		wreath += X.olive(pts, o, { count: 12, size: 15 })
+	}
+	const fillet = []
+	for (let i = 0; i <= 40; i++) {
+		const a = deg(-125 + (70 * i) / 40)
+		fillet.push(P(c.x + (AR + 24) * Math.cos(a), c.y + (AR + 24) * Math.sin(a)))
+	}
+	let ring = G.circle(c, AR + 3.5, {
+		fill: 'none',
+		stroke: col,
+		'stroke-width': 1.6,
+	})
+	ring += G.pearlRing(c, AR + 9, 56, 1.6, col, cut)
+	ring += spin(wreath)
+	ring += G.ribbon(fillet, 5.5, { ...o, notch: false })
 	ring += N.banderoleTails(P(c.x, c.y + AR + 24), o, 1)
+	const capital = (w, h) => piece(w, h, X.capital(w, h, o))
 	return {
 		pieces: {
-			medallion: medallion(38),
-			medallionCompact: medallion(28),
+			medallion: capital(56, 96),
+			medallionCompact: capital(44, 76),
 			head: piece(240, 64, head),
-			garland: piece(166, 70, swag),
-			aureole: piece(208, 208, aureole),
 			ring: piece(208, 208, ring),
 		},
 		tiles: {
-			ground: tile(
-				84,
-				152,
-				[
-					[42, 38],
-					[0, 114],
-				],
-				p => M.pomegranate(p, 42, { col: '#fff', cut: '#000' }),
-			),
-			band: rinceauTile(38),
-			bandVertical: rinceauTile(38, true),
-			bandCompact: rinceauTile(28),
-			bandVerticalCompact: rinceauTile(28, true),
+			ground: X.flutingTile(16, 48),
+			band: X.meanderTile(38),
+			bandVertical: X.meanderTile(38, true),
+			bandCompact: X.meanderTile(28),
+			bandVerticalCompact: X.meanderTile(28, true),
 		},
 	}
 }
