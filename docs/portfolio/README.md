@@ -4,7 +4,9 @@
 in the owner's portfolio (`personal-portfolio`, which sits beside this workspace
 on the development machine). It writes 1440×900 dark viewport frames to
 `screenshots/<slug>.png` and regenerates `manifest.json` (slug, route, roadmap
-IDs, capture time, pixel size). It is not part of CI or `npm run verify`.
+IDs, capture time, pixel size). It is not part of `npm run verify`; the
+[Portfolio capture](../../.github/workflows/portfolio-capture.yml) workflow runs
+it on its own (below, "In CI").
 
 The portfolio copies frames from here byte for byte, and its drift check
 (`npm run drift:sunnsteel` over there) compares each published image with the
@@ -137,6 +139,52 @@ Starting a session can still land on a page that does not route into it, so
 the live-session setup recovers through `/workouts`, which replaces itself with
 the live session. The race behind that was fixed in `7f5dbf7` (2026-09-16); the
 recovery stays as a guard.
+
+## In CI
+
+[portfolio-capture.yml](../../.github/workflows/portfolio-capture.yml) takes
+the frames with no one at the keyboard, so the portfolio follows the product
+without a capture session:
+
+- **When.** Every day at 09:00 UTC (06:00 in Buenos Aires), but never on a
+  Monday there (the seed's week would be empty), and only when something
+  outside `docs/`, `.github/`, `scripts/` and Markdown changed since the last
+  commit that touched `screenshots/`. By hand from the Actions tab, with
+  `refresh: changed` (the default) or `all`. While a `portfolio-capture/` PR is
+  open, runs are skipped.
+- **The stack and the account.** The same stack as `e2e.yml`, built in the job.
+  The account is the local test account recreated there: `e2e-sweep@sunnsteel.test`
+  as Sam Rivera, with the local handle, Buenos Aires time, moderator and Pro,
+  then `db:seed:portfolio` for the day (the run fails unless it ends with
+  `Verification passed.`). The email is scrubbed to `eze@sunnsteel.app` as in a
+  local run.
+- **Review, not churn.** Every capture changes dates, times and counts, so
+  publishing every frame would churn every image in the portfolio. Claude Code
+  looks at each changed frame beside the committed one
+  ([portfolio-frames-review.md](../../.github/prompts/portfolio-frames-review.md))
+  and decides `update` (a real change), `keep` (only what a new day changes) or
+  `reject` (skeleton, empty state, banner, a real email, the wrong record).
+  [portfolio-apply-review.mjs](../../scripts/portfolio-apply-review.mjs) puts
+  the committed bytes and manifest entry back for every frame not updated. With
+  `refresh: all`, every sound frame is updated. A target that fails writes no
+  frame, so its committed one stays; the run summary lists the failures and
+  every decision.
+- **Publishing.** The updated frames go up as a PR from
+  `portfolio-capture/<date>-<run>`. The job starts `e2e.yml` on it (`main`
+  requires `e2e`, and a PR opened with `GITHUB_TOKEN` starts no workflow),
+  squash-merges once it passes, then sends the portfolio `sunnsteel-shipped`
+  so its sync copies the frames and rewrites their alt text. If `e2e` fails the
+  PR stays open for the owner.
+- **Setup the owner does once.** Secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude
+  setup-token`; without it nothing runs). Secret `PORTFOLIO_DISPATCH_TOKEN`
+  (optional): a fine-grained token on `ezee969/personal-portfolio` with
+  "Contents: read and write"; without it the portfolio's weekly run picks the
+  frames up. And "Allow GitHub Actions to create and approve pull requests"
+  under Settings → Actions → General.
+
+What it cannot photograph: targets that need a live model call or a real
+payment provider (the job has no Anthropic key and no Mercado Pago token) fail
+and keep their committed frames until a local run retakes them.
 
 ## Manual fallback
 
