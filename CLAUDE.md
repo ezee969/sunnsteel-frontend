@@ -22,7 +22,7 @@ Runs on Windows 11.
 
 ```bash
 npm run dev            # Next.js dev server (Turbopack) on :3000
-npm run dev:all        # PowerShell launcher: backend (:4000) + frontend (:3000) -- currently broken: scripts/start-dev.ps1 hard-codes c:\Users\Ezequiel\...\sunsteel\, a path this machine no longer has
+npm run dev:all        # PowerShell launcher: backend (:4000) + frontend (:3000) in separate windows
 npm run typecheck      # tsc --noEmit, then tsc --noEmit -p worker/tsconfig.json (the service worker)
 npm test               # vitest run (npm run test:watch for vitest in watch mode)
 npm run lint           # eslint .
