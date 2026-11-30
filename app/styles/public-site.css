@@ -927,6 +927,39 @@
     animation: none;
   }
 }
+/* The row's pager (the owner, 2026-11-30: nothing said the row held four):
+   one ruled segment per verb under the row, the slide in view's thicker and
+   in the accent, each a 44px target. Phones only, and only once the page's
+   JavaScript runs, which it needs to follow the row. */
+.site-verbs-pager {
+  display: none;
+}
+@media (max-width: 767px) {
+  .site-verbs-pager {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  :root:not(.site-js) .site-verbs-pager {
+    visibility: hidden;
+  }
+  .site-verbs-pager button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .site-verbs-pager button::before {
+    content: '';
+    width: 28px;
+    height: 2px;
+    background: var(--ink-3);
+  }
+  .site-verbs-pager button[aria-current]::before {
+    height: 4px;
+    background: var(--site-accent);
+  }
+}
 /* On a phone a slide fits the window from its word to its description (the
    owner, 2026-11-23: the description fell below the screen). The screens'
    empty foot is cut (9 / 15.5 still holds the tallest, the plan's), the gaps
@@ -1962,6 +1995,18 @@
 @media (max-width: 1279px) {
   .site-verb {
     --seq: 0s !important;
+  }
+}
+/* Phones: the next slide's edge beside the first is the row's sign that it
+   swipes, so the slides arrive together with the first one. Alone, that edge
+   never reached the fifth in view a reveal waits for, and stayed invisible
+   until swiped (the owner, 2026-11-30). */
+@media (max-width: 767px) {
+  .site-anim .site-verbs:has(> .site-verb:first-child[data-in]) > .site-verb {
+    opacity: 1;
+    transform: none;
+    animation: site-up var(--dur, 600ms) var(--ease-standard) both;
+    animation-delay: var(--delay, 0ms);
   }
 }
 .site-anim [data-play] .sx-day {

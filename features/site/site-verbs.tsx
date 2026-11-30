@@ -19,6 +19,7 @@ import { templateText } from '@/lib/utils/routine-templates'
 import { formatWeight } from '@/lib/utils/weight-unit'
 
 import { motionVars, SitePhoneFrame, SiteSectionHeading } from './site-parts'
+import { SiteVerbsPager } from './site-verbs-pager'
 import {
 	EarnScreen,
 	MeasureScreen,
@@ -32,7 +33,10 @@ import {
  * playing their scripts one after another; two by two on tablets; a swipe row
  * on phones, each playing as it comes into view. The owner replaced the
  * sticky stage on 2026-11-22: scrolling through four screens of it was too
- * long. No filled action: the links are link-style.
+ * long. No filled action: the links are link-style. On phones the next
+ * slide's edge shows beside the one in view and a pager under the row says
+ * which of the four that is (the owner, 2026-11-30: nothing said there were
+ * more).
  */
 /**
  * Where each phone's script starts, in seconds: as the one before it settles,
@@ -90,6 +94,7 @@ export async function SiteVerbs() {
 		<section aria-labelledby="verbs-heading" className="site-section">
 			<SiteSectionHeading id="verbs-heading">{t('heading')}</SiteSectionHeading>
 			<ol
+				id="verbs-row"
 				className="site-verbs"
 				data-play-when="0.3"
 				data-loop="12000"
@@ -133,6 +138,7 @@ export async function SiteVerbs() {
 					</li>
 				))}
 			</ol>
+			<SiteVerbsPager rowId="verbs-row" verbs={VERBS.map(({ key }) => key)} />
 		</section>
 	)
 }

@@ -3111,6 +3111,12 @@ go through entire animations") and decided:
   cut (9 / 15.5) and the phone is zoomed to the window's small viewport less
   the bar and the slide's text, between 0.5 and 1, with steps by height where
   `zoom` cannot take the ratio.
+- **The verbs' swipe row says it holds four** (the owner, 2026-11-30:
+  nothing did). The next slide's edge shows beside the one in view and
+  arrives with it, never waiting for its own reveal; under the row, a pager
+  of four ruled segments, the one in view thicker and in the accent, each a
+  44px button naming its verb that brings its slide in. Phones only, and
+  hidden until the page's JavaScript runs.
 - **The first screen is the footage and the headline alone**: the hero fills
   the viewport, so the proof band arrives on scroll; it has one action
   (Create a free account), the bar's Get started appears once that has
