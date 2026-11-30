@@ -1,4 +1,4 @@
-// PLAT-03: creates the run's test member on the job's local Supabase through
+// PLAT-03 (and the portfolio capture, portfolio-capture.yml): creates the run's test member on the job's local Supabase through
 // its admin API, with a password generated here and never printed, then hands
 // both to the following steps through $GITHUB_ENV. Only ever pointed at the
 // local stack the workflow started: it refuses any other host.
@@ -24,7 +24,16 @@ const res = await fetch(`${url}/auth/v1/admin/users`, {
 		Authorization: `Bearer ${serviceKey}`,
 		'Content-Type': 'application/json',
 	},
-	body: JSON.stringify({ email, password, email_confirm: true }),
+	// E2E_NAME (optional) becomes the display name the backend reads on the
+	// first sign-in; the portfolio capture uses it to match the local account.
+	body: JSON.stringify({
+		email,
+		password,
+		email_confirm: true,
+		...(process.env.E2E_NAME
+			? { user_metadata: { full_name: process.env.E2E_NAME } }
+			: {}),
+	}),
 })
 if (!res.ok) {
 	throw new Error(

@@ -1,0 +1,373 @@
+name: Portfolio capture
+
+# Takes the portfolio frames (docs/portfolio/README.md) with no one at the
+# keyboard and publishes the ones that show a real change, so the Sunnsteel
+# case study in the owner's portfolio follows the product on its own.
+#
+# 1. Builds the same stack as e2e.yml: a local Supabase, the app's database,
+#    the backend from its main and this repository's main.
+# 2. Recreates the local test account the capture photographs: Sam Rivera
+#    (e2e-sweep@sunnsteel.test), moderator, Pro, Buenos Aires time, the same
+#    handle, then loads the portfolio seed for the day it runs.
+# 3. Runs `ui:capture:portfolio`. A target that fails writes no frame; its
+#    committed one stays.
+# 4. Claude Code looks at each frame that came out different beside the
+#    committed one (.github/prompts/portfolio-frames-review.md): `update` for a
+#    real change, `keep` when only dates and counts moved, `reject` for a
+#    broken frame. scripts/portfolio-apply-review.mjs puts the committed bytes
+#    back for everything not updated.
+# 5. Opens a PR with the updated frames, starts e2e.yml on it (main requires
+#    the `e2e` check, and a PR opened with GITHUB_TOKEN starts no workflow on
+#    its own), merges once it passes, and tells the portfolio
+#    (`sunnsteel-shipped`) so its sync copies the frames and rewrites the alt
+#    text.
+#
+# It runs every day but Monday, when the seed's week has nothing behind it and
+# the dashboard's counters read zero (README, "Before every run"), and only
+# when something outside docs/ and .github/ changed since the last capture.
+# By hand, `refresh: all` publishes every sound frame (a full recapture).
+#
+# Secrets:
+# - CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`), for the frame review.
+#   Without it nothing runs: unreviewed frames would churn every image.
+# - PORTFOLIO_DISPATCH_TOKEN (optional): fine-grained token on
+#   ezee969/personal-portfolio with "Contents: read and write", to start its
+#   sync right away. Without it the portfolio's weekly run picks the frames up.
+# And "Allow GitHub Actions to create and approve pull requests" under
+# Settings → Actions → General, for the PR.
+
+on:
+  schedule:
+    - cron: "0 9 * * 0,2-6" # every day but Monday, 09:00 UTC (06:00 in Buenos Aires)
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "changed: publish only frames showing a real change; all: every sound frame"
+        type: choice
+        options: ["changed", "all"]
+        default: "changed"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-capture
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether to capture
+        id: gate
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          skip() { echo "::notice::$1"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || skip "CLAUDE_CODE_OAUTH_TOKEN is not set, so no frame could be reviewed; nothing captured."
+          [ "$(TZ=America/Buenos_Aires date +%u)" != 1 ] || skip "Monday in Buenos Aires: the seed's week is empty and the dashboard would read zero. Skipped."
+          open=$(gh pr list --state open --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("portfolio-capture/"))][0].headRefName // empty')
+          [ -z "$open" ] || skip "Capture PR $open is still open; merge or close it first."
+          if [ "$EVENT" != workflow_dispatch ]; then
+            last=$(git log -1 --format=%H -- docs/portfolio/screenshots)
+            if [ -n "$last" ] && git diff --quiet "$last" HEAD -- . ':!docs' ':!.github' ':!*.md' ':!scripts'; then
+              skip "Nothing outside docs/ and .github/ changed since the last capture ($last)."
+            fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+  capture:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # starts e2e.yml on the capture branch
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_CODE_VERSION: 2.1.325
+      CLAUDE_MODEL: claude-opus-5-5
+      REFRESH_MODE: ${{ inputs.refresh || 'changed' }}
+      # The local test account (workspace CLAUDE.md, "Local accounts are test
+      # data"), recreated on the job's own stack.
+      E2E_EMAIL: e2e-sweep@sunnsteel.test
+      E2E_NAME: Sam Rivera
+      CAPTURE_USERNAME: sam_rivera_4f521c269a3e
+      CAPTURE_TIME_ZONE: America/Buenos_Aires
+      APP_URL: http://localhost:3000
+      API_URL: http://localhost:4000/api
+      APP_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/sunnsteel
+    steps:
+      # No stored credentials: only the push step below gets a token, and the
+      # review agent never holds one that can push.
+      - name: Checkout frontend
+        uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: ezee969/sunnsteel-backend
+          ref: main
+          path: backend
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+
+      - name: Start a local Supabase
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p sb && cd sb
+          supabase init < /dev/null
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta
+          supabase status -o env | sed -E 's/^([A-Z_]+)="?([^"]*)"?$/SB_\1=\2/' >> "$GITHUB_ENV"
+
+      - name: Create the app's database
+        working-directory: ${{ runner.temp }}
+        run: psql "$SB_DB_URL" -c 'CREATE DATABASE sunnsteel'
+
+      - name: Install, migrate, seed the catalog and build the backend
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ env.APP_DATABASE_URL }}
+        run: |
+          npm ci
+          npx prisma migrate deploy
+          npm run db:seed
+          npm run build
+
+      - name: Start the backend
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ env.APP_DATABASE_URL }}
+          SUPABASE_URL: ${{ env.SB_API_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SB_SERVICE_ROLE_KEY }}
+          FRONTEND_URL: ${{ env.APP_URL }}
+          PORT: 4000
+          NODE_ENV: production
+          REALTIME_DISABLED: "true"
+        run: |
+          nohup npm run start:prod > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:4000/api/health > /dev/null && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/backend.log"
+          exit 1
+
+      - name: Install and build the frontend
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ env.SB_API_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ env.SB_ANON_KEY }}
+          NEXT_PUBLIC_API_URL: ${{ env.API_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ env.APP_URL }}
+          NEXT_PUBLIC_FRONTEND_URL: ${{ env.APP_URL }}
+        run: |
+          npm run lock:check
+          npm ci
+          npm run build
+
+      - name: Start the frontend
+        run: |
+          nohup npx next start -p 3000 > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/login > /dev/null && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/frontend.log"
+          exit 1
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # The backend creates the users row on the first authenticated request,
+      # and the portfolio seed refuses an account without one.
+      - name: Create the test account and sign it in
+        run: |
+          node e2e/ci/create-member.mjs
+          printf 'E2E_EMAIL=%s\nE2E_PASSWORD=%s\n' "$E2E_EMAIL" "$E2E_PASSWORD" > .env.e2e.local
+          node e2e/sign-in.mjs
+
+      - name: Make it the account the frames show, and seed it
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ env.APP_DATABASE_URL }}
+          SEED_OWNER_EMAIL: ${{ env.E2E_EMAIL }}
+        run: |
+          updated=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc \
+            "UPDATE \"User\" SET username = '$CAPTURE_USERNAME', \"timeZone\" = '$CAPTURE_TIME_ZONE' WHERE email = '$E2E_EMAIL' RETURNING 1")
+          [ "$updated" = 1 ] || { echo "::error::No users row for $E2E_EMAIL after sign-in."; exit 1; }
+          npm run db:seed:moderator -- "$E2E_EMAIL"
+          npm run db:grant:plan -- "$E2E_EMAIL" --plan=PRO
+          npm run db:seed:portfolio 2>&1 | tee "$RUNNER_TEMP/seed.log"
+          grep -q 'Verification passed.' "$RUNNER_TEMP/seed.log" \
+            || { echo "::error::The portfolio seed did not end with 'Verification passed.'"; exit 1; }
+
+      # A failing target writes no frame and leaves its committed one; the run
+      # goes on with the rest and the summary lists the failures.
+      - name: Capture the frames
+        env:
+          UI_BASE_URL: ${{ env.APP_URL }}
+          UI_API_URL: ${{ env.API_URL }}
+          UI_SEED_MANIFEST: ${{ github.workspace }}/backend/prisma/.portfolio-seed-manifest.json
+        run: |
+          npx playwright test --project=portfolio 2>&1 | tee "$RUNNER_TEMP/capture.log" \
+            || echo "::warning::Some portfolio targets failed; their committed frames stay. See the capture log."
+
+      - name: List the frames to review
+        id: list
+        run: |
+          old="$RUNNER_TEMP/old-frames"
+          mkdir -p "$old"
+          : > "$RUNNER_TEMP/review-list.txt"
+          git status --porcelain --untracked-files=all -- docs/portfolio/screenshots \
+            | sed -E 's/^.. //' | { grep '\.png$' || true; } | while read -r path; do
+              slug=$(basename "$path" .png)
+              if git cat-file -e "HEAD:$path" 2>/dev/null; then
+                git show "HEAD:$path" > "$old/$slug.png"
+                echo "$slug $old/$slug.png $path" >> "$RUNNER_TEMP/review-list.txt"
+              else
+                echo "$slug NEW $path" >> "$RUNNER_TEMP/review-list.txt"
+              fi
+            done
+          count=$(wc -l < "$RUNNER_TEMP/review-list.txt")
+          echo "Frames to review: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Review the frames (Claude Code)
+        if: steps.list.outputs.count != '0'
+        run: |
+          npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+          {
+            cat .github/prompts/portfolio-frames-review.md
+            echo
+            echo "REVIEW_LIST: $RUNNER_TEMP/review-list.txt"
+            echo "Old frames folder: $RUNNER_TEMP/old-frames"
+            echo "DECISIONS_FILE: $RUNNER_TEMP/decisions.json"
+            echo "REFRESH_MODE: $REFRESH_MODE"
+          } > "$RUNNER_TEMP/prompt.md"
+          claude -p "$(cat "$RUNNER_TEMP/prompt.md")" \
+            --model "$CLAUDE_MODEL" \
+            --permission-mode acceptEdits \
+            --add-dir "$RUNNER_TEMP" \
+            --allowedTools Read Write Glob Grep \
+            --output-format text
+
+      - name: Apply the review
+        id: apply
+        run: |
+          node scripts/portfolio-apply-review.mjs "$RUNNER_TEMP/decisions.json" "$RUNNER_TEMP/summary.md" \
+            > "$RUNNER_TEMP/updated.txt"
+          # Anything but frames and the manifest changed: refuse to publish.
+          if stray=$(git status --porcelain | grep -v ' docs/portfolio/'); then
+            echo "::error::The run changed files outside docs/portfolio:"
+            echo "$stray"
+            exit 1
+          fi
+          {
+            echo "### Portfolio capture ($REFRESH_MODE)"
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            failed=$(grep -E '^\s+✘' "$RUNNER_TEMP/capture.log" || true)
+            if [ -n "$failed" ]; then
+              echo
+              echo "Targets that failed (their committed frames stay):"
+              echo '```'
+              echo "$failed"
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "updated=$(wc -l < "$RUNNER_TEMP/updated.txt")" >> "$GITHUB_OUTPUT"
+
+      - name: Open the PR, run e2e on it and merge
+        if: steps.apply.outputs.updated != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          branch="portfolio-capture/$(date -u +%F)-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add docs/portfolio
+          git commit -m "docs(portfolio): recapture $(wc -l < "$RUNNER_TEMP/updated.txt") frames (automatic)" \
+            -m "$(paste -sd ' ' "$RUNNER_TEMP/updated.txt")"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          {
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            echo "Opened by the [portfolio capture]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). It merges itself once \`e2e\` passes on it."
+          } > "$RUNNER_TEMP/pr.md"
+          gh pr create --base main --head "$branch" \
+            --title "Portfolio frames: automatic recapture $(date -u +%F)" \
+            --body-file "$RUNNER_TEMP/pr.md"
+          sha=$(git rev-parse HEAD)
+          gh workflow run e2e.yml --ref "$branch"
+          id=
+          for i in $(seq 1 30); do
+            id=$(gh run list --workflow e2e.yml --branch "$branch" --event workflow_dispatch \
+              --json databaseId,headSha --jq "[.[] | select(.headSha == \"$sha\")][0].databaseId // empty")
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          [ -n "$id" ] || { echo "::error::e2e.yml did not start on $branch; the PR stays open."; exit 1; }
+          gh run watch "$id" --interval 30 --exit-status > /dev/null \
+            || { echo "::error::e2e failed on $branch; the PR stays open."; exit 1; }
+          gh pr merge "$branch" --squash --delete-branch
+
+      - name: Tell the portfolio
+        if: steps.apply.outputs.updated != '0'
+        env:
+          TOKEN: ${{ secrets.PORTFOLIO_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::PORTFOLIO_DISPATCH_TOKEN is not set; the portfolio's weekly run will pick the frames up."
+            exit 0
+          fi
+          curl -sf -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/ezee969/personal-portfolio/dispatches \
+            -d '{"event_type":"sunnsteel-shipped"}' \
+            && echo "Asked the portfolio to sync." \
+            || echo "::warning::Could not reach the portfolio; check PORTFOLIO_DISPATCH_TOKEN. Its weekly run will pick the frames up."
+
+      - name: Server logs
+        if: failure()
+        run: |
+          echo "--- backend ---"; tail -n 200 "$RUNNER_TEMP/backend.log" || true
+          echo "--- frontend ---"; tail -n 100 "$RUNNER_TEMP/frontend.log" || true
