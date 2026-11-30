@@ -2849,6 +2849,18 @@
       animation-range: entry 0% cover 50%;
     }
   }
+  /* Stacked below 1024, the ranks' phone and the progress map have text
+     right above them (the chosen rank's requirement, the week buttons), and
+     rising past their rest they ran into it: the rank line came within 5px
+     of the phone, the map touched the weeks (the owner, 2026-11-30). They settle as the verbs' phones do;
+     beside their text, from 1024, they keep the full drift. */
+  @media (max-width: 1023px) {
+    .site-anim :is(.site-ranks-phone, .site-progress-map) {
+      animation: site-drift-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
 }
 
 /* §33.15 Interludes: a letterboxed Night band of footage between two

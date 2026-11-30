@@ -3043,7 +3043,11 @@ and scripts; and §32.4's "nothing animates", for the site's body-map stage.
 **The mechanics:** sticky stages advance by step markers crossing the
 viewport's centre (an IntersectionObserver), and drifts are CSS scroll-driven
 animations (`animation-timeline: view()`); **never a scroll listener**, and a
-browser without scroll-driven animations simply scrolls. CSS keyframes and
+browser without scroll-driven animations simply scrolls. **A mock-up with text
+right above it rises only to where it rests, never past it** (the verbs'
+phones from 768; the ranks' phone and the progress map while stacked, below
+1024 -- the owner, 2026-11-23 and 2026-11-30): rising 56px past its rest, it
+ran into the line above. CSS keyframes and
 transitions first; `framer-motion` (already installed) only where CSS cannot
 sequence; no new animation library unless this section records why.
 
