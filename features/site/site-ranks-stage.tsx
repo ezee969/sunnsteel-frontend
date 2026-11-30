@@ -246,10 +246,17 @@ export function SiteRanksStage({
 			{/* On a phone the ladder is a strip of crests and the chosen rank is
 			    named here, once (the owner, 2026-11-23: six full rows under the
 			    phone made the section too long). The buttons keep their names
-			    for screen readers. */}
+			    for screen readers. Every rank's line shares one cell, so the
+			    line keeps the longest one's height: one of one line and one of
+			    two moved the page 21px at each step of the climb (the owner,
+			    2026-11-30). */}
 			<p aria-hidden="true" className="site-ranks-current">
-				<span className="type-panel text-foreground">{shown.title}</span>
-				<span className="text-ink-2"> · {shown.requirement}</span>
+				{ranks.map((rank, index) => (
+					<span key={rank.id} data-shown={index === current ? '' : undefined}>
+						<span className="type-panel text-foreground">{rank.title}</span>
+						<span className="text-ink-2"> · {rank.requirement}</span>
+					</span>
+				))}
 			</p>
 		</div>
 	)
