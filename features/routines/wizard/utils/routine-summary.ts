@@ -96,6 +96,12 @@ export const routineSetRequest = (
 			: {}),
 	}
 
+	// LIVE-26: a match set has no reps of its own (it chases its target set's
+	// logged reps), and the server refuses a target of 0.
+	if (set.kind === 'MATCH') {
+		return { ...baseSet, repType: 'FIXED' as const, reps: null }
+	}
+
 	// ROUT-17: a block's working sets have no rep target.
 	if (isLpWorkingSet(exercise, set)) {
 		return {

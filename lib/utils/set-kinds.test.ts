@@ -7,7 +7,10 @@ import { describe, expect, it } from 'vitest'
 
 import type { RoutineWizardData } from '@/features/routines/wizard/types'
 import { computeWeeklyMuscleSets } from '@/features/routines/wizard/utils/routine-quality'
-import { buildRoutineRequest } from '@/features/routines/wizard/utils/routine-summary'
+import {
+	buildRoutineRequest,
+	routineSetRequest,
+} from '@/features/routines/wizard/utils/routine-summary'
 import {
 	isWeightLocked,
 	leadSetIndex,
@@ -83,6 +86,41 @@ describe('the builder sends every kind (LIVE-12)', () => {
 			'WARMUP',
 			'WORKING',
 		])
+	})
+})
+
+describe('the builder sends a match set without reps (LIVE-26)', () => {
+	it('never sends a rep target of 0, which the server refuses', () => {
+		const exercise = {
+			exerciseId: 'curl',
+			progressionScheme: 'NONE',
+			minWeightIncrement: 1,
+			restSeconds: 120,
+			sets: [
+				{ setNumber: 1, repType: 'FIXED', reps: 15, weight: 12 },
+				{
+					setNumber: 2,
+					repType: 'FIXED',
+					reps: null,
+					minReps: null,
+					maxReps: null,
+					weight: null,
+					rir: null,
+					kind: 'MATCH',
+				},
+			],
+		} as unknown as RoutineWizardData['days'][number]['exercises'][number]
+		expect(routineSetRequest(exercise, exercise.sets[1])).toEqual({
+			setNumber: 2,
+			kind: 'MATCH',
+			repType: 'FIXED',
+			reps: null,
+		})
+		expect(routineSetRequest(exercise, exercise.sets[0])).toMatchObject({
+			kind: 'WORKING',
+			reps: 15,
+			weight: 12,
+		})
 	})
 })
 

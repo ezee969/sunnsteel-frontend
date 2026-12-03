@@ -28,6 +28,7 @@ interface UseRoutineSubmissionParams {
  * @returns An object containing:
  *  - `submit`: a function that triggers the create or update operation and invokes `onComplete` on success
  *  - `isLoading`: `true` while the active mutation is pending, `false` otherwise
+ *  - `error`: why the last save failed, until the next one starts
  */
 export function useRoutineSubmission({
 	data,
@@ -38,17 +39,21 @@ export function useRoutineSubmission({
 	const createMutation = useCreateRoutine()
 	const updateMutation = useUpdateRoutine()
 
-	const isLoading = isEditing
-		? updateMutation.isPending
-		: createMutation.isPending
+	const mutation = isEditing && routineId ? updateMutation : createMutation
+	const isLoading = mutation.isPending
 
 	const submit = useCallback(async () => {
 		const payload = buildRoutineRequest(data)
 
-		if (isEditing && routineId) {
-			await updateMutation.mutateAsync({ id: routineId, data: payload })
-		} else {
-			await createMutation.mutateAsync(payload)
+		try {
+			if (isEditing && routineId) {
+				await updateMutation.mutateAsync({ id: routineId, data: payload })
+			} else {
+				await createMutation.mutateAsync(payload)
+			}
+		} catch {
+			// The page says it from the mutation's error; nothing was saved.
+			return
 		}
 
 		onComplete()
@@ -57,5 +62,6 @@ export function useRoutineSubmission({
 	return {
 		submit,
 		isLoading,
+		error: mutation.error,
 	}
 }

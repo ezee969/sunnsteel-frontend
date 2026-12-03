@@ -3,6 +3,7 @@
 import { CheckCircle, Loader2, Save } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { InlineError } from '@/components/layout/inline-error'
 import {
 	Accordion,
 	AccordionContent,
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { useExercises } from '@/lib/api/hooks'
 import { useTrainingLocations } from '@/lib/api/hooks/useTrainingLocations'
@@ -70,7 +72,8 @@ export function ReviewAndCreate({
 	const t = useTranslations('routines.review')
 	const tDate = useTranslations('routines.date')
 
-	const { submit, isLoading } = useRoutineSubmission({
+	const errorText = useApiErrorMessage()
+	const { submit, isLoading, error } = useRoutineSubmission({
 		data,
 		routineId,
 		isEditing,
@@ -220,6 +223,12 @@ export function ReviewAndCreate({
 					)}
 				</Button>
 			</div>
+			{error && !isLoading ? (
+				<InlineError
+					title={isEditing ? t('updateFailed') : t('createFailed')}
+					message={errorText(error)}
+				/>
+			) : null}
 
 			<div className="bg-surface-sunk p-4 rounded-md">
 				<h4 className="type-panel mb-2 text-foreground">{t('nextTitle')}</h4>

@@ -539,6 +539,8 @@
 		"restDays": "Rest days: {weekdays}",
 		"updating": "Updating...",
 		"creating": "Creating...",
+		"updateFailed": "The routine was not updated",
+		"createFailed": "The routine was not created",
 		"updateRoutine": "Update Routine",
 		"createRoutine": "Create Routine",
 		"nextTitle": "What happens next?",

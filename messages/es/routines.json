@@ -539,6 +539,8 @@
 		"restDays": "Días de descanso: {weekdays}",
 		"updating": "Actualizando...",
 		"creating": "Creando...",
+		"updateFailed": "La rutina no se actualizó",
+		"createFailed": "La rutina no se creó",
 		"updateRoutine": "Actualizar rutina",
 		"createRoutine": "Crear rutina",
 		"nextTitle": "¿Qué pasa después?",
