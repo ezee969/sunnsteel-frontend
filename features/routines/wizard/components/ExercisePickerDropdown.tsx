@@ -1,6 +1,5 @@
 'use client'
 
-import { exerciseNameKey } from '@sunsteel/contracts'
 import { ChevronsUpDown, Loader2, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
@@ -12,6 +11,7 @@ import { exerciseLabel } from '@/i18n/catalog'
 import { useStarredExercises } from '@/lib/api/hooks/useExercises'
 import { useTrainedExercises } from '@/lib/api/hooks/useWorkoutSession'
 import type { Exercise } from '@/lib/api/types'
+import { offersCustomExercise } from '@/lib/utils/custom-exercises'
 import { groupPickerExercises } from '@/lib/utils/exercise-picker'
 import { formatMuscleGroups } from '@/lib/utils/muscle-groups'
 
@@ -59,11 +59,8 @@ export const ExercisePickerDropdown = forwardRef<
 	const tEx = useTranslations('catalog.exercises')
 	const query = searchValue.trim()
 	const offerCreate =
-		query.length > 0 &&
 		!isLoading &&
-		!exercises.some(
-			exercise => exerciseNameKey(exercise.name) === exerciseNameKey(query),
-		)
+		offersCustomExercise(query, exercises, name => exerciseLabel(name, tEx))
 
 	// EXER-07: with no search, starred and recently trained exercises lead.
 	const groups = useMemo(
@@ -208,7 +205,7 @@ export const ExercisePickerDropdown = forwardRef<
 									onClick={() => setCreateName(query)}
 								>
 									<Plus className="size-4 shrink-0" aria-hidden />
-									Create “{query}” as your own exercise
+									{t('createOwn', { name: query })}
 								</Button>
 							</div>
 						) : null}

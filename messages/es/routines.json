@@ -413,7 +413,8 @@
 		"exerciseFallback": "Ejercicio",
 		"loading": "Cargando…",
 		"loadingRecent": "Cargando ejercicios recientes…",
-		"noneFound": "No se encontraron ejercicios"
+		"noneFound": "No se encontraron ejercicios",
+		"createOwn": "Crear “{name}” como ejercicio propio"
 	},
 	"lineage": {
 		"hidden": "Clonada de la rutina de otro miembro. La original ya no está disponible para ti.",

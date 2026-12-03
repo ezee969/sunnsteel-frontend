@@ -10,6 +10,7 @@ import {
 	describeCustomExerciseError,
 	draftFromExercise,
 	emptyCustomExerciseDraft,
+	offersCustomExercise,
 	pickableExercises,
 	toggleMuscle,
 } from './custom-exercises'
@@ -97,6 +98,26 @@ describe('custom exercises in lists (EXER-06)', () => {
 				hasCustomExercises: false,
 			}).title,
 		).toBe('No exercises of your own yet')
+	})
+})
+
+describe('offering to create from a picker search (EXER-06)', () => {
+	it('offers a name no match carries, and nothing for an empty search', () => {
+		expect(offersCustomExercise('zerc', [])).toBe(true)
+		expect(offersCustomExercise('Zercher', [bench, landmine])).toBe(true)
+		expect(offersCustomExercise('   ', [])).toBe(false)
+	})
+
+	it('does not offer a name a match already has, ignoring case and spacing', () => {
+		expect(offersCustomExercise('  bench   PRESS ', [bench])).toBe(false)
+		expect(offersCustomExercise('landmine press', [landmine])).toBe(false)
+	})
+
+	it('does not offer the name a match is shown by in the app language', () => {
+		const es = (name: string) =>
+			name === 'Bench Press' ? 'Press de banca' : name
+		expect(offersCustomExercise('press de banca', [bench], es)).toBe(false)
+		expect(offersCustomExercise('press de banca', [bench])).toBe(true)
 	})
 })
 

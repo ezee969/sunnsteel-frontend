@@ -413,7 +413,8 @@
 		"exerciseFallback": "Exercise",
 		"loading": "Loading...",
 		"loadingRecent": "Loading recent exercises…",
-		"noneFound": "No exercises found"
+		"noneFound": "No exercises found",
+		"createOwn": "Create “{name}” as your own exercise"
 	},
 	"lineage": {
 		"hidden": "Cloned from another member’s routine. The original is no longer available to you.",

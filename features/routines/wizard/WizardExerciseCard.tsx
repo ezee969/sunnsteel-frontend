@@ -1,17 +1,22 @@
 'use client'
 
 import type { LinearPeriodizationState, WeightUnit } from '@sunsteel/contracts'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { FC, useEffect, useMemo, useRef, useState } from 'react'
 
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { CustomExerciseDialog } from '@/features/exercises/custom-exercise-dialog'
 import { exerciseLabel } from '@/i18n/catalog'
 import { useStarredExercises } from '@/lib/api/hooks/useExercises'
 import { useTrainingLocations } from '@/lib/api/hooks/useTrainingLocations'
 import { useTrainedExercises } from '@/lib/api/hooks/useWorkoutSession'
 import type { Exercise } from '@/lib/api/types'
-import { pickableExercises } from '@/lib/utils/custom-exercises'
+import {
+	offersCustomExercise,
+	pickableExercises,
+} from '@/lib/utils/custom-exercises'
 import {
 	describeAlternative,
 	findExerciseAlternatives,
@@ -22,6 +27,7 @@ import {
 	listedEquipmentAt,
 } from '@/lib/utils/exercise-equipment'
 import { groupPickerExercises } from '@/lib/utils/exercise-picker'
+import { formatMuscleGroups } from '@/lib/utils/muscle-groups'
 
 import { ExerciseConfigSection } from './components/ExerciseConfigSection'
 import { ExerciseHeader } from './components/ExerciseHeader'
@@ -201,6 +207,14 @@ export const WizardExerciseCard: FC<WizardExerciseCardProps> = ({
 	const showAlternatives =
 		!isExercisesLoading && !editSearchValue.trim() && alternatives.length > 0
 
+	// EXER-06: a search that names no exercise offers to create it, as the
+	// Add exercise picker does; the new exercise takes this one's place.
+	const [createName, setCreateName] = useState<string | null>(null)
+	const editQuery = editSearchValue.trim()
+	const offerCreate =
+		!isExercisesLoading &&
+		offersCustomExercise(editQuery, filteredExercises, label)
+
 	// EXER-07: below the alternatives, starred and recently trained exercises
 	// lead the rest of the catalog; a search shows plain matches.
 	const stars = useStarredExercises()
@@ -370,7 +384,10 @@ export const WizardExerciseCard: FC<WizardExerciseCardProps> = ({
 															<span className="text-xs text-ink-3">
 																{t('musclesAndEquipment', {
 																	muscles: ex.primaryMuscles?.length
-																		? ex.primaryMuscles.join(', ')
+																		? formatMuscleGroups(
+																				ex.primaryMuscles,
+																				tMuscles,
+																			)
 																		: t('unknown'),
 																	equipment: ex.equipment,
 																})}
@@ -386,6 +403,23 @@ export const WizardExerciseCard: FC<WizardExerciseCardProps> = ({
 										{t('noExercisesFound')}
 									</div>
 								)}
+								{offerCreate ? (
+									<div className="border-t border-rule-faint pt-2">
+										<Button
+											type="button"
+											variant="ghost"
+											className="h-auto w-full justify-start px-3 py-3 text-left whitespace-normal"
+											onClick={() => {
+												setCreateName(editQuery)
+												setIsEditDropdownOpen(false)
+												setEditSearchValue('')
+											}}
+										>
+											<Plus className="size-4 shrink-0" aria-hidden />
+											{tPicker('createOwn', { name: editQuery })}
+										</Button>
+									</div>
+								) : null}
 							</div>
 						</div>
 					)}
@@ -458,6 +492,14 @@ export const WizardExerciseCard: FC<WizardExerciseCardProps> = ({
 					</div>
 				</CardContent>
 			</Card>
+			<CustomExerciseDialog
+				open={createName !== null}
+				onOpenChange={open => {
+					if (!open) setCreateName(null)
+				}}
+				initialName={createName ?? undefined}
+				onSaved={saved => handleEditExercise(saved.id)}
+			/>
 		</>
 	)
 }

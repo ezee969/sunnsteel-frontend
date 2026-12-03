@@ -45,6 +45,25 @@ export const pickableExercises = <T extends Pick<Exercise, 'archivedAt'>>(
 	exercises: readonly T[],
 ): T[] => exercises.filter(exercise => !isArchivedExercise(exercise))
 
+/**
+ * A picker's search offers to create the exercise it names when none of its
+ * matches carries that name, as stored or as shown in the app's language
+ * (ignoring case and spacing, as the server's name check does).
+ */
+export const offersCustomExercise = (
+	query: string,
+	matches: readonly Pick<Exercise, 'name'>[],
+	label: (name: string) => string = name => name,
+): boolean => {
+	const key = exerciseNameKey(query)
+	if (!key) return false
+	return !matches.some(
+		exercise =>
+			exerciseNameKey(exercise.name) === key ||
+			exerciseNameKey(label(exercise.name)) === key,
+	)
+}
+
 /** Public training-identity favorites stay catalog only. */
 export const catalogExercises = <T extends Pick<Exercise, 'isCustom'>>(
 	exercises: readonly T[],
