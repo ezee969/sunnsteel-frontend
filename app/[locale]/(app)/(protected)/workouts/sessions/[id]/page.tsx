@@ -13,7 +13,14 @@ import {
 import { ArrowDown, ArrowUp, MoreHorizontal, Plus } from 'lucide-react'
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
 
 import { GlossaryLine } from '@/components/layout/glossary-line'
 import {
@@ -49,6 +56,10 @@ import { SessionRecapDialog } from '@/features/workout/session-recap'
 import { WorkoutEndTimeField } from '@/features/workout/workout-end-time-field'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useCollapsibleExercises } from '@/hooks/use-collapsible-exercises'
+import {
+	useKeepLiveSession,
+	useLiveSessionResume,
+} from '@/hooks/use-live-session-resume'
 import { useMotionPreference } from '@/hooks/use-motion-preference'
 import { useRestTimer } from '@/hooks/use-rest-timer'
 import { useScreenWakeLock } from '@/hooks/use-screen-wake-lock'
@@ -65,6 +76,7 @@ import {
 	useSession,
 	useUpsertSetLog,
 } from '@/lib/api/hooks/useWorkoutSession'
+import { HttpError } from '@/lib/api/services/http-error'
 import type { SetLog } from '@/lib/api/types/workout.type'
 import { AUTO_COLLAPSE_DELAY_MS } from '@/lib/constants/session.constants'
 import { allRequiredDone } from '@/lib/utils/session-focus'
@@ -97,6 +109,7 @@ import type {
 	GroupedExerciseLogs,
 	UpsertSetLogPayload,
 } from '@/lib/utils/workout-session.types'
+import { forgetLiveWorkout } from '@/lib/workout/live-workout-device'
 
 /**
  * The Phase 4 scope class and shell bleed are gone: Phase 7 landed the palette
@@ -140,10 +153,21 @@ export default function ActiveSessionPage() {
 	const router = useRouter()
 	const idParam = Array.isArray(params.id) ? params.id[0] : params.id
 
+	// LIVE-30: what the device kept of this workout, shown at once while the
+	// server is asked again (the read stays staleTime 0).
+	const { snapshot: resumed, fromDevice } = useLiveSessionResume(idParam)
+
 	// Data fetching
-	const { data: session, isLoading, error } = useSession(idParam)
+	const { data: session, isLoading, error } = useSession(idParam, resumed)
 	const { data: previousPerformance, error: previousPerformanceError } =
-		usePreviousPerformance(idParam)
+		usePreviousPerformance(idParam, resumed)
+	// A refusal (the session was discarded, or is not this account's) stands
+	// even over the device's copy; a failed connection does not.
+	const isRefused =
+		error instanceof HttpError && error.status >= 400 && error.status < 500
+	useEffect(() => {
+		if (isRefused) forgetLiveWorkout(idParam)
+	}, [isRefused, idParam])
 	const { mutate: upsertSetLog } = useUpsertSetLog(idParam)
 	const { mutate: deleteSetLog } = useDeleteSetLog(idParam)
 	const { push } = useToast()
@@ -174,7 +198,18 @@ export default function ActiveSessionPage() {
 		idParam,
 		(pushSubscriptions?.subscriptions.length ?? 0) > 0,
 	)
-	const restingExerciseRef = useRef<string>(t('nextSetFallback'))
+	const restingExerciseRef = useRef<string>(
+		resumed?.rest?.label || t('nextSetFallback'),
+	)
+	// LIVE-30: a rest period that was running when the app closed carries on
+	// from its own deadline.
+	const restResumed = useRef(false)
+	const resumeRest = restTimer.resume
+	useEffect(() => {
+		if (restResumed.current) return
+		restResumed.current = true
+		if (resumed?.rest) resumeRest(resumed.rest.deadline, resumed.rest.total)
+	}, [resumed, resumeRest])
 	useEffect(() => {
 		if (restTimer.deadline === null) {
 			restAlert.cancel()
@@ -204,14 +239,32 @@ export default function ActiveSessionPage() {
 	})
 
 	// Collapsible exercises state
-	const { toggleExercise, isCollapsed, collapseExercise, expandExercise } =
-		useCollapsibleExercises()
+	const {
+		toggleExercise,
+		isCollapsed,
+		collapseExercise,
+		expandExercise,
+		choices: foldChoices,
+	} = useCollapsibleExercises(resumed?.folds)
 
 	// LIVE-14: the set last ticked, which decides where the rounds go next.
 	const [lastCompleted, setLastCompleted] = useState<{
 		exerciseId: string
 		setNumber: number
-	} | null>(null)
+	} | null>(() => resumed?.lastCompleted ?? null)
+
+	// LIVE-30: the device keeps the workout as this screen shows it.
+	useKeepLiveSession({
+		session,
+		previousPerformance,
+		rest: {
+			deadline: restTimer.deadline,
+			total: restTimer.total,
+			label: restingExerciseRef.current,
+		},
+		lastCompleted,
+		folds: foldChoices,
+	})
 
 	// LIVE-11: the slot whose exercise is being swapped, if any.
 	const [swapTarget, setSwapTarget] = useState<SwapTarget | null>(null)
@@ -265,7 +318,10 @@ export default function ActiveSessionPage() {
 	)
 
 	const handleBack = useCallback(() => {
-		router.back()
+		// LIVE-30: the app can open straight onto the workout, with no page
+		// before it to go back to.
+		if (window.history.length > 1) router.back()
+		else router.push('/dashboard')
 	}, [router])
 
 	// Group set logs by exercise for display
@@ -416,12 +472,24 @@ export default function ActiveSessionPage() {
 		[collapseExercise, handOff],
 	)
 
+	// LIVE-30: reopened from the device's copy, the screen goes back to where
+	// it was scrolled, before the first paint of the workout.
+	const hasWorkout = !isLoading && !!session && !!day
+	const scrollResumed = useRef(false)
+	useLayoutEffect(() => {
+		if (scrollResumed.current || !hasWorkout) return
+		scrollResumed.current = true
+		if (fromDevice && resumed?.scrollTop)
+			document.querySelector('main')?.scrollTo({ top: resumed.scrollTop })
+	}, [hasWorkout, fromDevice, resumed])
+
 	if (isLoading) {
 		return <SessionLoadingSkeleton />
 	}
 
-	// Error state
-	if (error) {
+	// Error state. With the device's copy on screen (LIVE-30) a failed
+	// connection keeps the workout; the shell says it is offline.
+	if (error && (!session || isRefused)) {
 		return (
 			<div className={SHELL_CLASS}>
 				<div className="ledger-page space-y-4 py-16 text-center">

@@ -8,6 +8,10 @@ import {
 	SITE_PREVIEW_PARAM,
 	siteLandingLive,
 } from '@/lib/site/landing'
+import {
+	LIVE_WORKOUT_COOKIE,
+	liveWorkoutLaunchPath,
+} from '@/lib/workout/live-workout-launch'
 
 /** next-intl's own request header for the locale (`HEADER_LOCALE_NAME`). */
 export const LOCALE_HEADER = 'X-NEXT-INTL-LOCALE'
@@ -109,12 +113,15 @@ export async function middleware(request: NextRequest) {
 			return response
 		}
 		if (decision.kind !== 'landing') {
-			return NextResponse.redirect(
-				new URL(
-					decision.kind === 'dashboard' ? '/dashboard' : '/login',
-					request.url,
-				),
-			)
+			// LIVE-30: `/` is the installed app's start address, so a member
+			// with a workout in progress opens the app onto it, not the dashboard.
+			const target =
+				decision.kind === 'dashboard'
+					? (liveWorkoutLaunchPath(
+							request.cookies.get(LIVE_WORKOUT_COOKIE)?.value,
+						) ?? '/dashboard')
+					: '/login'
+			return NextResponse.redirect(new URL(target, request.url))
 		}
 	}
 

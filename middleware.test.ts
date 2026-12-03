@@ -104,6 +104,28 @@ describe('the middleware', () => {
 		)
 	})
 
+	it('opens the app onto the workout in progress the device names (LIVE-30)', async () => {
+		const id = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e'
+		const live = await middleware(
+			request('/', { ss_session: '1', 'ss-live-workout': id }),
+		)
+		expect(live.headers.get('location')).toBe(
+			`https://sunnsteel.test/workouts/sessions/${id}`,
+		)
+		// Never for a signed-out visitor, and never an id that is not one.
+		const out = await middleware(request('/', { 'ss-live-workout': id }))
+		expect(out.headers.get('location')).toBe('https://sunnsteel.test/login')
+		const odd = await middleware(
+			request('/', { ss_session: '1', 'ss-live-workout': '../settings' }),
+		)
+		expect(odd.headers.get('location')).toBe('https://sunnsteel.test/dashboard')
+		// Only the root: the dashboard itself stays the dashboard.
+		const dashboard = await middleware(
+			request('/dashboard', { ss_session: '1', 'ss-live-workout': id }),
+		)
+		expect(dashboard.headers.get('location')).toBeNull()
+	})
+
 	it('shows the landing at the root to a signed-out visitor with the preview cookie (SITE-01)', async () => {
 		const preview = await middleware(request('/', { 'ss-site-preview': '1' }))
 		expect(preview.headers.get('location')).toBeNull()

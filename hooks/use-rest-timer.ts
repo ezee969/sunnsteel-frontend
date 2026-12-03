@@ -23,6 +23,11 @@ export interface RestTimerState {
 	/** True once the deadline has passed and the alert has fired. */
 	isOver: boolean
 	start: (seconds: number) => void
+	/**
+	 * LIVE-30: carry on a rest period that was running when the app closed,
+	 * from its own deadline. One that has already ended is not brought back.
+	 */
+	resume: (deadline: number, total: number) => void
 	extend: () => void
 	dismiss: () => void
 }
@@ -90,6 +95,15 @@ export function useRestTimer(): RestTimerState {
 		setDeadline(Date.now() + seconds * 1000)
 	}, [])
 
+	const resume = useCallback((until: number, seconds: number) => {
+		if (!Number.isFinite(until) || !Number.isFinite(seconds) || seconds <= 0)
+			return
+		if (until <= Date.now()) return
+		hasFiredRef.current = false
+		setTotal(seconds)
+		setDeadline(until)
+	}, [])
+
 	const extend = useCallback(() => {
 		setDeadline(current => {
 			if (current === null) return current
@@ -114,6 +128,7 @@ export function useRestTimer(): RestTimerState {
 		total,
 		isOver: remaining === 0,
 		start,
+		resume,
 		extend,
 		dismiss,
 	}

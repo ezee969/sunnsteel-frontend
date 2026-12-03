@@ -2,8 +2,16 @@ import type { SupabaseAuthResponse } from '@sunsteel/contracts'
 import type { Session } from '@supabase/supabase-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createAuthSessionController } from './auth-session-controller'
-import { AuthVerificationCancelledError } from './auth-verification-error'
+import { HttpError } from '@/lib/api/services/http-error'
+
+import {
+	createAuthSessionController,
+	verificationRetryDelay,
+} from './auth-session-controller'
+import {
+	AuthVerificationCancelledError,
+	isVerificationUnreachable,
+} from './auth-verification-error'
 
 function deferred<T>() {
 	let resolve!: (value: T) => void
@@ -296,3 +304,104 @@ describe('auth session events', () => {
 		expect(deps.setUser).not.toHaveBeenCalled()
 	})
 })
+
+describe('a backend that cannot be reached (LIVE-30)', () => {
+	it('tells a lost connection, a timeout or a failing server from a refusal', () => {
+		expect(isVerificationUnreachable(new TypeError('Failed to fetch'))).toBe(
+			true,
+		)
+		expect(isVerificationUnreachable(new TypeError('Load failed'))).toBe(true)
+		for (const status of [500, 502, 503, 408, 429])
+			expect(isVerificationUnreachable(new HttpError('x', status))).toBe(true)
+		for (const status of [400, 401, 403, 409])
+			expect(isVerificationUnreachable(new HttpError('x', status))).toBe(false)
+		expect(isVerificationUnreachable(new Error('Verification failed'))).toBe(
+			false,
+		)
+	})
+
+	it.each([
+		['no connection', new TypeError('Failed to fetch')],
+		['a failing server', new HttpError('Bad gateway', 502)],
+	])(
+		'keeps the session through %s and verifies again later',
+		async (_, failure) => {
+			const { deps, handleAuthStateChange } = setup()
+			deps.verifyToken
+				.mockRejectedValueOnce(failure)
+				.mockRejectedValueOnce(failure)
+				.mockResolvedValueOnce(profile)
+			handleAuthStateChange('INITIAL_SESSION', session())
+			await vi.advanceTimersByTimeAsync(0)
+			expect(deps.verifyToken).toHaveBeenCalledTimes(1)
+			// Nothing is torn down: no Login, no cleared marker, no dropped cache.
+			expect(deps.setSession).toHaveBeenLastCalledWith(session())
+			expect(deps.clearSessionMarker).not.toHaveBeenCalled()
+			expect(deps.clearQueries).not.toHaveBeenCalled()
+			expect(deps.setError).not.toHaveBeenCalledWith(expect.any(Error))
+
+			await vi.advanceTimersByTimeAsync(verificationRetryDelay(0))
+			expect(deps.verifyToken).toHaveBeenCalledTimes(2)
+			await vi.advanceTimersByTimeAsync(verificationRetryDelay(1))
+			expect(deps.verifyToken).toHaveBeenCalledTimes(3)
+			expect(deps.setUser).toHaveBeenLastCalledWith(profile.user)
+			expect(deps.clearSessionMarker).not.toHaveBeenCalled()
+		},
+	)
+
+	it('does not start a second verification for the same token while retrying', async () => {
+		const { deps, handleAuthStateChange } = setup()
+		deps.verifyToken.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+		handleAuthStateChange('INITIAL_SESSION', session())
+		await vi.advanceTimersByTimeAsync(0)
+		handleAuthStateChange('SIGNED_IN', session())
+		await vi.advanceTimersByTimeAsync(0)
+		expect(deps.verifyToken).toHaveBeenCalledTimes(1)
+		await vi.advanceTimersByTimeAsync(verificationRetryDelay(0))
+		expect(deps.verifyToken).toHaveBeenCalledTimes(2)
+		expect(deps.setUser).toHaveBeenLastCalledWith(profile.user)
+	})
+
+	it('stops retrying an old token once a refreshed one takes over, and on sign-out', async () => {
+		const { deps, handleAuthStateChange } = setup()
+		deps.verifyToken
+			.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+			.mockResolvedValueOnce(profile)
+		handleAuthStateChange('INITIAL_SESSION', session())
+		await vi.advanceTimersByTimeAsync(0)
+		handleAuthStateChange('TOKEN_REFRESHED', session('account-a', 'new-token'))
+		await vi.advanceTimersByTimeAsync(0)
+		expect(deps.verifyToken).toHaveBeenLastCalledWith('new-token')
+		await vi.advanceTimersByTimeAsync(VERY_LONG)
+		expect(deps.verifyToken).toHaveBeenCalledTimes(2)
+
+		const signedOut = setup()
+		signedOut.deps.verifyToken.mockRejectedValue(
+			new TypeError('Failed to fetch'),
+		)
+		signedOut.handleAuthStateChange('INITIAL_SESSION', session())
+		await vi.advanceTimersByTimeAsync(0)
+		signedOut.handleAuthStateChange('SIGNED_OUT', null)
+		await vi.advanceTimersByTimeAsync(VERY_LONG)
+		expect(signedOut.deps.verifyToken).toHaveBeenCalledTimes(1)
+	})
+
+	it('still ends the session when the backend refuses the token', async () => {
+		const { deps, handleAuthStateChange } = setup()
+		const refusal = new HttpError('Invalid token', 401)
+		deps.verifyToken.mockRejectedValue(refusal)
+		handleAuthStateChange('INITIAL_SESSION', session())
+		await vi.runAllTimersAsync()
+		expect(deps.verifyToken).toHaveBeenCalledTimes(1)
+		expect(deps.clearSessionMarker).toHaveBeenCalledTimes(1)
+		expect(deps.setError).toHaveBeenLastCalledWith(refusal)
+	})
+
+	it('backs off to every half minute', () => {
+		expect([0, 1, 2, 3, 4, 9].map(verificationRetryDelay)).toEqual([
+			2000, 4000, 8000, 16000, 30000, 30000,
+		])
+	})
+})
+
+const VERY_LONG = 10 * 60 * 1000

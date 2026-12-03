@@ -16,6 +16,8 @@ interface UseCollapsibleExercisesReturn {
 	 * -- open while the exercise is the current one, folded before and after.
 	 */
 	isCollapsed: (exerciseId: string, byDefault?: boolean) => boolean
+	/** The member's own choices, which LIVE-30 keeps on the device. */
+	choices: ReadonlyMap<string, boolean>
 }
 
 /**
@@ -23,9 +25,12 @@ interface UseCollapsibleExercisesReturn {
  * choice that wins over the default, so the screen never reopens what they
  * folded or folds what they opened.
  */
-export const useCollapsibleExercises = (): UseCollapsibleExercisesReturn => {
+export const useCollapsibleExercises = (
+	/** LIVE-30: the choices the screen had when the app closed. */
+	initial?: Iterable<readonly [string, boolean]>,
+): UseCollapsibleExercisesReturn => {
 	const [choices, setChoices] = useState<ReadonlyMap<string, boolean>>(
-		new Map(),
+		() => new Map(initial),
 	)
 
 	const choose = useCallback((exerciseId: string, folded: boolean) => {
@@ -55,5 +60,11 @@ export const useCollapsibleExercises = (): UseCollapsibleExercisesReturn => {
 		[choices],
 	)
 
-	return { toggleExercise, collapseExercise, expandExercise, isCollapsed }
+	return {
+		toggleExercise,
+		collapseExercise,
+		expandExercise,
+		isCollapsed,
+		choices,
+	}
 }

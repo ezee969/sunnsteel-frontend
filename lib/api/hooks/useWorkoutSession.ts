@@ -20,6 +20,7 @@ import type {
 } from '@sunsteel/contracts'
 import {
 	onlineManager,
+	type QueryClient,
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
@@ -35,6 +36,7 @@ import type { Locale } from '@/i18n/config'
 import { HttpError } from '@/lib/api/services/httpClient'
 import { buildPersonalRecordCelebration } from '@/lib/utils/personal-record-celebration'
 import { setSaveState } from '@/lib/utils/save-status-store'
+import { liveSessionReReadInterval } from '@/lib/workout/live-session-snapshot'
 // Temporary auth abstraction: migrate from legacy auth-provider to Supabase auth.
 import { useSupabaseAuth as useAuth } from '@/providers/supabase-auth-provider'
 
@@ -433,7 +435,26 @@ export const useActiveSession = () => {
 	})
 }
 
-export const useSession = (id: string) => {
+/**
+ * LIVE-30: whether the session read already holds an answer in this page's
+ * memory, so the workout screen knows it is opening from the device's copy.
+ */
+export const isSessionCached = (qc: QueryClient, id: string): boolean =>
+	qc.getQueryData(qk.session(id)) !== undefined
+
+/**
+ * LIVE-30: what the device kept of the live workout (`live-session-snapshot.ts`),
+ * shown at once when this page holds nothing yet. It is never treated as
+ * fresh: `staleTime` stays 0, so the server is asked on mount all the same and
+ * its answer replaces the copy. A query that already holds data ignores it.
+ */
+export interface SessionSeed {
+	savedAt: number
+	session: WorkoutSession
+	previousPerformance?: PreviousPerformanceResponse | null
+}
+
+export const useSession = (id: string, seed?: SessionSeed | null) => {
 	return useQuery<WorkoutSession>({
 		queryKey: qk.session(id),
 		queryFn: () => workoutService.getSessionById(id),
@@ -442,17 +463,33 @@ export const useSession = (id: string) => {
 		// live training session, and showing set logs that are minutes out of date
 		// would be a correctness bug, not a slow page. Always refetch on mount.
 		staleTime: 0,
+		initialData: seed?.session.id === id ? seed.session : undefined,
+		initialDataUpdatedAt: seed?.savedAt,
+		// LIVE-30: a read the server could not answer is tried again until it does.
+		refetchInterval: query => liveSessionReReadInterval(query.state),
 	})
 }
 
-export const usePreviousPerformance = (id: string) => {
+export const usePreviousPerformance = (
+	id: string,
+	seed?: SessionSeed | null,
+) => {
+	const seeded =
+		seed?.session.id === id && seed.previousPerformance !== undefined
 	return useQuery<PreviousPerformanceResponse | null>({
 		queryKey: qk.previousPerformance(id),
 		queryFn: () => workoutService.getPreviousPerformance(id),
 		enabled: !!id,
 		// The comparison is against a completed session, so its result cannot
-		// change while the current session is open.
+		// change while the current session is open -- which is also why the
+		// device's copy of it (LIVE-30) is as good as the server's.
 		staleTime: Number.POSITIVE_INFINITY,
+		...(seeded
+			? {
+					initialData: seed.previousPerformance,
+					initialDataUpdatedAt: seed.savedAt,
+				}
+			: {}),
 	})
 }
 

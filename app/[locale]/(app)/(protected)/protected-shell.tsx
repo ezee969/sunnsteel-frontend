@@ -22,6 +22,10 @@ import { useSidebar } from '@/hooks/use-sidebar'
 import { useActiveSession } from '@/lib/api/hooks/useWorkoutSession'
 import { cn } from '@/lib/utils'
 import { runningHeadKey } from '@/lib/utils/running-head'
+import {
+	forgetLiveWorkout,
+	rememberLiveWorkout,
+} from '@/lib/workout/live-workout-device'
 import { useSupabaseAuth } from '@/providers/supabase-auth-provider'
 
 interface DashboardLayoutProps {
@@ -85,7 +89,16 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 	const [activeNav, setActiveNav] = useState(() =>
 		getActiveNavFromPath(pathname),
 	)
-	const { data: activeSession } = useActiveSession()
+	const { data: activeSession, dataUpdatedAt: activeSessionAnsweredAt } =
+		useActiveSession()
+	// LIVE-30: while a workout is in progress, opening the app goes to it
+	// (the middleware reads the device's cookie at `/`); once the server says
+	// none is, the device forgets it.
+	useEffect(() => {
+		if (!activeSessionAnsweredAt) return
+		if (activeSession?.id) rememberLiveWorkout(activeSession.id)
+		else forgetLiveWorkout()
+	}, [activeSession?.id, activeSessionAnsweredAt])
 	const [isNavActive, setIsNavActive] = useState(false)
 
 	const isOnSessionPage = pathname.startsWith('/workouts/sessions/')

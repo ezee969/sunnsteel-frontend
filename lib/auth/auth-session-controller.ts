@@ -2,7 +2,20 @@ import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 
 import type { AuthResponse } from '@/lib/api/services/supabaseAuthService'
 
-import { AuthVerificationCancelledError } from './auth-verification-error'
+import {
+	AuthVerificationCancelledError,
+	isVerificationUnreachable,
+} from './auth-verification-error'
+
+/**
+ * LIVE-30: a verification the backend could not answer is tried again, sooner
+ * at first and then every half minute, until it is answered or a newer auth
+ * event takes over.
+ */
+const VERIFY_RETRY_BASE_MS = 2_000
+const VERIFY_RETRY_MAX_MS = 30_000
+export const verificationRetryDelay = (retry: number): number =>
+	Math.min(VERIFY_RETRY_BASE_MS * 2 ** retry, VERIFY_RETRY_MAX_MS)
 
 interface AuthSessionDependencies {
 	verifyToken: (token: string) => Promise<AuthResponse>
@@ -58,14 +71,56 @@ export function createAuthSessionController(deps: AuthSessionDependencies) {
 		schedule(version, () => clearSessionMarker(version, onSuccess))
 	}
 
-	function schedule(version: number, work: () => Promise<void>) {
+	function schedule(version: number, work: () => Promise<void>, delay = 0) {
 		// Never return an async callback to Supabase or run refresh-triggering
 		// work under its auth lock. Pending work is cancelled on effect cleanup.
 		const timer = setTimeout(() => {
 			timers.delete(timer)
 			if (isCurrent(version)) void work()
-		}, 0)
+		}, delay)
 		timers.add(timer)
+	}
+
+	function verify(
+		version: number,
+		event: AuthChangeEvent,
+		session: Session,
+		retry: number,
+	) {
+		schedule(
+			version,
+			async () => {
+				try {
+					if (event === 'USER_UPDATED' && retry === 0) deps.invalidateUser()
+					const profile = await deps.verifyToken(session.access_token)
+					if (!isCurrent(version)) return
+					verified = true
+					pendingToken = null
+					deps.setUser(profile.user)
+				} catch (error) {
+					if (!isCurrent(version)) return
+					if (isVerificationUnreachable(error)) {
+						// LIVE-30: the backend could not be asked, which says nothing
+						// about the session. It stands -- no marker cleared, no cache
+						// dropped, no Login -- and the question is asked again. The
+						// token stays pending, so a repeated sign-in event for it does
+						// not start a second verification.
+						verify(version, event, session, retry + 1)
+						return
+					}
+					verified = false
+					pendingToken = null
+					if (error instanceof AuthVerificationCancelledError) return
+					const verificationError =
+						error instanceof Error ? error : new Error(String(error))
+					startSessionMarkerCleanup(version, () => {
+						deps.setError(verificationError)
+						deps.setIsLoading(false)
+					})
+				}
+			},
+			retry === 0 ? 0 : verificationRetryDelay(retry - 1),
+		)
 	}
 
 	function handleAuthStateChange(
@@ -124,27 +179,7 @@ export function createAuthSessionController(deps: AuthSessionDependencies) {
 		const version = ++generation
 		pendingToken = session.access_token
 		deps.setError(null)
-		schedule(version, async () => {
-			try {
-				if (event === 'USER_UPDATED') deps.invalidateUser()
-				const profile = await deps.verifyToken(session.access_token)
-				if (!isCurrent(version)) return
-				verified = true
-				pendingToken = null
-				deps.setUser(profile.user)
-			} catch (error) {
-				if (!isCurrent(version)) return
-				verified = false
-				pendingToken = null
-				if (error instanceof AuthVerificationCancelledError) return
-				const verificationError =
-					error instanceof Error ? error : new Error(String(error))
-				startSessionMarkerCleanup(version, () => {
-					deps.setError(verificationError)
-					deps.setIsLoading(false)
-				})
-			}
-		})
+		verify(version, event, session, 0)
 	}
 
 	return {

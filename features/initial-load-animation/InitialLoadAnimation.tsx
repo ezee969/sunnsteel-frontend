@@ -14,6 +14,7 @@ import {
 	hasSplashPlayed,
 	markSplashPlayed,
 } from '@/lib/utils/splash-session'
+import { isWorkoutSessionPath } from '@/lib/workout/live-workout-launch'
 
 /**
  * How long the splash stays up. Long enough for the entrance choreography to
@@ -52,14 +53,20 @@ export const InitialLoadAnimation = ({
 	children,
 }: InitialLoadAnimationProps) => {
 	const t = useTranslations('core.splash')
-	const [shouldAnimate] = useState(
-		() =>
-			typeof window !== 'undefined' &&
-			window.innerWidth < 1024 &&
-			// Once per sign-in per tab, not once per document: a reload or a
-			// post-deploy hard navigation must not replay it (splash-session.ts).
-			!hasSplashPlayed(getSplashStorage()),
-	)
+	const [shouldAnimate] = useState(() => {
+		if (typeof window === 'undefined' || window.innerWidth >= 1024) return false
+		// Once per sign-in per tab, not once per document: a reload or a
+		// post-deploy hard navigation must not replay it (splash-session.ts).
+		const storage = getSplashStorage()
+		if (hasSplashPlayed(storage)) return false
+		// LIVE-30: the app opening onto a workout in progress shows the workout
+		// at once; the member is mid-set, not arriving.
+		if (isWorkoutSessionPath(window.location.pathname)) {
+			markSplashPlayed(storage)
+			return false
+		}
+		return true
+	})
 	const [isLoading, setIsLoading] = useState(shouldAnimate)
 	const [showContent, setShowContent] = useState(!shouldAnimate)
 	const [backgroundImage, setBackgroundImage] = useState(MOBILE_BACKGROUNDS[0])

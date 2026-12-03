@@ -18,6 +18,7 @@ import { createAuthSessionController } from '@/lib/auth/auth-session-controller'
 import { supabase } from '@/lib/supabase/client'
 import { logger } from '@/lib/utils/logger'
 import { forgetSplash, getSplashStorage } from '@/lib/utils/splash-session'
+import { forgetLiveWorkout } from '@/lib/workout/live-workout-device'
 
 interface SupabaseAuthContextType {
 	isAuthenticated: boolean
@@ -95,9 +96,12 @@ export const SupabaseAuthProvider = ({ children }: { children: ReactNode }) => {
 	}, [queryClient])
 
 	// A known signed-out state (never the loading one) forgets the splash, so
-	// the next sign-in in this tab plays it again.
+	// the next sign-in in this tab plays it again, and the device's copy of a
+	// live workout (LIVE-30), which belongs to the account that signed out.
 	useEffect(() => {
-		if (!isLoading && !session) forgetSplash(getSplashStorage())
+		if (isLoading || session) return
+		forgetSplash(getSplashStorage())
+		forgetLiveWorkout()
 	}, [isLoading, session])
 
 	const value = {
