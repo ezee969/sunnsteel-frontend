@@ -122,7 +122,13 @@ export function StaleSessionRecoveryDialog({
 				setEndProblem(
 					describeEndTimeProblem(
 						result.problem,
-						{ earliest: endTimeline.earliest, latest, finishing: true },
+						{
+							earliest: endTimeline.earliest,
+							latest,
+							// A finish reaches back to the start itself.
+							startedAt: endTimeline.earliest,
+							finishing: true,
+						},
 						locale,
 						tEnd,
 					),

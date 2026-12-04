@@ -248,7 +248,12 @@ export function SessionCorrectionEditor({
 				setEndProblem(
 					describeEndTimeProblem(
 						result.problem,
-						{ earliest: earliestEnd, latest: recordedEnd, finishing: false },
+						{
+							earliest: earliestEnd,
+							latest: recordedEnd,
+							startedAt,
+							finishing: false,
+						},
 						locale,
 						tEnd,
 					),

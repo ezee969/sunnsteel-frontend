@@ -218,7 +218,13 @@ export const useSessionManagement = ({
 				...endDraft,
 				problem: describeEndTimeProblem(
 					result.problem,
-					{ earliest: endDraft.timeline.earliest, latest, finishing: true },
+					{
+						earliest: endDraft.timeline.earliest,
+						latest,
+						// A finish reaches back to the start itself.
+						startedAt: endDraft.timeline.earliest,
+						finishing: true,
+					},
 					locale,
 					tEnd,
 				),

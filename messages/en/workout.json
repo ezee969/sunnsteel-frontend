@@ -329,7 +329,8 @@
 		"pauseNote": "Your last set was a while ago, so this workout ends when you say.",
 		"correctionHint": "It can only move earlier, back to {earliest}.",
 		"problemInvalid": "Enter a date and a time.",
-		"problemBeforeEarliest": "A workout ends after its last set, at {time}.",
+		"problemBeforeStart": "A workout ends after it started, at {time}.",
+		"problemBeforeLastSet": "A workout ends after its last set, at {time}.",
 		"problemFuture": "A workout can’t end in the future.",
 		"problemOnlyEarlier": "It can only move earlier than {time}.",
 		"lateSetsNote": "Sets you ticked after this time, up to {time}, are recorded at it."

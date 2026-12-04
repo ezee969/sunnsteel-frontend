@@ -7,8 +7,7 @@ import { Label } from '@/components/ui/label'
 import type { Locale } from '@/i18n/config'
 import {
 	describeEndTime,
-	endsBeforeLastSet,
-	formatEndTime,
+	describeLateSets,
 	toDateTimeLocal,
 } from '@/lib/utils/workout-end-time'
 
@@ -52,6 +51,8 @@ export function WorkoutEndTimeField({
 	const locale = useLocale() as Locale
 	const hintId = `${id}-hint`
 	const errorId = `${id}-error`
+	const lateSetsNote =
+		lateSets && !problem ? describeLateSets(value, lastSet, locale, t) : null
 	return (
 		<div className="space-y-2">
 			{note ? <p className="type-body-sm text-ink-2">{note}</p> : null}
@@ -70,10 +71,8 @@ export function WorkoutEndTimeField({
 			<p id={hintId} className="type-body-sm text-ink-3">
 				{describeEndTime({ startedAt, lastSet, value }, locale, t)}
 			</p>
-			{lateSets && !problem && endsBeforeLastSet(value, lastSet) ? (
-				<p className="type-body-sm text-ink-2">
-					{t('lateSetsNote', { time: formatEndTime(lastSet!, locale) })}
-				</p>
+			{lateSetsNote ? (
+				<p className="type-body-sm text-ink-2">{lateSetsNote}</p>
 			) : null}
 			{problem ? (
 				<p id={errorId} role="alert" className="type-body-sm text-destructive">

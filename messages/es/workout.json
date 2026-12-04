@@ -329,7 +329,8 @@
 		"pauseNote": "Tu última serie fue hace un rato, así que el entrenamiento termina cuando digas.",
 		"correctionHint": "Solo puede adelantarse, hasta las {earliest}.",
 		"problemInvalid": "Ingresa una fecha y una hora.",
-		"problemBeforeEarliest": "Un entrenamiento termina después de su última serie, a las {time}.",
+		"problemBeforeStart": "Un entrenamiento termina después de empezar, a las {time}.",
+		"problemBeforeLastSet": "Un entrenamiento termina después de su última serie, a las {time}.",
 		"problemFuture": "Un entrenamiento no puede terminar en el futuro.",
 		"problemOnlyEarlier": "Solo puede ser antes de las {time}.",
 		"lateSetsNote": "Las series que marcaste después de esta hora, hasta las {time}, quedan registradas a esta hora."

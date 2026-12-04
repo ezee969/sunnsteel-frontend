@@ -6,6 +6,7 @@ import {
 	chosenEnd,
 	describeEndTime,
 	describeEndTimeProblem,
+	describeLateSets,
 	endsBeforeLastSet,
 	finishTimeline,
 	fromDateTimeLocal,
@@ -125,8 +126,39 @@ describe('the end time is said in both languages', () => {
 		)
 	})
 
+	// 2026-12-04: a last set past midnight read as the field's day, so the
+	// member moved the field to the day before and was refused.
+	it('names the day of a time that is not on the field’s day', () => {
+		expect(describeEndTime(input, 'en', en)).not.toContain('Oct')
+		const pastMidnight = { ...input, lastSet: new Date(2026, 9, 16, 0, 14) }
+		expect(describeEndTime(pastMidnight, 'en', en)).toMatch(
+			/^Last set at Oct 16, 12:14/,
+		)
+		expect(describeEndTime(pastMidnight, 'es', es)).toContain('16 oct')
+		expect(
+			describeEndTime(
+				{ ...input, lastSet: null, value: '2026-10-16T00:30' },
+				'en',
+				en,
+			),
+		).toMatch(/^Started at Oct 15, /)
+		expect(
+			describeLateSets('2026-10-15T23:30', pastMidnight.lastSet, 'en', en),
+		).toMatch(/up to Oct 16, 12:14/)
+		expect(
+			describeLateSets('2026-10-16T00:10', pastMidnight.lastSet, 'en', en),
+		).toMatch(/up to 12:14/)
+		expect(
+			describeLateSets('2026-10-16T00:20', pastMidnight.lastSet, 'en', en),
+		).toBeNull()
+	})
+
 	it('says why an end cannot be used, finishing or correcting', () => {
-		const bounds = { earliest: at(11, 20), latest: at(19, 30) }
+		const bounds = {
+			earliest: at(11, 20),
+			latest: at(19, 30),
+			startedAt: at(10, 0),
+		}
 		expect(
 			describeEndTimeProblem(
 				'afterLatest',
@@ -151,6 +183,23 @@ describe('the end time is said in both languages', () => {
 				en,
 			),
 		).toMatch(/^A workout ends after its last set, at /)
+		// A finish reaches back to the start, and says so.
+		expect(
+			describeEndTimeProblem(
+				'beforeEarliest',
+				{ ...bounds, earliest: at(10, 0), finishing: true },
+				'en',
+				en,
+			),
+		).toMatch(/^A workout ends after it started, at /)
+		expect(
+			describeEndTimeProblem(
+				'beforeEarliest',
+				{ ...bounds, earliest: at(10, 0), finishing: true },
+				'es',
+				es,
+			),
+		).toMatch(/^Un entrenamiento termina después de empezar, a las /)
 		expect(
 			describeEndTimeProblem(
 				'invalid',

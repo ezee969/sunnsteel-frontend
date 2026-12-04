@@ -137,6 +137,13 @@ export function formatEndTime(
 }
 
 /**
+ * The day the field shows, which the times said beside it are named against:
+ * past midnight, "12:14 AM" under a field on the day before reads as that
+ * day's, so a time on another day than the field's carries its day.
+ */
+const fieldDay = (value: string): Date => fromDateTimeLocal(value) ?? new Date()
+
+/**
  * "Last set at 14:32 · 2h 27m": what the chosen end makes of the workout,
  * from its start when no set was done. The length is in whole minutes, as
  * the field is.
@@ -153,30 +160,42 @@ export function describeEndTime(
 			)
 		: 0
 	const duration = minutes > 0 ? formatDuration(minutes * 60) : null
+	const day = fieldDay(input.value)
 	if (input.lastSet) {
-		const lastSet = formatEndTime(input.lastSet, locale)
+		const lastSet = formatEndTime(input.lastSet, locale, day)
 		return duration
 			? t('hintWithDuration', { lastSet, duration })
 			: t('hint', { lastSet })
 	}
-	const started = formatEndTime(input.startedAt, locale)
+	const started = formatEndTime(input.startedAt, locale, day)
 	return duration
 		? t('startedHintWithDuration', { started, duration })
 		: t('startedHint', { started })
 }
 
-/** Why a chosen end cannot be used, in the member's words. */
+/**
+ * Why a chosen end cannot be used, in the member's words. The earliest end is
+ * the start when finishing, and the last set or the start when correcting;
+ * the refusal names whichever it is.
+ */
 export function describeEndTimeProblem(
 	problem: EndTimeProblem,
-	bounds: { earliest: Date; latest: Date; finishing: boolean },
+	bounds: {
+		earliest: Date
+		latest: Date
+		startedAt: Instant
+		finishing: boolean
+	},
 	locale: Locale,
 	t: Translator<'workout.endTime'>,
 ): string {
 	if (problem === 'invalid') return t('problemInvalid')
-	if (problem === 'beforeEarliest')
-		return t('problemBeforeEarliest', {
-			time: formatEndTime(bounds.earliest, locale),
-		})
+	if (problem === 'beforeEarliest') {
+		const time = formatEndTime(bounds.earliest, locale)
+		return bounds.earliest.getTime() > new Date(bounds.startedAt).getTime()
+			? t('problemBeforeLastSet', { time })
+			: t('problemBeforeStart', { time })
+	}
 	return bounds.finishing
 		? t('problemFuture')
 		: t('problemOnlyEarlier', { time: formatEndTime(bounds.latest, locale) })
@@ -192,4 +211,20 @@ export function endsBeforeLastSet(
 ): boolean {
 	const end = fromDateTimeLocal(value)
 	return !!end && !!lastSet && end.getTime() < minuteOf(lastSet)
+}
+
+/**
+ * "Sets you ticked after this time, up to 12:14 AM, are recorded at it", or
+ * null when the chosen end is not before the last set.
+ */
+export function describeLateSets(
+	value: string,
+	lastSet: Date | null,
+	locale: Locale,
+	t: Translator<'workout.endTime'>,
+): string | null {
+	if (!lastSet || !endsBeforeLastSet(value, lastSet)) return null
+	return t('lateSetsNote', {
+		time: formatEndTime(lastSet, locale, fieldDay(value)),
+	})
 }
