@@ -116,7 +116,7 @@ que contradice una regla documentada se propone como enmienda.
 
 - Construido el lote 0 y commiteado en la rama (`1e010152`, sin push): área
   táctil (`touchTarget` en `Button` y `SelectTrigger`, ancho mínimo en
-  `ToggleOption`), errores en `InlineError`/`RouteError` (24 archivos),
+  `ToggleOption`), errores en `InlineError`/`RouteError` (21 + 9 usos en 27 archivos),
   cargas de Historial › detalle y comentarios en `LoadingRows`.
 - Lint, typecheck y tests (1.410/1.410) verdes; build de producción limpio.
 - Arnés: `UI_PASS_WIDTHS` acepta 375 y 1280; `UI_PASS_REDUCED_MOTION=1`;
@@ -133,6 +133,25 @@ que contradice una regla documentada se propone como enmienda.
   anota qué tapa a un control. Las cifras «antes» siguen valiendo: un control
   tapado cuenta como chico solo si su dibujo ya lo era. Los otros «covered»
   restantes son botones desactivados (`pointer-events: none`), correctos.
+- **«Antes» en producción.** Para comparar igual con igual, reconstruí el
+  código de `dc569c24` con `next build` y lo medí con el mismo arnés
+  (`capturas/before-prod`): toques, CLS y las capturas de error y carga del
+  PDF. Las capturas de desarrollo mostraban el distintivo de Next.
+- **Regresión de CLS encontrada y corregida (`55f4e88e`).** En el perfil
+  público, `RouteError` es más bajo que la pila centrada de antes
+  (`min-h-[60vh]`), y el pie subía al llegar el error. Envolví el error en
+  `min-h-[60vh]` en `members/[identifier]` y `shared/sessions/[token]`;
+  vuelve a medir lo mismo que antes (0,031 @390, 0,009 @1440).
+- Costo del área táctil: 8 reglas, 825 bytes sin comprimir y ~110 con gzip
+  en cada hoja (la de la app y la de la landing, que escanea `components/`).
+- Sweep completo sobre la build de producción de la rama: 712/712 en inglés
+  y 712/712 en español (3 workers).
+- Para no afirmar a ciegas que Progreso @1440 era ruido, volví a construir
+  el código de antes y repetí: da las mismas dos cifras (ver Mediciones).
+  Restauré la rama (`git checkout HEAD -- app features components lib
+  hooks`) y reconstruí.
+- PDF del lote: `fuentes/lote0.html` + `fuentes/figuras-lote0.json`
+  (`figures.mjs` ahora recorta también a lo ancho: `left`, `cropWidth`).
 
 ## Auditoría
 
@@ -322,6 +341,7 @@ lint, typecheck y tests.
 | 2026-12-08 | Las vistas de mensajes conservan `role="alert"` alrededor de `RouteError` | Ya se anunciaban; `RouteError` no lleva el rol y perderlo sería un cambio para el lector de pantalla |
 | 2026-12-08 | El reintento de `InlineError` se desactiva mientras reintenta, también donde antes no | Es el comportamiento del componente estándar; evita dobles toques. Se informa en el PDF |
 | 2026-12-08 | En inglés «Retry» pasa a «Try again» donde la sección usaba su propia clave | Es el texto del componente; en español ya decía «Reintentar». Se informa en el PDF |
+| 2026-12-08 | Las páginas públicas que fallan (perfil, sesión compartida) guardan `min-h-[60vh]` alrededor de `RouteError` | Sin eso el pie sube al llegar el error: CLS nuevo que el lote no debe agregar |
 
 ## Aprobado por el owner
 
@@ -340,8 +360,36 @@ lint, typecheck y tests.
 | 2026-12-08 | Ejercicios / Actividad / Ajustes | dev | objetivos < 44 px @390 | 81 / 109 / 39 |
 | 2026-12-08 | Ejercicios / Ajustes › Privacidad / Ajustes / Perfil | dev | alto de main @390 | 8.129 / 6.811 / 5.854 / 5.060 px |
 
-Pendiente (Paso 4): CLS con fuente tardía, Lighthouse móvil y todo lo demás
-sobre build de producción.
+Lote 0, build de producción; «antes» = `dc569c24` construido igual
+(`capturas/before-prod`), «después» = la rama (`capturas/lote0`):
+
+| Fecha | Pantalla | Build | Métrica | Antes → después |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 37 pantallas, 390 oscuro | prod | controles < 44 px (sonda táctil) | 448 → 106 |
+| 2026-12-08 | 37 pantallas, 390 oscuro | prod | pantallas sin ninguno | 7 → 14 |
+| 2026-12-08 | Actividad / Ejercicios / Ajustes | prod | controles < 44 px @390 | 109 / 81 / 36 → 8 / 0 / 2 |
+| 2026-12-08 | 37 pantallas, 375 y 390, ambos temas | prod | controles < 44 px | — → 106 en los cuatro |
+| 2026-12-08 | todas, 375–1440 | prod | desborde horizontal | solo progress-workouts largo (236 @375, 221 @390, 144 @768), sin cambio |
+| 2026-12-08 | todas | prod | contraste AA / texto < 12 px / consola | 0 / 0 / 0, sin cambio |
+| 2026-12-08 | 14 rutas × 390/1440 | prod | teclado: paradas / sin anillo / tapado | 784 / 1 (fechas de Historial) / 0, mismo orden |
+| 2026-12-08 | 15 rutas × 390/1440 × 3 modos | prod | CLS ≥ 0,1 / peor | 5–6 / 0,229 → 5–6 / 0,229 (ver nota) |
+| 2026-12-08 | landing | prod | Lighthouse teléfono / escritorio / a11y / BP / SEO | 66–68 / 95–97 / 100 / 100 / 58–66 (base para el lote 8) |
+| 2026-12-08 | app y landing | prod | CSS del área táctil | +825 B, ~+110 B gzip por hoja |
+| 2026-12-08 | — | — | tests / lint / typecheck / build | 1.410/1.410, verdes, OK |
+| 2026-12-08 | todas | prod | sweep completo inglés / español | 712/712 (14,6 min) / 712/712 (13,9 min), 3 workers |
+| 2026-12-08 | 15 rutas × 390/1440 | prod | CLS con scroll, peor | 0,090 → 0,090 (Historial) |
+
+Nota CLS: el único caso que sube es Progreso @1440 normal (0,058 → 0,116);
+6 repeticiones de cada build dan 0,058 o 0,116 (antes 4 y 2, después 2 y 4): depende de si dos
+lecturas llegan en el mismo cuadro. No es del lote.
+
+CLS con scroll (, 15 rutas × 390/1440): 28 de 30 en
+0; Historial 0,090 @390 y 0,064 @1440, idéntico antes (3 repeticiones):
+«Load more» baja al llegar filas nuevas (lote 3).
+
+CLS que ya estaba (para el lote de cada pantalla): Progreso 0,11–0,23 @390;
+perfil público 0,12 @390 (el pie); Perfil con error 0,14 @390; Historial
+~0,08 @1440; Inicio 0,06; Entrenar 0,03; Historial › detalle 0,03.
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
@@ -358,6 +406,18 @@ Textos:
 6. Vivo: aviso cuando el servidor no responde (p. ej. «No pudimos actualizar
    el entrenamiento. Lo intentamos de nuevo cada 15 s»).
 7. Perfil propio vacío: enlace «Completar en Ajustes».
+8. Una etiqueta para la carga de Perfil y perfil público (hoy sin
+   `role=status` ni nombre: el lector de pantalla no la anuncia).
+
+Encontrado al medir el lote 0 (va con el lote de cada pantalla):
+
+- Calendario: «This week» (36 px) tiene un vecino encima del área agregada;
+  sigue tocándose en 36 px (lote 4).
+- Ejercicios: «Training history is unavailable. Retry» en la fila de filtros
+  sigue con su «Retry» en línea (lote 4).
+- Inicio y Entrenar cargan con un ícono que gira (lote 1).
+- Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
+  sin texto que diga adónde lleva (lote 8).
 
 Tokens y componentes:
 

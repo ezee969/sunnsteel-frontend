@@ -21,7 +21,15 @@ const KEEP =
 	/\/api\/(auth\/|users\/profile$|users\/me$|billing\/me|users\/preferences\/|realtime\/)/
 const FONT_DELAY_MS = 3000
 
-type Mode = 'normal' | 'late-font' | 'error'
+/** "scroll": once loaded, scroll <main> to the end and count only the
+ * shifts that happen on the way -- text that moves while it is read. */
+type Mode = 'normal' | 'late-font' | 'error' | 'scroll'
+const MODES = (process.env.UI_PASS_CLS_MODES?.split(',') ?? [
+	'normal',
+	'late-font',
+	'error',
+	'scroll',
+]) as Mode[]
 
 const ROUTES: Array<{
 	slug: string
@@ -64,7 +72,7 @@ test.describe.configure({ mode: 'parallel' })
 
 for (const route of ROUTES) {
 	for (const width of [390, 1440]) {
-		for (const mode of ['normal', 'late-font', 'error'] as Mode[]) {
+		for (const mode of MODES) {
 			test(`cls ${route.slug} ${mode} @ ${width}`, async ({ browser }) => {
 				const target = route.path(ids)
 				test.skip(!target, 'no id')
@@ -83,7 +91,7 @@ for (const route of ROUTES) {
 						body: '',
 					}),
 				)
-				if (mode !== 'normal') {
+				if (mode === 'late-font' || mode === 'error') {
 					await context.route(/\.(woff2?|ttf|otf)(\?|$)/, async r => {
 						await new Promise(done => setTimeout(done, FONT_DELAY_MS))
 						await r.fallback()
@@ -148,6 +156,29 @@ for (const route of ROUTES) {
 				await page.waitForTimeout(mode === 'error' ? 12_000 : 7_000)
 				await page.evaluate(() => document.fonts.ready)
 				await page.waitForTimeout(1000)
+				if (mode === 'scroll') {
+					await page.evaluate(async () => {
+						const w = window as unknown as {
+							__cls: { value: number; shifts: unknown[] }
+						}
+						w.__cls.value = 0
+						w.__cls.shifts = []
+						const main = document.querySelector('main')
+						const scroller =
+							main && main.scrollHeight > main.clientHeight
+								? main
+								: document.scrollingElement!
+						const step = Math.round(scroller.clientHeight * 0.8)
+						while (
+							scroller.scrollTop + scroller.clientHeight <
+							scroller.scrollHeight - 2
+						) {
+							scroller.scrollTop += step
+							await new Promise(done => setTimeout(done, 300))
+						}
+						await new Promise(done => setTimeout(done, 800))
+					})
+				}
 				const result = await page.evaluate(
 					() =>
 						(window as unknown as { __cls: { value: number } }).__cls ?? {

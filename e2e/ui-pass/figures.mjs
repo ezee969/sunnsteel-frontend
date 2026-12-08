@@ -24,8 +24,11 @@ for (const [name, figure] of Object.entries(spec)) {
 		const meta = await sharp(file).metadata()
 		const top = Math.min(tile.top ?? 0, meta.height - 1)
 		const height = Math.min(tile.height ?? meta.height, meta.height - top)
+		// "left" and "cropWidth" keep part of a row: the main column at 1440.
+		const from = Math.min(tile.left ?? 0, meta.width - 1)
+		const cropWidth = Math.min(tile.cropWidth ?? meta.width, meta.width - from)
 		const buffer = await sharp(file)
-			.extract({ left: 0, top, width: meta.width, height })
+			.extract({ left: from, top, width: cropWidth, height })
 			.resize({ width: tile.width ?? 390 })
 			.png()
 			.toBuffer()

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 0</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+.pair figure { margin: 4px 0 6px; }
+.tag { font-family: Bahnschrift, sans-serif; font-size: 9px; font-weight: 600; letter-spacing: .04em; color: #5c564b; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 0 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 0: toques, errores y cargas</h1>
+		<p style="margin-top:12px;font-size:12px">Tres arreglos en los componentes que usa toda la app, medidos sobre la build de producción contra la misma build del código de antes. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 8 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 438b64eb</code> · commits <code>1e010152</code> y <code>55f4e88e</code> (app) más el del arnés · sin push.</p>
+		<p><b>Qué toca</b> 33 archivos de la app. Ningún cambio de lógica, datos, llamadas a la API, rutas ni analítica; ningún token ni texto nuevo. Lo que se ve distinto está en «Efectos visibles».</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de esta rama y del código de antes, en la misma máquina, con la cuenta de prueba local. 37 pantallas; 375, 390, 768, 1280 y 1440 px; ambos temas; movimiento reducido; teclado; CLS con fuente tardía y con scroll; Lighthouse en la landing; sweep completo en inglés y en español.</p>
+		<p><b>Recomendación</b> mergear. Costo y riesgo en la última página.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">448 → 106</div>
+	<p>controles de menos de 44 px que un dedo puede tocar, en 37 pantallas a 390 px. Las pantallas sin ninguno pasan de 7 a 14.</p>
+</div>
+<ol>
+	<li><b>Área táctil de 44 px</b> en el teléfono para <code>Button</code> y <code>Select</code>, sin cambiar su dibujo (36/40 px, §11.4). Las opciones cortas de <code>ToggleRow</code> («All», «1Y») toman 44 px de ancho.</li>
+	<li><b>Un solo formato de error.</b> 30 errores que cada pantalla dibujaba a su manera, en 27 archivos (relleno «RETRY», tarjeta, texto carmesí, página carmesí centrada) usan <code>InlineError</code> si falla una sección y <code>RouteError</code> si falla la página.</li>
+	<li><b>Cargas con la forma de su página.</b> Historial › detalle y los comentarios de Actividad cargan con <code>LoadingRows</code> en vez de una línea suelta o un spinner.</li>
+</ol>
+<p><b>Sin regresiones</b>: contraste AA, texto chico, consola, orden y anillo de foco, desborde horizontal y CLS quedan igual que antes. Tests 1.410/1.410, lint y typecheck verdes. Sweep completo: 712/712 en inglés y 712/712 en español.</p>
+<p><b>No cambia</b>: el dibujo de ningún botón, los tokens, los textos propios de las pantallas, la lógica, la API, las rutas, la analítica, el aspecto de la landing.</p>
+<p><b>Costo</b>: 8 reglas de CSS, 825 bytes sin comprimir y ~110 con gzip por hoja de estilos. Ninguna dependencia nueva.</p>
+
+<h2>1 · Área táctil</h2>
+<p>Debajo de 768 px cada botón y cada select suma un área invisible de al menos 44×44, centrada en su dibujo, como ya hacía la casilla de serie del entrenamiento en vivo. Una regla en el primitivo; ninguna en las pantallas. El anillo de foco y el hover siguen el dibujo.</p>
+<figure><img data-src="capturas/_pdf/l0-areas.png"><figcaption>390, después. La línea punteada marca el área que toca el dedo en cada control cuyo dibujo mide menos de 44 px (se dibuja solo para esta captura). Ejercicios: las estrellas y los dos botones; Inicio: «Customize» y «Train another day»; Moderación: el menú y el avatar.</figcaption></figure>
+<table>
+	<tr><th>Pantalla (390, oscuro)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Actividad</td><td class="n">109</td><td class="n">8</td></tr>
+	<tr><td>Ejercicios</td><td class="n">81</td><td class="n">0</td></tr>
+	<tr><td>Ajustes › Perfil</td><td class="n">36</td><td class="n">2</td></tr>
+	<tr><td>Perfil</td><td class="n">27</td><td class="n">25</td></tr>
+	<tr><td>Ajustes › Privacidad</td><td class="n">20</td><td class="n">1</td></tr>
+	<tr><td>Detalle de rutina</td><td class="n">19</td><td class="n">4</td></tr>
+	<tr><td>Progreso › Fuerza</td><td class="n">16</td><td class="n">4</td></tr>
+	<tr><td>Detalle de ejercicio</td><td class="n">15</td><td class="n">4</td></tr>
+	<tr><td>Progreso</td><td class="n">14</td><td class="n">1</td></tr>
+	<tr><td>Calendario</td><td class="n">12</td><td class="n">8</td></tr>
+	<tr><td>Inicio</td><td class="n">8</td><td class="n">5</td></tr>
+	<tr><td>Otras 26 pantallas</td><td class="n">91</td><td class="n">44</td></tr>
+	<tr><th>Total</th><th class="n">448</th><th class="n">106</th></tr>
+</table>
+
+<p class="muted">A 375 px y en tema claro el total es el mismo, 106. A 768 y más el área no se agrega (mouse). Los 106 que quedan son enlaces y controles propios de una pantalla: el detalle está en «Encontrado al medir».</p>
+
+<h2>2 · Errores en el teléfono</h2>
+<p>Antes a la izquierda, después a la derecha. 390, oscuro, la API respondiendo 500.</p>
+<figure><img data-src="capturas/_pdf/l0-exercises-390.png"><figcaption>Ejercicios: la tarjeta (el «kit de tarjetas» de la auditoría) pasa a la fila reglada con marca y triángulo. «Retry» pasa a «Try again».</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l0-dashboard-390.png"><figcaption>Inicio: el «RETRY» relleno competía con la acción principal de la región; ahora es contorno, con glifo.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l0-session-390.png"><figcaption>Sesión: la página carmesí centrada pasa a <code>RouteError</code>, el mismo de los <code>error.tsx</code>: el título como masthead, el motivo y una acción. El carmesí queda solo para destruir (§4.3).</figcaption></figure>
+
+<h2>2 · Errores en el teléfono (sigue)</h2>
+<figure><img data-src="capturas/_pdf/l0-thread-390.png"><figcaption>Hilo de Mensajes: el título suelto y el motivo pasan a <code>RouteError</code>. «Try again» es la única acción de la página y va relleno.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l0-members-390.png"><figcaption>Perfil público: el error ya no flota en el medio; arriba, como cualquier página. La página guarda el alto que tenía, así el pie no salta cuando el error reemplaza a la carga.</figcaption></figure>
+
+<h2>3 · Errores en el escritorio</h2>
+<p>1440, solo la columna principal.</p>
+<div class="pair">
+	<div class="tag">ANTES · SESIÓN</div>
+	<figure><img data-src="capturas/_pdf/l0-session-1440-before.png"></figure>
+	<div class="tag">DESPUÉS</div>
+	<figure><img data-src="capturas/_pdf/l0-session-1440-after.png"></figure>
+</div>
+<div class="pair">
+	<div class="tag">ANTES · EJERCICIOS</div>
+	<figure><img data-src="capturas/_pdf/l0-exercises-1440-before.png"></figure>
+	<div class="tag">DESPUÉS</div>
+	<figure><img data-src="capturas/_pdf/l0-exercises-1440-after.png"><figcaption><code>InlineError</code> mide hasta 68 caracteres de ancho: no ocupa la fila entera. «Training history is unavailable. Retry», en la fila de filtros, es un enlace dentro de una frase y queda para el lote 4.</figcaption></figure>
+</div>
+
+<h2>3 · Errores en el escritorio (sigue)</h2>
+<div class="pair">
+	<div class="tag">ANTES · PERFIL PÚBLICO</div>
+	<figure><img data-src="capturas/_pdf/l0-members-1440-before.png"></figure>
+	<div class="tag">DESPUÉS</div>
+	<figure><img data-src="capturas/_pdf/l0-members-1440-after.png"></figure>
+</div>
+<p class="muted">Lo mismo en las rutinas y sesiones compartidas y en las vistas de rutina y entrenamiento dentro de un mensaje.</p>
+
+<h2>4 · Cargas y estados</h2>
+<figure><img data-src="capturas/_pdf/l0-history-loading-390.png"><figcaption>Historial › detalle, cargando. Antes: una línea suelta. Después: las filas regladas que va a ser, anunciadas una vez («Loading workout details», la etiqueta que ya existía). Con movimiento reducido no pulsan.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l0-states-dashboard-390.png"><figcaption>Inicio después, en sus cinco estados: lleno · texto largo en español · vacío · error · cargando. La carga de Inicio sigue siendo el ícono que gira: va con el lote 1, con el masthead de Entrenar.</figcaption></figure>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es el código de <code>main @ 438b64eb</code> construido y medido igual, en la misma máquina.</p>
+<table>
+	<tr><th>Qué</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Controles &lt; 44 px, 390, 37 pantallas</td><td class="n">448</td><td class="n">106</td></tr>
+	<tr><td>Pantallas sin ninguno</td><td class="n">7</td><td class="n">14</td></tr>
+	<tr><td>Desborde horizontal, 375–1440</td><td class="n">1</td><td class="n">1</td></tr>
+	<tr><td>Fallos de contraste AA / texto &lt; 12 px</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Errores de consola</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Teclado: 28 recorridos, paradas</td><td class="n">784</td><td class="n">784</td></tr>
+	<tr><td>Foco sin anillo / foco tapado</td><td class="n">1 / 0</td><td class="n">1 / 0</td></tr>
+	<tr><td>CLS, 90 casos: con valor ≥ 0,1</td><td class="n">5 o 6</td><td class="n">5 o 6</td></tr>
+	<tr><td>CLS, peor caso</td><td class="n">0,229</td><td class="n">0,229</td></tr>
+	<tr><td>CLS con scroll, peor caso</td><td class="n">0,090</td><td class="n">0,090</td></tr>
+	<tr><td>Sweep completo, inglés</td><td class="n">—</td><td class="n">712/712</td></tr>
+	<tr><td>Sweep completo, español</td><td class="n">—</td><td class="n">712/712</td></tr>
+	<tr><td>Tests</td><td class="n">1.410</td><td class="n">1.410</td></tr>
+</table>
+<ul class="muted">
+	<li>El desborde es el de la auditoría (Progreso › Entrenamientos con texto largo: 236 px a 375, 221 a 390, 144 a 768). El foco sin anillo, las fechas de Historial. Los dos van con el lote 3.</li>
+	<li>CLS se midió en 15 pantallas a 390 y 1440, con fuentes a tiempo, fuentes 3 s tarde y la API en error. Ningún caso empeora. Progreso a 1440 da 0,058 o 0,116 según si sus lecturas llegan en el mismo cuadro: 6 repeticiones de cada build dan las dos cifras, antes y después. Con scroll, 28 de 30 casos dan 0; Historial da 0,090 a 390 y 0,064 a 1440, igual que antes: «Load more» baja cuando llegan filas nuevas, una lista que este lote no toca.</li>
+	<li>Movimiento reducido: el ícono de «Try again» y el pulso de las cargas se detienen (0 s). El lote no agrega movimiento.</li>
+</ul>
+<h3>Lighthouse, landing</h3>
+<p>Teléfono <b>66–68</b> · escritorio <b>95–97</b> · accesibilidad 100 · buenas prácticas 100 · SEO 58–66 (la landing es <code>noindex</code> hasta el lanzamiento, y el enlace «Empezar» no dice adónde lleva). La landing no usa <code>Button</code> ni <code>Select</code>; el lote solo suma las 8 reglas a su hoja de estilos (~110 bytes con gzip). Queda como base para el lote 8, cuya meta es ≥ 90 en el teléfono.</p>
+
+<h2>Efectos visibles</h2>
+<p>Ninguno cambia un texto propio de una pantalla; vienen de pasar al componente estándar. Los anoto para que no sorprendan:</p>
+<ol>
+	<li><b>«Retry» pasa a «Try again» en inglés</b> en 10 secciones que usaban su propia clave (metas e Inicio, Ejercicios, actividad del perfil, historial y línea de tiempo de Progreso, versiones, bloques y descargas de una rutina, compartir actividad). En español ya decía «Reintentar».</li>
+	<li><b>El reintento se desactiva mientras vuelve a pedir</b>, también donde antes se podía tocar dos veces.</li>
+	<li><b>Inicio</b>: el «RETRY» relleno pasa a contorno.</li>
+	<li><b>Páginas enteras que fallan</b> (sesión, perfil público, rutina y sesión compartidas, hilo y vistas de mensajes): el título va arriba a la izquierda como masthead, y la única acción va rellena; en el hilo y el perfil público antes era contorno.</li>
+	<li><b>El motivo del error</b> («Internal server error») se ve en el recuadro de <code>RouteError</code>. Sigue en inglés crudo: es la propuesta de texto 4, sin tocar.</li>
+</ol>
+
+<h3>Encontrado al medir, para otros lotes</h3>
+<ul>
+	<li><b>CLS que ya estaba</b>: Progreso 0,11–0,23 a 390; perfil público 0,12 a 390 (el pie sube al llegar los datos); Perfil con error 0,14 a 390; Historial ~0,08 a 1440; Inicio 0,06; Entrenar 0,03; Historial › detalle 0,03; Historial al hacer scroll 0,09. Van con el lote de cada pantalla.</li>
+	<li><b>Carga con ícono que gira</b> en Inicio y Entrenar: lote 1.</li>
+	<li><b>Los 106 toques chicos que quedan</b>, cada uno con el lote de su pantalla: enlaces de 21 px («View session» ×9 y el rango en Perfil, «Open schedule» y «Manage goals» en Inicio, los nombres de rutina del Calendario, el pie legal de Login, registro y perfil público); nombres de miembro de 41 px en Actividad e Inicio; encabezados de ejercicio de 43 px en Historial › detalle; RPE y RIR del vivo, de 28–31 px de ancho; y «This week» en Calendario, donde un vecino tapa el área agregada.</li>
+	<li><b>Landing</b>: Lighthouse 66–68 en el teléfono y el enlace «Empezar»: lote 8.</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Your goals», «Recent activity»…</li>
+	<li>Un solo nombre para Inicio: el masthead dice «Dashboard/Inicio» y la barra «Today/Hoy».</li>
+	<li>Entrenar: masthead «Train/Entrenar»; «No active workout» como subtítulo.</li>
+	<li>Errores: nunca «Internal server error»; un texto propio por sección.</li>
+	<li>Detalle de rutina: un error del servidor no es «not found».</li>
+	<li>Vivo: avisar cuando el servidor no responde.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Nuevo: una etiqueta para la carga de Perfil y perfil público, que hoy no se anuncia al lector de pantalla.</li>
+</ol>
+<h3>Componentes</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell: hoy cada página arranca con 5 tabulaciones de cabecera.</li>
+	<li>Masthead real durante la carga, junto a <code>LoadingRows</code>.</li>
+</ol>
+<h3>Fuera de alcance (lógica)</h3>
+<ol>
+	<li>Una sesión descartada se ve como en curso en su dirección.</li>
+	<li>Entrenar y el detalle de rutina tratan un 500 como «sin datos».</li>
+	<li>Sesiones «PLAT-04 dry run» en la cuenta local ensucian las capturas.</li>
+</ol>
+
+<h2>Recomendación y costo</h2>
+<div class="box"><p style="font-size:12px;margin:0"><b>Mergear el lote 0 a <code>main</code></b> y seguir con el lote 1 (Entrenar).</p></div>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>8 reglas de CSS, 825 bytes sin comprimir y ~110 con gzip por hoja (la de la app y la de la landing). Sin dependencias nuevas; <code>InlineError</code>, <code>RouteError</code> y <code>LoadingRows</code> ya estaban en la app.</td></tr>
+	<tr><td>Código</td><td>33 archivos, +274 / −369 líneas: la app queda más corta. 0 cambios de lógica, datos, API, rutas o analítica.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Los cinco efectos visibles de la página anterior; nada más cambia de comportamiento. Se deshace con un revert.</td></tr>
+	<tr><td>Tiempo</td><td>Merge y medición en <code>main</code>: una sesión corta. Lote 1: plan, construcción y este mismo PDF.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> (si <code>main</code> avanzó, rebase y repetir lo que el cambio toca).</li>
+	<li>Push: Vercel despliega. Confirmo CI en verde y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> lo mismo de la página de mediciones y lo anoto en el registro.</li>
+	<li>Plan del lote 1, para tu revisión.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote; la lista sigue en el registro (estados vacíos, primera pantalla de Login, landing).</p>
+
+</body>
+</html>
