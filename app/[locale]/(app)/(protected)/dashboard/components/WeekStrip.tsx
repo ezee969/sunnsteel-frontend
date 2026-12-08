@@ -102,7 +102,9 @@ export default function WeekStrip() {
 						? [describeMonthTotals(week.totals, tMonth), todayLine]
 								.filter(Boolean)
 								.join(' · ')
-						: ' '}
+						: // ui-pass lote 1: a no-break space keeps the line's height
+							// while the week loads; a plain one collapsed it to 0.
+							' '}
 				</p>
 			}
 			action={
