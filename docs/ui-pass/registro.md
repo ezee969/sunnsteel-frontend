@@ -153,6 +153,20 @@ que contradice una regla documentada se propone como enmienda.
 - PDF del lote: `fuentes/lote0.html` + `fuentes/figuras-lote0.json`
   (`figures.mjs` ahora recorta también a lo ancho: `left`, `cropWidth`).
 
+### 2026-12-08 — sesión 3, cierre (Paso 6: lote 0 en main)
+
+- El owner aprobó el merge («si»). `main` no había avanzado: fast-forward
+  `438b64eb..a608f3f5` con los 5 commits de la rama (auditoría, lote 0,
+  arreglo de CLS, informe, OK), todos de esta sesión. `npm run verify`
+  verde antes del push (1.410/1.410, build OK).
+- CI («Frontend CI») y «End-to-end» del commit en verde; Vercel desplegó
+  `dpl_EbFe1sqrxVTDVDYCMmUi1Kjy3TfV` a producción, READY, y sirve la misma
+  hoja `39135e9a…` que la build local.
+- Medido en producción (sin iniciar sesión: las cuentas de producción son
+  reales): ver Mediciones.
+- Plan del lote 1 escrito; espera las respuestas del owner a sus cinco
+  preguntas.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -329,6 +343,84 @@ de error y carga de todas las rutas con el arnés de la auditoría a
 consola; CLS; sweep completo (toca `components/ui/*`), en inglés y en español;
 lint, typecheck y tests.
 
+## Plan del lote 1 (Entrenar: vivo, Entrenar, Inicio)
+
+Antes de planear releí §25, §26.4, §27.5, §28.4–§28.6 y §38. Tres hallazgos
+de la auditoría son decisiones documentadas, no defectos, y salen del lote:
+
+- «Finish» al final de la lista en el teléfono: §27.5, decisión del owner del
+  2026-10-08.
+- El rango antes de Hoy en Inicio: §26.4 y `DASH-11` (el rango es parte del
+  masthead y no se mueve).
+- La carga de Inicio con una marca centrada: el código registra que un
+  esqueleto con la forma de la página se probó y se rechazó. Choca con §28.6
+  («anatomy skeleton»); no lo decido yo: va como pregunta de enmienda.
+
+### 1.1 Masthead del vivo entre 768 y 1023
+
+- **Problema.** A 768 el título ocupa 4 líneas en ~160 px: la columna de 512
+  pierde 24 + 32 px por lado (gutter del shell + `.ledger-page`) y al lado van
+  «Finish Session» y la lupa. §27.5 pide que a `md` el título tenga lugar
+  junto a Finish; §26.4, dos líneas como máximo debajo de `lg`.
+- **Opción A (recomendada).** Entre `md` y `lg`, Finish y la lupa bajan a la
+  fila de cifras (Elapsed · Sets · Started), alineados a la derecha. Siguen en
+  el masthead fijado; el título toma todo el ancho (~400 px, 2 líneas). Desde
+  `lg`, sin cambio.
+- **Opción B.** `.ledger-page` deja de sumar sus 32 px dentro del shell
+  también entre `md` y `lg`, como ya hace debajo de `md`. Arregla además
+  detalle de rutina y de sesión, pero cambia un gutter (§10, §26.3, §38.3):
+  sería una enmienda. Se ve con `?ui=b`.
+
+      768, opción A                       768, hoy
+      ← Upper / Lower - Autumn Block      ← Upper /     [Finish] (+)
+        · Autumn accumulation               Lower -
+        Upper A - Horizontal                Autumn
+      4m 1s · 2 of 17   [Finish] (+)        Block ·…
+
+### 1.2 Términos del glosario (RPE, RIR)
+
+Son botones de 28–31 px de ancho en el teléfono. `GlossaryLine` les da 44 px
+de ancho mínimo debajo de `sm`, con el texto centrado; desde `sm`, sin cambio.
+
+### 1.3 Entrenar cargando
+
+El spinner con texto centrado en `calc(100vh-300px)` pasa al esqueleto de la
+página: la regla del masthead sin texto y `LoadingRows` con la etiqueta que
+ya existe (`loadingWorkouts`). Hoy, al llegar los datos, el masthead aparece
+y desplaza la página (CLS 0,034); con el esqueleto ocupa su lugar desde el
+principio.
+
+### 1.4 Inicio: toques y saltos
+
+- «Open schedule» y «Manage goals» son enlaces sueltos (no dentro de una
+  frase) de 21 px: llevan `touchTarget`, la misma área de 44 px del lote 0.
+- Las filas de «Following» (nombres de 41 px) toman `min-h-11`.
+- CLS 0,062 a 390: Hoy y Esta semana bajan cuando llega lo de Hoy y aparece
+  el aviso de configuración. Busco la causa; si se arregla reservando lugar,
+  entra; si pide cambiar qué se muestra, va como propuesta.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Aviso en el vivo cuando el servidor no responde** (propuesta de texto
+   6): un `InlineError` arriba de la lista con texto nuevo.
+2. **Entrenar con la API caída** (fuera de alcance 2): hoy dice «No Active
+   Workout». Con OK, muestra `InlineError` con Reintentar usando el `isError`
+   y el `refetch` que ya tiene la consulta; no cambia la API.
+3. **Masthead de Entrenar** (propuesta de texto 3): «Train/Entrenar» como
+   título y «No active workout» como subtítulo.
+4. **Un nombre para Inicio** (propuesta de texto 2): masthead «Dashboard» y
+   barra «Today».
+5. **Carga de Inicio**: mantener la marca centrada (decisión registrada en el
+   código) o enmendar a un esqueleto (§28.6).
+
+### Cómo se verifica
+
+Igual que el lote 0: build de producción contra la de antes; sonda táctil,
+estados, CLS (normal, fuente tardía, error, scroll) y foco en Inicio,
+Entrenar y el vivo (entrenamiento real de prueba, descartado al terminar) a
+375/390/768/1280/1440; sweep completo en inglés y en español, porque 1.2 toca
+un componente compartido.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -379,6 +471,8 @@ Lote 0, build de producción; «antes» = `dc569c24` construido igual
 | 2026-12-08 | — | — | tests / lint / typecheck / build | 1.410/1.410, verdes, OK |
 | 2026-12-08 | todas | prod | sweep completo inglés / español | 712/712 (14,6 min) / 712/712 (13,9 min), 3 workers |
 | 2026-12-08 | 15 rutas × 390/1440 | prod | CLS con scroll, peor | 0,090 → 0,090 (Historial) |
+| 2026-12-08 | /login, producción | Vercel | área táctil del botón @390 / @1440; consola | 316×44 / sin área; 0 errores |
+| 2026-12-08 | landing, producción | Vercel | Lighthouse teléfono / escritorio | 82 / 99 · a11y 100 · BP 100 · SEO 92 / 100 · LCP 3,35 s / 0,72 s · CLS 0 |
 
 Nota CLS: el único caso que sube es Progreso @1440 normal (0,058 → 0,116);
 6 repeticiones de cada build dan 0,058 o 0,116 (antes 4 y 2, después 2 y 4): depende de si dos
