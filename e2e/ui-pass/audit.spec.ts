@@ -300,7 +300,17 @@ async function measure(page: Page): Promise<Measure> {
 			const r = el.getBoundingClientRect()
 			const cx = r.left + r.width / 2
 			const cy = r.top + r.height / 2
-			if (!hits(el, cx, cy)) return { w: r.width, h: r.height, covered: true }
+			if (!hits(el, cx, cy)) {
+				const by = document.elementFromPoint(cx, cy)
+				return {
+					w: r.width,
+					h: r.height,
+					covered: true,
+					by: by
+						? `${by.tagName.toLowerCase()}.${(by.getAttribute('class') ?? '').split(/s+/).slice(0, 4).join('.')} @${Math.round(cx)},${Math.round(cy)} pe=${getComputedStyle(document.body).pointerEvents}`
+						: `nothing @${Math.round(cx)},${Math.round(cy)}`,
+				}
+			}
 			// Each probe sits half a pixel inside the step it tests, so an area
 			// that reaches exactly k px past the edge counts as k.
 			const out = (dx: number, dy: number, edge: number) => {
@@ -318,7 +328,7 @@ async function measure(page: Page): Promise<Measure> {
 		}
 		const reached = new Map<
 			Element,
-			{ w: number; h: number; covered: boolean }
+			{ w: number; h: number; covered: boolean; by?: string }
 		>()
 		const small = interactive.filter(el => {
 			const r = el.getBoundingClientRect()
@@ -449,7 +459,7 @@ async function measure(page: Page): Promise<Measure> {
 					const r = el.getBoundingClientRect()
 					const got = reached.get(el)
 					const hit = got
-						? ` hit ${Math.round(got.w)}×${Math.round(got.h)}${got.covered ? ' covered' : ''}`
+						? ` hit ${Math.round(got.w)}×${Math.round(got.h)}${got.covered ? ` covered by ${got.by ?? '?'}` : ''}`
 						: ''
 					return `${name(el)} ${Math.round(r.width)}×${Math.round(r.height)}${hit}`
 				}),
@@ -473,6 +483,18 @@ async function settleSplash(page: Page) {
 				!/preparing|preparando/i.test(document.body.innerText.slice(0, 400)),
 			undefined,
 			{ timeout: 15_000, polling: 200 },
+		)
+		.catch(() => undefined)
+	// The text goes before the overlay's fade does: wait for the overlay itself,
+	// or a capture shows it half faded and every probe reads "covered".
+	await page
+		.waitForFunction(
+			() =>
+				!document.querySelector(
+					'.fixed.inset-0.z-50.overflow-hidden.bg-background',
+				),
+			undefined,
+			{ timeout: 15_000, polling: 100 },
 		)
 		.catch(() => undefined)
 	await page.waitForTimeout(400)
@@ -576,6 +598,11 @@ for (const { route, state, width, theme } of CASES) {
 		})
 		await context.route('**/api/realtime/stream', r =>
 			r.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),
+		)
+		// The splash is not the page under review, and it can mount after a
+		// check that it left: mark it played, as the app does after it plays.
+		await context.addInitScript(() =>
+			sessionStorage.setItem('ss-splash-played', '1'),
 		)
 		// "long" also runs in Spanish, the longer language.
 		const cookies = { ...(route.cookies ?? {}) }

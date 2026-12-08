@@ -112,6 +112,28 @@ que contradice una regla documentada se propone como enmienda.
   y Entrenar (spinner) se apartan. El esqueleto de Perfil y Miembro no se
   anuncia: no tiene `role=status` ni etiqueta, y darle una es un texto nuevo.
 
+### 2026-12-08 — sesión 3 (Pasos 3 y 4: lote 0)
+
+- Construido el lote 0 y commiteado en la rama (`1e010152`, sin push): área
+  táctil (`touchTarget` en `Button` y `SelectTrigger`, ancho mínimo en
+  `ToggleOption`), errores en `InlineError`/`RouteError` (24 archivos),
+  cargas de Historial › detalle y comentarios en `LoadingRows`.
+- Lint, typecheck y tests (1.410/1.410) verdes; build de producción limpio.
+- Arnés: `UI_PASS_WIDTHS` acepta 375 y 1280; `UI_PASS_REDUCED_MOTION=1`;
+  `cls.spec.ts` mide CLS con fuentes a tiempo, fuentes 3 s tarde y lecturas
+  en error.
+- Servidor de producción (`next start`) desde el worktree con la config
+  temporal `frontend-ui-pass-1-prod` del `launch.json` del workspace (a
+  revertir al cerrar). Corrida `lote0`: ver Mediciones.
+- **Arnés: el splash tapaba la sonda.** En el teléfono el splash a veces se
+  monta después de que el arnés comprobó que no estaba, y tapa la página
+  mientras se mide: todos los controles salían «covered» (Ejercicios 0 en
+  una corrida y 81 en otra). Ahora cada contexto marca el splash como ya
+  reproducido (`ss-splash-played`, lo mismo que hace la app) y la sonda
+  anota qué tapa a un control. Las cifras «antes» siguen valiendo: un control
+  tapado cuenta como chico solo si su dibujo ya lo era. Los otros «covered»
+  restantes son botones desactivados (`pointer-events: none`), correctos.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -295,6 +317,11 @@ lint, typecheck y tests.
 | 2026-12-08 | Área táctil invisible de 44×44 debajo de `md` en `Button`, no botones más grandes | §11.4 y §22.3 fijan 36/40 como tamaño dibujado; el defecto es el área, no el dibujo |
 | 2026-12-08 | Errores de sección con `InlineError`, de página con `RouteError`; el botón dice «Try again» | §27.6 y §28.6; es el texto del componente estándar |
 | 2026-12-08 | Sin h1 durante la carga en pantallas cuyo título es lo que carga | §28.6 pide un esqueleto de anatomía; un título genérico sería un texto nuevo |
+| 2026-12-08 | `SelectTrigger` también lleva el área táctil | Es el otro control de 36–40 px repetido en todas las pantallas (filtros, Ajustes) |
+| 2026-12-08 | `RouteError` muestra su descripción en el teléfono (`subtitleOnPhone`) | §23.4: dice qué pasó, no qué es la página; sin ella el teléfono veía solo el título |
+| 2026-12-08 | Las vistas de mensajes conservan `role="alert"` alrededor de `RouteError` | Ya se anunciaban; `RouteError` no lleva el rol y perderlo sería un cambio para el lector de pantalla |
+| 2026-12-08 | El reintento de `InlineError` se desactiva mientras reintenta, también donde antes no | Es el comportamiento del componente estándar; evita dobles toques. Se informa en el PDF |
+| 2026-12-08 | En inglés «Retry» pasa a «Try again» donde la sección usaba su propia clave | Es el texto del componente; en español ya decía «Reintentar». Se informa en el PDF |
 
 ## Aprobado por el owner
 

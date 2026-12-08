@@ -36,17 +36,21 @@ export default function SharedProfilePage() {
 	if (!profile) {
 		const isNotFound = error instanceof HttpError && error.status === 404
 		return (
-			// §27.6: a whole page that fails is RouteError, not a centred stack.
-			<RouteError
-				title={isNotFound ? t('notFoundTitle') : t('loadErrorTitle')}
-				description={
-					isNotFound ? t('notFoundDescription') : t('loadErrorDescription')
-				}
-			>
-				{!isNotFound ? (
-					<Button onClick={() => refetch()}>{t('tryAgain')}</Button>
-				) : null}
-			</RouteError>
+			// §27.6: a whole page that fails is RouteError, not a centred stack. It
+			// keeps the 60vh the old stack held, so the footer does not jump up when
+			// the error replaces the loading skeleton (CLS).
+			<div className="min-h-[60vh]">
+				<RouteError
+					title={isNotFound ? t('notFoundTitle') : t('loadErrorTitle')}
+					description={
+						isNotFound ? t('notFoundDescription') : t('loadErrorDescription')
+					}
+				>
+					{!isNotFound ? (
+						<Button onClick={() => refetch()}>{t('tryAgain')}</Button>
+					) : null}
+				</RouteError>
+			</div>
 		)
 	}
 

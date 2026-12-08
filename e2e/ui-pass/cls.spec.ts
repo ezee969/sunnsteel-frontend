@@ -134,6 +134,10 @@ for (const route of ROUTES) {
 						}
 					}).observe({ type: 'layout-shift', buffered: true })
 				})
+				// The splash is not the page under review: mark it played.
+				await context.addInitScript(() =>
+					sessionStorage.setItem('ss-splash-played', '1'),
+				)
 				const page = await context.newPage()
 				await seedTheme(page, 'dark')
 				await page.goto(target!, {

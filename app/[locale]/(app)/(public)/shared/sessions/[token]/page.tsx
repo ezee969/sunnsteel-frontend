@@ -34,16 +34,20 @@ export default function SharedSessionPage() {
 	if (!data) {
 		const isGone = error instanceof HttpError && error.status === 404
 		return (
-			<RouteError
-				title={isGone ? t('linkGoneTitle') : t('loadErrorTitle')}
-				description={
-					isGone ? t('linkGoneDescription') : t('loadErrorDescription')
-				}
-			>
-				{!isGone ? (
-					<Button onClick={() => refetch()}>{t('tryAgain')}</Button>
-				) : null}
-			</RouteError>
+			// §27.6: RouteError, holding the 60vh the old centred stack held so the
+			// footer does not jump up when the error replaces the skeleton (CLS).
+			<div className="min-h-[60vh]">
+				<RouteError
+					title={isGone ? t('linkGoneTitle') : t('loadErrorTitle')}
+					description={
+						isGone ? t('linkGoneDescription') : t('loadErrorDescription')
+					}
+				>
+					{!isGone ? (
+						<Button onClick={() => refetch()}>{t('tryAgain')}</Button>
+					) : null}
+				</RouteError>
+			</div>
 		)
 	}
 

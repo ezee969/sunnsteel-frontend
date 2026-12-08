@@ -62,6 +62,10 @@ for (const route of ROUTES) {
 			await context.route('**/api/realtime/stream', r =>
 				r.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),
 			)
+			// The splash is not the page under review: mark it played.
+			await context.addInitScript(() =>
+				sessionStorage.setItem('ss-splash-played', '1'),
+			)
 			const page = await context.newPage()
 			await seedTheme(page, 'dark')
 			await page.goto(target!, { waitUntil: 'networkidle', timeout: 90_000 })
