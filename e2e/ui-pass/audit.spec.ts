@@ -1,0 +1,552 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+
+import type { BrowserContext, Page, Route } from '@playwright/test'
+
+import { discoverIds, type Ids } from '../discover-ids'
+import { test } from '../fixtures'
+import { BASE_URL, findActiveSessionId, STATE_PATH } from '../preconditions'
+import { seedTheme } from '../theme'
+
+/**
+ * ui-pass audit captures (docs/ui-pass/registro.md). Read-only: every state
+ * but "full" is made by answering the API in the browser, never by changing
+ * data. Writes PNGs and one JSON of measurements per capture under
+ * docs/ui-pass/capturas/<run>/.
+ *
+ *   npx playwright test -c e2e/ui-pass/playwright.config.ts
+ *
+ * UI_PASS_RUN names the folder (default "audit"); UI_PASS_ONLY narrows to
+ * slugs (comma separated); UI_PASS_STATES to states.
+ */
+
+const RUN = process.env.UI_PASS_RUN ?? 'audit'
+const OUT = path.join('docs', 'ui-pass', 'capturas', RUN)
+const API = process.env.UI_API_URL ?? 'http://localhost:4000/api'
+
+const WIDTHS = [390, 768, 1440] as const
+const HEIGHT: Record<number, number> = { 390: 844, 768: 1024, 1440: 900 }
+
+const STATES = ['full', 'long', 'empty', 'error', 'loading'] as const
+type State = (typeof STATES)[number]
+
+/** Reads the shell needs to stand: left alone in every state. */
+const KEEP =
+	/\/api\/(auth\/|users\/profile$|users\/me$|billing\/me|users\/preferences\/|realtime\/)/
+
+type AuditRoute = {
+	slug: string
+	path: (found: Ids & { live?: string }) => string | undefined
+	signedOut?: boolean
+	cookies?: Record<string, string>
+	/** States worth capturing; default every state. */
+	states?: readonly State[]
+}
+
+const STATIC: readonly State[] = ['full', 'long']
+
+const ROUTES: AuditRoute[] = [
+	{ slug: 'login', path: () => '/login', signedOut: true, states: STATIC },
+	{ slug: 'signup', path: () => '/signup', signedOut: true, states: STATIC },
+	{
+		slug: 'forgot-password',
+		path: () => '/forgot-password',
+		signedOut: true,
+		states: STATIC,
+	},
+	{
+		slug: 'members',
+		path: f => f.username && `/members/${f.username}`,
+		signedOut: true,
+	},
+	{ slug: 'dashboard', path: () => '/dashboard' },
+	{ slug: 'workouts', path: () => '/workouts' },
+	{
+		slug: 'session',
+		path: f => f.history && `/workouts/sessions/${f.history}`,
+	},
+	{
+		// The workout in progress: only with UI_PASS_ALLOW_ACTIVE and a session started.
+		slug: 'live',
+		path: f => f.live && `/workouts/sessions/${f.live}`,
+	},
+	{ slug: 'history', path: () => '/workouts/history' },
+	{
+		slug: 'history-detail',
+		path: f => f.history && `/workouts/history/${f.history}`,
+	},
+	{ slug: 'routines', path: () => '/routines' },
+	{
+		slug: 'routine-detail',
+		path: f => f.routine && `/routines/${f.routine}`,
+	},
+	{ slug: 'routines-new', path: () => '/routines/new' },
+	{
+		slug: 'routine-edit',
+		path: f => f.routine && `/routines/edit/${f.routine}`,
+	},
+	{ slug: 'routines-discover', path: () => '/routines/discover' },
+	{ slug: 'schedule', path: () => '/schedule' },
+	{ slug: 'progress', path: () => '/progress' },
+	{ slug: 'progress-strength', path: () => '/progress/strength' },
+	{ slug: 'progress-load', path: () => '/progress/load' },
+	{ slug: 'progress-workouts', path: () => '/progress/workouts' },
+	{ slug: 'progress-body', path: () => '/progress/body' },
+	{ slug: 'exercises', path: () => '/exercises' },
+	{
+		slug: 'exercise-detail',
+		path: f => f.exercise && `/exercises/${f.exercise}`,
+	},
+	{ slug: 'achievements', path: () => '/achievements' },
+	{ slug: 'profile', path: () => '/profile' },
+	{ slug: 'activity', path: () => '/activity' },
+	{ slug: 'notifications', path: () => '/notifications' },
+	{ slug: 'messages', path: () => '/messages' },
+	{
+		slug: 'messages-thread',
+		path: f => f.conversation && `/messages/${f.conversation}`,
+	},
+	{ slug: 'search', path: () => '/search?q=press' },
+	{ slug: 'plans', path: () => '/plans' },
+	{ slug: 'settings', path: () => '/settings' },
+	{ slug: 'settings-training', path: () => '/settings/training' },
+	{ slug: 'settings-privacy', path: () => '/settings/privacy' },
+	{ slug: 'settings-notifications', path: () => '/settings/notifications' },
+	{ slug: 'settings-account', path: () => '/settings/account' },
+	{ slug: 'welcome', path: () => '/welcome' },
+	{ slug: 'moderation', path: () => '/moderation' },
+]
+
+const ONLY = process.env.UI_PASS_ONLY?.split(',').map(s => s.trim())
+const ONLY_STATES = process.env.UI_PASS_STATES?.split(',').map(s => s.trim())
+const ONLY_WIDTHS = process.env.UI_PASS_WIDTHS?.split(',').map(Number)
+
+const LONG_SUFFIX =
+	' con un nombre larguísimo para ver cómo se parte en varias líneas'
+const LONG_KEYS = new Set([
+	'name',
+	'title',
+	'displayName',
+	'dayName',
+	'routineName',
+	'exerciseName',
+	'description',
+	'notes',
+	'note',
+	'bio',
+	'body',
+	'content',
+	'text',
+	'label',
+])
+
+function lengthen(value: unknown, depth = 0): unknown {
+	if (Array.isArray(value)) {
+		const items = value.map(item => lengthen(item, depth + 1))
+		// Many rows: only the list a response is, or holds at its top.
+		if (depth <= 1 && items.length > 0 && items.length < 12) {
+			return [...items, ...items, ...items]
+		}
+		return items
+	}
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value).map(([key, inner]) => [
+				key,
+				typeof inner === 'string' &&
+				LONG_KEYS.has(key) &&
+				inner.length > 0 &&
+				inner.length < 200
+					? inner + LONG_SUFFIX
+					: lengthen(inner, depth + 1),
+			]),
+		)
+	}
+	return value
+}
+
+function emptied(value: unknown): unknown {
+	if (Array.isArray(value)) return []
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value).map(([key, inner]) => {
+				if (Array.isArray(inner)) return [key, []]
+				if (/^(total|count|totalCount|unreadCount)$/.test(key)) return [key, 0]
+				if (/cursor$/i.test(key)) return [key, null]
+				return [key, inner]
+			}),
+		)
+	}
+	return value
+}
+
+async function answerApi(context: BrowserContext, state: State) {
+	if (state === 'full') return
+	await context.route(`${API}/**`, async (route: Route) => {
+		const request = route.request()
+		const url = request.url().split('?')[0]
+		if (request.method() !== 'GET' || KEEP.test(url)) {
+			return route.fallback()
+		}
+		if (state === 'loading') {
+			// Never answered: the page stays in its loading state.
+			return new Promise<void>(() => undefined)
+		}
+		if (state === 'error') {
+			return route.fulfill({
+				status: 500,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					statusCode: 500,
+					message: 'Internal server error',
+				}),
+			})
+		}
+		const response = await route.fetch().catch(() => null)
+		if (!response) return route.abort()
+		const type = response.headers()['content-type'] ?? ''
+		if (!type.includes('json') || !response.ok()) {
+			return route.fulfill({ response })
+		}
+		const json = await response.json().catch(() => undefined)
+		if (json === undefined) return route.fulfill({ response })
+		const next = state === 'empty' ? emptied(json) : lengthen(json)
+		return route.fulfill({ response, json: next })
+	})
+}
+
+type Measure = {
+	url: string
+	title: string
+	h1: string[]
+	overflowX: { document: number; main: number }
+	offenders: string[]
+	smallTargets: { count: number; examples: string[] }
+	lowContrast: { count: number; examples: string[] }
+	tinyText: { count: number; examples: string[] }
+	firstScreen: { height: number; primaryVisible: string[] }
+	mainScrollHeight: number
+}
+
+async function measure(page: Page): Promise<Measure> {
+	return page.evaluate(() => {
+		const doc = document.documentElement
+		const main = document.querySelector('main')
+		const shown = (el: Element) => {
+			const r = el.getBoundingClientRect()
+			const s = getComputedStyle(el)
+			return (
+				r.width > 0 &&
+				r.height > 0 &&
+				s.visibility !== 'hidden' &&
+				s.display !== 'none' &&
+				Number(s.opacity) > 0.05
+			)
+		}
+		const name = (el: Element) => {
+			const label =
+				el.getAttribute('aria-label') ||
+				(el as HTMLElement).innerText?.trim().split('\n')[0] ||
+				el.getAttribute('placeholder') ||
+				el.getAttribute('title') ||
+				''
+			return `${el.tagName.toLowerCase()}「${label.slice(0, 40)}」`
+		}
+		const offenders = [...document.querySelectorAll('body *')]
+			.filter(el => {
+				const r = el.getBoundingClientRect()
+				return r.width > 0 && r.right > doc.clientWidth + 1
+			})
+			.slice(0, 6)
+			.map(
+				el =>
+					`${name(el)} right=${Math.round(el.getBoundingClientRect().right)}`,
+			)
+
+		// Touch targets: the product asks 44px (PRODUCT.md, §26.0).
+		const interactive = [
+			...document.querySelectorAll(
+				'a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=switch], [role=checkbox], [role=radio], [role=link], [role=menuitem], summary',
+			),
+		].filter(shown)
+		const small = interactive.filter(el => {
+			const r = el.getBoundingClientRect()
+			// A link inside a sentence is exempt (WCAG 2.5.8 inline exception).
+			if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') {
+				return false
+			}
+			return r.width < 44 || r.height < 44
+		})
+
+		// Contrast: each visible text node's colour against the first opaque
+		// background above it, resolved through a canvas so any colour space
+		// (oklch included) comes back as sRGB.
+		const canvas = document.createElement('canvas')
+		canvas.width = canvas.height = 1
+		const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+		const rgba = (css: string) => {
+			ctx.clearRect(0, 0, 1, 1)
+			ctx.fillStyle = '#000'
+			ctx.fillStyle = css
+			ctx.fillRect(0, 0, 1, 1)
+			const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+			return [r, g, b, a / 255] as const
+		}
+		const alphaOf = (css: string) => {
+			const m = css.match(/\/\s*([\d.]+%?)\s*\)$|,\s*([\d.]+)\s*\)$/)
+			if (!m) return css === 'transparent' ? 0 : 1
+			const v = m[1] ?? m[2]
+			return v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v)
+		}
+		const lum = ([r, g, b]: readonly number[]) => {
+			const c = [r, g, b].map(v => {
+				const s = v / 255
+				return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+			})
+			return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+		}
+		const backgroundOf = (el: Element | null): readonly number[] => {
+			let node: Element | null = el
+			const layers: string[] = []
+			while (node) {
+				const bg = getComputedStyle(node).backgroundColor
+				if (alphaOf(bg) > 0) {
+					layers.push(bg)
+					if (alphaOf(bg) >= 0.99) break
+				}
+				node = node.parentElement
+			}
+			let base: number[] = [
+				...rgba(getComputedStyle(doc).backgroundColor),
+			].slice(0, 3)
+			for (const layer of layers.reverse()) {
+				const [r, g, b] = rgba(layer)
+				const a = alphaOf(layer)
+				base = [
+					r * a + base[0] * (1 - a),
+					g * a + base[1] * (1 - a),
+					b * a + base[2] * (1 - a),
+				]
+			}
+			return base
+		}
+		const lowContrast: string[] = []
+		const tinyText: string[] = []
+		const walker = document.createTreeWalker(
+			document.body,
+			NodeFilter.SHOW_TEXT,
+		)
+		const seen = new Set<Element>()
+		while (walker.nextNode()) {
+			const text = walker.currentNode.textContent?.trim()
+			const el = walker.currentNode.parentElement
+			if (!text || !el || seen.has(el) || !shown(el)) continue
+			if (el.closest('[aria-hidden="true"], .sr-only, svg, video')) continue
+			seen.add(el)
+			const style = getComputedStyle(el)
+			const size = parseFloat(style.fontSize)
+			if (size < 12) tinyText.push(`${size}px「${text.slice(0, 30)}」`)
+			const [fr, fg, fb] = rgba(style.color)
+			const fa = alphaOf(style.color)
+			const bg = backgroundOf(el)
+			const fgMixed = [
+				fr * fa + bg[0] * (1 - fa),
+				fg * fa + bg[1] * (1 - fa),
+				fb * fa + bg[2] * (1 - fa),
+			]
+			const l1 = lum(fgMixed)
+			const l2 = lum(bg)
+			const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+			const large =
+				size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700)
+			const needed = large ? 3 : 4.5
+			const disabled = el.closest('[disabled], [aria-disabled="true"]')
+			if (ratio < needed && !disabled) {
+				lowContrast.push(`${ratio.toFixed(2)}:1「${text.slice(0, 30)}」`)
+			}
+		}
+
+		const primary = [...document.querySelectorAll('main button, main a')]
+			.filter(shown)
+			.filter(el => {
+				const r = el.getBoundingClientRect()
+				return r.top < innerHeight && r.bottom > 0
+			})
+			.slice(0, 8)
+			.map(name)
+
+		return {
+			url: location.pathname + location.search,
+			title: document.title,
+			h1: [...document.querySelectorAll('h1')]
+				.filter(shown)
+				.map(h => h.textContent?.trim() ?? ''),
+			overflowX: {
+				document: doc.scrollWidth - doc.clientWidth,
+				main: main ? main.scrollWidth - main.clientWidth : 0,
+			},
+			offenders,
+			smallTargets: {
+				count: small.length,
+				examples: small.slice(0, 12).map(el => {
+					const r = el.getBoundingClientRect()
+					return `${name(el)} ${Math.round(r.width)}×${Math.round(r.height)}`
+				}),
+			},
+			lowContrast: {
+				count: lowContrast.length,
+				examples: lowContrast.slice(0, 12),
+			},
+			tinyText: { count: tinyText.length, examples: tinyText.slice(0, 8) },
+			firstScreen: { height: innerHeight, primaryVisible: primary },
+			mainScrollHeight: main?.scrollHeight ?? doc.scrollHeight,
+		}
+	})
+}
+
+/** Waits for the mobile splash to leave (it covers the app for ~1.7s). */
+async function settleSplash(page: Page) {
+	await page
+		.waitForFunction(
+			() =>
+				!/preparing|preparando/i.test(document.body.innerText.slice(0, 400)),
+			undefined,
+			{ timeout: 15_000, polling: 200 },
+		)
+		.catch(() => undefined)
+	await page.waitForTimeout(400)
+}
+
+async function waitForState(page: Page, state: State) {
+	if (state === 'loading') {
+		await page.waitForTimeout(2500)
+		return
+	}
+	if (state === 'error') {
+		// Three retries at 1s, 2s and 4s before a query reports failure.
+		await page.waitForTimeout(9500)
+		return
+	}
+	await page
+		.waitForLoadState('networkidle', { timeout: 30_000 })
+		.catch(() => undefined)
+	await page
+		.waitForFunction(
+			() => {
+				const root = document.querySelector('main') ?? document.body
+				const busy = root.querySelectorAll(
+					'[aria-busy="true"], [role="status"][aria-label]',
+				)
+				return ![...busy].some(el => el.getBoundingClientRect().height > 0)
+			},
+			undefined,
+			{ timeout: 20_000, polling: 200 },
+		)
+		.catch(() => undefined)
+	await page.waitForTimeout(600)
+}
+
+/** Shoots the first screen, then the whole of <main> by growing the viewport. */
+async function shoot(page: Page, file: string, width: number) {
+	await page.screenshot({ path: `${file}-fold.png` })
+	const extra = await page.evaluate(() => {
+		const main = document.querySelector('main')
+		const doc = document.documentElement
+		const inner = main ? main.scrollHeight - main.clientHeight : 0
+		const outer = doc.scrollHeight - doc.clientHeight
+		return Math.max(inner, outer, 0)
+	})
+	if (extra > 8) {
+		const height = Math.min(HEIGHT[width] + extra, 9000)
+		await page.setViewportSize({ width, height })
+		await page.waitForTimeout(500)
+		await page.screenshot({ path: `${file}-page.png` })
+		await page.setViewportSize({ width, height: HEIGHT[width] })
+	}
+}
+
+const ids: Ids & { live?: string } = {}
+
+test.describe.configure({ mode: 'parallel' })
+
+test.beforeAll(async ({ browser }) => {
+	const active = await findActiveSessionId(browser)
+	if (active && !process.env.UI_PASS_ALLOW_ACTIVE) {
+		throw new Error(`A workout session (${active}) is active.`)
+	}
+	Object.assign(ids, await discoverIds(browser))
+	if (active) ids.live = active
+	mkdirSync(OUT, { recursive: true })
+	writeFileSync(path.join(OUT, '_ids.json'), JSON.stringify(ids, null, 2))
+})
+
+type Case = {
+	route: AuditRoute
+	state: State
+	width: number
+	theme: 'dark' | 'light'
+}
+
+const CASES: Case[] = []
+for (const route of ROUTES) {
+	if (ONLY && !ONLY.includes(route.slug)) continue
+	for (const state of route.states ?? STATES) {
+		if (ONLY_STATES && !ONLY_STATES.includes(state)) continue
+		for (const width of WIDTHS) {
+			if (ONLY_WIDTHS && !ONLY_WIDTHS.includes(width)) continue
+			CASES.push({ route, state, width, theme: 'dark' })
+			if (state === 'full') CASES.push({ route, state, width, theme: 'light' })
+		}
+	}
+}
+
+for (const { route, state, width, theme } of CASES) {
+	test(`${route.slug} ${state} @ ${width} ${theme}`, async ({ browser }) => {
+		const target = route.path(ids)
+		test.skip(!target, `no id for ${route.slug}`)
+		const context = await browser.newContext({
+			baseURL: BASE_URL,
+			storageState:
+				!route.signedOut && existsSync(STATE_PATH) ? STATE_PATH : undefined,
+			viewport: { width, height: HEIGHT[width] },
+			deviceScaleFactor: 1,
+			hasTouch: width < 768,
+			isMobile: false,
+		})
+		await context.route('**/api/realtime/stream', r =>
+			r.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),
+		)
+		// "long" also runs in Spanish, the longer language.
+		const cookies = { ...(route.cookies ?? {}) }
+		if (state === 'long') cookies['ss-locale'] = 'es'
+		await context.addCookies(
+			Object.entries(cookies).map(([name, value]) => ({
+				name,
+				value,
+				url: BASE_URL,
+			})),
+		)
+		await answerApi(context, state)
+		const page = await context.newPage()
+		const consoleErrors: string[] = []
+		page.on('console', m => {
+			if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200))
+		})
+		page.on('pageerror', e => consoleErrors.push(`uncaught ${e.message}`))
+		await seedTheme(page, theme)
+		await page.goto(target!, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+		await settleSplash(page)
+		await waitForState(page, state)
+
+		const dir = path.join(OUT, route.slug)
+		mkdirSync(dir, { recursive: true })
+		const base = path.join(dir, `${state}-${width}-${theme}`)
+		const measured = await measure(page)
+		await shoot(page, base, width)
+		writeFileSync(
+			`${base}.json`,
+			JSON.stringify({ ...measured, consoleErrors }, null, 2),
+		)
+		await context.close()
+	})
+}

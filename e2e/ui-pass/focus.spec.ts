@@ -1,0 +1,131 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+
+import type { Ids } from '../discover-ids'
+import { test } from '../fixtures'
+import { BASE_URL, STATE_PATH } from '../preconditions'
+import { seedTheme } from '../theme'
+
+/**
+ * ui-pass keyboard pass: from the top of each page, Tab through the first
+ * stops and record what takes focus, whether it shows a ring, and whether a
+ * pinned bar hides it (WCAG 2.4.7, 2.4.11). Reads the ids the audit run
+ * discovered (docs/ui-pass/capturas/<run>/_ids.json).
+ */
+
+const RUN = process.env.UI_PASS_RUN ?? 'audit'
+const OUT = path.join('docs', 'ui-pass', 'capturas', RUN, '_focus')
+const STOPS = 28
+
+const ROUTES: Array<{
+	slug: string
+	path: (f: Ids) => string | undefined
+	signedOut?: boolean
+}> = [
+	{ slug: 'login', path: () => '/login', signedOut: true },
+	{ slug: 'dashboard', path: () => '/dashboard' },
+	{
+		slug: 'session',
+		path: f => f.history && `/workouts/sessions/${f.history}`,
+	},
+	{ slug: 'history', path: () => '/workouts/history' },
+	{ slug: 'routines', path: () => '/routines' },
+	{ slug: 'routine-detail', path: f => f.routine && `/routines/${f.routine}` },
+	{ slug: 'routines-new', path: () => '/routines/new' },
+	{ slug: 'schedule', path: () => '/schedule' },
+	{ slug: 'progress', path: () => '/progress' },
+	{ slug: 'exercises', path: () => '/exercises' },
+	{ slug: 'profile', path: () => '/profile' },
+	{ slug: 'messages', path: () => '/messages' },
+	{ slug: 'settings', path: () => '/settings' },
+	{ slug: 'plans', path: () => '/plans' },
+]
+
+const idsFile = path.join('docs', 'ui-pass', 'capturas', RUN, '_ids.json')
+const ids: Ids = existsSync(idsFile)
+	? JSON.parse(readFileSync(idsFile, 'utf8'))
+	: {}
+
+test.describe.configure({ mode: 'parallel' })
+
+for (const route of ROUTES) {
+	for (const width of [390, 1440]) {
+		test(`focus ${route.slug} @ ${width}`, async ({ browser }) => {
+			const target = route.path(ids)
+			test.skip(!target, 'no id')
+			const context = await browser.newContext({
+				baseURL: BASE_URL,
+				storageState:
+					!route.signedOut && existsSync(STATE_PATH) ? STATE_PATH : undefined,
+				viewport: { width, height: width < 768 ? 844 : 900 },
+			})
+			await context.route('**/api/realtime/stream', r =>
+				r.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),
+			)
+			const page = await context.newPage()
+			await seedTheme(page, 'dark')
+			await page.goto(target!, { waitUntil: 'networkidle', timeout: 90_000 })
+			await page.waitForTimeout(2500)
+			await page
+				.locator('body')
+				.click({ position: { x: 1, y: 1 } })
+				.catch(() => undefined)
+			await page.evaluate(() =>
+				(document.activeElement as HTMLElement | null)?.blur(),
+			)
+			const stops: unknown[] = []
+			for (let i = 0; i < STOPS; i++) {
+				await page.keyboard.press('Tab')
+				await page.waitForTimeout(60)
+				stops.push(
+					await page.evaluate(() => {
+						const el = document.activeElement as HTMLElement | null
+						if (!el || el === document.body) return { name: '(body)' }
+						const r = el.getBoundingClientRect()
+						const s = getComputedStyle(el)
+						const ring =
+							(s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) ||
+							(s.boxShadow && s.boxShadow !== 'none')
+						const cx = Math.min(
+							Math.max(r.left + r.width / 2, 0),
+							innerWidth - 1,
+						)
+						const cy = Math.min(
+							Math.max(r.top + r.height / 2, 0),
+							innerHeight - 1,
+						)
+						const top = document.elementFromPoint(cx, cy)
+						const covered =
+							!!top && top !== el && !el.contains(top) && !top.contains(el)
+						const label =
+							el.getAttribute('aria-label') ||
+							el.innerText?.trim().split('\n')[0] ||
+							el.getAttribute('placeholder') ||
+							''
+						return {
+							name: `${el.tagName.toLowerCase()}「${label.slice(0, 40)}」`,
+							focusVisible: el.matches(':focus-visible'),
+							ring: !!ring,
+							inView: r.bottom > 0 && r.top < innerHeight,
+							covered,
+							coveredBy:
+								covered && top
+									? `${top.tagName.toLowerCase()}.${String(top.className).split(' ')[0]}`
+									: undefined,
+							size: `${Math.round(r.width)}×${Math.round(r.height)}`,
+						}
+					}),
+				)
+			}
+			mkdirSync(OUT, { recursive: true })
+			writeFileSync(
+				path.join(OUT, `${route.slug}-${width}.json`),
+				JSON.stringify(stops, null, 2),
+			)
+			await page.screenshot({
+				path: path.join(OUT, `${route.slug}-${width}.png`),
+			})
+			await context.close()
+		})
+	}
+}

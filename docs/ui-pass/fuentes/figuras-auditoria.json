@@ -1,0 +1,293 @@
+{
+ "live-phone": {
+  "tiles": [
+   {
+    "src": "audit-live/live/full-390-dark-page.png",
+    "top": 0,
+    "height": 844
+   },
+   {
+    "src": "audit-live/live/full-390-dark-page.png",
+    "top": 1000,
+    "height": 456
+   }
+  ]
+ },
+ "live-768": {
+  "tiles": [
+   {
+    "src": "audit-live/live/full-768-dark-fold.png",
+    "top": 0,
+    "height": 700,
+    "width": 768
+   }
+  ]
+ },
+ "live-states": {
+  "tiles": [
+   {
+    "src": "audit-live/live/error-390-dark-fold.png",
+    "height": 600
+   },
+   {
+    "src": "audit/session/error-390-dark-fold.png",
+    "height": 600
+   },
+   {
+    "src": "audit/session/full-390-dark-fold.png",
+    "height": 600
+   }
+  ]
+ },
+ "workouts-states": {
+  "tiles": [
+   {
+    "src": "audit/workouts/full-390-dark-fold.png",
+    "height": 520
+   },
+   {
+    "src": "audit/workouts/error-390-dark-fold.png",
+    "height": 520
+   },
+   {
+    "src": "audit/workouts/loading-390-dark-fold.png",
+    "height": 520
+   }
+  ]
+ },
+ "dashboard": {
+  "tiles": [
+   {
+    "src": "audit/dashboard/full-390-dark-fold.png",
+    "height": 844
+   },
+   {
+    "src": "audit/dashboard/error-390-dark-fold.png",
+    "height": 844
+   },
+   {
+    "src": "audit/dashboard/loading-390-dark-fold.png",
+    "height": 844
+   }
+  ]
+ },
+ "routines": {
+  "tiles": [
+   {
+    "src": "audit/routines/full-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/routines/empty-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/routines/error-390-dark-fold.png",
+    "height": 620
+   }
+  ]
+ },
+ "routine-detail": {
+  "tiles": [
+   {
+    "src": "audit/routine-detail/full-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/routine-detail/error-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/routine-detail/loading-390-dark-fold.png",
+    "height": 620
+   }
+  ]
+ },
+ "routines-new": {
+  "tiles": [
+   {
+    "src": "audit/routines-new/full-390-dark-fold.png",
+    "height": 844
+   },
+   {
+    "src": "audit/routines-new/full-1440-dark-fold.png",
+    "height": 900,
+    "width": 760
+   }
+  ]
+ },
+ "history": {
+  "tiles": [
+   {
+    "src": "audit/history/full-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/history-detail/full-390-dark-page.png",
+    "top": 200,
+    "height": 620
+   },
+   {
+    "src": "audit/history-detail/loading-390-dark-fold.png",
+    "height": 620
+   }
+  ]
+ },
+ "history-768": {
+  "tiles": [
+   {
+    "src": "audit/history-detail/full-768-dark-fold.png",
+    "top": 0,
+    "height": 760,
+    "width": 768
+   }
+  ]
+ },
+ "progress": {
+  "tiles": [
+   {
+    "src": "audit/progress-workouts/long-390-dark-page.png",
+    "top": 2000,
+    "height": 520
+   },
+   {
+    "src": "audit/progress/error-390-dark-fold.png",
+    "height": 520
+   },
+   {
+    "src": "audit/progress-workouts/full-390-dark-fold.png",
+    "height": 520
+   }
+  ]
+ },
+ "exercises": {
+  "tiles": [
+   {
+    "src": "audit/exercises/full-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/exercises/error-390-dark-fold.png",
+    "height": 620
+   },
+   {
+    "src": "audit/exercise-detail/full-390-dark-fold.png",
+    "height": 620
+   }
+  ]
+ },
+ "community": {
+  "tiles": [
+   {
+    "src": "audit/activity/full-390-dark-fold.png",
+    "height": 700
+   },
+   {
+    "src": "audit/messages-thread/full-390-dark-fold.png",
+    "height": 700
+   },
+   {
+    "src": "audit/messages-thread/error-390-dark-fold.png",
+    "height": 700
+   }
+  ]
+ },
+ "profile-settings": {
+  "tiles": [
+   {
+    "src": "audit/profile/full-390-dark-page.png",
+    "top": 0,
+    "height": 900
+   },
+   {
+    "src": "audit/settings/full-390-dark-fold.png",
+    "height": 900
+   },
+   {
+    "src": "audit/settings-notifications/full-390-dark-fold.png",
+    "height": 900
+   }
+  ]
+ },
+ "login": {
+  "tiles": [
+   {
+    "src": "audit/login/full-390-dark-fold.png",
+    "height": 844
+   },
+   {
+    "src": "audit/welcome/full-1440-dark-fold.png",
+    "height": 900,
+    "width": 760
+   }
+  ]
+ },
+ "light": {
+  "tiles": [
+   {
+    "src": "audit/dashboard/full-390-light-fold.png",
+    "height": 844
+   },
+   {
+    "src": "audit-live/live/full-390-light-fold.png",
+    "height": 844
+   },
+   {
+    "src": "audit/routines/full-390-light-fold.png",
+    "height": 844
+   }
+  ]
+ },
+ "errors-a": {
+  "tiles": [
+   {
+    "src": "audit/dashboard/error-390-dark-fold.png",
+    "top": 40,
+    "height": 300
+   },
+   {
+    "src": "audit/exercises/error-390-dark-fold.png",
+    "top": 60,
+    "height": 300
+   }
+  ]
+ },
+ "errors-b": {
+  "tiles": [
+   {
+    "src": "audit/routines/error-390-dark-fold.png",
+    "top": 40,
+    "height": 300
+   },
+   {
+    "src": "audit/messages-thread/error-390-dark-fold.png",
+    "top": 40,
+    "height": 300
+   }
+  ]
+ },
+ "loading-a": {
+  "tiles": [
+   {
+    "src": "audit/workouts/loading-390-dark-fold.png",
+    "height": 420
+   },
+   {
+    "src": "audit/history-detail/loading-390-dark-fold.png",
+    "height": 420
+   }
+  ]
+ },
+ "loading-b": {
+  "tiles": [
+   {
+    "src": "audit/routine-detail/loading-390-dark-fold.png",
+    "height": 420
+   },
+   {
+    "src": "audit/profile/loading-390-dark-fold.png",
+    "height": 420
+   }
+  ]
+ }
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Auditoría</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+.sev { display: inline-block; min-width: 46px; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; padding: 1px 4px; margin-right: 4px; border: 1px solid currentColor; text-align: center; }
+.alta { color: #8a2a1c; } .media { color: #8a5a12; } .baja { color: #4b5560; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.lote { border-top: 1px solid #1d1b17; padding-top: 6px; margin-top: 10px; break-inside: avoid; }
+.lote b { font-family: Bahnschrift, sans-serif; font-size: 12px; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · paso 1</div>
+		<div class="rule"></div>
+		<h1>Auditoría de la app</h1>
+		<p style="margin-top:12px;font-size:12px">Qué se aparta del sistema de diseño, qué confunde y qué se rompe en el teléfono, pantalla por pantalla, con una propuesta de lotes para empezar.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 8 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 438b64eb</code> · nada en <code>main</code>.</p>
+		<p><b>Alcance</b> 38 pantallas de la app (la landing va aparte, al final) × 390, 768 y 1440 px × 5 estados (lleno, texto largo en español, vacío, error, cargando) × tema oscuro; tema claro en el estado lleno. 669 casos y 1.069 capturas, más un entrenamiento real en curso. Los botones se citan como aparecen en las capturas, en inglés.</p>
+		<p><b>Datos</b> la cuenta de prueba local con su semilla. Los estados vacío, error y carga se simularon respondiendo la API desde el navegador; nada se escribió en la base salvo un entrenamiento de prueba, descartado después.</p>
+		<p><b>Autoridad</b> <code>docs/ui-design-system.md</code> v1.0 con las enmiendas §18–§38. Las skills critican; el sistema decide.</p>
+	</div>
+</section>
+
+<h2>Las 10 reglas que aplico</h2>
+<ol>
+	<li><b>Un color, un trabajo.</b> Tinta = acción, un solo control relleno por región; éxito = cumplido; honor ≤ 2 por pantalla; advertencia solo como marca; carmesí solo para destruir. El color nunca va solo.</li>
+	<li><b>Rangos tipográficos</b> <code>type-*</code>: Archivo, Oswald, Source Sans 3, Space Mono (datos), Bebas, Cinzel. Un rango por título, sin pisarlo.</li>
+	<li><b>Listas con filete por defecto.</b> Solo van en caja los overlays, las filas de series en vivo y el único CTA.</li>
+	<li><b>Radios 0/2/4</b>, una sola sombra (overlays), sin degradados ni desenfoque.</li>
+	<li><b>Espaciado base 4</b>; margen 16/24/48; una columna de 1200 px; el masthead nombra la página.</li>
+	<li><b>Movimiento</b> 120/200/300 ms, solo como respuesta; sin entradas; presión 0 ms; movimiento reducido por dos vías.</li>
+	<li><b>Estados únicos</b>: <code>InlineError</code>, <code>EmptyModule</code>, <code>LoadingRows</code>; <code>SaveStatus</code> en Ajustes.</li>
+	<li><b>Una elección es un <code>ToggleRow</code></b>; los campos editables tienen borde.</li>
+	<li><b>Sin breakpoints nuevos</b>; inputs de 16 px en el teléfono; objetivos de 44 px; sin desborde de 320 a 1440; presupuesto <code>viewport − 256</code> dentro del shell.</li>
+	<li><b>La landing sigue §33</b> y solo ella.</li>
+</ol>
+
+<h2>Lo más grave, en toda la app</h2>
+<p>Seis problemas se repiten en casi todas las pantallas. Arreglarlos de raíz vale más que pantalla por pantalla.</p>
+<ol>
+	<li><span class="sev alta">ALTA</span><b>Objetivos táctiles chicos.</b> La casilla para marcar una serie mide 20×20 px en el entrenamiento en vivo, el toque más repetido de la app. También: interruptores de Ajustes 20×20, pasos del asistente 32×32, estrellas de Ejercicios 40×40 (80 en una página), botones <code>sm</code> de 36 px y por defecto de 40 px, enlaces en línea de 21 px.</li>
+	<li><span class="sev alta">ALTA</span><b>Errores en tres formatos.</b> Glifo + «Try again» de contorno (Rutinas, Historial, Progreso); botón relleno sin glifo (Inicio, Ejercicios, Mensajes); pantalla propia en carmesí (Sesión). Varios muestran el inglés crudo del servidor, «Internal server error», también en español (§28.5).</li>
+	<li><span class="sev alta">ALTA</span><b>Estados que mienten.</b> Con la API caída, Entrenar dice «No Active Workout» y el detalle de rutina dice «Routine not found». En el entrenamiento en vivo no se avisa que el servidor no responde.</li>
+	<li><span class="sev media">MEDIA</span><b>La carga pierde el título.</b> 8 pantallas cargan sin masthead ni h1, y dos usan un texto «Loading…» suelto en lugar de <code>LoadingRows</code>. El título aparece tarde y la página salta.</li>
+	<li><span class="sev media">MEDIA</span><b>Teclado.</b> No hay «Saltar al contenido»: cada página arranca con 5 tabulaciones de cabecera. En Nueva rutina la barra inferior fija tapa el campo enfocado (WCAG 2.4.11). Los filtros de fecha de Historial no muestran anillo de foco.</li>
+	<li><span class="sev media">MEDIA</span><b>Mastheads angostos.</b> A 768 el título se parte en 3 o 4 líneas en una columna estrecha junto a las acciones (sesión en vivo, detalle de rutina, detalle de sesión), con espacio libre al lado.</li>
+</ol>
+<div class="box">Bien: <b>0</b> fallos de contraste AA y <b>0</b> textos de menos de 12 px en ambos temas; <b>0</b> errores de consola en estado lleno; un solo desborde horizontal (Progreso › Entrenamientos con texto largo).</div>
+
+<h2>Mediciones</h2>
+<p class="muted">Estado lleno, tema oscuro. «Chicos» = controles de menos de 44 px (los enlaces dentro de una frase no cuentan). A 1440 la cifra incluye la barra lateral, pensada para mouse.</p>
+<table>
+	<tr><th>Pantalla</th><th class="n">Chicos 390</th><th class="n">Alto 390</th><th>Sin h1 en</th></tr>
+	<tr><td>Entrenamiento en vivo</td><td class="n">7</td><td class="n">1.400</td><td>—</td></tr>
+	<tr><td>Inicio</td><td class="n">8</td><td class="n">2.352</td><td>—</td></tr>
+	<tr><td>Entrenar (sin sesión)</td><td class="n">1</td><td class="n">731</td><td>carga</td></tr>
+	<tr><td>Rutinas</td><td class="n">0</td><td class="n">731</td><td>—</td></tr>
+	<tr><td>Detalle de rutina</td><td class="n">19</td><td class="n">3.391</td><td>carga</td></tr>
+	<tr><td>Nueva rutina</td><td class="n">10</td><td class="n">1.566</td><td>—</td></tr>
+	<tr><td>Historial</td><td class="n">2</td><td class="n">2.541</td><td>—</td></tr>
+	<tr><td>Detalle de sesión</td><td class="n">5</td><td class="n">3.122</td><td>error, carga</td></tr>
+	<tr><td>Progreso (5 pestañas)</td><td class="n">3–16</td><td class="n">731–3.356</td><td>—</td></tr>
+	<tr><td>Calendario</td><td class="n">12</td><td class="n">1.410</td><td>—</td></tr>
+	<tr><td>Ejercicios</td><td class="n">81</td><td class="n">8.129</td><td>—</td></tr>
+	<tr><td>Detalle de ejercicio</td><td class="n">15</td><td class="n">3.438</td><td>carga</td></tr>
+	<tr><td>Actividad</td><td class="n">109</td><td class="n">3.989</td><td>—</td></tr>
+	<tr><td>Mensajes (hilo)</td><td class="n">8</td><td class="n">753</td><td>carga</td></tr>
+	<tr><td>Notificaciones</td><td class="n">2</td><td class="n">1.021</td><td>—</td></tr>
+	<tr><td>Perfil</td><td class="n">27</td><td class="n">5.060</td><td>carga</td></tr>
+	<tr><td>Ajustes › Perfil</td><td class="n">39</td><td class="n">5.854</td><td>—</td></tr>
+	<tr><td>Ajustes › Privacidad</td><td class="n">23</td><td class="n">6.811</td><td>—</td></tr>
+	<tr><td>Login</td><td class="n">7</td><td class="n">684</td><td>—</td></tr>
+	<tr><td>Perfil público</td><td class="n">9</td><td class="n">1.484</td><td>carga</td></tr>
+</table>
+<p class="muted">Aún sin medir, como pide el paso 4: CLS (con fuente tardía), Lighthouse y la build de producción. Todo esto se midió en desarrollo.</p>
+
+<h2>Lote 1 · Entrenar</h2>
+<p>Entrenamiento en vivo, Entrenar e Inicio: el ciclo que se usa en cada visita.</p>
+
+<h3>Entrenamiento en vivo</h3>
+<ol>
+	<li><span class="sev alta">ALTA</span>Marcar una serie es una casilla de 20×20 px (24 en la serie actual), con las manos ocupadas.</li>
+	<li><span class="sev alta">ALTA</span>Si el servidor falla, la pantalla muestra la copia guardada y no avisa: parece que todo se guarda.</li>
+	<li><span class="sev media">MEDIA</span>«Finish Session» está arriba en el escritorio y al final de la página en el teléfono, a ~1.400 px. Hay que contrastarlo con §27 antes de moverlo.</li>
+	<li><span class="sev media">MEDIA</span>A 768 el título ocupa 4 líneas en una columna angosta junto a «Finish Session» y la lupa.</li>
+	<li><span class="sev baja">BAJA</span>«Add an exercise to this day» mide 40 px; la columna RPE, 31 px de ancho.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__live-phone.jpg"><figcaption>390, lleno: arriba de todo, y el final de la página con «Finish Session» y «Discard».</figcaption></figure>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__live-768.jpg"><figcaption>768: el título se parte en una columna de ~200 px.</figcaption></figure>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__live-states.jpg"><figcaption>Izq.: la API devuelve 500 y la sesión sigue igual, sin aviso. Centro: el error de la sesión es una pantalla carmesí con inglés crudo. Der.: esa sesión, que ya se descartó, se ve como si estuviera en curso, con el reloj marcando 119 h (bug lógico, fuera de alcance).</figcaption></figure>
+
+<h3>Entrenar (sin sesión)</h3>
+<ol>
+	<li><span class="sev alta">ALTA</span>Con la API caída, dice «No Active Workout»: traga el error y miente.</li>
+	<li><span class="sev media">MEDIA</span>El masthead nombra un estado («No Active Workout»), no la página (§28.4).</li>
+	<li><span class="sev media">MEDIA</span>La carga es un texto suelto sin título.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__workouts-states.jpg"><figcaption>Lleno · error (idéntico al lleno) · carga.</figcaption></figure>
+
+<h3>Inicio</h3>
+<ol>
+	<li><span class="sev media">MEDIA</span>Jerarquía: el rango va antes que el entrenamiento de hoy, la razón por la que se abre la app.</li>
+	<li><span class="sev media">MEDIA</span>Error con «RETRY» relleno y sin glifo; la carga es un ícono girando en vez de <code>LoadingRows</code>.</li>
+	<li><span class="sev media">MEDIA</span>El masthead dice «Inicio», pero la barra inferior dice «Hoy» (§28.4). Es un cambio de texto: va a propuestas.</li>
+	<li><span class="sev baja">BAJA</span>«Customize» mide 36 px; «Train another day» y «Resume workout», 40 px; «Open schedule» y «Manage goals», 21 px.</li>
+	<li><span class="sev baja">BAJA</span>2.352 px en el teléfono, con 8 secciones plegables.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__dashboard.jpg"><figcaption>Lleno · error · carga.</figcaption></figure>
+
+<h2>Lote 2 · Planificar</h2>
+<p>Rutinas, detalle de rutina y el asistente para crear o editar una rutina.</p>
+
+<h3>Rutinas</h3>
+<ol>
+	<li><span class="sev media">MEDIA</span>El corazón de favorito ocupa una fila propia en cada tarjeta: ~40 px sin otra información.</li>
+	<li><span class="sev media">MEDIA</span>Error con el inglés crudo del servidor.</li>
+	<li><span class="sev baja">BAJA</span>Los días («Sun · Thu · Fri · Sat Rest Mon, Tue, Wed») se leen como una sola tira en mono.</li>
+	<li><span class="sev baja">BAJA</span>Vacío: dos «Create routine» a la vista, el de la barra y el del vacío.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__routines.jpg"><figcaption>Lleno · vacío · error.</figcaption></figure>
+
+<h3>Detalle de rutina</h3>
+<ol>
+	<li><span class="sev alta">ALTA</span>Un 500 se muestra como «Routine not found»: el usuario cree que la perdió.</li>
+	<li><span class="sev media">MEDIA</span>Cuatro botones de contorno iguales (Unfavorite, Archive, Edit, Send in a message) ocupan 2 filas en el teléfono. La acción de la pantalla, empezar un día, es un «Start» de 36 px repetido.</li>
+	<li><span class="sev media">MEDIA</span>A 768, el título queda en dos líneas grandes en una columna angosta.</li>
+	<li><span class="sev baja">BAJA</span>Carga sin título.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__routine-detail.jpg"><figcaption>Lleno · error («Routine not found») · carga.</figcaption></figure>
+
+<h3>Nueva rutina / editar</h3>
+<ol>
+	<li><span class="sev alta">ALTA</span>En el teléfono, Anterior y Siguiente son solo flechas: la acción principal del formulario no tiene texto.</li>
+	<li><span class="sev alta">ALTA</span>La barra fija de Anterior/Siguiente tapa el campo enfocado al tabular (el select de objetivo y un enlace de plantilla).</li>
+	<li><span class="sev media">MEDIA</span>Los pasos son cuadros de 32×32, y la flecha de volver ocupa una fila sola.</li>
+	<li><span class="sev baja">BAJA</span>A 1440, el nombre tiene media columna y la descripción la columna entera; Anterior y Siguiente quedan en los extremos.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__routines-new.jpg"><figcaption>390 y 1440, paso 1.</figcaption></figure>
+
+<h2>Lote 3 · Revisar</h2>
+<p>Historial, detalle de sesión y Progreso (sus 5 pestañas cuentan como una pantalla).</p>
+
+<h3>Historial y detalle de sesión</h3>
+<ol>
+	<li><span class="sev media">MEDIA</span>En el teléfono, cada serie del detalle es un bloque de 6 líneas: 3.122 px para 17 series. La tabla de 768 cabe a 390 con 4 columnas.</li>
+	<li><span class="sev media">MEDIA</span>El error del detalle no tiene masthead; la carga es un «Loading workout details…» centrado.</li>
+	<li><span class="sev media">MEDIA</span>Los filtros de fecha no muestran anillo de foco.</li>
+	<li><span class="sev baja">BAJA</span>«Filter» ocupa una fila sola; a 768, «13h 33m 30s» se parte en 2 líneas.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__history.jpg"><figcaption>Historial · detalle a 390 · carga del detalle.</figcaption></figure>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__history-768.jpg"><figcaption>Detalle a 768: la tabla que podría usar el teléfono.</figcaption></figure>
+
+<h3>Progreso</h3>
+<ol>
+	<li><span class="sev alta">ALTA</span>Desborde: en Entrenamientos › Detalle por ejercicio, un nombre largo empuja la fila 221 px fuera de la pantalla a 390 (144 px a 768).</li>
+	<li><span class="sev media">MEDIA</span>Con la API caída, cada sección muestra su propio error: 3 o 4 recuadros seguidos.</li>
+	<li><span class="sev baja">BAJA</span>Las opciones 4W/8W/1Y/All miden 37–41 px de ancho; la leyenda del calendario tiene 8 glifos.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__progress.jpg"><figcaption>Texto largo: nombres que se salen · error en Resumen · calendario de constancia.</figcaption></figure>
+
+<h2>Lote 4 · Biblioteca</h2>
+<p>Ejercicios, detalle de ejercicio y Calendario.</p>
+<ol>
+	<li><span class="sev media">MEDIA</span>Ejercicios: 80 filas sin «Mostrar más» (8.129 px a 390), cada una con una estrella de 40×40.</li>
+	<li><span class="sev media">MEDIA</span>El error de Ejercicios va en una tarjeta con «Retry» y sin glifo, otro formato más.</li>
+	<li><span class="sev baja">BAJA</span>Detalle: «Star» es texto chico arriba a la derecha; «Your best» va en cajas; la carga no tiene título.</li>
+	<li><span class="sev baja">BAJA</span>Calendario: «Reschedule» de 36 px; a 768 baja a otra línea. Por lo demás, en regla.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__exercises.jpg"><figcaption>Catálogo · error · detalle.</figcaption></figure>
+
+<h2>Lote 5 · Comunidad</h2>
+<p>Actividad, Mensajes y Notificaciones.</p>
+<ol>
+	<li><span class="sev media">MEDIA</span>Actividad: 109 controles chicos a 390. Cada entrada tiene 4 reacciones de solo ícono (40×36), sin nombre visible y con significado dudoso, más «Comment» de 36 px.</li>
+	<li><span class="sev media">MEDIA</span>Hilo: borrar y reportar miden 34×36; el error usa un «Try again» relleno sin glifo; la carga no tiene título.</li>
+	<li><span class="sev baja">BAJA</span>Notificaciones: «Mark all read» de 36 px. Por lo demás, en regla.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__community.jpg"><figcaption>Actividad · hilo · error del hilo.</figcaption></figure>
+
+<h2>Lote 6 · Perfil y cuenta</h2>
+<p>Perfil, Ajustes (5 pestañas) y Planes.</p>
+<ol>
+	<li><span class="sev media">MEDIA</span>Ajustes: cada sección es una caja, contra la regla de listas con filete. Perfil mide 5.854 px y Privacidad 6.811 px a 390.</li>
+	<li><span class="sev media">MEDIA</span>Interruptores de 20×20 (movimiento reducido, notificaciones, privacidad).</li>
+	<li><span class="sev media">MEDIA</span>Perfil propio: el marco de rango llena la primera pantalla del teléfono; después vienen 4 secciones vacías seguidas («No bio yet», «No training identity»…) que no ofrecen completarlas.</li>
+	<li><span class="sev baja">BAJA</span>Planes: sin hallazgos fuertes.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__profile-settings.jpg"><figcaption>Perfil · Ajustes › Perfil · Ajustes › Notificaciones.</figcaption></figure>
+
+<h2>Lote 7 · Entrada</h2>
+<p>Login, registro y bienvenida (recuperar contraseña va con ellos).</p>
+<ol>
+	<li><span class="sev media">MEDIA</span>El formulario va en una caja. A 1440, nada en la pantalla es característico de Sunnsteel salvo el logo.</li>
+	<li><span class="sev media">MEDIA</span>«LOG IN ›»: el chevron agregado a un botón es un tic genérico.</li>
+	<li><span class="sev baja">BAJA</span>El marcador de contraseña «••••••••» parece un campo ya lleno; los enlaces legales miden 21 px.</li>
+	<li><span class="sev baja">BAJA</span>Bienvenida: centrada a 1440, cuando el resto de la app alinea a la izquierda; «Skip for now» mide 21 px.</li>
+</ol>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__login.jpg"><figcaption>Login a 390 · bienvenida a 1440.</figcaption></figure>
+
+<h2>Estados de error y de carga</h2>
+<p>El mismo fallo de la API, cuatro pantallas, cuatro formatos. <code>InlineError</code> debería ser el único (§28).</p>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__errors-a.jpg"><figcaption>Inicio: «RETRY» relleno, sin glifo · Ejercicios: tarjeta, «Retry».</figcaption></figure>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__errors-b.jpg"><figcaption>Rutinas: el formato correcto, aunque con inglés crudo · Mensajes: relleno, sin glifo.</figcaption></figure>
+<p>Mientras cargan, estas pantallas no muestran título y usan formatos distintos:</p>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__loading-a.jpg"><figcaption>Entrenar: texto suelto · Detalle de sesión: texto centrado.</figcaption></figure>
+<figure><img src="file:///C:/Users/Eze/Desktop/Code/sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend/docs/ui-pass/pdf-build/jpeg/capturas___pdf__loading-b.jpg"><figcaption>Detalle de rutina y Perfil: bloques sin masthead.</figcaption></figure>
+
+<h2>Lotes propuestos</h2>
+<p class="muted">No hay analíticas de uso (Web Analytics no está activo en Vercel), así que el orden sigue el ciclo central: entrenar, planificar, revisar.</p>
+<div class="lote"><b>1 · Entrenar</b> — entrenamiento en vivo, Entrenar, Inicio. Lo más usado y lo más grave (casilla de 20 px, estados que mienten).</div>
+<div class="lote"><b>2 · Planificar</b> — Rutinas, detalle de rutina, asistente nuevo/editar.</div>
+<div class="lote"><b>3 · Revisar</b> — Historial y detalle de sesión, Progreso.</div>
+<div class="lote"><b>4 · Biblioteca</b> — Ejercicios, detalle de ejercicio, Calendario.</div>
+<div class="lote"><b>5 · Comunidad</b> — Actividad, Mensajes, Notificaciones.</div>
+<div class="lote"><b>6 · Perfil y cuenta</b> — Perfil, Ajustes, Planes.</div>
+<div class="lote"><b>7 · Entrada</b> — Login, registro y recuperar contraseña, Bienvenida.</div>
+<div class="lote"><b>Landing</b> — al final, con su propio proceso (§33, primera pantalla, Lighthouse ≥ 90).</div>
+<div class="box"><b>Antes del lote 1 conviene un lote 0 transversal</b>: objetivos de 44 px en los primitivos (<code>Button</code>, casilla, interruptor), un solo <code>InlineError</code> y cargas con masthead. Toca <code>components/ui/*</code>, así que pide el barrido completo. Arregla de una vez lo que repiten todas las pantallas, y los lotes siguientes quedan más chicos.</div>
+
+<h2>Propuestas para tu OK</h2>
+<p>No cambio textos, tokens ni componentes nuevos sin tu OK.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en sentence case (§5.2): «This week», «Your goals», «Recent activity», «Personal records», «Welcome back», «Workout note», «Routine days», «Personal information»…</li>
+	<li>Inicio: el masthead dice «Dashboard/Inicio» y la barra «Today/Hoy». Elegir un solo nombre.</li>
+	<li>Entrenar: masthead «Train/Entrenar»; «No active workout» pasa a subtítulo.</li>
+	<li>Errores: nunca «Internal server error»; usar el texto propio de cada sección.</li>
+	<li>Detalle de rutina: un texto de error de servidor distinto de «no encontrada».</li>
+	<li>Entrenamiento en vivo: un aviso para cuando el servidor no responde, por ejemplo: «No pudimos actualizar el entrenamiento. Lo intentamos de nuevo cada 15 s».</li>
+	<li>Perfil propio vacío: un enlace «Completar en Ajustes».</li>
+</ol>
+<h3>Tokens y componentes</h3>
+<ol>
+	<li><b>Saltar al contenido</b>: un enlace nuevo en el shell, visible solo con el foco, con texto nuevo.</li>
+	<li><b>Área táctil de 44 px</b> en <code>Button</code> <code>sm</code>/<code>default</code>, casilla e interruptor por debajo de <code>md</code>. Se agranda el área de toque, no lo que se ve. Cambia variantes de primitivos.</li>
+	<li><b>Masthead en carga</b>: que <code>LoadingRows</code> conviva con el título real desde el primer cuadro.</li>
+</ol>
+<h3>Fuera de alcance (lógica)</h3>
+<ol>
+	<li>Una sesión descartada se ve como en curso en <code>/workouts/sessions/&lt;id&gt;</code>: reloj corriendo, «Terminar», campos editables.</li>
+	<li>Entrenar y el detalle de rutina tratan un error del servidor como «sin datos». Arreglarlo toca cómo leen el error; lo hago solo con tu OK.</li>
+	<li>La cuenta local tiene sesiones «PLAT-04 dry run (delete me)» que ensucian Historial y Notificaciones. Las limpio antes de las capturas finales.</li>
+</ol>
+<h3>Notas</h3>
+<ul>
+	<li>La «N» y el aviso «Issues» de las capturas son de Next en desarrollo, no del producto. La crítica final va sobre una build de producción.</li>
+	<li>Nano Banana Pro queda anotado para después: estados vacíos, la primera pantalla de Login y la landing. Nada se genera todavía.</li>
+</ul>
+
+<h2>Lo que necesito de vos</h2>
+<ol>
+	<li>OK a la auditoría.</li>
+	<li>Qué lote encaro primero. Recomiendo el <b>0 (transversal)</b> y después el <b>1 (Entrenar)</b>.</li>
+	<li>Qué propuestas de texto y de componentes aprobás, si alguna.</li>
+</ol>
+<p class="muted">Todo queda en <code>docs/ui-pass/registro.md</code> de la rama <code>ui-pass-1</code>. No hay nada pusheado.</p>
+
+</body>
+</html>

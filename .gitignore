@@ -58,3 +58,8 @@ docs/ui-restyle/screenshots/after/
 .auth/
 test-results/
 playwright-report/
+
+# ui-pass: audit and review captures, regenerated per run (docs/ui-pass/registro.md).
+docs/ui-pass/capturas/
+docs/ui-pass/pdf-build/
+docs/ui-pass/*.pdf
