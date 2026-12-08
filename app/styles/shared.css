@@ -606,6 +606,9 @@
     bottom: -3px;
     left: 0;
     border-bottom: 3px double var(--rule);
+    /* ui-pass lote 1 (§22.3): the rule is drawn over its row, so it must not
+       catch a tap meant for a control whose tap area reaches it. */
+    pointer-events: none;
     transform-origin: left;
     animation: rule-draw 240ms var(--ease-standard) backwards;
   }

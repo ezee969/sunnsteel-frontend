@@ -32,8 +32,15 @@ const HEIGHT: Record<number, number> = {
 	1440: 900,
 }
 
-const STATES = ['full', 'long', 'empty', 'error', 'loading'] as const
-type State = (typeof STATES)[number]
+type State = 'full' | 'long' | 'empty' | 'error' | 'loading' | 'stale'
+/** Every state but "stale", which only the live workout has. */
+const DEFAULT_STATES: readonly State[] = [
+	'full',
+	'long',
+	'empty',
+	'error',
+	'loading',
+]
 
 /** Reads the shell needs to stand: left alone in every state. */
 const KEEP =
@@ -76,6 +83,9 @@ const ROUTES: AuditRoute[] = [
 		// The workout in progress: only with UI_PASS_ALLOW_ACTIVE and a session started.
 		slug: 'live',
 		path: f => f.live && `/workouts/sessions/${f.live}`,
+		// "stale" (ui-pass lote 1): the device's copy on screen (LIVE-30) while
+		// the server does not answer the re-read.
+		states: [...DEFAULT_STATES, 'stale'],
 	},
 	{ slug: 'history', path: () => '/workouts/history' },
 	{
@@ -192,7 +202,7 @@ function emptied(value: unknown): unknown {
 }
 
 async function answerApi(context: BrowserContext, state: State) {
-	if (state === 'full') return
+	if (state === 'full' || state === 'stale') return
 	await context.route(`${API}/**`, async (route: Route) => {
 		const request = route.request()
 		const url = request.url().split('?')[0]
@@ -575,7 +585,7 @@ type Case = {
 const CASES: Case[] = []
 for (const route of ROUTES) {
 	if (ONLY && !ONLY.includes(route.slug)) continue
-	for (const state of route.states ?? STATES) {
+	for (const state of route.states ?? DEFAULT_STATES) {
 		if (ONLY_STATES && !ONLY_STATES.includes(state)) continue
 		for (const width of WIDTHS) {
 			CASES.push({ route, state, width, theme: 'dark' })
@@ -626,7 +636,21 @@ for (const { route, state, width, theme } of CASES) {
 		await seedTheme(page, theme)
 		await page.goto(target!, { waitUntil: 'domcontentloaded', timeout: 90_000 })
 		await settleSplash(page)
-		await waitForState(page, state)
+		if (state === 'stale') {
+			// Loaded once, so the device keeps its copy; then the session read
+			// stops answering and the page opens again from that copy.
+			await waitForState(page, 'full')
+			await context.route(`${API}/workouts/sessions/*`, r =>
+				r.request().method() === 'GET'
+					? r.fulfill({ status: 503, body: '' })
+					: r.fallback(),
+			)
+			await page.reload({ waitUntil: 'domcontentloaded' })
+			await settleSplash(page)
+			await waitForState(page, 'error')
+		} else {
+			await waitForState(page, state)
+		}
 
 		const dir = path.join(OUT, route.slug)
 		mkdirSync(dir, { recursive: true })

@@ -167,6 +167,23 @@ que contradice una regla documentada se propone como enmienda.
 - Plan del lote 1 escrito; espera las respuestas del owner a sus cinco
   preguntas.
 
+### 2026-12-08 — sesión 4 (Pasos 3 y 4: lote 1)
+
+- Releí el registro. Construido en la rama (`68837e3f`): 1.1 opción A,
+  1.2, Entrenar (masthead «Train/Entrenar», carga con `LoadingRows`, error
+  con `InlineError`), Inicio (áreas táctiles, esqueletos del rango y de la
+  semana, barra «Dashboard/Inicio»), aviso en el vivo y la opción B de la
+  carga de Inicio detrás de `?ui=b` (`hooks/use-ui-option.ts`, se borra
+  antes del merge con la opción que no elijas).
+- Causa del CLS de Inicio a 390 (0,062): el esqueleto del rango medía
+  96 px y el rango cargado 180 (0,05 del total); el de la semana 64 contra
+  107 (0,012). Ambos pasan a esqueletos con su anatomía; sin cambiar qué se
+  muestra.
+- Lint, typecheck y tests verdes (1.410/1.410).
+- Tropiezo: `preview_start frontend` desde el worktree levantó el servidor
+  del checkout principal (el `launch.json` del workspace). Lo detuve y usé
+  `frontend-ui-pass-1`; nada se midió contra el principal.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -434,6 +451,13 @@ un componente compartido.
 | 2026-12-08 | El reintento de `InlineError` se desactiva mientras reintenta, también donde antes no | Es el comportamiento del componente estándar; evita dobles toques. Se informa en el PDF |
 | 2026-12-08 | En inglés «Retry» pasa a «Try again» donde la sección usaba su propia clave | Es el texto del componente; en español ya decía «Reintentar». Se informa en el PDF |
 | 2026-12-08 | Las páginas públicas que fallan (perfil, sesión compartida) guardan `min-h-[60vh]` alrededor de `RouteError` | Sin eso el pie sube al llegar el error: CLS nuevo que el lote no debe agregar |
+| 2026-12-08 | Entrenar usa `HeroSection` en sus tres estados; el masthead no depende de la lectura | §28.4: nombra la página; así no se mueve cuando la lectura responde |
+| 2026-12-08 | La descripción larga de Entrenar queda bajo el masthead, no se borra | Solo se aprobó título y subtítulo; repite «sin entrenamiento»: va como propuesta de texto |
+| 2026-12-08 | Con el error en Entrenar se ocultan «Entrenar otro día» y se dejan los enlaces | Si no se sabe si hay uno en curso, empezar otro puede chocar; los enlaces no dependen del dato |
+| 2026-12-08 | Nombres de «Following» con `touchTarget`, no `min-h-11` | El área llega a 44 sin mover la fila; vale también en Actividad, que usa la misma cabecera |
+| 2026-12-08 | El aviso del vivo sale solo con conexión; sin ella ya habla el shell (TRUST-03) | Evita dos avisos del mismo problema |
+| 2026-12-08 | El aviso del vivo dice el intervalo con la constante (`LIVE_SESSION_REREAD_MS`) | Si el intervalo cambia, el texto no miente |
+| 2026-12-08 | `workout.loading.workoutsAria` se borra | Quedó sin uso: la carga de la ruta usa la etiqueta de `LoadingRows` |
 
 ## Aprobado por el owner
 

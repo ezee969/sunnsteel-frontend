@@ -24,6 +24,14 @@ const ROUTES: Array<{
 }> = [
 	{ slug: 'login', path: () => '/login', signedOut: true },
 	{ slug: 'dashboard', path: () => '/dashboard' },
+	{ slug: 'workouts', path: () => '/workouts' },
+	// The workout in progress, when the run found one (UI_PASS_ALLOW_ACTIVE).
+	{
+		slug: 'live',
+		path: f =>
+			(f as Ids & { live?: string }).live &&
+			`/workouts/sessions/${(f as Ids & { live?: string }).live}`,
+	},
 	{
 		slug: 'session',
 		path: f => f.history && `/workouts/sessions/${f.history}`,
@@ -48,7 +56,11 @@ const ids: Ids = existsSync(idsFile)
 
 test.describe.configure({ mode: 'parallel' })
 
+/** UI_PASS_ONLY narrows to slugs (comma separated). */
+const ONLY = process.env.UI_PASS_ONLY?.split(',').map(s => s.trim())
+
 for (const route of ROUTES) {
+	if (ONLY && !ONLY.includes(route.slug)) continue
 	for (const width of [390, 1440]) {
 		test(`focus ${route.slug} @ ${width}`, async ({ browser }) => {
 			const target = route.path(ids)
