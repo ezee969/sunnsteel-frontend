@@ -348,6 +348,7 @@ lint, typecheck y tests.
 | Fecha | Qué |
 | --- | --- |
 | 2026-12-08 | Auditoría; orden: lote 0 (transversal) y después lote 1 (Entrenar) |
+| 2026-12-08 | Lote 0 (PDF `lote0-ui-pass-1.pdf`): merge a `main` («si»). No aprueba las listas de propuestas |
 
 ## Mediciones
 
