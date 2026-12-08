@@ -441,6 +441,8 @@ un componente compartido.
 | --- | --- |
 | 2026-12-08 | Auditoría; orden: lote 0 (transversal) y después lote 1 (Entrenar) |
 | 2026-12-08 | Lote 0 (PDF `lote0-ui-pass-1.pdf`): merge a `main` («si»). No aprueba las listas de propuestas |
+| 2026-12-08 | Lote 1: las cuatro propuestas (aviso en el vivo, error en Entrenar, masthead de Entrenar, un nombre para Inicio); opción A para el vivo a 768; enmendar la carga de Inicio a esqueleto, mostrado lado a lado con `?ui=b` |
+| 2026-12-08 | Inicio se llama «Dashboard/Inicio» en todas partes: la barra inferior deja «Today/Hoy» |
 
 ## Mediciones
 
