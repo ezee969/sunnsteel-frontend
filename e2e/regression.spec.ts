@@ -312,12 +312,17 @@ async function tabTo(
 }
 
 function sidebarNav(page: Page) {
-	return page.locator('nav', {
-		has: page.getByRole('link', {
-			name: msg('shell.nav.dashboard'),
-			exact: true,
-		}),
-	})
+	// The bottom bar names Inicio the same way since ui-pass lote 1
+	// («Dashboard/Inicio»), so the sidebar is the nav that is not it.
+	return page.locator(
+		`nav:not([aria-label="${msg('shell.bottomNav.label')}"])`,
+		{
+			has: page.getByRole('link', {
+				name: msg('shell.nav.dashboard'),
+				exact: true,
+			}),
+		},
+	)
 }
 
 function sidebarLink(page: Page, name: string) {

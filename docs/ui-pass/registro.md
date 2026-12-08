@@ -183,6 +183,35 @@ que contradice una regla documentada se propone como enmienda.
 - Tropiezo: `preview_start frontend` desde el worktree levantó el servidor
   del checkout principal (el `launch.json` del workspace). Lo detuve y usé
   `frontend-ui-pass-1`; nada se midió contra el principal.
+- Paso 4 en build de producción. Dos arreglos más en la rama: la doble
+  regla de `.rule-heading` tapaba el área táctil de «Open schedule» y «Manage
+  goals» (`pointer-events: none`, `50898a33`), y la línea de resumen de la
+  semana colapsaba a 0 px mientras cargaba (`9a8485ba`): el último 0,0027
+  del CLS de Inicio.
+- Incidente (se repite el del lote 0): el backend dev se reinició solo justo
+  después de `POST workouts/sessions/start`, dos veces; la primera quedó sin
+  escuchar en :4000 y lo levanté de nuevo (`/api/health` 200). Árbol del
+  backend limpio en `e42cb3d`; `api:as-test` guarda su token en la carpeta
+  temporal, no en el árbol. Causa no identificada; es del backend, fuera de
+  esta pasada.
+- La rutina de prueba sigue el bloque «Autumn accumulation»: la sesión de
+  prueba se empieza en su día «Upper A - Horizontal»
+  (`65521bc0-ccac-40be-8fd6-563f65b6dc8b`), no en el día base.
+- Vivo medido con un entrenamiento real de prueba (`53e6e39e…`), descartado
+  (ABORTED) al terminar; ninguno queda activo.
+- Encontrado: el aviso del vivo, en el lugar aprobado (arriba de la lista),
+  aparece ~7 s después de abrir cuando la lectura falla y baja la lista
+  (CLS 0,109 @390, 0,043 @1440). No lo cambié: va en el PDF con una
+  alternativa (en la cabecera fija, en lugar de la línea de cifras) que pide
+  un texto corto nuevo.
+- Sweep completo: 700/712 en inglés y en español. Los 12 que fallaron
+  (navigation, mobile drawer, drawer close, hover @320/390/430) eran el
+  selector `sidebarNav` del sweep: buscaba el `nav` con el enlace
+  «Dashboard» y ahora la barra inferior también lo tiene. Lo acoté al `nav`
+  que no es la barra; esas suites, 24/24 en los dos idiomas. El sweep
+  completo se repite en `main` después del merge.
+- PDF del paso 5: `lote1-ui-pass-1.pdf` (259 KB, 12 páginas). Me paro a
+  esperar el OK; pregunto A o B para la carga de Inicio y dónde va el aviso.
 
 ## Auditoría
 
@@ -458,6 +487,10 @@ un componente compartido.
 | 2026-12-08 | El aviso del vivo sale solo con conexión; sin ella ya habla el shell (TRUST-03) | Evita dos avisos del mismo problema |
 | 2026-12-08 | El aviso del vivo dice el intervalo con la constante (`LIVE_SESSION_REREAD_MS`) | Si el intervalo cambia, el texto no miente |
 | 2026-12-08 | `workout.loading.workoutsAria` se borra | Quedó sin uso: la carga de la ruta usa la etiqueta de `LoadingRows` |
+| 2026-12-08 | `.rule-heading::after` lleva `pointer-events: none` | Es solo dibujo; pintado encima, se comía 4 px del área táctil de los enlaces de la cabecera. Toca `shared.css`: sweep completo |
+| 2026-12-08 | La línea de resumen de la semana guarda su alto con un espacio duro mientras carga | Con un espacio normal el párrafo medía 0 y la sección crecía al llegar la semana |
+| 2026-12-08 | El selector `sidebarNav` del sweep excluye la barra inferior por su `aria-label` | La barra dice «Dashboard» desde este lote; el selector encontraba dos enlaces. Es del arnés, no de la app |
+| 2026-12-08 | Las casillas de serie (área 42–43 px) no se tocan en este lote | No estaban en el plan aprobado; van como hallazgo con su arreglo de una clase |
 
 ## Aprobado por el owner
 
@@ -512,6 +545,27 @@ CLS que ya estaba (para el lote de cada pantalla): Progreso 0,11–0,23 @390;
 perfil público 0,12 @390 (el pie); Perfil con error 0,14 @390; Historial
 ~0,08 @1440; Inicio 0,06; Entrenar 0,03; Historial › detalle 0,03.
 
+Lote 1, build de producción; «antes» = las capturas del lote 0 (`main`
+después del lote 0, misma build), el vivo de antes = la auditoría (dev):
+
+| Fecha | Pantalla | Build | Métrica | Antes → después |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | Inicio 390 / 1440 | prod | CLS normal, peor de 3 | 0,062 / 0,012 → 0,0001 / 0 |
+| 2026-12-08 | Inicio 390 | prod | CLS fuente 3 s tarde | 0,062 → 0,0002 |
+| 2026-12-08 | Inicio opción B 390 / 1440 | prod | CLS normal | — → 0 / 0 |
+| 2026-12-08 | Entrenar 390 / 1440 | prod | CLS normal | 0,034 / 0,033 → 0,0001 / 0,0001 |
+| 2026-12-08 | Entrenar 390 | prod | CLS con la API en 500 | 0,034 → 0 |
+| 2026-12-08 | Vivo 390 / 1440 | prod | CLS normal / con la lectura en 500 | — → 0,0003 / 0,0004 · 0,109 / 0,043 |
+| 2026-12-08 | Inicio, Entrenar, vivo | prod | CLS con scroll | 0 → 0 |
+| 2026-12-08 | Inicio, 375 y 390, ambos temas | prod | controles < 44 px | 20 → 0 |
+| 2026-12-08 | Vivo 390 | prod | controles < 44 px | 7 (dev) → 3 (casillas de serie, área 42–43) |
+| 2026-12-08 | Inicio, Inicio B, Entrenar, vivo | prod | capturas 375–1440, 6 estados | 145/145 |
+| 2026-12-08 | las mismas | prod | desborde / contraste AA / texto < 12 px / consola | 0 / 0 / 0 / solo los 500/503 forzados |
+| 2026-12-08 | Inicio, Entrenar, vivo × 390/1440 | prod | teclado: paradas / sin anillo / tapado | 28 c/u / 0 / 0, igual que el lote 0 |
+| 2026-12-08 | cargas de Inicio A, B y Entrenar | prod | animaciones con movimiento reducido | 0 (sin él: pulso de 1,6 s) |
+| 2026-12-08 | todas | prod | sweep completo inglés / español | 700/712 + 24/24 al corregir el selector, en los dos |
+| 2026-12-08 | — | — | tests / lint / typecheck | 1.410/1.410, verdes |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -529,6 +583,11 @@ Textos:
 7. Perfil propio vacío: enlace «Completar en Ajustes».
 8. Una etiqueta para la carga de Perfil y perfil público (hoy sin
    `role=status` ni nombre: el lector de pantalla no la anuncia).
+9. Entrenar: la descripción repite el subtítulo («No tienes un
+   entrenamiento en curso…» bajo «Sin entrenamiento en curso»); dejar solo
+   «Elige una rutina para empezar a entrenar, o revisa tu historial.».
+10. Vivo: si el aviso pasa a la cabecera fija, un texto corto nuevo (p. ej.
+    «Sin actualizar · Reintentar») en lugar de la línea de cifras.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -550,7 +609,7 @@ Tokens y componentes:
 Fuera de alcance (lógica; solo con OK):
 
 1. Una sesión ABORTED se ve como en curso en `/workouts/sessions/<id>`.
-2. Entrenar y detalle de rutina tratan un 500 como «sin datos».
+2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
 

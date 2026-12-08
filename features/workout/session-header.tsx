@@ -69,7 +69,8 @@ export const SessionHeader = ({
 				    title shares its line with the larger-controls switch and the
 				    figures take the next; between `md` and `lg`, where the shell
 				    leaves 512px, the title takes its line alone and Finish and the
-				    switch move down beside the figures, so the title keeps the
+				    switch move down after the figures (beside them where they fit,
+				    on their own line at 768), so the title keeps the
 				    column's width instead of ~160px beside them; from `lg` the
 				    figures are columns beside Finish, as before. */}
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

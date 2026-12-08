@@ -1,0 +1,153 @@
+{
+	"l1-live-768-before": {
+		"gap": 0,
+		"tiles": [
+			{
+				"src": "audit-live/live/full-768-dark-fold.png",
+				"top": 56,
+				"height": 230,
+				"left": 256,
+				"cropWidth": 512,
+				"width": 512
+			}
+		]
+	},
+	"l1-live-768-after": {
+		"gap": 0,
+		"tiles": [
+			{
+				"src": "lote1-live/live/full-768-dark-fold.png",
+				"top": 56,
+				"height": 230,
+				"left": 256,
+				"cropWidth": 512,
+				"width": 512
+			}
+		]
+	},
+	"l1-live-stale-390": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote1-live/live/full-390-dark-fold.png",
+				"top": 0,
+				"height": 560,
+				"width": 390
+			},
+			{
+				"src": "lote1-live/live/stale-390-dark-fold.png",
+				"top": 0,
+				"height": 560,
+				"width": 390
+			}
+		]
+	},
+	"l1-train-390": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote0/workouts/full-390-dark-fold.png",
+				"top": 0,
+				"height": 440,
+				"width": 390
+			},
+			{
+				"src": "lote1/workouts/full-390-dark-fold.png",
+				"top": 0,
+				"height": 440,
+				"width": 390
+			}
+		]
+	},
+	"l1-train-error-390": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote0/workouts/error-390-dark-fold.png",
+				"top": 0,
+				"height": 440,
+				"width": 390
+			},
+			{
+				"src": "lote1/workouts/error-390-dark-fold.png",
+				"top": 0,
+				"height": 440,
+				"width": 390
+			}
+		]
+	},
+	"l1-train-loading-390": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote0/workouts/loading-390-dark-fold.png",
+				"top": 0,
+				"height": 400,
+				"width": 390
+			},
+			{
+				"src": "lote1/workouts/loading-390-dark-fold.png",
+				"top": 0,
+				"height": 400,
+				"width": 390
+			}
+		]
+	},
+	"l1-dash-areas": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote0/_touch/dashboard-areas.png",
+				"top": 0,
+				"height": 844,
+				"width": 390
+			},
+			{
+				"src": "lote1/_touch/dashboard-areas.png",
+				"top": 0,
+				"height": 844,
+				"width": 390
+			}
+		]
+	},
+	"l1-dash-loading": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote1/dashboard/loading-390-dark-fold.png",
+				"top": 0,
+				"height": 720,
+				"width": 390
+			},
+			{
+				"src": "lote1/dashboard-b/loading-390-dark-fold.png",
+				"top": 0,
+				"height": 720,
+				"width": 390
+			},
+			{
+				"src": "lote1/dashboard/full-390-dark-fold.png",
+				"top": 0,
+				"height": 720,
+				"width": 390
+			}
+		]
+	},
+	"l1-bar": {
+		"gap": 12,
+		"tiles": [
+			{
+				"src": "lote0/dashboard/full-390-dark-fold.png",
+				"top": 786,
+				"height": 58,
+				"width": 390
+			},
+			{
+				"src": "lote1/dashboard/full-390-dark-fold.png",
+				"top": 786,
+				"height": 58,
+				"width": 390
+			}
+		]
+	}
+}

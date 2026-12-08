@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 1</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+.pair figure { margin: 4px 0 6px; }
+.tag { font-family: Bahnschrift, sans-serif; font-size: 9px; font-weight: 600; letter-spacing: .04em; color: #5c564b; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 1 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 1: Entrenar, Inicio y el vivo</h1>
+		<p style="margin-top:12px;font-size:12px">Las cuatro propuestas que aprobaste, la cabecera del vivo a 768 (opción A) y la carga de Inicio con las dos opciones lado a lado. Medido sobre la build de producción contra <code>main</code> después del lote 0. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 8 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 51844c41</code> · commits <code>68837e3f</code>, <code>50898a33</code> y <code>9a8485ba</code> · sin push.</p>
+		<p><b>Qué toca</b> 15 archivos de la app (17 con la opción B). Ningún cambio de lógica, datos, llamadas a la API, rutas ni analítica. Los textos nuevos son los que aprobaste.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local y un entrenamiento real de prueba (descartado al terminar). Inicio, Entrenar y el vivo en 375, 390, 768, 1280 y 1440 px; ambos temas; seis estados; teclado; CLS normal, con fuente tardía, con la API en error y con scroll; sweep completo en inglés y en español.</p>
+		<p><b>Necesito dos decisiones</b>: qué carga de Inicio queda (A o B) y dónde va el aviso del vivo. Están en la última página.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,062 → 0</div>
+	<p>CLS de Inicio a 390 px. Entrenar: 0,034 → 0. Los controles chicos de Inicio en el teléfono: 5 → 0.</p>
+</div>
+<ol>
+	<li><b>Vivo a 768–1023</b>: el título del entrenamiento toma la columna; «Finish» baja. El título pasa de 4 líneas a 2.</li>
+	<li><b>RPE y RIR</b> en el vivo: 44 px de ancho para el dedo (eran 31 y 28).</li>
+	<li><b>Aviso en el vivo</b> cuando el servidor no responde, con «Try again».</li>
+	<li><b>Entrenar</b>: masthead «Train/Entrenar» con el estado como subtítulo; carga con la forma de la página; con la API caída dice que no pudo comprobar y ofrece reintentar, en vez de «No Active Workout».</li>
+	<li><b>Inicio</b>: «Open schedule», «Manage goals» y los nombres de «Following» con área de 44 px; esqueletos del rango y de la semana con su forma; la barra inferior dice «Dashboard/Inicio».</li>
+</ol>
+<p><b>Sin regresiones</b> en contraste, texto chico, desborde, consola y orden y anillo de foco. Sweep completo: 700/712 en inglés y en español; los 12 que fallaron eran el selector del sweep, que buscaba «Dashboard» y ahora encuentra también la barra inferior. Corregido, sus suites pasan 24/24 en los dos idiomas.</p>
+<p><b>Una regresión, la del aviso</b>: aparece arriba de la lista unos 7 s después de abrir y la baja (CLS 0,109 a 390, solo cuando el servidor falla). Es el lugar aprobado; propongo otro en la última página.</p>
+
+<h2>1 · El vivo a 768</h2>
+<p>Columna principal a 768 (el shell deja 512 px). Antes «Finish» compartía la fila con el título y lo partía en cuatro líneas.</p>
+<div class="pair">
+	<div class="tag">ANTES</div>
+	<figure><img data-src="capturas/_pdf/l1-live-768-before.png"></figure>
+	<div class="tag">DESPUÉS · OPCIÓN A</div>
+	<figure><img data-src="capturas/_pdf/l1-live-768-after.png"><figcaption>El título toma la columna; las cifras debajo; «Finish» y la lupa en su propia línea (al lado de las cifras donde entran). La barra de progreso sigue debajo de todo. Desde 1024 px queda como antes.</figcaption></figure>
+</div>
+<h3>RPE y RIR</h3>
+<p>Los términos del glosario debajo de cada ejercicio medían 31 y 28 px de ancho. Ahora miden al menos 44×44 debajo de <code>md</code>, con el texto centrado; el dibujo no cambia. Antes el alto de 44 valía solo debajo de 640 px; ahora debajo de 768, como el resto del lote 0.</p>
+<p class="muted">Controles chicos del vivo a 390: 7 → 3. Los 3 que quedan son las casillas de serie (ver «Encontrado al medir»).</p>
+
+<h2>2 · Aviso en el vivo</h2>
+<p>390. A la izquierda, el vivo normal; a la derecha, la misma pantalla cuando el servidor no responde (503) y el teléfono tiene conexión.</p>
+<figure><img data-src="capturas/_pdf/l1-live-stale-390.png"><figcaption>«We couldn't update this workout · Trying again every 15 seconds.» El número sale de la constante del intervalo, así no miente si cambia. «Try again» vuelve a leer, nada más. Sin conexión no sale: ya lo dice la barra de conexión del shell.</figcaption></figure>
+<div class="box"><p style="margin:0"><b>Mueve la lista.</b> El aviso aparece cuando la lectura falla, después de los reintentos (~7 s), y empuja las series hacia abajo: CLS 0,109 a 390 y 0,043 a 1440. Sin el aviso no se inserta nada ahí. Con el pulgar sobre una casilla, la fila se corre bajo el dedo. Propuesta en la última página.</p></div>
+
+<h2>3 · Entrenar</h2>
+<p>390, oscuro. Antes a la izquierda, después a la derecha.</p>
+<figure><img data-src="capturas/_pdf/l1-train-390.png"><figcaption>Sin entrenamiento en curso: el masthead nombra la página («Train») y el estado va de subtítulo. La descripción larga queda debajo (repite el subtítulo: va como propuesta de texto, en «Siguen esperando tu OK»).</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l1-train-error-390.png"><figcaption>La API en 500. Antes decía «No Active Workout» y ofrecía empezar otro día; ahora dice que no pudo comprobar y ofrece reintentar. «Train another day» se oculta hasta saber que no hay uno en curso; los enlaces quedan.</figcaption></figure>
+
+<h2>3 · Entrenar (sigue)</h2>
+<figure><img data-src="capturas/_pdf/l1-train-loading-390.png"><figcaption>Cargando. Antes un ícono que giraba en el medio y, al llegar los datos, el masthead aparecía y bajaba todo (CLS 0,034). Ahora el masthead está desde el principio y debajo las filas que van a llegar (CLS 0,0001).</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l1-bar.png"><figcaption>La barra inferior: «Today» pasa a «Dashboard» (en español «Hoy» pasa a «Inicio»), el mismo nombre que el masthead. Entra a 320 px en inglés.</figcaption></figure>
+
+<h2>4 · Inicio: toques</h2>
+<p>390, antes y después. La línea punteada marca el área que toca el dedo donde el dibujo mide menos de 44 px (se dibuja solo para esta captura).</p>
+<figure><img data-src="capturas/_pdf/l1-dash-areas.png"><figcaption>«Open schedule» (21 px de alto) ahora toma 44. Para lograrlo hubo que arreglar la doble regla bajo los títulos de sección: es solo dibujo, pero estaba pintada encima y se comía 4 px del área. Ahora deja pasar el toque, en todas las pantallas. «Manage goals» y los nombres de «Following» quedan fuera de esta vista; también llegan a 44.</figcaption></figure>
+<table>
+	<tr><th>Inicio, controles &lt; 44 px</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>375 y 390, oscuro y claro (4 casos)</td><td class="n">20</td><td class="n">0</td></tr>
+	<tr><td>Entrenar, los mismos 4 casos</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+
+<h2>5 · Inicio cargando: A o B</h2>
+<p>390. Las dos están en la rama: B se ve agregando <code>?ui=b</code> a la dirección. La que no elijas se borra antes del merge.</p>
+<figure><img data-src="capturas/_pdf/l1-dash-loading.png"><figcaption>A (hoy): el ícono que gira bajo el masthead. B: el esqueleto con la forma de lo que llega (saludo y «Customize», rango, la tarjeta de hoy). A la derecha, Inicio ya cargado.</figcaption></figure>
+<p>Las dos dan CLS 0: el salto de 0,062 venía de los esqueletos del rango y de la semana, que ahora tienen su forma en las dos. La diferencia es qué se ve los primeros cientos de milisegundos: A, un ícono que el diseño (§28.6) reemplaza por esqueletos; B, la página que va a ser.</p>
+<p><b>Recomiendo B.</b> Es la regla del sistema de diseño para cargas y la que ya usan Entrenar y el resto del lote 0.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main</code> después del lote 0 (las capturas del lote 0, la misma build); el vivo de antes es la auditoría.</p>
+<table>
+	<tr><th>CLS (3 repeticiones, peor)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Inicio 390 / 1440</td><td class="n">0,062 / 0,012</td><td class="n">0,0001 / 0</td></tr>
+	<tr><td>Inicio, fuente 3 s tarde, 390</td><td class="n">0,062</td><td class="n">0,0002</td></tr>
+	<tr><td>Inicio opción B, 390 / 1440</td><td class="n">—</td><td class="n">0 / 0</td></tr>
+	<tr><td>Entrenar 390 / 1440</td><td class="n">0,034 / 0,033</td><td class="n">0,0001 / 0,0001</td></tr>
+	<tr><td>Entrenar con la API en 500, 390</td><td class="n">0,034</td><td class="n">0</td></tr>
+	<tr><td>Vivo 390 / 1440</td><td class="n">—</td><td class="n">0,0003 / 0,0004</td></tr>
+	<tr><td>Vivo con la lectura en 500, 390 / 1440</td><td class="n">—</td><td class="n">0,109 / 0,043</td></tr>
+	<tr><td>Las tres con scroll</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<table>
+	<tr><th>Lo demás</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: Inicio, Inicio B, Entrenar, vivo; 375–1440; 6 estados</td><td class="n">145/145</td></tr>
+	<tr><td>Desborde horizontal / contraste AA / texto &lt; 12 px</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Consola</td><td class="n">solo los 500/503 forzados</td></tr>
+	<tr><td>Teclado: Inicio, Entrenar, vivo × 390/1440</td><td class="n">28 paradas c/u, 0 sin anillo, 0 tapadas</td></tr>
+	<tr><td>Movimiento reducido</td><td class="n">las cargas no pulsan (0 animaciones)</td></tr>
+	<tr><td>Sweep completo, inglés / español</td><td class="n">700/712 + 24/24 · 700/712 + 24/24</td></tr>
+	<tr><td>Tests / lint / typecheck</td><td class="n">1.410/1.410, verdes</td></tr>
+</table>
+<p class="muted">Lighthouse no se corrió: las tres pantallas piden sesión y la landing solo suma una declaración de CSS (la regla que deja pasar el toque). El CLS del vivo no tiene «antes»: el arnés no lo medía. En el caso con error lo único que se mueve es la lista, en el momento en que aparece el aviso. El sweep completo se repite en <code>main</code> después del merge.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Barra inferior</b>: «Today/Hoy» → «Dashboard/Inicio» (aprobado).</li>
+	<li><b>Entrenar</b>: título «Train/Entrenar» y el estado como subtítulo (aprobado). Con la API caída, error con «Try again»; «Train another day» se oculta mientras tanto. El motivo dice «Internal server error» en inglés crudo: es la propuesta de texto sobre errores, sin tocar.</li>
+	<li><b>Entrenar cargando</b>: masthead y filas en vez del ícono que gira.</li>
+	<li><b>Vivo entre 768 y 1023 px</b>: «Finish» y la lupa bajan a su propia línea.</li>
+	<li><b>RPE y RIR</b>: 44 px de toque debajo de 768.</li>
+	<li><b>Aviso del vivo</b> (aprobado): sale solo con conexión y cuando el servidor no respondió.</li>
+	<li><b>La doble regla de los títulos de sección</b> ya no recibe toques, en toda la app. Era dibujo; lo único que cambia es que el toque llega al enlace de abajo.</li>
+</ol>
+
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>Casillas de serie del vivo</b>: el área mide 42–43 px, no 44. El dibujo es de 20 px y el área suma 12 px por lado, pero se cuenta desde adentro del borde de 1 px. Arreglo de una clase (13 px por lado); no estaba en el plan: con tu OK va acá o en el próximo lote del vivo.</li>
+	<li><b>El backend local se reinició solo</b> justo después de empezar el entrenamiento de prueba, dos veces (también pasó en el lote 0). Su árbol no cambió. Es del backend; queda anotado.</li>
+	<li><b>La rutina de prueba está en un bloque</b> («Autumn accumulation»): el entrenamiento de prueba se empieza en un día del bloque, no del plan base.</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Your goals»…</li>
+	<li>Errores: nunca «Internal server error»; un texto propio por sección.</li>
+	<li>Detalle de rutina: un error del servidor no es «not found».</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Una etiqueta para la carga de Perfil y perfil público.</li>
+	<li>Nuevo: Entrenar repite «no tienes un entrenamiento en curso» bajo el subtítulo que lo dice; dejar solo «Elige una rutina para empezar a entrenar, o revisa tu historial.».</li>
+</ol>
+<h3>Componentes</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga, junto a <code>LoadingRows</code> (Entrenar ya lo hace; Inicio con B también).</li>
+</ol>
+<h3>Fuera de alcance (lógica)</h3>
+<ol>
+	<li>Una sesión descartada se ve como en curso en su dirección.</li>
+	<li>El detalle de rutina trata un 500 como «sin datos» (Entrenar ya no).</li>
+	<li>Sesiones «PLAT-04 dry run» en la cuenta local ensucian las capturas.</li>
+</ol>
+
+<h2>Decisiones y costo</h2>
+<h3>1 · La carga de Inicio</h3>
+<div class="box"><p style="margin:0"><b>Recomiendo B</b> (esqueleto). Borro A, el gancho <code>?ui=b</code> y su caso del arnés antes del merge.</p></div>
+<h3>2 · Dónde va el aviso del vivo</h3>
+<ol>
+	<li><b>Como está</b> (aprobado): arriba de la lista. Se ve primero; mueve las series una vez (0,109), solo cuando el servidor falla.</li>
+	<li><b>En la cabecera fija, en el lugar de la línea de cifras</b> mientras dure, con el mismo alto: no mueve nada y queda a la vista durante todo el entrenamiento. Pide un texto corto nuevo (p. ej. «Sin actualizar · Reintentar») y oculta el tiempo mientras tanto.</li>
+</ol>
+<div class="box"><p style="margin:0"><b>Recomiendo 2</b>: en el vivo una fila que se corre bajo el dedo es un toque equivocado. El texto corto espera tu OK; hasta entonces queda 1.</p></div>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Una declaración de CSS. Sin dependencias nuevas; <code>HeroSection</code>, <code>InlineError</code>, <code>LoadingRows</code> y <code>Skeleton</code> ya estaban.</td></tr>
+	<tr><td>Código</td><td>15 archivos, +250 / −105 líneas (más 2 archivos y 73 líneas de la opción B). 0 cambios de lógica, datos, API, rutas o analítica.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Los efectos de la página anterior; se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Dejo la opción de carga que elijas y, si elegís 2 para el aviso, lo construyo y lo mido igual.</li>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro. Después, el plan del lote 2.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote.</p>
+
+</body>
+</html>
