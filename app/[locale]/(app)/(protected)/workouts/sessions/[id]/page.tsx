@@ -23,6 +23,7 @@ import {
 } from 'react'
 
 import { GlossaryLine } from '@/components/layout/glossary-line'
+import { InlineError } from '@/components/layout/inline-error'
 import { RouteError } from '@/components/layout/RouteError'
 import {
 	AlertDialog,
@@ -57,6 +58,7 @@ import { SessionRecapDialog } from '@/features/workout/session-recap'
 import { WorkoutEndTimeField } from '@/features/workout/workout-end-time-field'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useCollapsibleExercises } from '@/hooks/use-collapsible-exercises'
+import { useOnline } from '@/hooks/use-connection'
 import {
 	useKeepLiveSession,
 	useLiveSessionResume,
@@ -110,6 +112,7 @@ import type {
 	GroupedExerciseLogs,
 	UpsertSetLogPayload,
 } from '@/lib/utils/workout-session.types'
+import { LIVE_SESSION_REREAD_MS } from '@/lib/workout/live-session-snapshot'
 import { forgetLiveWorkout } from '@/lib/workout/live-workout-device'
 
 /**
@@ -156,7 +159,14 @@ export default function ActiveSessionPage() {
 	const { snapshot: resumed, fromDevice } = useLiveSessionResume(idParam)
 
 	// Data fetching
-	const { data: session, isLoading, error } = useSession(idParam, resumed)
+	const {
+		data: session,
+		isLoading,
+		error,
+		refetch: refetchSession,
+		isFetching: refreshingSession,
+	} = useSession(idParam, resumed)
+	const online = useOnline()
 	const { data: previousPerformance, error: previousPerformanceError } =
 		usePreviousPerformance(idParam, resumed)
 	// A refusal (the session was discarded, or is not this account's) stands
@@ -791,6 +801,21 @@ export default function ActiveSessionPage() {
 				// now, after the content, rather than fixed over it.
 				className={`ledger-page space-y-6 py-4 md:space-y-8 md:py-8 ${SCROLL_CLEAR_CLASS}`}
 			>
+				{/* ui-pass lote 1 (owner's OK, 2026-12-08): the server did not
+				    answer the re-read and the screen is showing what it last had
+				    (LIVE-30). Offline, the shell already says so (TRUST-03); online,
+				    nothing did, and a set ticked meanwhile fails on its own row. */}
+				{error && !isRefused && online ? (
+					<InlineError
+						title={t('refreshFailedTitle')}
+						message={t('refreshFailedBody', {
+							seconds: LIVE_SESSION_REREAD_MS / 1000,
+						})}
+						onRetry={() => void refetchSession()}
+						retrying={refreshingSession}
+					/>
+				) : null}
+
 				{/* Exercise Groups */}
 				{previousPerformanceError ? (
 					<p

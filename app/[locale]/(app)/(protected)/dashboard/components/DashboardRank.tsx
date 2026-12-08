@@ -11,6 +11,45 @@ import { useAchievements } from '@/lib/api/hooks/useAchievements'
 import { useOwnRankTitleStyle } from '@/lib/api/hooks/useRankTitleStyle'
 import { buildDashboardRank } from '@/lib/utils/dashboard-rank'
 
+const skeletonLine = (rank: string, bar: string) => (
+	<div className={`${rank} flex h-[1lh] items-center`}>
+		<Skeleton className={bar} />
+	</div>
+)
+
+/**
+ * ui-pass lote 1 (§28.6, anatomy skeleton): the rank link's own shape -- the
+ * crest and its three lines, the next crest and its two -- so the rank
+ * arriving does not push Today's Workouts down. A single 96px block against a
+ * 180px rank was most of the dashboard's shift at 390. Hidden from assistive
+ * technology: the status around it says what is loading.
+ */
+export function DashboardRankShape() {
+	return (
+		<div
+			aria-hidden
+			className="flex flex-col gap-4 border-y border-rule px-1 py-4 sm:flex-row sm:items-center sm:gap-6"
+		>
+			<div className="flex min-w-0 flex-1 items-center gap-4">
+				<Skeleton className="size-12 shrink-0" />
+				<div className="min-w-0 flex-1 space-y-0.5">
+					{skeletonLine('type-body-sm', 'h-3 w-24')}
+					{skeletonLine('type-panel', 'h-3.5 w-40 max-w-full')}
+					{skeletonLine('type-body-sm', 'h-3 w-56 max-w-full')}
+				</div>
+			</div>
+			<div className="flex min-w-0 items-center gap-3 sm:w-1/2">
+				<Skeleton className="size-6 shrink-0" />
+				<div className="min-w-0 flex-1 space-y-0.5">
+					{skeletonLine('type-body-sm', 'h-3 w-40 max-w-full')}
+					{skeletonLine('type-body-sm', 'h-3 w-full')}
+					{skeletonLine('type-body-sm', 'h-3 w-2/3')}
+				</div>
+			</div>
+		</div>
+	)
+}
+
 /**
  * DASH-11. The member's rank leads the dashboard, the way a competitive rank
  * leads a player's profile: the crest, the rank and the attendance still
@@ -29,8 +68,8 @@ export default function DashboardRank() {
 
 	if (isPending) {
 		return (
-			<div role="status" aria-label={t('loadingAria')}>
-				<Skeleton className="h-24 sm:h-20" />
+			<div role="status" aria-busy="true" aria-label={t('loadingAria')}>
+				<DashboardRankShape />
 			</div>
 		)
 	}

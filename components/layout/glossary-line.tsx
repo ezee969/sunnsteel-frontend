@@ -38,7 +38,9 @@ export function GlossaryLine({ terms, className }: GlossaryLineProps) {
 							onClick={() =>
 								setOpen(current => (current === term ? null : term))
 							}
-							className="inline-flex min-h-11 items-center rounded-sm px-1 text-ink-2 underline decoration-dotted underline-offset-4 outline-none transition-colors duration-[var(--motion-fast)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0"
+							// §22.3: 44px both ways below `md`; a short term (RPE, RIR)
+							// was 28-31px wide. The text stays centred in the wider box.
+							className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-1 text-ink-2 underline decoration-dotted underline-offset-4 outline-none transition-colors duration-[var(--motion-fast)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 md:min-w-0"
 						>
 							{t(`${term}.term`)}
 						</button>

@@ -65,9 +65,16 @@ export const SessionHeader = ({
 		// width, so sets scrolled beneath it never show above or beside it.
 		<div className="rule-heading shell-pin shell-bleed z-20 bg-background">
 			<div className="ledger-page py-3">
-				<div className="flex items-center justify-between gap-4">
+				{/* ui-pass lote 1 (§27.5, §26.4): one row that wraps. Below `md` the
+				    title shares its line with the larger-controls switch and the
+				    figures take the next; between `md` and `lg`, where the shell
+				    leaves 512px, the title takes its line alone and Finish and the
+				    switch move down beside the figures, so the title keeps the
+				    column's width instead of ~160px beside them; from `lg` the
+				    figures are columns beside Finish, as before. */}
+				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 					{/* Left side - Navigation and title */}
-					<div className="flex min-w-0 items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3 md:basis-full lg:basis-auto">
 						<Button
 							variant="ghost"
 							size="sm"
@@ -93,7 +100,7 @@ export const SessionHeader = ({
 					    figures are the scannable rank rather than their captions.
 					    UX-27 (§34): ticking readouts beside Finish, so none of it
 					    selects; the routine's name above still does. */}
-					<div className="flex shrink-0 select-none items-center gap-4 lg:gap-6">
+					<div className="order-2 flex shrink-0 select-none items-center gap-4 md:order-3 lg:order-2 lg:gap-6">
 						<div className="hidden text-right lg:block">
 							<p className="type-body-sm text-ink-3">{t('elapsed')}</p>
 							{/* §5.4 (UX-24): the elapsed string changes length as it
@@ -146,31 +153,32 @@ export const SessionHeader = ({
 							)}
 						</Button>
 					</div>
-				</div>
 
-				{/* LIVE-22: below `lg` the figures are one line under the title rather
-				than a row of three captioned columns, so the pinned masthead takes
-				less of a phone's screen for the whole workout. Up to `lg` too: at
-				`md` the shell leaves 512px, and the columns beside Finish and the
-				larger-controls switch squeezed the title to nothing. */}
-				<p className="type-body-sm mt-2 flex flex-wrap gap-x-3 text-ink-3 lg:hidden">
-					<span>
-						{t('elapsed')}{' '}
-						<span className="type-data duration-slot text-foreground">
-							{duration}
+					{/* LIVE-22: below `lg` the figures are one line under the title
+					    rather than a row of three captioned columns, so the pinned
+					    masthead takes less of a phone's screen for the whole workout.
+					    Up to `lg` too: at `md` the shell leaves 512px, and the columns
+					    beside Finish and the larger-controls switch squeezed the title
+					    to nothing. */}
+					<p className="type-body-sm order-3 flex basis-full flex-wrap gap-x-3 text-ink-3 md:order-2 md:flex-1 md:basis-auto lg:hidden">
+						<span>
+							{t('elapsed')}{' '}
+							<span className="type-data duration-slot text-foreground">
+								{duration}
+							</span>
 						</span>
-					</span>
-					<span>
-						{t('sets')}{' '}
-						<span className="type-data text-foreground">{setsDone}</span>
-					</span>
-					<span>
-						{t('started')}{' '}
-						<span className="type-data text-foreground">
-							{formatTime(startedAt, locale)}
+						<span>
+							{t('sets')}{' '}
+							<span className="type-data text-foreground">{setsDone}</span>
 						</span>
-					</span>
-				</p>
+						<span>
+							{t('started')}{' '}
+							<span className="type-data text-foreground">
+								{formatTime(startedAt, locale)}
+							</span>
+						</span>
+					</p>
+				</div>
 
 				{/* §27.5: a 2px bar under the figures -- ink while sets remain, the
 				    completion mark once they are all done (§4.3 rule 2). The bar

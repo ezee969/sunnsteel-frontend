@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { EmptyModule } from '@/components/layout/empty-module'
 import { InlineError } from '@/components/layout/inline-error'
 import { Skeleton } from '@/components/ui/skeleton'
+import { touchTarget } from '@/components/ui/touch-target'
 import { GoalSuggestionList } from '@/features/progress/goal-suggestions'
 import { GoalRow } from '@/features/progress/personal-goals'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
@@ -14,6 +15,7 @@ import type { Locale } from '@/i18n/config'
 import { useEntitlement } from '@/lib/api/hooks/useBilling'
 import { useGoalSuggestions } from '@/lib/api/hooks/useGoalSuggestions'
 import { usePersonalGoals } from '@/lib/api/hooks/useWorkoutSession'
+import { cn } from '@/lib/utils'
 import { dashboardGoalsSummary } from '@/lib/utils/goal-suggestions'
 
 import { DashboardSection } from './DashboardSection'
@@ -53,7 +55,12 @@ export default function DashboardGoals() {
 			action={
 				<Link
 					href="/settings/training"
-					className="type-body-sm text-ink-2 underline-offset-4 hover:underline"
+					// ui-pass lote 1 (§22.3): a link on its own, not in a sentence, so it
+					// takes the same 44px tap area below `md` as a button.
+					className={cn(
+						touchTarget,
+						'type-body-sm text-ink-2 underline-offset-4 hover:underline',
+					)}
 				>
 					{t('manage')}
 				</Link>

@@ -20,9 +20,11 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { touchTarget } from '@/components/ui/touch-target'
 import { ActivityComments } from '@/features/activity/activity-comments'
 import { ActivityReactions } from '@/features/activity/activity-reactions'
 import type { Locale } from '@/i18n/config'
+import { cn } from '@/lib/utils'
 import {
 	activityHref,
 	describeActivity,
@@ -121,10 +123,15 @@ export function AuthorHeader({ entry }: { entry: ActivityEntry }) {
 	const name = describeAuthor(author)
 	return (
 		<div className="flex items-start justify-between gap-3">
+			{/* ui-pass lote 1 (§22.3): the name and avatar are 41px tall; the
+			    tap area makes them 44 below `md` without moving the row. */}
 			<Link
 				href={`/profile/${encodeURIComponent(author.username)}`}
 				data-clickable="true"
-				className="group flex min-w-0 items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+				className={cn(
+					touchTarget,
+					'group flex min-w-0 items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+				)}
 			>
 				<Avatar className="size-8 shrink-0 border border-rule">
 					<AvatarImage

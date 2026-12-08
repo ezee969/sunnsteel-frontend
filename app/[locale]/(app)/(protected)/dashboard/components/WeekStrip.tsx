@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 
 import { InlineError } from '@/components/layout/inline-error'
 import { Skeleton } from '@/components/ui/skeleton'
+import { touchTarget } from '@/components/ui/touch-target'
 import { SCHEDULE_STATUS } from '@/features/schedule/schedule-status'
 import { useScheduleData } from '@/features/schedule/use-schedule-data'
 import { useWeekStartsOn } from '@/hooks/use-week-starts-on'
@@ -107,7 +108,12 @@ export default function WeekStrip() {
 			action={
 				<Link
 					href={WEEK_STRIP_SCHEDULE_HREF}
-					className="type-body-sm text-ink-2 underline-offset-4 hover:underline"
+					// ui-pass lote 1 (§22.3): a link on its own, not in a sentence, so it
+					// takes the same 44px tap area below `md` as a button.
+					className={cn(
+						touchTarget,
+						'type-body-sm text-ink-2 underline-offset-4 hover:underline',
+					)}
 				>
 					{t('openSchedule')}
 				</Link>
@@ -115,8 +121,18 @@ export default function WeekStrip() {
 			bodyClassName="pt-3"
 		>
 			{data.isPending ? (
-				<div role="status" aria-label={t('loadingAria')}>
-					<Skeleton className="h-16 sm:h-20" />
+				// ui-pass lote 1 (§28.6): the band and its legend line, the shape
+				// the week arrives as, so the sections below do not move when it
+				// does (a bare 64px block grew to 107 at 390).
+				<div role="status" aria-busy="true" aria-label={t('loadingAria')}>
+					<div aria-hidden>
+						<div className="border-y border-rule">
+							<Skeleton className="h-16 sm:h-20" />
+						</div>
+						<div className="type-body-sm mt-2 flex h-[1lh] items-center">
+							<Skeleton className="h-3 w-48 max-w-full" />
+						</div>
+					</div>
 				</div>
 			) : data.isError || !week ? (
 				<InlineError

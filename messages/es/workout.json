@@ -480,7 +480,9 @@
 	"page": {
 		"loadingWorkouts": "Cargando tus entrenamientos...",
 		"redirecting": "Redirigiendo a tu sesión en curso…",
-		"title": "Sin entrenamiento en curso",
+		"heading": "Entrenar",
+		"noActiveWorkout": "Sin entrenamiento en curso",
+		"errorTitle": "No pudimos comprobar si tienes un entrenamiento en curso",
 		"description": "No tienes un entrenamiento en curso en este momento. Elige una rutina para empezar a entrenar, o revisa tu historial.",
 		"trainAnotherDay": "Entrenar otro día",
 		"goTo": "Ir a",
@@ -521,6 +523,8 @@
 		"dayNotFoundTitle": "Día no encontrado",
 		"dayNotFoundBody": "No se pudo encontrar el día de rutina asociado con esta sesión.",
 		"previousPerformanceUnavailable": "El rendimiento anterior no está disponible por el momento.",
+		"refreshFailedTitle": "No pudimos actualizar el entrenamiento",
+		"refreshFailedBody": "Lo intentamos de nuevo cada {seconds} s.",
 		"workoutNoteHeading": "Nota del entrenamiento",
 		"noNoteYet": "Todavía no hay ninguna nota para este entrenamiento.",
 		"noExercisesTitle": "No se encontraron ejercicios",
@@ -564,9 +568,6 @@
 		"sessionErrorDescription": "Algo salió mal con tu sesión de entrenamiento. Tu progreso debería estar guardado.",
 		"retrySession": "Reintentar sesión",
 		"backToWorkouts": "Volver a entrenamientos"
-	},
-	"loading": {
-		"workoutsAria": "Cargando entrenamientos"
 	},
 	"setKinds": {
 		"WORKING": "Efectiva",

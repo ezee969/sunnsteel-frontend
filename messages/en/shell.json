@@ -90,7 +90,7 @@
 	},
 	"bottomNav": {
 		"label": "Main",
-		"today": "Today",
+		"today": "Dashboard",
 		"train": "Train",
 		"progress": "Progress",
 		"community": "Community",
