@@ -5,6 +5,7 @@ import { Ban, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
@@ -54,20 +55,13 @@ export function ConversationList({
 
 	if (conversations.isError) {
 		return (
-			<div role="alert" className="space-y-2 py-4">
-				<p className="type-body-sm text-destructive">{t('loadError')}</p>
-				<p className="type-body-sm text-ink-3">
-					{errorText(conversations.error)}
-				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={() => void conversations.refetch()}
-				>
-					{tCommon('tryAgain')}
-				</Button>
-			</div>
+			<InlineError
+				className="my-4"
+				title={t('loadError')}
+				message={errorText(conversations.error)}
+				onRetry={() => void conversations.refetch()}
+				retrying={conversations.isFetching}
+			/>
 		)
 	}
 

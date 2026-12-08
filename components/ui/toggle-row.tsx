@@ -42,9 +42,10 @@ function ToggleOption({ pressed, className, ...props }: ToggleOptionProps) {
 			aria-pressed={pressed}
 			className={cn(
 				// §21.3: hover changes colour only; 44px below `md`, 40 from it, and
-				// gym mode's 48 wherever larger controls are on (§22.3). The
-				// underline sits on the row's rule.
-				'type-action -mb-px inline-flex min-h-11 touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-b-2 border-transparent px-3 text-ink-2 outline-none transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:text-ink-3 aria-pressed:border-foreground aria-pressed:text-foreground md:min-h-10 large-controls:min-h-12 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+				// gym mode's 48 wherever larger controls are on (§22.3). Below `md`
+				// it is 44px wide too, so a short option ("All", "1Y") is a whole
+				// tap. The underline sits on the row's rule.
+				'type-action -mb-px inline-flex min-h-11 min-w-11 md:min-w-0 touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-b-2 border-transparent px-3 text-ink-2 outline-none transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:text-ink-3 aria-pressed:border-foreground aria-pressed:text-foreground md:min-h-10 large-controls:min-h-12 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
 				className,
 			)}
 			{...props}

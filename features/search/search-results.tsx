@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { type ReactNode, useId, useMemo } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
 import { PageTabs } from '@/components/layout/page-tabs'
 import { ShowMoreButton, useShowMore } from '@/components/layout/show-more'
 import { Button } from '@/components/ui/button'
@@ -137,9 +138,8 @@ function AllResults({ query }: { query: string }) {
 	return (
 		<div className="space-y-10">
 			{preview.isError ? (
-				<p role="alert" className="type-body-sm text-destructive">
-					{apiError(preview.error)}
-				</p>
+				// §28.6: a failed read is never crimson text.
+				<InlineError title={apiError(preview.error)} />
 			) : null}
 			{preview.isLoading ? (
 				<ResultSection title={t('views.members')}>
@@ -322,11 +322,7 @@ function PageFooter({
 
 function PagesError({ error }: { error: unknown }) {
 	const apiError = useApiErrorMessage()
-	return (
-		<p role="alert" className="type-body-sm text-destructive">
-			{apiError(error)}
-		</p>
-	)
+	return <InlineError title={apiError(error)} />
 }
 
 function MemberPages({ query }: { query: string }) {

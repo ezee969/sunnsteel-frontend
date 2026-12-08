@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
+import { InlineError } from '@/components/layout/inline-error'
 import { PageTabs } from '@/components/layout/page-tabs'
 import { Button } from '@/components/ui/button'
 import {
@@ -87,20 +88,13 @@ export function RelationshipListsView({
 				{list.isPending ? (
 					<RelationshipRowsLoading />
 				) : list.isError && items.length === 0 ? (
-					<div role="alert" className="space-y-3 py-3">
-						<p className="type-panel text-foreground">
-							{t('loadFailed', { kind })}
-						</p>
-						<p className="type-body-sm text-ink-3">{t('checkConnection')}</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={() => void list.refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						className="my-3"
+						title={t('loadFailed', { kind })}
+						message={t('checkConnection')}
+						onRetry={() => void list.refetch()}
+						retrying={list.isFetching}
+					/>
 				) : items.length === 0 ? (
 					<p className="type-body-sm py-3 text-ink-3">
 						{getRelationshipEmptyMessage(

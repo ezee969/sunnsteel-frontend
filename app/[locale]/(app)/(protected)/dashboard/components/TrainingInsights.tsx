@@ -1,11 +1,11 @@
 'use client'
 
-import { Gauge, RefreshCw } from 'lucide-react'
+import { Gauge } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { EmptyModule } from '@/components/layout/empty-module'
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/layout/inline-error'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { exerciseLabel } from '@/i18n/catalog'
@@ -114,19 +114,12 @@ export default function TrainingInsights() {
 					<Skeleton className="h-14" />
 				</div>
 			) : isError ? (
-				<div role="alert" className="space-y-3 py-3">
-					<p className="type-body-sm text-foreground">{tA('insightsFailed')}</p>
-					<Button
-						type="button"
-						size="sm"
-						variant="outline"
-						onClick={retry}
-						disabled={plateaus.isFetching || volume.isFetching}
-					>
-						<RefreshCw className="size-4" aria-hidden />
-						{tA('tryAgain')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-3"
+					title={tA('insightsFailed')}
+					onRetry={retry}
+					retrying={plateaus.isFetching || volume.isFetching}
+				/>
 			) : insights.length === 0 ? (
 				<EmptyModule {...getDashboardInsightsEmptyState(tInsights)} />
 			) : (

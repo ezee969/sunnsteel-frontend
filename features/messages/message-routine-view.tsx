@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
+import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CloneSharedRoutine } from '@/features/routines/components/CloneSharedRoutine'
@@ -65,19 +66,18 @@ export function MessageRoutineView({
 		return (
 			<div className="flex flex-col gap-3">
 				{back}
-				<div role="alert" className="space-y-1">
-					<h1 className="type-section text-foreground">
-						{isGone ? t('unavailable') : t('loadError')}
-					</h1>
-					{isGone ? (
-						<p className="type-body-sm max-w-[68ch] text-ink-3">
-							{t('unavailableHint')}
-						</p>
-					) : (
-						<Button type="button" variant="outline" onClick={() => refetch()}>
-							{t('tryAgain')}
-						</Button>
-					)}
+				{/* §27.6: the page failed, so it is RouteError; still announced. */}
+				<div role="alert">
+					<RouteError
+						title={isGone ? t('unavailable') : t('loadError')}
+						description={isGone ? t('unavailableHint') : undefined}
+					>
+						{isGone ? null : (
+							<Button type="button" onClick={() => refetch()}>
+								{t('tryAgain')}
+							</Button>
+						)}
+					</RouteError>
 				</div>
 			</div>
 		)

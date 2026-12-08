@@ -1,11 +1,11 @@
 'use client'
 
-import { RefreshCw, Target } from 'lucide-react'
+import { Target } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { EmptyModule } from '@/components/layout/empty-module'
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/layout/inline-error'
 import { Skeleton } from '@/components/ui/skeleton'
 import { GoalSuggestionList } from '@/features/progress/goal-suggestions'
 import { GoalRow } from '@/features/progress/personal-goals'
@@ -69,18 +69,11 @@ export default function DashboardGoals() {
 					<Skeleton className="h-14" />
 				</div>
 			) : goals.error ? (
-				<div role="alert" className="space-y-3 py-3">
-					<p className="type-body-sm text-foreground">{t('loadError')}</p>
-					<Button
-						type="button"
-						size="sm"
-						variant="outline"
-						onClick={() => void goals.retry()}
-					>
-						<RefreshCw className="size-4" aria-hidden />
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-3"
+					title={t('loadError')}
+					onRetry={() => void goals.retry()}
+				/>
 			) : (
 				<div className="space-y-6">
 					{list.length ? (

@@ -1,0 +1,166 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+
+import type { Ids } from '../discover-ids'
+import { test } from '../fixtures'
+import { BASE_URL, STATE_PATH } from '../preconditions'
+import { seedTheme } from '../theme'
+
+/**
+ * ui-pass layout stability: the cumulative layout shift of a page as it
+ * loads, with its fonts on time, with every font held back 3s, and with every
+ * read failing (and the fonts late). Reads the ids the audit run discovered
+ * (docs/ui-pass/capturas/<run>/_ids.json) and writes one JSON per case under
+ * <run>/_cls. Read-only, like the audit.
+ */
+
+const RUN = process.env.UI_PASS_RUN ?? 'audit'
+const OUT = path.join('docs', 'ui-pass', 'capturas', RUN, '_cls')
+const API = process.env.UI_API_URL ?? 'http://localhost:4000/api'
+const KEEP =
+	/\/api\/(auth\/|users\/profile$|users\/me$|billing\/me|users\/preferences\/|realtime\/)/
+const FONT_DELAY_MS = 3000
+
+type Mode = 'normal' | 'late-font' | 'error'
+
+const ROUTES: Array<{
+	slug: string
+	path: (f: Ids) => string | undefined
+	signedOut?: boolean
+}> = [
+	{ slug: 'login', path: () => '/login', signedOut: true },
+	{
+		slug: 'members',
+		path: f => f.username && `/members/${f.username}`,
+		signedOut: true,
+	},
+	{ slug: 'dashboard', path: () => '/dashboard' },
+	{ slug: 'workouts', path: () => '/workouts' },
+	{
+		slug: 'session',
+		path: f => f.history && `/workouts/sessions/${f.history}`,
+	},
+	{ slug: 'history', path: () => '/workouts/history' },
+	{
+		slug: 'history-detail',
+		path: f => f.history && `/workouts/history/${f.history}`,
+	},
+	{ slug: 'routines', path: () => '/routines' },
+	{ slug: 'routine-detail', path: f => f.routine && `/routines/${f.routine}` },
+	{ slug: 'progress', path: () => '/progress' },
+	{ slug: 'exercises', path: () => '/exercises' },
+	{ slug: 'profile', path: () => '/profile' },
+	{ slug: 'activity', path: () => '/activity' },
+	{ slug: 'messages', path: () => '/messages' },
+	{ slug: 'settings-privacy', path: () => '/settings/privacy' },
+]
+
+const idsFile = path.join('docs', 'ui-pass', 'capturas', RUN, '_ids.json')
+const ids: Ids = existsSync(idsFile)
+	? JSON.parse(readFileSync(idsFile, 'utf8'))
+	: {}
+
+test.describe.configure({ mode: 'parallel' })
+
+for (const route of ROUTES) {
+	for (const width of [390, 1440]) {
+		for (const mode of ['normal', 'late-font', 'error'] as Mode[]) {
+			test(`cls ${route.slug} ${mode} @ ${width}`, async ({ browser }) => {
+				const target = route.path(ids)
+				test.skip(!target, 'no id')
+				const context = await browser.newContext({
+					baseURL: BASE_URL,
+					storageState:
+						!route.signedOut && existsSync(STATE_PATH) ? STATE_PATH : undefined,
+					viewport: { width, height: width < 768 ? 844 : 900 },
+					deviceScaleFactor: 1,
+					hasTouch: width < 768,
+				})
+				await context.route('**/api/realtime/stream', r =>
+					r.fulfill({
+						status: 200,
+						contentType: 'text/event-stream',
+						body: '',
+					}),
+				)
+				if (mode !== 'normal') {
+					await context.route(/\.(woff2?|ttf|otf)(\?|$)/, async r => {
+						await new Promise(done => setTimeout(done, FONT_DELAY_MS))
+						await r.fallback()
+					})
+				}
+				if (mode === 'error') {
+					await context.route(`${API}/**`, async r => {
+						const request = r.request()
+						const url = request.url().split('?')[0]
+						if (request.method() !== 'GET' || KEEP.test(url)) {
+							return r.fallback()
+						}
+						return r.fulfill({
+							status: 500,
+							contentType: 'application/json',
+							body: JSON.stringify({ statusCode: 500, message: 'x' }),
+						})
+					})
+				}
+				await context.addInitScript(() => {
+					const w = window as unknown as {
+						__cls: { value: number; shifts: unknown[] }
+					}
+					w.__cls = { value: 0, shifts: [] }
+					new PerformanceObserver(list => {
+						for (const entry of list.getEntries() as Array<
+							PerformanceEntry & {
+								value: number
+								hadRecentInput: boolean
+								sources?: Array<{ node?: Node }>
+							}
+						>) {
+							if (entry.hadRecentInput) continue
+							w.__cls.value += entry.value
+							w.__cls.shifts.push({
+								at: Math.round(entry.startTime),
+								value: Number(entry.value.toFixed(4)),
+								nodes: (entry.sources ?? []).slice(0, 3).map(s => {
+									const el = s.node as Element | undefined
+									if (!el || !('tagName' in el)) return '#text'
+									const cls = (el.getAttribute('class') ?? '')
+										.split(/\s+/)
+										.slice(0, 3)
+										.join('.')
+									return `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ''} "${(el.textContent ?? '').trim().slice(0, 40)}"`
+								}),
+							})
+						}
+					}).observe({ type: 'layout-shift', buffered: true })
+				})
+				const page = await context.newPage()
+				await seedTheme(page, 'dark')
+				await page.goto(target!, {
+					waitUntil: 'domcontentloaded',
+					timeout: 90_000,
+				})
+				// Long enough for the splash, the late fonts and three retries.
+				await page.waitForTimeout(mode === 'error' ? 12_000 : 7_000)
+				await page.evaluate(() => document.fonts.ready)
+				await page.waitForTimeout(1000)
+				const result = await page.evaluate(
+					() =>
+						(window as unknown as { __cls: { value: number } }).__cls ?? {
+							value: -1,
+						},
+				)
+				mkdirSync(OUT, { recursive: true })
+				writeFileSync(
+					path.join(OUT, `${route.slug}-${mode}-${width}.json`),
+					JSON.stringify(result, null, 2),
+				)
+				test.info().annotations.push({
+					type: 'cls',
+					description: result.value.toFixed(4),
+				})
+				await context.close()
+			})
+		}
+	}
+}

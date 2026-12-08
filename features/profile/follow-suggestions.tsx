@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/layout/inline-error'
 import {
 	RelationshipMemberRow,
 	RelationshipRowsLoading,
@@ -26,19 +26,12 @@ export function FollowSuggestions() {
 			{suggestions.isPending ? (
 				<RelationshipRowsLoading rows={3} />
 			) : suggestions.isError && items.length === 0 ? (
-				<div role="alert" className="space-y-3 py-3">
-					<p className="type-body-sm text-ink-3">
-						{t('suggestionsUnavailable')}
-					</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => void suggestions.refetch()}
-					>
-						{t('tryAgain')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-3"
+					title={t('suggestionsUnavailable')}
+					onRetry={() => void suggestions.refetch()}
+					retrying={suggestions.isFetching}
+				/>
 			) : items.length === 0 ? (
 				<p className="type-body-sm py-3 text-ink-3">{t('suggestionsEmpty')}</p>
 			) : (

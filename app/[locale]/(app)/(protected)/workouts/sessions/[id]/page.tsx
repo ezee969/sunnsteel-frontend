@@ -23,6 +23,7 @@ import {
 } from 'react'
 
 import { GlossaryLine } from '@/components/layout/glossary-line'
+import { RouteError } from '@/components/layout/RouteError'
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -130,9 +131,6 @@ const positionLabel = (label: string) => label.split(' ').pop() ?? label
  */
 const SCROLL_CLEAR_CLASS =
 	'[&_input]:scroll-mt-52 [&_section]:scroll-mt-52 [&_input]:scroll-mb-28 lg:[&_input]:scroll-mt-32 lg:[&_section]:scroll-mt-32'
-
-const BACK_BUTTON_CLASS =
-	'type-button inline-flex h-10 items-center rounded-sm bg-primary px-6 text-primary-foreground transition-colors duration-[var(--motion-fast)] ease-standard hover:bg-primary-hover'
 
 /**
  * Render the active workout session page with session metadata, progress, finish/abort controls, and editable set logs.
@@ -489,18 +487,18 @@ export default function ActiveSessionPage() {
 
 	// Error state. With the device's copy on screen (LIVE-30) a failed
 	// connection keeps the workout; the shell says it is offline.
+	// §27.6: a whole route that fails is RouteError -- the masthead, the
+	// reason in a well and the one action on the page's left axis -- not a
+	// centred crimson stack of its own.
 	if (error && (!session || isRefused)) {
 		return (
-			<div className={SHELL_CLASS}>
-				<div className="ledger-page space-y-4 py-16 text-center">
-					<h1 className="type-page text-destructive">{t('errorTitle')}</h1>
-					<p className="text-ink-2">
-						{errorText(error) || t('failedToLoadSession')}
-					</p>
-					<button onClick={handleBack} className={BACK_BUTTON_CLASS}>
-						{t('goBack')}
-					</button>
-				</div>
+			<div className="ledger-page py-6 md:py-8">
+				<RouteError
+					title={t('errorTitle')}
+					message={errorText(error) || t('failedToLoadSession')}
+				>
+					<Button onClick={handleBack}>{t('goBack')}</Button>
+				</RouteError>
 			</div>
 		)
 	}
@@ -508,28 +506,26 @@ export default function ActiveSessionPage() {
 	// No session found
 	if (!session) {
 		return (
-			<div className={SHELL_CLASS}>
-				<div className="ledger-page space-y-4 py-16 text-center">
-					<h1 className="type-page">{t('sessionNotFoundTitle')}</h1>
-					<p className="text-ink-2">{t('sessionNotFoundBody')}</p>
-					<button onClick={handleBack} className={BACK_BUTTON_CLASS}>
-						{t('goBack')}
-					</button>
-				</div>
+			<div className="ledger-page py-6 md:py-8">
+				<RouteError
+					title={t('sessionNotFoundTitle')}
+					description={t('sessionNotFoundBody')}
+				>
+					<Button onClick={handleBack}>{t('goBack')}</Button>
+				</RouteError>
 			</div>
 		)
 	}
 
 	if (!day) {
 		return (
-			<div className={SHELL_CLASS}>
-				<div className="ledger-page space-y-4 py-16 text-center">
-					<h1 className="type-page">{t('dayNotFoundTitle')}</h1>
-					<p className="text-ink-2">{t('dayNotFoundBody')}</p>
-					<button onClick={handleBack} className={BACK_BUTTON_CLASS}>
-						{t('goBack')}
-					</button>
-				</div>
+			<div className="ledger-page py-6 md:py-8">
+				<RouteError
+					title={t('dayNotFoundTitle')}
+					description={t('dayNotFoundBody')}
+				>
+					<Button onClick={handleBack}>{t('goBack')}</Button>
+				</RouteError>
 			</div>
 		)
 	}

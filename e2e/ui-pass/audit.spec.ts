@@ -24,8 +24,13 @@ const RUN = process.env.UI_PASS_RUN ?? 'audit'
 const OUT = path.join('docs', 'ui-pass', 'capturas', RUN)
 const API = process.env.UI_API_URL ?? 'http://localhost:4000/api'
 
-const WIDTHS = [390, 768, 1440] as const
-const HEIGHT: Record<number, number> = { 390: 844, 768: 1024, 1440: 900 }
+const HEIGHT: Record<number, number> = {
+	375: 812,
+	390: 844,
+	768: 1024,
+	1280: 800,
+	1440: 900,
+}
 
 const STATES = ['full', 'long', 'empty', 'error', 'loading'] as const
 type State = (typeof STATES)[number]
@@ -120,6 +125,10 @@ const ROUTES: AuditRoute[] = [
 const ONLY = process.env.UI_PASS_ONLY?.split(',').map(s => s.trim())
 const ONLY_STATES = process.env.UI_PASS_STATES?.split(',').map(s => s.trim())
 const ONLY_WIDTHS = process.env.UI_PASS_WIDTHS?.split(',').map(Number)
+/** The audit shot 390/768/1440; a review passes UI_PASS_WIDTHS for more. */
+const WIDTHS = ONLY_WIDTHS ?? [390, 768, 1440]
+/** UI_PASS_REDUCED_MOTION=1 captures as a member who reduces motion. */
+const REDUCED = process.env.UI_PASS_REDUCED_MOTION === '1'
 
 const LONG_SUFFIX =
 	' con un nombre larguísimo para ver cómo se parte en varias líneas'
@@ -269,14 +278,62 @@ async function measure(page: Page): Promise<Measure> {
 				'a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=switch], [role=checkbox], [role=radio], [role=link], [role=menuitem], summary',
 			),
 		].filter(shown)
+		// What a finger can actually hit, not the drawn box: a control may reach
+		// past its box (a pseudo-element hit area, a wrapping label), and a
+		// neighbour may cover part of it. Probes outward from the centre with
+		// elementFromPoint, one pixel at a time, up to 44px each way.
+		const scroller = main ?? doc
+		const startTop = scroller.scrollTop
+		const hits = (el: Element, x: number, y: number) => {
+			const hit = document.elementFromPoint(x, y)
+			if (!hit) return false
+			if (hit === el || el.contains(hit)) return true
+			const labels = (el as HTMLInputElement).labels
+			if (labels) for (const l of labels) if (l.contains(hit)) return true
+			const byFor = el.id
+				? document.querySelector(`label[for="${CSS.escape(el.id)}"]`)
+				: null
+			return !!byFor && byFor.contains(hit)
+		}
+		const reach = (el: Element) => {
+			el.scrollIntoView({ block: 'center', inline: 'nearest' })
+			const r = el.getBoundingClientRect()
+			const cx = r.left + r.width / 2
+			const cy = r.top + r.height / 2
+			if (!hits(el, cx, cy)) return { w: r.width, h: r.height, covered: true }
+			// Each probe sits half a pixel inside the step it tests, so an area
+			// that reaches exactly k px past the edge counts as k.
+			const out = (dx: number, dy: number, edge: number) => {
+				let n = 0
+				while (
+					n < 44 &&
+					hits(el, cx + dx * (edge + n + 0.5), cy + dy * (edge + n + 0.5))
+				)
+					n++
+				return n
+			}
+			const w = r.width + out(-1, 0, r.width / 2) + out(1, 0, r.width / 2)
+			const h = r.height + out(0, -1, r.height / 2) + out(0, 1, r.height / 2)
+			return { w: Math.min(w, r.width + 88), h, covered: false }
+		}
+		const reached = new Map<
+			Element,
+			{ w: number; h: number; covered: boolean }
+		>()
 		const small = interactive.filter(el => {
 			const r = el.getBoundingClientRect()
 			// A link inside a sentence is exempt (WCAG 2.5.8 inline exception).
 			if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') {
 				return false
 			}
-			return r.width < 44 || r.height < 44
+			// A visually hidden native control behind a custom one is not a target.
+			if (r.width <= 2 && r.height <= 2) return false
+			if (r.width >= 44 && r.height >= 44) return false
+			const got = reach(el)
+			reached.set(el, got)
+			return got.w < 44 || got.h < 44
 		})
+		scroller.scrollTop = startTop
 
 		// Contrast: each visible text node's colour against the first opaque
 		// background above it, resolved through a canvas so any colour space
@@ -388,9 +445,13 @@ async function measure(page: Page): Promise<Measure> {
 			offenders,
 			smallTargets: {
 				count: small.length,
-				examples: small.slice(0, 12).map(el => {
+				examples: small.slice(0, 60).map(el => {
 					const r = el.getBoundingClientRect()
-					return `${name(el)} ${Math.round(r.width)}×${Math.round(r.height)}`
+					const got = reached.get(el)
+					const hit = got
+						? ` hit ${Math.round(got.w)}×${Math.round(got.h)}${got.covered ? ' covered' : ''}`
+						: ''
+					return `${name(el)} ${Math.round(r.width)}×${Math.round(r.height)}${hit}`
 				}),
 			},
 			lowContrast: {
@@ -493,7 +554,6 @@ for (const route of ROUTES) {
 	for (const state of route.states ?? STATES) {
 		if (ONLY_STATES && !ONLY_STATES.includes(state)) continue
 		for (const width of WIDTHS) {
-			if (ONLY_WIDTHS && !ONLY_WIDTHS.includes(width)) continue
 			CASES.push({ route, state, width, theme: 'dark' })
 			if (state === 'full') CASES.push({ route, state, width, theme: 'light' })
 		}
@@ -512,6 +572,7 @@ for (const { route, state, width, theme } of CASES) {
 			deviceScaleFactor: 1,
 			hasTouch: width < 768,
 			isMobile: false,
+			reducedMotion: REDUCED ? 'reduce' : 'no-preference',
 		})
 		await context.route('**/api/realtime/stream', r =>
 			r.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),

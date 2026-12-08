@@ -26,6 +26,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { RouteError } from '@/components/layout/RouteError'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -196,25 +197,23 @@ export function ConversationThread({
 		return (
 			<div className="space-y-3 py-4">
 				<BackLink label={t('back')} />
-				<div role="alert" className="space-y-2">
-					<h1 className="type-section text-foreground">
-						{isNotFound(thread.error) ? t('notFound') : t('loadError')}
-					</h1>
-					<p className="type-body-sm text-ink-3">
-						{isNotFound(thread.error)
-							? t('notFoundHint')
-							: errorText(thread.error)}
-					</p>
-					{isNotFound(thread.error) ? null : (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={() => void thread.refetch()}
-						>
-							{tCommon('tryAgain')}
-						</Button>
-					)}
+				{/* §27.6: the page failed, so it is RouteError; still announced. */}
+				<div role="alert">
+					<RouteError
+						title={isNotFound(thread.error) ? t('notFound') : t('loadError')}
+						description={
+							isNotFound(thread.error) ? t('notFoundHint') : undefined
+						}
+						message={
+							isNotFound(thread.error) ? undefined : errorText(thread.error)
+						}
+					>
+						{isNotFound(thread.error) ? null : (
+							<Button type="button" onClick={() => void thread.refetch()}>
+								{tCommon('tryAgain')}
+							</Button>
+						)}
+					</RouteError>
 				</div>
 			</div>
 		)

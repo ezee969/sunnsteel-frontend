@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { SendWorkoutInMessage } from '@/features/messages/send-in-message'
 import { HistoryExerciseGroup } from '@/features/workout/history-exercise-group'
 import { HistorySessionHeader } from '@/features/workout/history-session-header'
@@ -66,10 +67,9 @@ export default function WorkoutDetailPage() {
 
 	if (isLoading) {
 		return (
+			// §28.6: the ruled rows the page becomes, announced once.
 			<div className="ledger-page py-6 md:py-8">
-				<div className="type-body-sm flex h-40 items-center justify-center text-ink-3">
-					{t('loadingDetails')}
-				</div>
+				<LoadingRows label={t('loadingDetails')} />
 			</div>
 		)
 	}

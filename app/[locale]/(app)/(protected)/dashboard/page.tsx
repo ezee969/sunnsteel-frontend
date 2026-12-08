@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 import HeroSection from '@/components/layout/HeroSection'
+import { InlineError } from '@/components/layout/inline-error'
 import { LockedModule } from '@/components/layout/locked-module'
 import { Button } from '@/components/ui/button'
 import {
@@ -92,16 +93,14 @@ export default function Dashboard() {
 			 * section by section.
 			 */}
 			{progress.bootstrapError ? (
-				<div role="alert" className="flex flex-col items-start gap-3">
-					<p className="type-body-sm text-foreground">{t('bootstrapError')}</p>
-					<Button
-						onClick={() => {
-							void progress.retryBootstrap().catch(() => undefined)
-						}}
-					>
-						{t('retry')}
-					</Button>
-				</div>
+				// §28.6: a failed read is the one InlineError, not a filled
+				// button that competes with the page's primary.
+				<InlineError
+					title={t('bootstrapError')}
+					onRetry={() => {
+						void progress.retryBootstrap().catch(() => undefined)
+					}}
+				/>
 			) : isLoading ? (
 				<DashboardLoading />
 			) : (

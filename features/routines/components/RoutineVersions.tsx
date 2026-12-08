@@ -5,10 +5,11 @@ import {
 	ROUTINE_VERSION_NAME_MAX,
 	ROUTINE_VERSIONS_MAX,
 } from '@sunsteel/contracts'
-import { GitCompare, RefreshCw, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { GitCompare, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
+import { InlineError } from '@/components/layout/inline-error'
 import { PlanLimitNote } from '@/components/layout/locked-module'
 import {
 	AlertDialog,
@@ -326,18 +327,11 @@ export function RoutineVersions({
 					<Skeleton className="h-12" />
 				</div>
 			) : versions.isError ? (
-				<div role="alert" className="space-y-2">
-					<p className="type-body-sm text-ink-2">{t('loadError')}</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => void versions.refetch()}
-					>
-						<RefreshCw aria-hidden />
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError
+					title={t('loadError')}
+					onRetry={() => void versions.refetch()}
+					retrying={versions.isFetching}
+				/>
 			) : list.length === 0 ? (
 				<p className="type-body-sm text-ink-3">{t('emptyState')}</p>
 			) : (

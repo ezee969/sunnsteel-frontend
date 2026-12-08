@@ -13,6 +13,8 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -118,25 +120,15 @@ function CommentThread({
 	return (
 		<div className="mt-2 border-l border-rule-faint pl-3">
 			{comments.isLoading ? (
-				<p className="type-body-sm flex items-center gap-2 py-2 text-ink-3">
-					<Loader2 className="size-3.5 animate-spin" aria-hidden />
-					{t('loadingComments')}
-				</p>
+				// §28.6: a thread loads as the rows it becomes, not a spinner.
+				<LoadingRows className="my-2" rows={2} label={t('loadingComments')} />
 			) : comments.error ? (
-				<div role="alert" className="py-2">
-					<p className="type-body-sm text-destructive">
-						{errorText(comments.error)}
-					</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						className="mt-2"
-						onClick={() => void comments.refetch()}
-					>
-						{t('tryAgain')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-2"
+					title={errorText(comments.error)}
+					onRetry={() => void comments.refetch()}
+					retrying={comments.isFetching}
+				/>
 			) : rows.length ? (
 				<ul>
 					{rows.map(comment => (

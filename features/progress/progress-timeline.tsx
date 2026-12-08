@@ -344,12 +344,7 @@ export function ProgressTimeline({
 			/>
 
 			{isError && items.length > 0 ? (
-				<div role="alert" className="flex flex-wrap items-center gap-3">
-					<p className="type-body-sm text-ink-3">{t('nextPageError')}</p>
-					<Button size="sm" variant="outline" onClick={onLoadMore}>
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError title={t('nextPageError')} onRetry={onLoadMore} />
 			) : null}
 
 			{hasNextPage && allLoadedShown ? (

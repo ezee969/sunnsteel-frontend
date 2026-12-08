@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl'
 
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/layout/inline-error'
 import { ClassicalLoader } from '@/components/ui/classical-loader'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import type { Locale } from '@/i18n/config'
@@ -70,12 +70,12 @@ function StatsOverviewBody() {
 
 	if (isError || !data) {
 		return (
-			<div role="alert" className="space-y-3 py-4">
-				<p className="type-body-sm text-foreground">{t('loadError')}</p>
-				<Button onClick={() => refetch()} disabled={isFetching}>
-					{t('retry')}
-				</Button>
-			</div>
+			<InlineError
+				className="my-4"
+				title={t('loadError')}
+				onRetry={() => void refetch()}
+				retrying={isFetching}
+			/>
 		)
 	}
 

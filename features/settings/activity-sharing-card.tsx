@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import {
 	Card,
@@ -102,17 +103,11 @@ export function ActivitySharingCard() {
 			<CardContent className="space-y-6">
 				{sharing.isPending || !draft ? (
 					sharing.isError ? (
-						<div role="alert" className="space-y-3">
-							<p className="type-body-sm text-ink-2">{t('loadFailed')}</p>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								onClick={() => void sharing.refetch()}
-							>
-								{t('retry')}
-							</Button>
-						</div>
+						<InlineError
+							title={t('loadFailed')}
+							onRetry={() => void sharing.refetch()}
+							retrying={sharing.isFetching}
+						/>
 					) : (
 						<div
 							role="status"

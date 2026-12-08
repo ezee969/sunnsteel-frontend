@@ -18,7 +18,6 @@ import {
 	CircleStop,
 	GitCompare,
 	Plus,
-	RefreshCw,
 	Trash2,
 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -26,6 +25,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
 import { LockedModule } from '@/components/layout/locked-module'
 import {
 	AlertDialog,
@@ -515,18 +515,11 @@ export function RoutineDeloads({ routine, weightUnit }: RoutineDeloadsProps) {
 					<Skeleton className="h-16" />
 				</div>
 			) : deloads.isError ? (
-				<div role="alert" className="space-y-2">
-					<p className="type-body-sm text-ink-2">{t('loadError')}</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => void deloads.refetch()}
-					>
-						<RefreshCw aria-hidden />
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError
+					title={t('loadError')}
+					onRetry={() => void deloads.refetch()}
+					retrying={deloads.isFetching}
+				/>
 			) : list.length === 0 ? (
 				<p className="type-body-sm text-ink-3">{t('emptyState')}</p>
 			) : (

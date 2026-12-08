@@ -88,6 +88,30 @@ que contradice una regla documentada se propone como enmienda.
   páginas, 557 KB) no se versiona.
 - Enviada la auditoría al owner. **Esperando OK y elección de lote.**
 
+### 2026-12-08 — sesión 2 (Paso 2: plan del lote 0)
+
+- El owner aprobó la auditoría y el orden: lote 0, después lote 1 («Si»).
+  No aprobó todavía las listas de propuestas (textos, componentes nuevos,
+  fuera de alcance): siguen pendientes.
+- Servidores levantados desde este worktree (backend por el enlace
+  `../sunnsteel-backend`). El backend se reinició solo una vez, 60 s después de
+  arrancar, sin archivos cambiados en su árbol (segunda vez; causa sin
+  identificar). Repetí la corrida que cortó.
+- **Corrección de la auditoría (áreas táctiles).** La auditoría midió el
+  dibujo de cada control, no lo que un dedo puede tocar. Ahora
+  `audit.spec.ts` sondea con `elementFromPoint` desde el centro hacia afuera
+  (cuenta pseudo-elementos y etiquetas que activan el control, descuenta lo
+  que tapa un vecino). Resultado: la casilla de serie del vivo ya tiene un
+  área de 44×44 (`after:-inset-3`) y los interruptores de Ajustes se tocan
+  por su etiqueta; ninguno de los dos es un defecto. Corrida `targets`
+  (lleno, 390 y 768, ambos temas): ver Mediciones.
+- **Corrección de la auditoría (cargas sin título).** 6 de las 8 pantallas
+  ya dibujan el esqueleto de su página con un masthead sin texto: su título
+  es el nombre de lo que carga (rutina, ejercicio, miembro…), y §28.6 pide
+  justamente un esqueleto de anatomía. Solo Historial › detalle (texto suelto)
+  y Entrenar (spinner) se apartan. El esqueleto de Perfil y Miembro no se
+  anuncia: no tiene `role=status` ni etiqueta, y darle una es un texto nuevo.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -162,15 +186,121 @@ Por pantalla (lo principal):
 7. **Entrada**: Login, registro/recuperar, Bienvenida.
 8. **Landing** (§33), con su propio proceso.
 
+## Plan del lote 0 (transversal)
+
+Tres arreglos en componentes que usa toda la app. Ninguno cambia un token,
+un texto propio ni un comportamiento; donde un texto visible cambia es porque
+la pantalla pasa al componente estándar, que ya trae el suyo (anotado abajo).
+Sin duda real de layout: no hay opción B.
+
+### 0.1 Área táctil de 44 px en el teléfono
+
+- **Problema.** Debajo de `md`, los botones `sm` (36 px), `default` (40 px)
+  e ícono (40×40) se tocan en su dibujo, por debajo de los 44 px de §22.3; y
+  las opciones cortas de `ToggleRow` («All», «1Y») miden 37–41 px de ancho.
+- **Idea.** El dibujo no cambia: 36/40 siguen siendo los tamaños de §11.4 y
+  §22.3. Debajo de `md` cada botón suma un área invisible, centrada, de al
+  menos 44×44, como ya hace la casilla de serie del vivo. Una regla en el
+  primitivo, ninguna en las pantallas. `ToggleOption` toma 44 px de ancho
+  mínimo debajo de `md` (ya tiene 44 de alto).
+- **Usa.** `Button` (`components/ui/button.tsx`), `ToggleOption`
+  (`components/ui/toggle-row.tsx`); el límite `md` de §22.3.
+- **Layout.**
+
+      teléfono (< 768)                   escritorio (≥ 768)
+      ┌ ─ ─ ─ ─ ─ ─ ─ ┐  ← +4 invisible   ┌───────────┐
+        ┌───────────┐                     │ Customize │  36 px, sin cambio
+        │ Customize │  36 px dibujado     └───────────┘
+        └───────────┘
+      └ ─ ─ ─ ─ ─ ─ ─ ┘  ← +4 invisible
+
+- **Estados.** Reposo, hover y foco sin cambio (el anillo sigue el dibujo);
+  deshabilitado sin área (`pointer-events: none`); con Controles grandes los
+  botones ya miden 44–48 y el área no agrega nada.
+- **Movimiento.** Ninguno.
+- **Fuera de este lote** (son de una pantalla, van con su lote): enlaces
+  sueltos de 21 px (Inicio «Open schedule», «Manage goals»; detalle de
+  ejercicio), enlaces legales al pie de Login (lote 7), filas de ejercicio de
+  43 px en Historial › detalle (lote 3).
+
+### 0.2 Un solo formato de error
+
+- **Problema.** Unas 22 lecturas fallidas dibujan su propio error: botón
+  relleno «RETRY» que compite con la acción principal (Inicio, estadísticas),
+  recuadro (Ejercicios), texto carmesí (comentarios, búsqueda, mensajes) y
+  una página carmesí centrada (sesión).
+- **Idea.** Cada sección que falla usa `InlineError` (§27.6, §28.6): marca
+  de advertencia a la izquierda, triángulo, título en tinta, el motivo y
+  «Try again» en contorno. Una página entera que falla usa `RouteError`
+  (sesión: error, no encontrada, día no encontrado), como ya hacen los
+  `error.tsx`. El menú de notificaciones conserva su ítem de menú (teclado
+  del menú).
+- **Usa.** `InlineError`, `RouteError`, `useApiErrorMessage`.
+- **Textos.** El título de cada error es la clave que ya muestra hoy. El
+  botón pasa de «Retry»/«RETRY» a «Try again»/«Reintentar», el texto del
+  componente estándar. El «Internal server error» en inglés no se toca acá:
+  es la propuesta de texto 4.
+- **Layout.**
+
+      teléfono                              escritorio (máx. 68ch)
+      ┃ ⚠ Couldn't load your stats          ┃ ⚠ Couldn't load your stats
+      ┃   Internal server error             ┃   Internal server error
+      ┃   ┌──────────────┐                  ┃   ┌──────────────┐
+      ┃   │ ↻ Try again  │                  ┃   │ ↻ Try again  │
+      ┃   └──────────────┘                  ┃   └──────────────┘
+
+- **Estados.** Falló; reintentando (el botón se deshabilita y su ícono
+  gira); recuperado (vuelve el contenido).
+- **Movimiento.** Solo el ícono mientras reintenta, como respuesta al toque;
+  quieto con movimiento reducido.
+
+### 0.3 Cargas con la forma de su página
+
+- **Problema.** Historial › detalle carga con una línea suelta («Loading
+  workout details…») y los comentarios de Actividad con un spinner y texto;
+  la página cambia de forma al llegar los datos.
+- **Idea.** `LoadingRows` con la misma etiqueta que ya existe: las filas
+  regladas que va a ser, anunciadas una vez. Entrenar (spinner) se resuelve
+  en el lote 1, con su masthead.
+- **Usa.** `LoadingRows`.
+- **Estados.** Cargando → lleno sin cambio de forma; con movimiento reducido
+  el esqueleto no pulsa.
+- **Movimiento.** Ninguno nuevo.
+
+### Contra los defaults genéricos del skill
+
+- El error en recuadro de Ejercicios es el "kit de tarjetas SaaS": se va, en
+  su lugar la fila reglada con marca.
+- Consideré agrandar los botones a 44 px visibles en el teléfono: es el
+  default de cualquier app móvil y cambia tokens documentados (§11.4, §22.3).
+  Lo descarté: el área crece, el dibujo no.
+- El «RETRY» relleno y en mayúsculas era un segundo primario por región: pasa
+  a contorno en minúscula de oración (§23.2).
+- No agrega etiquetas en mayúscula, flechas, puntos medios, monoespaciada ni
+  decoración. La audacia de la app sigue en un solo lugar, la inscripción
+  del masthead y la decoración de rango (§26.0); este lote no la toca.
+
+### Cómo se verifica (Paso 4)
+
+Build de producción; la sonda táctil a 375/390 en cada pantalla; los estados
+de error y carga de todas las rutas con el arnés de la auditoría a
+375/390/768/1280/1440; movimiento reducido; teclado (el foco no cambia);
+consola; CLS; sweep completo (toca `components/ui/*`), en inglés y en español;
+lint, typecheck y tests.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
 | --- | --- | --- |
+| 2026-12-08 | Área táctil invisible de 44×44 debajo de `md` en `Button`, no botones más grandes | §11.4 y §22.3 fijan 36/40 como tamaño dibujado; el defecto es el área, no el dibujo |
+| 2026-12-08 | Errores de sección con `InlineError`, de página con `RouteError`; el botón dice «Try again» | §27.6 y §28.6; es el texto del componente estándar |
+| 2026-12-08 | Sin h1 durante la carga en pantallas cuyo título es lo que carga | §28.6 pide un esqueleto de anatomía; un título genérico sería un texto nuevo |
 
 ## Aprobado por el owner
 
 | Fecha | Qué |
 | --- | --- |
+| 2026-12-08 | Auditoría; orden: lote 0 (transversal) y después lote 1 (Entrenar) |
 
 ## Mediciones
 

@@ -1,11 +1,12 @@
 'use client'
 
-import { RefreshCw, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
 import { EmptyModule } from '@/components/layout/empty-module'
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -60,21 +61,12 @@ export default function FollowingPreview() {
 					<Skeleton className="h-16" />
 				</div>
 			) : query.isError ? (
-				<div role="alert" className="space-y-3 py-3">
-					<p className="type-body-sm text-foreground">
-						{tA('followingFailed')}
-					</p>
-					<Button
-						type="button"
-						size="sm"
-						variant="outline"
-						onClick={() => void query.refetch()}
-						disabled={query.isFetching}
-					>
-						<RefreshCw className="size-4" aria-hidden />
-						{tA('tryAgain')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-3"
+					title={tA('followingFailed')}
+					onRetry={() => void query.refetch()}
+					retrying={query.isFetching}
+				/>
 			) : rows.length === 0 ? (
 				<EmptyModule
 					{...getFollowingPreviewEmptyState(

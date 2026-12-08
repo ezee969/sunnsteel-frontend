@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
+import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SharedSessionView } from '@/features/workout/shared-session-view'
@@ -33,19 +34,16 @@ export default function SharedSessionPage() {
 	if (!data) {
 		const isGone = error instanceof HttpError && error.status === 404
 		return (
-			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-				<h1 className="type-section text-foreground">
-					{isGone ? t('linkGoneTitle') : t('loadErrorTitle')}
-				</h1>
-				<p className="type-body-sm max-w-md text-ink-3">
-					{isGone ? t('linkGoneDescription') : t('loadErrorDescription')}
-				</p>
-				{!isGone && (
-					<Button variant="outline" onClick={() => refetch()}>
-						{t('tryAgain')}
-					</Button>
-				)}
-			</div>
+			<RouteError
+				title={isGone ? t('linkGoneTitle') : t('loadErrorTitle')}
+				description={
+					isGone ? t('linkGoneDescription') : t('loadErrorDescription')
+				}
+			>
+				{!isGone ? (
+					<Button onClick={() => refetch()}>{t('tryAgain')}</Button>
+				) : null}
+			</RouteError>
 		)
 	}
 

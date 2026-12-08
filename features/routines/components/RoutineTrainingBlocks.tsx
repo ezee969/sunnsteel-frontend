@@ -15,13 +15,13 @@ import {
 	GitCompare,
 	Pencil,
 	Plus,
-	RefreshCw,
 	Trash2,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
 import { LockedModule } from '@/components/layout/locked-module'
 import {
 	AlertDialog,
@@ -451,18 +451,11 @@ export function RoutineTrainingBlocks({
 					<Skeleton className="h-20" />
 				</div>
 			) : blocks.isError ? (
-				<div role="alert" className="space-y-2">
-					<p className="type-body-sm text-ink-2">{t('loadError')}</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => void blocks.refetch()}
-					>
-						<RefreshCw aria-hidden />
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError
+					title={t('loadError')}
+					onRetry={() => void blocks.refetch()}
+					retrying={blocks.isFetching}
+				/>
 			) : list.length === 0 ? (
 				<p className="type-body-sm text-ink-3">{t('emptyState')}</p>
 			) : (

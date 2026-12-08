@@ -1,10 +1,10 @@
 'use client'
 
-import { Flag, RefreshCw } from 'lucide-react'
+import { Flag } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { EmptyModule } from '@/components/layout/empty-module'
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/layout/inline-error'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Locale } from '@/i18n/config'
 import { useAchievements } from '@/lib/api/hooks/useAchievements'
@@ -72,19 +72,12 @@ export default function UpcomingMilestones() {
 					<Skeleton className="h-14" />
 				</div>
 			) : isError ? (
-				<div role="alert" className="space-y-3 py-3">
-					<p className="type-body-sm text-foreground">{t('loadError')}</p>
-					<Button
-						type="button"
-						size="sm"
-						variant="outline"
-						onClick={() => refetch()}
-						disabled={isFetching}
-					>
-						<RefreshCw className="size-4" aria-hidden />
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-3"
+					title={t('loadError')}
+					onRetry={() => void refetch()}
+					retrying={isFetching}
+				/>
 			) : milestones.length === 0 ? (
 				<EmptyModule {...getUpcomingMilestonesEmptyState(t, data)} />
 			) : (

@@ -4,8 +4,11 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
+import { touchTarget } from './touch-target'
+
 const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm shrink-0 outline-none transition-colors duration-[var(--motion-fast)] ease-standard disabled:pointer-events-none disabled:text-ink-3 disabled:bg-surface-sunk [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive active:translate-y-[1px]",
+	// §22.3: below `md` the tap reaches 44×44 whatever the drawn size.
+	`${touchTarget} inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm shrink-0 outline-none transition-colors duration-[var(--motion-fast)] ease-standard disabled:pointer-events-none disabled:text-ink-3 disabled:bg-surface-sunk [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive active:translate-y-[1px]`,
 	{
 		variants: {
 			// UX-15 (§23.2): only the filled variants are uppercase

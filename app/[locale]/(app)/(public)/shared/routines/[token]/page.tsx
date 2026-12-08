@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
+import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CloneSharedRoutine } from '@/features/routines/components/CloneSharedRoutine'
@@ -39,18 +40,19 @@ export default function SharedRoutinePage() {
 		// purpose: neither should confirm that a routine is there.
 		const isGone = error instanceof HttpError && error.status === 404
 		return (
-			<div className="mx-auto w-full max-w-3xl space-y-3">
-				<h1 className="type-section text-foreground">
-					{isGone ? t('linkGoneTitle') : t('unavailableTitle')}
-				</h1>
-				<p className="type-body-sm max-w-[68ch] text-ink-3">
-					{isGone ? t('linkGoneDescription') : t('unavailableDescription')}
-				</p>
-				{!isGone ? (
-					<Button type="button" variant="outline" onClick={() => refetch()}>
-						{t('tryAgain')}
-					</Button>
-				) : null}
+			<div className="mx-auto w-full max-w-3xl">
+				<RouteError
+					title={isGone ? t('linkGoneTitle') : t('unavailableTitle')}
+					description={
+						isGone ? t('linkGoneDescription') : t('unavailableDescription')
+					}
+				>
+					{!isGone ? (
+						<Button type="button" onClick={() => refetch()}>
+							{t('tryAgain')}
+						</Button>
+					) : null}
+				</RouteError>
 			</div>
 		)
 	}

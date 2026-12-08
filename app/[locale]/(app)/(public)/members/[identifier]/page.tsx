@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
+import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { ProfileLoading } from '@/features/profile/profile-loading'
 import { ProfileView } from '@/features/profile/profile-view'
@@ -35,19 +36,17 @@ export default function SharedProfilePage() {
 	if (!profile) {
 		const isNotFound = error instanceof HttpError && error.status === 404
 		return (
-			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-				<h1 className="type-section text-foreground">
-					{isNotFound ? t('notFoundTitle') : t('loadErrorTitle')}
-				</h1>
-				<p className="type-body-sm max-w-md text-ink-3">
-					{isNotFound ? t('notFoundDescription') : t('loadErrorDescription')}
-				</p>
-				{!isNotFound && (
-					<Button variant="outline" onClick={() => refetch()}>
-						{t('tryAgain')}
-					</Button>
-				)}
-			</div>
+			// §27.6: a whole page that fails is RouteError, not a centred stack.
+			<RouteError
+				title={isNotFound ? t('notFoundTitle') : t('loadErrorTitle')}
+				description={
+					isNotFound ? t('notFoundDescription') : t('loadErrorDescription')
+				}
+			>
+				{!isNotFound ? (
+					<Button onClick={() => refetch()}>{t('tryAgain')}</Button>
+				) : null}
+			</RouteError>
 		)
 	}
 

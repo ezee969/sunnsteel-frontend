@@ -5,6 +5,7 @@ import { Loader2, Rss } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ActivityEntryList } from '@/features/activity/activity-entry-list'
@@ -48,17 +49,12 @@ export function MemberActivity({
 					<Skeleton className="h-16" />
 				</div>
 			) : query.isError ? (
-				<div className="flex flex-wrap items-center gap-3 py-3">
-					<p className="type-body-sm text-ink-3">{t('failed')}</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => void query.refetch()}
-					>
-						{t('retry')}
-					</Button>
-				</div>
+				<InlineError
+					className="my-3"
+					title={t('failed')}
+					onRetry={() => void query.refetch()}
+					retrying={query.isFetching}
+				/>
 			) : entries.length === 0 ? (
 				<p className="type-body-sm py-3 text-ink-3">{t('empty')}</p>
 			) : (

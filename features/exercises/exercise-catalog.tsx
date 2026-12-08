@@ -5,7 +5,6 @@ import {
 	Check,
 	History,
 	Plus,
-	RefreshCw,
 	Search,
 	SlidersHorizontal,
 	Star,
@@ -18,6 +17,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useMemo, useState } from 'react'
 
 import { EmptyModule } from '@/components/layout/empty-module'
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -105,21 +105,14 @@ function RetryAlert({
 	description: string
 	onRetry: () => void
 }) {
-	const t = useTranslations('catalog.exercisesUi')
+	// §28.6: the one InlineError, not a boxed panel of its own.
 	return (
-		<div role="alert" className="mt-3 border border-rule bg-surface p-6">
-			<p className="type-panel text-foreground">{title}</p>
-			<p className="type-body-sm mt-1 text-ink-3">{description}</p>
-			<Button
-				type="button"
-				variant="outline"
-				className="mt-4"
-				onClick={onRetry}
-			>
-				<RefreshCw className="size-4" aria-hidden />
-				{t('retry')}
-			</Button>
-		</div>
+		<InlineError
+			className="mt-3"
+			title={title}
+			message={description}
+			onRetry={onRetry}
+		/>
 	)
 }
 

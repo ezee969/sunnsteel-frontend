@@ -26,7 +26,9 @@ export function RouteError({
 }: RouteErrorProps) {
 	return (
 		<div className="flex flex-col gap-6">
-			<HeroSection title={title} subtitle={description} />
+			{/* §23.4: an error's description states what happened, not what the
+			    page is, so it stays on a phone. */}
+			<HeroSection title={title} subtitle={description} subtitleOnPhone />
 			{message ? (
 				<p className="type-data max-w-[68ch] break-words bg-surface-sunk p-3 text-ink-2">
 					{message}

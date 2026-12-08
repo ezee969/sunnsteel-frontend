@@ -1,10 +1,10 @@
 'use client'
 
-import { ChevronRight, RefreshCw } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
-import { Button } from '@/components/ui/button'
+import { InlineError } from '@/components/layout/inline-error'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { useAchievements } from '@/lib/api/hooks/useAchievements'
@@ -37,22 +37,11 @@ export default function DashboardRank() {
 
 	if (isError) {
 		return (
-			<div
-				role="alert"
-				className="flex flex-wrap items-center gap-3 border-y border-rule py-4"
-			>
-				<p className="type-body-sm text-foreground">{t('loadError')}</p>
-				<Button
-					type="button"
-					size="sm"
-					variant="outline"
-					onClick={() => refetch()}
-					disabled={isFetching}
-				>
-					<RefreshCw className="size-4" aria-hidden />
-					{t('retry')}
-				</Button>
-			</div>
+			<InlineError
+				title={t('loadError')}
+				onRetry={() => void refetch()}
+				retrying={isFetching}
+			/>
 		)
 	}
 
