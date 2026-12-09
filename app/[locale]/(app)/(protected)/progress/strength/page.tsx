@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
+import { touchTarget } from '@/components/ui/touch-target'
 import { ExercisePerformanceHistory } from '@/features/progress/exercise-performance-history'
 import { useProgressControls } from '@/features/progress/progress-controls'
 import { ProgressTab } from '@/features/progress/progress-tab'
@@ -37,6 +38,7 @@ import {
 	useExerciseStrengthTrend,
 	useProgressTimeline,
 } from '@/lib/api/hooks/useWorkoutSession'
+import { cn } from '@/lib/utils'
 import {
 	getStrengthDisplayPoints,
 	getStrengthTrendRange,
@@ -215,7 +217,10 @@ export default function ProgressStrengthPage() {
 							</h2>
 							<Link
 								href={`/exercises/${selectedPerformance.exerciseId}`}
-								className="type-body-sm ml-auto shrink-0 text-primary underline-offset-4 hover:underline"
+								className={cn(
+									'type-body-sm ml-auto shrink-0 text-primary underline-offset-4 hover:underline',
+									touchTarget,
+								)}
 							>
 								{t('exercisePage')}
 							</Link>

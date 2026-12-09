@@ -11,6 +11,7 @@ import { useHashForward } from '@/hooks/use-hash-forward'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { useEntitlement } from '@/lib/api/hooks/useBilling'
 import { useGoalSuggestions } from '@/lib/api/hooks/useGoalSuggestions'
+import { useWorkoutAnalytics } from '@/lib/api/hooks/useWorkoutAnalytics'
 import {
 	useDeloadSuggestion,
 	usePersonalGoals,
@@ -44,6 +45,21 @@ export default function ProgressOverviewPage() {
 	const deloadSuggestion = useDeloadSuggestion({
 		enabled: signalsAccess.allowed === true,
 	})
+	// The same read the goals hooks make, from the cache.
+	const analytics = useWorkoutAnalytics()
+	// ui-pass lote 3 (CLS): the Overview fills in reading order. Goals waits
+	// for its suggestions too and fills once, and the sections below it show
+	// when it has: Goals filled in two steps (the goals, then ~300px of
+	// suggestions), and each pushed Plateau watch and Training signals, which
+	// had already arrived, down the screen (CLS 0.23 at 390). Every read still
+	// starts at once; only when each section shows changes. A suggestions read
+	// that fails or is not allowed holds nothing, and while the account's
+	// analytics are still being built (seconds or more) nothing is held.
+	const goalsPending =
+		personalGoals.isPending ||
+		suggestionsAccess.isLoading ||
+		(suggestionsAccess.allowed === true && goalSuggestions.isLoading)
+	const holdBelowGoals = goalsPending && analytics.data?.state !== 'BUILDING'
 
 	if (forwarding) return null
 
@@ -53,11 +69,11 @@ export default function ProgressOverviewPage() {
 			<PersonalGoals
 				data={personalGoals.data}
 				weightUnit={weightUnit}
-				isPending={personalGoals.isPending}
+				isPending={goalsPending}
 				isError={Boolean(personalGoals.error)}
 				onRetry={() => void personalGoals.retry()}
 				suggestions={
-					suggestionsAccess.allowed === false ? (
+					goalsPending ? null : suggestionsAccess.allowed === false ? (
 						<LockedModule feature="GOAL_SUGGESTIONS" />
 					) : (
 						<GoalSuggestionList
@@ -68,32 +84,36 @@ export default function ProgressOverviewPage() {
 				}
 			/>
 
-			<PlateauWatch
-				data={plateaus.data}
-				weightUnit={weightUnit}
-				isPending={plateaus.isPending}
-				isError={plateaus.isError}
-				onRetry={() => void plateaus.refetch()}
-				savingMinSessions={
-					plateauPreferences.isPending
-						? plateauPreferences.variables?.minSessions
-						: undefined
-				}
-				saveFailed={plateauPreferences.isError}
-				onMinSessionsChange={minSessions =>
-					plateauPreferences.mutate({ minSessions })
-				}
-			/>
+			{holdBelowGoals ? null : (
+				<>
+					<PlateauWatch
+						data={plateaus.data}
+						weightUnit={weightUnit}
+						isPending={plateaus.isPending}
+						isError={plateaus.isError}
+						onRetry={() => void plateaus.refetch()}
+						savingMinSessions={
+							plateauPreferences.isPending
+								? plateauPreferences.variables?.minSessions
+								: undefined
+						}
+						saveFailed={plateauPreferences.isError}
+						onMinSessionsChange={minSessions =>
+							plateauPreferences.mutate({ minSessions })
+						}
+					/>
 
-			<TrainingSignals
-				data={trainingSignals.data}
-				weightUnit={weightUnit}
-				isPending={trainingSignals.isPending}
-				isError={trainingSignals.isError}
-				onRetry={() => void trainingSignals.refetch()}
-				deloadSuggestion={deloadSuggestion.data}
-				locked={signalsAccess.allowed === false}
-			/>
+					<TrainingSignals
+						data={trainingSignals.data}
+						weightUnit={weightUnit}
+						isPending={trainingSignals.isPending}
+						isError={trainingSignals.isError}
+						onRetry={() => void trainingSignals.refetch()}
+						deloadSuggestion={deloadSuggestion.data}
+						locked={signalsAccess.allowed === false}
+					/>
+				</>
+			)}
 		</ProgressTab>
 	)
 }

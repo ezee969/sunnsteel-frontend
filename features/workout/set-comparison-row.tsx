@@ -23,8 +23,11 @@ interface SetComparisonRowProps {
 /**
  * A logged set against its prescription, as a ruled ledger line. The session's
  * boxed set rows are editable wells (§11.5 keeps those boxed); this one is a
- * record, so it is ruled. Below `sm` the captions sit above each value; from
- * `sm` the group's column header carries them.
+ * record, so it is ruled. The group's column header carries the captions at
+ * every width. Below `sm` the row is a subgrid of the group's six columns,
+ * sized by their content, so it reads as the table it is from `sm`: each set
+ * was a block of six lines, with a caption over every value (ui-pass lote 3,
+ * the owner's choice A, 2026-12-09).
  */
 export function SetComparisonRow({
 	setNumber,
@@ -55,22 +58,27 @@ export function SetComparisonRow({
 		</span>
 	)
 
+	// Below `sm` the kind heads the planned cell, the column that can wrap: in
+	// the set column a word like "Calentamiento" widened it for every row.
+	const kindLabel = kind !== 'WORKING' ? tKinds(kind) : null
+
 	return (
-		<div className="rule-row grid grid-cols-3 gap-x-4 gap-y-2 py-3 sm:grid-cols-12 sm:items-center sm:gap-2 sm:py-2">
-			<div className="col-span-3 flex items-center justify-between sm:col-span-2">
+		<div className="rule-row col-span-full grid grid-cols-subgrid items-center py-2 sm:grid-cols-12 sm:gap-2">
+			<div className="sm:col-span-2">
 				<span className="type-label text-foreground">
 					{t('setLabel', { number: setNumber })}
-					{kind !== 'WORKING' ? (
-						<span className="type-body-sm ml-2 text-ink-3">{tKinds(kind)}</span>
+					{kindLabel ? (
+						<span className="type-body-sm ml-2 hidden text-ink-3 sm:inline">
+							{kindLabel}
+						</span>
 					) : null}
 				</span>
-				<span className="sm:hidden">{completion}</span>
 			</div>
 
-			<div className="col-span-3 sm:col-span-3">
-				<div className="type-body-sm text-ink-3 sm:hidden">
-					{t('plannedCaption')}
-				</div>
+			<div className="min-w-0 sm:col-span-3">
+				{kindLabel ? (
+					<div className="type-body-sm text-ink-3 sm:hidden">{kindLabel}</div>
+				) : null}
 				<div className="type-data text-ink-2">
 					{plannedLabel
 						? plannedLabel
@@ -89,9 +97,6 @@ export function SetComparisonRow({
 			</div>
 
 			<div className="sm:col-span-2">
-				<div className="type-body-sm text-ink-3 sm:hidden">
-					{t('repsCaption')}
-				</div>
 				<div className="type-data type-data-strong text-foreground">
 					{/* LIVE-26: a match set reads 13 + 3 + 2. */}
 					{performedSet?.matchReps?.length
@@ -101,26 +106,18 @@ export function SetComparisonRow({
 			</div>
 
 			<div className="sm:col-span-2">
-				<div className="type-body-sm text-ink-3 sm:hidden">
-					{t('weightCaption')}
-				</div>
 				<div className="type-data type-data-strong text-foreground">
 					{formatWeight(performedSet?.weight, weightUnit, locale)}
 				</div>
 			</div>
 
 			<div className="sm:col-span-2">
-				<div className="type-body-sm text-ink-3 sm:hidden">
-					{t('rpeCaption')}
-				</div>
 				<div className="type-data text-ink-2">
 					{performedSet?.rpe ? `${performedSet.rpe}/10` : '—'}
 				</div>
 			</div>
 
-			<div className="hidden justify-center sm:col-span-1 sm:flex">
-				{completion}
-			</div>
+			<div className="flex justify-center sm:col-span-1">{completion}</div>
 		</div>
 	)
 }

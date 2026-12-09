@@ -281,12 +281,8 @@
 		"setLabel": "Serie {number}",
 		"completed": "Completada",
 		"notCompleted": "Sin completar",
-		"plannedCaption": "Planificado",
 		"extraSet": "Serie extra",
 		"repsValue": "{count, plural, one {# repetición} other {# repeticiones}}",
-		"repsCaption": "Reps",
-		"weightCaption": "Peso",
-		"rpeCaption": "RPE",
 		"repsRange": "{min}-{max} reps"
 	},
 	"sessionHeader": {

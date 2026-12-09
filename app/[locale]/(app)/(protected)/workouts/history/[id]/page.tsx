@@ -4,8 +4,9 @@ import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
+import { RouteError } from '@/components/layout/RouteError'
+import { Button } from '@/components/ui/button'
 import { SendWorkoutInMessage } from '@/features/messages/send-in-message'
 import { HistoryExerciseGroup } from '@/features/workout/history-exercise-group'
 import { HistorySessionHeader } from '@/features/workout/history-session-header'
@@ -17,7 +18,6 @@ import {
 import { WorkoutNoteButton } from '@/features/workout/session-notes'
 import { SessionRecapPanel } from '@/features/workout/session-recap'
 import { SessionShareButton } from '@/features/workout/session-share-dialog'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useCollapseMap } from '@/hooks/use-collapse-map'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { useWorkoutSessionData } from '@/hooks/use-workout-session-data'
@@ -25,6 +25,7 @@ import {
 	useSessionCorrections,
 	useSessionRecap,
 } from '@/lib/api/hooks/useWorkoutSession'
+import { HttpError } from '@/lib/api/services/http-error'
 import type { ExerciseGroup } from '@/lib/utils/exercise-groups'
 import { workoutName } from '@/lib/utils/messages'
 import { isRotationDay } from '@/lib/utils/session-linear-block'
@@ -34,11 +35,12 @@ import { sessionRoutineTitle } from '@/lib/utils/session-prescription'
 export default function WorkoutDetailPage() {
 	const t = useTranslations('workout.historyDetailPage')
 	const tPrescription = useTranslations('workout.prescription')
+	const tSession = useTranslations('workout.sessionPage')
+	const tListing = useTranslations('routines.listing')
 	const params = useParams()
 	const router = useRouter()
 	const id = params.id as string
 
-	const errorText = useApiErrorMessage()
 	const {
 		session,
 		exerciseGroups,
@@ -47,6 +49,7 @@ export default function WorkoutDetailPage() {
 		isError,
 		error,
 		refetch,
+		isFetching,
 	} = useWorkoutSessionData(id)
 	const {
 		data: recap,
@@ -75,16 +78,40 @@ export default function WorkoutDetailPage() {
 	}
 
 	if (isError || !session) {
+		// ui-pass lote 3 (owner's OK, 2026-12-09; §28.6): the whole page failed,
+		// so it is the route's error page, not a module's inline error. Only a
+		// session the API refuses (a 4xx) is "not found", in the live session's
+		// words; a read that failed otherwise says so and offers Try again. The
+		// server's own English is not shown.
+		const refused =
+			!error ||
+			(error instanceof HttpError && error.status >= 400 && error.status < 500)
 		return (
 			<div className="ledger-page py-6 md:py-8">
-				{/* UX-24 (audit B31): `String(error)` is never empty, so the
-				    translated fallback never showed and the member read a raw
-				    "Error: …"; it now names what failed and offers a retry. */}
-				<InlineError
-					title={t('failedToLoad')}
-					message={error ? errorText(error) : undefined}
-					onRetry={refetch}
-				/>
+				<div role="alert">
+					{refused ? (
+						<RouteError
+							title={tSession('sessionNotFoundTitle')}
+							description={tSession('sessionNotFoundBody')}
+						>
+							<Button onClick={() => router.back()}>
+								{tSession('goBack')}
+							</Button>
+						</RouteError>
+					) : (
+						<RouteError
+							title={t('failedToLoad')}
+							description={tListing('checkConnection')}
+						>
+							<Button onClick={refetch} disabled={isFetching}>
+								{tListing('tryAgain')}
+							</Button>
+							<Button variant="outline" onClick={() => router.back()}>
+								{tSession('goBack')}
+							</Button>
+						</RouteError>
+					)}
+				</div>
 			</div>
 		)
 	}
@@ -98,6 +125,7 @@ export default function WorkoutDetailPage() {
 				title={
 					session ? sessionRoutineTitle(session, tPrescription) : undefined
 				}
+				status={session.status}
 				metrics={metrics}
 				onBack={() => router.back()}
 				showSummary={!recap}

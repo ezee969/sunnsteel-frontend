@@ -78,7 +78,7 @@ export function HistoryExerciseGroup({
 					onClick={onToggle}
 					aria-expanded={!collapsed}
 					aria-controls={panelId}
-					className="flex w-full items-center gap-3 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+					className="flex w-full items-center gap-3 rounded-sm text-left max-md:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 				>
 					{collapsed ? (
 						<ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
@@ -132,51 +132,63 @@ export function HistoryExerciseGroup({
 							{t('warmupsNotCounted')}
 						</p>
 					) : null}
-					{/* Captions are Body small in sentence case (§5.3). */}
-					<div className="type-body-sm mb-1 hidden grid-cols-12 gap-2 border-b border-rule-faint pb-1 text-ink-3 sm:grid">
-						<div className="col-span-2">{t('setCaption')}</div>
-						<div className="col-span-3">{t('plannedCaption')}</div>
-						<div className="col-span-2">{t('repsCaption')}</div>
-						<div className="col-span-2">{t('weightCaption')}</div>
-						<div className="col-span-2">{t('rpeCaption')}</div>
-						<div className="col-span-1 text-center">{t('doneCaption')}</div>
-					</div>
+					{/* One table at every width (ui-pass lote 3, the owner's choice
+					    A): below `sm` six columns sized by their content, with the
+					    planned one taking what is left and wrapping; from `sm` the
+					    twelve-column grid as before. The done column's caption is
+					    for screen readers below `sm`, where the glyph says it and
+					    the word took the planned column's room. Captions are Body
+					    small in sentence case (§5.3). */}
+					<div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto] gap-x-2 sm:block">
+						<div className="type-body-sm col-span-full mb-1 grid grid-cols-subgrid border-b border-rule-faint pb-1 text-ink-3 sm:grid-cols-12 sm:gap-2">
+							<div className="sm:col-span-2">{t('setCaption')}</div>
+							<div className="sm:col-span-3">{t('plannedCaption')}</div>
+							<div className="sm:col-span-2">{t('repsCaption')}</div>
+							<div className="sm:col-span-2">{t('weightCaption')}</div>
+							<div className="sm:col-span-2">{t('rpeCaption')}</div>
+							<div className="text-center sm:col-span-1">
+								<span className="sr-only sm:not-sr-only">
+									{t('doneCaption')}
+								</span>
+							</div>
+						</div>
 
-					<div>
-						{group.plannedSets.map(plannedSet => {
-							const performedSet = group.performedSets.find(
-								set => set.setNumber === plannedSet.setNumber,
-							)
-							return (
+						<div className="col-span-full grid grid-cols-subgrid sm:block">
+							{group.plannedSets.map(plannedSet => {
+								const performedSet = group.performedSets.find(
+									set => set.setNumber === plannedSet.setNumber,
+								)
+								return (
+									<SetComparisonRow
+										key={`${group.routineExerciseId}-${plannedSet.id ?? plannedSet.setNumber}`}
+										setNumber={plannedSet.setNumber}
+										plannedSet={plannedSet}
+										performedSet={performedSet}
+										weightUnit={weightUnit}
+										plannedLabel={
+											block && plannedSet.workingIndex != null
+												? lpPlannedSetLabel(
+														block,
+														plannedSet.workingIndex,
+														plannedSet.weight,
+														{ unit: weightUnit, locale },
+														tBlock,
+														tRoutineBlock,
+													)
+												: undefined
+										}
+									/>
+								)
+							})}
+							{group.extraSets.map(set => (
 								<SetComparisonRow
-									key={`${group.routineExerciseId}-${plannedSet.id ?? plannedSet.setNumber}`}
-									setNumber={plannedSet.setNumber}
-									plannedSet={plannedSet}
-									performedSet={performedSet}
+									key={`${group.routineExerciseId}-extra-${set.setNumber}`}
+									setNumber={set.setNumber}
+									performedSet={set}
 									weightUnit={weightUnit}
-									plannedLabel={
-										block && plannedSet.workingIndex != null
-											? lpPlannedSetLabel(
-													block,
-													plannedSet.workingIndex,
-													plannedSet.weight,
-													{ unit: weightUnit, locale },
-													tBlock,
-													tRoutineBlock,
-												)
-											: undefined
-									}
 								/>
-							)
-						})}
-						{group.extraSets.map(set => (
-							<SetComparisonRow
-								key={`${group.routineExerciseId}-extra-${set.setNumber}`}
-								setNumber={set.setNumber}
-								performedSet={set}
-								weightUnit={weightUnit}
-							/>
-						))}
+							))}
+						</div>
 					</div>
 				</div>
 			)}

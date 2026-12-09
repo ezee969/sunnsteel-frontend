@@ -2,7 +2,7 @@
 
 import { ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 
 import HeroSection from '@/components/layout/HeroSection'
 import { Button } from '@/components/ui/button'
@@ -43,8 +43,6 @@ function WorkoutHistoryContent() {
 		handleToggleFilters,
 	} = useWorkoutHistoryFilters()
 
-	const filtersContentRef = useRef<HTMLDivElement | null>(null)
-	const [filtersMaxHeight, setFiltersMaxHeight] = useState<number>(0)
 	const sentinelRef = useRef<HTMLDivElement | null>(null)
 
 	const { data: routines } = useRoutines()
@@ -52,29 +50,11 @@ function WorkoutHistoryContent() {
 		data,
 		isLoading,
 		isError,
-		error,
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
 		refetch,
 	} = useSessions({ ...params, limit: 20 })
-
-	// Measure filters content height for smooth collapse animation
-	useEffect(() => {
-		if (!isFiltersOpen) return
-		if (!filtersContentRef.current) return
-		setFiltersMaxHeight(filtersContentRef.current.scrollHeight)
-	}, [isFiltersOpen, status, routineId, from, to, q, sort, routines])
-
-	useEffect(() => {
-		const onResize = () => {
-			if (!isFiltersOpen) return
-			if (!filtersContentRef.current) return
-			setFiltersMaxHeight(filtersContentRef.current.scrollHeight)
-		}
-		window.addEventListener('resize', onResize)
-		return () => window.removeEventListener('resize', onResize)
-	}, [isFiltersOpen])
 
 	// Infinite scroll intersection observer logic
 	useEffect(() => {
@@ -87,7 +67,12 @@ function WorkoutHistoryContent() {
 					fetchNextPage()
 				}
 			},
-			{ rootMargin: '200px' },
+			// The next page is asked for 600px before the end, so its rows
+			// usually arrive off screen and "Load more" does not jump under the
+			// reader (CLS 0.106 scrolling at 390). Same request. The root is
+			// <main>, the one element that scrolls: measured against the window,
+			// <main>'s clip cancelled any margin, and 200px had never applied.
+			{ root: el.closest('main'), rootMargin: '600px' },
 		)
 		observer.observe(el)
 		return () => observer.unobserve(el)
@@ -205,7 +190,6 @@ function WorkoutHistoryContent() {
 							setQ,
 							handleClearAll,
 						}}
-						layout={{ filtersContentRef, filtersMaxHeight }}
 						routines={routines}
 						actions={{
 							handleApplyFilters,
@@ -221,7 +205,6 @@ function WorkoutHistoryContent() {
 							items,
 							isLoading,
 							isError,
-							error,
 							onRetry: () => void refetch(),
 						}}
 						pagination={{

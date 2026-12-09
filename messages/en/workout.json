@@ -281,12 +281,8 @@
 		"setLabel": "Set {number}",
 		"completed": "Completed",
 		"notCompleted": "Not completed",
-		"plannedCaption": "Planned",
 		"extraSet": "Extra set",
 		"repsValue": "{count, plural, one {# rep} other {# reps}}",
-		"repsCaption": "Reps",
-		"weightCaption": "Weight",
-		"rpeCaption": "RPE",
 		"repsRange": "{min}-{max} reps"
 	},
 	"sessionHeader": {

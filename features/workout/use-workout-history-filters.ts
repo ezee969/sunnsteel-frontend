@@ -1,5 +1,12 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
 
 import { useDebounce } from '@/hooks/use-debounce'
 import type {
@@ -45,8 +52,9 @@ export function useWorkoutHistoryFilters() {
 	// Closed below 768 unless the address says otherwise. Read from the window,
 	// not from `useSidebar`: its `isMobile` is false on the first render, and
 	// this runs once, so it opened the panel on every phone and the filters
-	// filled the first screen.
-	useEffect(() => {
+	// filled the first screen. A layout effect, so the panel is already open
+	// on the first frame from `md`: opened after it, it pushed the list down.
+	useLayoutEffect(() => {
 		if (hasInitRef.current) return
 		if (!search.has('filters')) {
 			setIsFiltersOpen(!window.matchMedia('(max-width: 767px)').matches)

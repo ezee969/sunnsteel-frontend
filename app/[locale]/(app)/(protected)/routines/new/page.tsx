@@ -239,15 +239,6 @@ function CreateRoutineWizard() {
 									{tDrafts('discard')}
 								</Button>
 							</div>
-						) : !template && draftAccess.allowed ? (
-							<div className="rule-row pb-6">
-								<RoutineDraftBox
-									onDraft={draft => {
-										keepDraft(window.sessionStorage, draft)
-										openDraft(draft)
-									}}
-								/>
-							</div>
 						) : null}
 						{template && appliedTemplate === template.slug ? (
 							missingExercises.length ? (
@@ -269,6 +260,18 @@ function CreateRoutineWizard() {
 						{(!template || missingExercises.length) && !draftOpen ? (
 							<div className="rule-row space-y-8 pt-6">
 								<StarterTemplates />
+								{/* ui-pass lote 3 (the owner's option 1, 2026-12-08): the
+								    draft box sits with the other ways to start, under the
+								    form, where Free already sees it locked. Above the form
+								    it came before the name field. Same conditions. */}
+								{!template && draftAccess.allowed ? (
+									<RoutineDraftBox
+										onDraft={draft => {
+											keepDraft(window.sessionStorage, draft)
+											openDraft(draft)
+										}}
+									/>
+								) : null}
 								{draftAccess.allowed === false ? (
 									<section aria-labelledby="routine-draft-locked">
 										<h3

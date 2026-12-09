@@ -18,12 +18,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
+import { touchTarget } from '@/components/ui/touch-target'
 import { SendInMessageDialog } from '@/features/messages/send-in-message'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { exerciseLabel } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
 import { dateFormatter } from '@/i18n/date-locale'
 import type { MessageKey } from '@/i18n/translator'
+import { cn } from '@/lib/utils'
 import {
 	getRecordTimelineExplanation,
 	getRecordTimelinePerformanceLabel,
@@ -198,7 +200,12 @@ function ProgressionTimelineItem({
 				)}
 			</p>
 			<details className="group border-y border-rule-faint py-2">
-				<summary className="type-body-sm cursor-pointer text-ink-2 marker:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+				<summary
+					className={cn(
+						'type-body-sm cursor-pointer text-ink-2 marker:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+						touchTarget,
+					)}
+				>
 					{t('reviewChanges', { count: item.change.sets.length })}
 				</summary>
 				<ul className="mt-2 divide-y divide-rule-faint">

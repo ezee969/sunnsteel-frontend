@@ -377,9 +377,11 @@ export function SessionComparison({
 										value={exercise.routineExerciseId}
 										className="border-rule-faint"
 									>
-										<AccordionTrigger className="rounded-none px-0 hover:no-underline">
+										{/* `min-w-0` lets the trigger shrink to the column and the
+										    name wrap: a long one ran 40px past 375 (ui-pass lote 3). */}
+										<AccordionTrigger className="min-w-0 rounded-none px-0 hover:no-underline">
 											<span className="min-w-0">
-												<span className="block truncate text-foreground">
+												<span className="block break-words text-foreground">
 													{exerciseLabel(exercise.exerciseName, tEx)}
 												</span>
 												<span className="type-body-sm mt-1 block text-ink-3">

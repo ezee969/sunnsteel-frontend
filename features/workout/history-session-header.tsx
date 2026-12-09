@@ -4,11 +4,16 @@ import { ArrowLeft } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/ui/button'
+import type { WorkoutSession } from '@/lib/api/types/workout.type'
 import { cn } from '@/lib/utils'
 import type { SessionMetrics } from '@/lib/utils/workout-metrics'
 
 interface HistorySessionHeaderProps {
 	title?: string
+	/** The mark reads the status itself: `metrics.statusLabel` is the
+	 *  translated word, so comparing it to `COMPLETED` never matched and no
+	 *  session showed its mark (ui-pass lote 3). */
+	status: WorkoutSession['status']
 	metrics: SessionMetrics
 	onBack: () => void
 	showSummary?: boolean
@@ -21,6 +26,7 @@ interface HistorySessionHeaderProps {
  */
 export function HistorySessionHeader({
 	title,
+	status,
 	metrics,
 	onBack,
 	showSummary = true,
@@ -61,8 +67,8 @@ export function HistorySessionHeader({
 						<div
 							className={cn(
 								'mark pl-3',
-								metrics.statusLabel === 'COMPLETED' && 'mark-success',
-								metrics.statusLabel === 'ABORTED' && 'mark-warning',
+								status === 'COMPLETED' && 'mark-success',
+								status === 'ABORTED' && 'mark-warning',
 							)}
 						>
 							<dt className="type-body-sm text-ink-3">{t('status')}</dt>

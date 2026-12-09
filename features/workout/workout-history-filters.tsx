@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { Ref } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,7 @@ import type {
 	ListSessionsParams,
 	WorkoutSessionListStatus,
 } from '@/lib/api/types/workout.type'
+import { cn } from '@/lib/utils'
 
 export function statusOptions(t: Translator<'workout.historyFilters'>): Array<{
 	label: string
@@ -52,10 +53,6 @@ export interface WorkoutHistoryFiltersProps {
 		setQ: (v: string) => void
 		handleClearAll: () => void
 	}
-	layout: {
-		filtersContentRef: Ref<HTMLDivElement>
-		filtersMaxHeight: number
-	}
 	routines: Routine[] | undefined
 	actions: {
 		handleApplyFilters: () => void
@@ -68,13 +65,19 @@ export interface WorkoutHistoryFiltersProps {
 
 export function WorkoutHistoryFilters({
 	filters: f,
-	layout,
 	routines,
 	actions: a,
 }: WorkoutHistoryFiltersProps) {
 	const t = useTranslations('workout.historyFilters')
 	const STATUS_OPTIONS = statusOptions(t)
 	const SORT_OPTIONS = sortOptions(t)
+	// The panel opens from `md` on its first render; only a later open or
+	// close animates, so loading the page never slides the list down.
+	const [animated, setAnimated] = useState(false)
+	useEffect(() => {
+		const frame = requestAnimationFrame(() => setAnimated(true))
+		return () => cancelAnimationFrame(frame)
+	}, [])
 	// Active Filter Chips
 	const chips: Array<{ key: string; label: string; onClear: () => void }> = []
 	if (f.status) {
@@ -127,16 +130,23 @@ export function WorkoutHistoryFilters({
 
 	return (
 		<>
+			{/* Closed, the panel is `invisible` as well as 0 high: its fields
+			    left the Tab order and the accessibility tree, where they had been
+			    13 stops nobody could see. `visibility` switches at the end of a
+			    close and at the start of an open, so both still animate. The
+			    rows' `0fr`/`1fr` needs no measured height. */}
 			<div
 				id="workout-history-filters"
-				className="overflow-hidden transition-[max-height,opacity,transform] duration-[var(--motion-slow)] ease-standard"
-				style={{
-					maxHeight: f.isFiltersOpen ? layout.filtersMaxHeight : 0,
-					opacity: f.isFiltersOpen ? 1 : 0,
-					transform: f.isFiltersOpen ? 'translateY(0)' : 'translateY(-4px)',
-				}}
+				className={cn(
+					'grid',
+					animated &&
+						'transition-[grid-template-rows,opacity,visibility] duration-[var(--motion-slow)] ease-standard',
+					f.isFiltersOpen
+						? 'visible grid-rows-[1fr] opacity-100'
+						: 'invisible grid-rows-[0fr] opacity-0',
+				)}
 			>
-				<div ref={layout.filtersContentRef}>
+				<div className="min-h-0 overflow-hidden">
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						{/* Status */}
 						<div className="flex flex-col gap-1">

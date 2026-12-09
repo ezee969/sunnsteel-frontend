@@ -20,13 +20,15 @@ interface UseWorkoutSessionDataResult {
 	isLoading: boolean
 	isError: boolean
 	error: unknown
+	/** A retry is in flight, so Try again waits for it. */
+	isFetching: boolean
 	refetch: () => void
 }
 
 export function useWorkoutSessionData(
 	sessionId: string | undefined,
 ): UseWorkoutSessionDataResult {
-	const { data, isLoading, isError, error, refetch } = useSession(
+	const { data, isLoading, isError, error, refetch, isFetching } = useSession(
 		sessionId ?? '',
 	)
 	const weightUnit = useWeightUnit()
@@ -46,6 +48,7 @@ export function useWorkoutSessionData(
 		isLoading,
 		isError,
 		error,
+		isFetching,
 		refetch: () => void refetch(),
 	}
 }

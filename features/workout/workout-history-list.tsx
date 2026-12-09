@@ -11,7 +11,6 @@ import {
 	statusMarkRule,
 	type StatusState,
 } from '@/components/ui/status-mark'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import type { Locale } from '@/i18n/config'
 import { dateFormatter, intlLocale, numberFormatter } from '@/i18n/date-locale'
@@ -34,7 +33,6 @@ export interface WorkoutHistoryListProps {
 		items: WorkoutSessionSummary[]
 		isLoading: boolean
 		isError: boolean
-		error: unknown
 		/** UX-26: a failed read offers Try again. */
 		onRetry?: () => void
 	}
@@ -51,14 +49,13 @@ export interface WorkoutHistoryListProps {
 }
 
 export function WorkoutHistoryList({
-	data: { items, isLoading, isError, error, onRetry },
+	data: { items, isLoading, isError, onRetry },
 	pagination: { hasNextPage, isFetchingNextPage, fetchNextPage, sentinelRef },
 	emptyState: { hasActiveFilters, onClearFilters },
 }: WorkoutHistoryListProps) {
 	const t = useTranslations('workout.historyList')
 	const tMetrics = useTranslations('workout.metrics')
 	const locale = useLocale() as Locale
-	const errorText = useApiErrorMessage()
 	const weightUnit = useWeightUnit()
 	const tDeloads = useTranslations('routines.deloads')
 	const tEmpty = useTranslations('planning.emptyStates')
@@ -106,13 +103,10 @@ export function WorkoutHistoryList({
 	}
 
 	if (isError) {
-		return (
-			<InlineError
-				title={t('failedToLoad')}
-				message={errorText(error)}
-				onRetry={onRetry}
-			/>
-		)
+		// ui-pass lote 3 (owner's OK, 2026-12-09; §28.6): the title says what
+		// failed; the server's own English ("Internal server error") is not
+		// shown under it.
+		return <InlineError title={t('failedToLoad')} onRetry={onRetry} />
 	}
 
 	if (items.length === 0) {

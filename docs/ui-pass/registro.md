@@ -769,6 +769,17 @@ español; completo si el arreglo de las fechas va en `Input`.
 | 2026-12-08 | El asistente lleva `scroll-margin` y un gancho que corre el área si una barra tapa el control enfocado, solo después de teclado | WCAG 2.4.11. El margen solo ayuda cuando el navegador desplaza; con el mouse no se mueve nada que el gancho mueva |
 | 2026-12-08 | La sonda táctil salta los controles desactivados | No reciben toques; los contaba como chicos |
 | 2026-12-08 | La caja de borradores de Nueva rutina no se toca por su CLS | Es de `main` y su arreglo es una elección (ver propuestas) |
+| 2026-12-09 | Filtros de Historial: el panel cerrado es `invisible` y se pliega con filas `0fr`/`1fr`, sin alto medido | Los 13 campos ocultos salen del orden de Tab y del árbol accesible; `visibility` cambia al final del cierre, así se sigue animando |
+| 2026-12-09 | El panel abre ya abierto en el primer cuadro desde `md` (efecto de layout) y solo anima después | Abría con animación al cargar y empujaba la lista |
+| 2026-12-09 | El anillo de foco del calendario de las fechas va en `Input` (`[type=date]:focus-within`), no en Historial | Es el mismo defecto en las cinco pantallas con fecha; sin variante suelta. Toca un primitivo: sweep completo |
+| 2026-12-09 | Detalle de sesión, opción A: una grilla `subgrid` de seis columnas desde 375, el tipo de serie arriba de «Planificado» bajo `sm` | Una tabla a todo ancho; en la columna Serie, «Calentamiento» la ensanchaba para todas las filas |
+| 2026-12-09 | La columna «Hecha» lleva su título solo para lectores de pantalla bajo `sm` | El ✓ lo dice; la palabra le quitaba lugar a «Planificado». Desde `sm`, igual que antes |
+| 2026-12-09 | Se borran cuatro claves que quedaron sin uso (`setComparisonRow.*Caption`) | Eran los títulos por valor del teléfono; la cabecera usa las de `historyExerciseGroup` |
+| 2026-12-09 | La marca de estado de la cabecera lee `status`, no el texto traducido | Comparaba «Completed» con `COMPLETED`: ninguna sesión mostraba su marca (§4.3) |
+| 2026-12-09 | Error del detalle de sesión: un 4xx dice «Session not found» con los textos de la sesión en vivo; otra falla, el título de la página, «Check your connection…», «Try again» y «Go back» | Mismo criterio que el detalle de rutina (lote 2); textos que ya existen |
+| 2026-12-09 | `useWorkoutSessionData` devuelve `isFetching` | «Try again» espera el reintento en curso, como en el detalle de rutina. No cambia lecturas |
+| 2026-12-09 | El observador de la página siguiente de Historial mide contra `<main>` (`root`), no contra la ventana | Solo `<main>` se desplaza; su recorte anulaba el margen, así que ni los 200 px de antes ni los 600 aprobados se aplicaban (CLS con scroll igual al de antes). Misma llamada |
+| 2026-12-09 | Progreso › Resumen se llena en orden de lectura: Metas espera sus sugerencias y las secciones de abajo aparecen cuando Metas terminó; nada se retiene mientras la analítica se construye | Metas crecía dos veces y empujaba Plateau y Señales, que ya habían llegado (CLS 0,23 a 390). Las lecturas arrancan igual; solo cambia cuándo se muestra cada sección |
 
 ## Aprobado por el owner
 
@@ -781,6 +792,7 @@ español; completo si el arreglo de las fechas va en `Input`.
 | 2026-12-08 | Lote 1 (PDF `lote1-ui-pass-1.pdf`): la carga de Inicio con esqueleto («1.B»), el aviso del vivo en la cabecera fija («2.la cabecera») y el OK para merge, push y despliegue («Doy el OK») |
 | 2026-12-08 | Plan del lote 2 («Si, elige tu que es mejor»): el plan entero y las tres preguntas delegadas. Elegí: 1 sí (`RouteError` salvo en un 4xx, que sigue diciendo «Routine not found»), 2 opción A (sin construir B: el owner delegó la elección), 3 sí (sin la línea del mensaje crudo) |
 | 2026-12-09 | Lote 2 (PDF `lote2-ui-pass-1.pdf`): OK para merge, push y despliegue, y la opción 1 para el salto de Nueva rutina (la caja de borradores debajo del formulario), en el lote 3 («Doy el OK, opción 1») |
+| 2026-12-09 | Plan del lote 3 («Si soy el ok. 1A»): el plan, la opción A para las series del detalle (B no se construye) y, leído como OK general, las preguntas 2 (`RouteError` en el detalle), 3 (sin el mensaje crudo en Historial y el detalle) y 4 (la página siguiente 600 px antes). El PDF lo dice, para que pueda corregirlo |
 
 ## Mediciones
 
@@ -906,6 +918,24 @@ Base del lote 3 (`lote3-antes`, build de producción de `main` `baa03b7d`):
 | 2026-12-09 | detalle 390 | prod | CLS normal | 0,027 |
 | 2026-12-09 | Cuerpo, Carga y las demás | prod | CLS normal / scroll | ≤ 0,011 / 0 |
 
+Lote 3 en la rama (`lote3-despues`, build de producción de `ui-pass-1`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | 9 pantallas (las 8 + Nueva rutina); 5 estados × 375/390/768/1280/1440 | prod | capturas | 270/270 (10,9 min, 2 workers) |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA / texto < 12 px | 0 / 0 / 0 |
+| 2026-12-09 | las mismas, 375 y 390 | prod | controles < 44 px | 0 (antes 10 a 390) |
+| 2026-12-09 | Historial 390 / 1440 | prod | paradas de Tab invisibles / sin anillo | 0 / 0 (antes 13 / 2) |
+| 2026-12-09 | 9 pantallas × 390/1440 | prod | teclado: sin anillo / tapados | 0 / 0 (las «(body)» son el fin del ciclo) |
+| 2026-12-09 | detalle 390 | prod | alto de main | 1.840 px (antes 3.122) |
+| 2026-12-09 | Progreso › Resumen 390 / 1440 | prod | CLS normal / fuente tardía | 0,0001 / 0,0003 · 0,0002 / 0,0004 |
+| 2026-12-09 | Historial 1440 | prod | CLS normal / error / fuente tardía | 0 / 0,0001 / 0,0007 |
+| 2026-12-09 | Historial 390 | prod | CLS fuente tardía | 0,062 (igual: las filas se reacomodan con la fuente) |
+| 2026-12-09 | Historial 390 / 1440 | prod | CLS scroll | 0 / 0,048 (con el margen medido contra `<main>`; sin eso, igual que antes) |
+| 2026-12-09 | Nueva rutina 390 / 1440 | prod | CLS normal / error | 0,0003 / 0,0002 · 0 / 0,0001 |
+| 2026-12-09 | detalle, Fuerza, Carga, Entrenamientos, Cuerpo, sesión | prod | CLS 4 modos | iguales a la base (± 0,001) |
+| 2026-12-09 | la rama | local | lint / typecheck / tests | verdes / verdes / 1.410/1.410 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -946,6 +976,14 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 3 (no se tocó):
+
+- Detalle de sesión: el título gana una línea cuando llega el nombre del
+  bloque (CLS 0,028 a 390).
+- Historial con fuente tardía a 390: las filas se reacomodan (0,062).
+- Historial con scroll a 1440: 0,048 con el script rápido (720 px cada
+  300 ms); la última página llega con el pie a la vista.
 
 Encontrado al medir el lote 2:
 
