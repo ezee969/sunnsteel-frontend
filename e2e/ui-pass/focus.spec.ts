@@ -37,6 +37,11 @@ const ROUTES: Array<{
 		path: f => f.history && `/workouts/sessions/${f.history}`,
 	},
 	{ slug: 'history', path: () => '/workouts/history' },
+	// Lote 3: the session's history page and every Progress tab.
+	{
+		slug: 'history-detail',
+		path: f => f.history && `/workouts/history/${f.history}`,
+	},
 	{ slug: 'routines', path: () => '/routines' },
 	{ slug: 'routine-detail', path: f => f.routine && `/routines/${f.routine}` },
 	{ slug: 'routines-new', path: () => '/routines/new' },
@@ -46,6 +51,10 @@ const ROUTES: Array<{
 	},
 	{ slug: 'schedule', path: () => '/schedule' },
 	{ slug: 'progress', path: () => '/progress' },
+	{ slug: 'progress-strength', path: () => '/progress/strength' },
+	{ slug: 'progress-load', path: () => '/progress/load' },
+	{ slug: 'progress-workouts', path: () => '/progress/workouts' },
+	{ slug: 'progress-body', path: () => '/progress/body' },
 	{ slug: 'exercises', path: () => '/exercises' },
 	{ slug: 'profile', path: () => '/profile' },
 	{ slug: 'messages', path: () => '/messages' },

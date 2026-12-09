@@ -295,6 +295,27 @@ que contradice una regla documentada se propone como enmienda.
 - `main` local de este worktree quedó en `438b64eb`; `origin/main` es
   `47541ad9`, la base de la rama. Los diffs se leen contra `origin/main`.
 
+### 2026-12-09 — sesión 7 (lote 2 en main; plan del lote 3)
+
+- El owner dio el OK del lote 2 y eligió la opción 1 para el salto de Nueva
+  rutina: la caja de borradores debajo del formulario, en el lote 3 («Doy el
+  OK, opción 1»).
+- Cierre (Paso 6): `origin/main` seguía en `47541ad9`; fast-forward
+  `47541ad9..baa03b7d` con los 3 commits de la rama, todos de esta pasada.
+  «Frontend CI» y «End-to-end» del commit en verde; Vercel desplegó
+  `dpl_AAyRHNDsdzUYUtFx5Xh1GgvfiTJv` a producción, READY, y sirve las mismas
+  hojas que la build local (`75d32981…` y `bdb99c88…`, con las clases del
+  lote); `/login` carga sin errores de consola (sin iniciar sesión).
+- Capturas de `main` para el lote 3 (`lote3-antes`, build de producción):
+  144 capturas (8 rutas × 390/768/1440 × 5 estados), CLS (64 casos) y
+  teclado (16). `cls.spec` y `focus.spec` suman las cuatro pestañas de
+  Progreso que faltaban y el detalle de sesión.
+- La ruta `session` (`/workouts/sessions/:id`) es el vivo (lote 1): quedó
+  en las capturas pero no entra en el plan.
+- Confirmado en el navegador: con los filtros de Historial cerrados (alto 0),
+  `#status` recibe el foco y todos los campos siguen en el árbol de
+  accesibilidad.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -623,6 +644,94 @@ por el asistente con la barra fija) y movimiento reducido a
 descartado al terminar. Sweep acotado a las rutas de rutinas y las suites de
 interacción, en inglés y en español; completo si toco algo compartido.
 
+## Plan del lote 3 (Revisar: Historial, detalle de sesión, Progreso)
+
+Medido en la build de `main` con el lote 2 (`lote3-antes`): contraste 0,
+texto chico 0, consola limpia fuera del error forzado. Releí §11.5, §11.11,
+§20, §28.6 y §29. Salen del lote, con su motivo:
+
+- Los errores de Progreso apilados (3–4 seguidos con la API caída): cada
+  sección falla y reintenta lo suyo (§28.6); juntarlos cambia qué lectura se
+  reintenta.
+- La carga del detalle sin título: decisión del lote 0.
+- El título del detalle en 3 líneas a 768 con un nombre largo: el lote 1
+  eligió no tocar el gutter de `.ledger-page` (opción A); un nombre largo se
+  parte igual.
+- El vacío de Cuerpo es una línea suelta: `EmptyModule` pide un título que
+  no existe. Va a propuestas de texto.
+- El salto de Fuerza y Carga con la API caída (0,158 y 0,105 a 390, a los
+  ~7 s, cuando el error reemplaza a la carga): solo con el servidor caído, y
+  reservar el alto de cada sección es otra elección. Queda anotado.
+
+### 3.1 Historial
+
+- **Filtros cerrados** (debajo de `md`): siguen en el orden de Tab y para el
+  lector de pantalla, 13 paradas invisibles antes de la lista (el panel mide
+  0). Cerrados quedan `visibility: hidden` cuando termina la animación;
+  abrir, igual que hoy.
+- **Fechas**: el ícono del calendario de «From» y «To» recibe foco sin anillo
+  (la única parada sin anillo del lote 0). Le doy el anillo del campo; si el
+  arreglo va en `Input`, sweep completo.
+- **Al cargar, la lista baja** a 768–1440 (CLS 0,06–0,08): el panel, abierto
+  desde `md`, se anima desde 0 en cada carga. Abierto de entrada, sin
+  animación; la animación queda para abrir y cerrar.
+
+### 3.2 Detalle de sesión
+
+- **Series en el teléfono**: cada una es un bloque de 6 líneas (3.122 px para
+  17 series a 390). Pide tu elección, abajo.
+- **Filas de ejercicio** de 43 px → 44 debajo de `md`.
+- **Estado en la cabecera**: su marca (éxito o advertencia) nunca se dibuja,
+  porque compara el texto traducido con el valor del servidor. Le paso el
+  estado; «Ended early» lleva su marca como en la lista.
+
+### 3.3 Progreso
+
+- **Desborde (ALTA)**: Entrenamientos › Detalle por ejercicio, un nombre
+  largo empuja la fila 221 px fuera a 390 (144 a 768). El nombre se parte en
+  líneas, como en el resto de las listas.
+- **Resumen salta al cargar** (CLS 0,229 a 390, 0,118 a 1440): Plateau watch
+  baja cuando llegan los objetivos sugeridos, que no muestran nada mientras
+  cargan. Busco la causa; si se arregla con la carga estándar
+  (`LoadingRows`) en su lugar, entra; si pide mover secciones, te lo
+  pregunto.
+- **Fuerza**: «Exercise page» (79×21) y «Review N set changes» (343×21) llevan
+  `touchTarget`, el área de 44 del lote 0.
+
+### 3.4 Del lote 2 (aprobado)
+
+- Nueva rutina: la caja «Describe your routine» va debajo del formulario,
+  donde ya está su bloqueo en Free (después de las plantillas), con las
+  mismas condiciones para mostrarse.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Series del detalle en el teléfono**, lado a lado con `?ui=b`:
+   - **A (recomendada)**: la tabla de 768 desde 375 (Set · Planned · Reps ·
+     Weight · RPE · ✓), con columnas más angostas: ~2 líneas por serie
+     (3.122 → ~1.700 px a 390).
+   - **B**: la fila actual en dos renglones: arriba la serie, lo planeado y
+     ✓; abajo reps, peso y RPE, cada uno con su título al lado.
+2. **Detalle con la API caída**: hoy un recuadro con «Failed to load workout
+   details» y el inglés crudo, sin cabecera ni volver. Con OK, como el
+   detalle de rutina: un 4xx muestra «Session Not Found», su texto y «Go
+   back» (ya existen, del vivo); cualquier otra falla, `RouteError` con
+   «Failed to load workout details», «Check your connection and try again.»,
+   «Try again» y «Go back».
+3. **«Internal server error» en Historial y en el detalle** (propuesta de
+   texto 4): sin la línea del mensaje crudo, como en Rutinas.
+4. **Historial con scroll**: «Load more» y «No more sessions» saltan al llegar
+   filas (CLS 0,106 a 390). Con OK, la página siguiente se pide 600 px antes
+   del final: la misma llamada, antes.
+
+### Cómo se verifica
+
+Como el lote 2: build de producción contra `lote3-antes`; sonda táctil,
+estados, CLS (normal, fuente tardía, error, scroll), teclado y movimiento
+reducido a 375/390/768/1280/1440; Nueva rutina también. Sweep acotado a
+history, progress, routines-new y las suites de interacción, en inglés y en
+español; completo si el arreglo de las fechas va en `Input`.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -777,6 +886,26 @@ Movimiento reducido: el lote no agrega animaciones. Lighthouse no se corrió:
 las cuatro pantallas piden sesión y nada del lote llega a la hoja de la
 landing.
 
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | /login, producción (`baa03b7d`) | Vercel | hojas servidas / consola | `75d32981…` y `bdb99c88…`, las de la build local / 0 errores |
+
+Base del lote 3 (`lote3-antes`, build de producción de `main` `baa03b7d`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Historial, detalle, Progreso (5 pestañas); 5 estados × 390/768/1440 | prod | desborde | solo Entrenamientos largo: 221 @390, 144 @768 |
+| 2026-12-09 | las mismas | prod | contraste AA / texto < 12 px / consola (lleno) | 0 / 0 / 0 |
+| 2026-12-09 | Historial / detalle / Fuerza, 390 | prod | controles < 44 px | 1 (Apply, tapado: panel cerrado) / 5 (filas de 43) / 4 |
+| 2026-12-09 | Historial 390 | prod | paradas de Tab invisibles (filtros cerrados) | 13 |
+| 2026-12-09 | Historial 390 / 1440 | prod | paradas sin anillo | 2 / 1 (ícono del calendario) |
+| 2026-12-09 | detalle 390 | prod | alto de main | 3.122 px (17 series) |
+| 2026-12-09 | Progreso › Resumen 390 / 1440 | prod | CLS normal | 0,229 / 0,118 |
+| 2026-12-09 | Historial 390 / 1440 | prod | CLS normal / scroll | 0,060 / 0,106 · 0,068 / 0,071 |
+| 2026-12-09 | Fuerza / Carga / Entrenamientos 390 | prod | CLS con la API en 500 | 0,158 / 0,105 / 0,032 |
+| 2026-12-09 | detalle 390 | prod | CLS normal | 0,027 |
+| 2026-12-09 | Cuerpo, Carga y las demás | prod | CLS normal / scroll | ≤ 0,011 / 0 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -804,6 +933,9 @@ Textos:
 10. Vivo: si el aviso pasa a la cabecera fija, un texto corto nuevo (p. ej.
     «Sin actualizar · Reintentar») en lugar de la línea de cifras.
     **Aprobada y aplicada (lote 1); en inglés «Not updated · Try again».**
+11. Progreso › Cuerpo vacío: hoy una línea suelta («Log your weight or a
+    measurement to start your history.»); `EmptyModule` (§28.6) pide un
+    título corto nuevo (p. ej. «Sin medidas todavía») con esa línea debajo.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 

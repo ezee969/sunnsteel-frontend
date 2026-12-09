@@ -69,6 +69,11 @@ const ROUTES: Array<{
 		path: f => f.routine && `/routines/edit/${f.routine}`,
 	},
 	{ slug: 'progress', path: () => '/progress' },
+	// Lote 3: every Progress tab.
+	{ slug: 'progress-strength', path: () => '/progress/strength' },
+	{ slug: 'progress-load', path: () => '/progress/load' },
+	{ slug: 'progress-workouts', path: () => '/progress/workouts' },
+	{ slug: 'progress-body', path: () => '/progress/body' },
 	{ slug: 'exercises', path: () => '/exercises' },
 	{ slug: 'profile', path: () => '/profile' },
 	{ slug: 'activity', path: () => '/activity' },
