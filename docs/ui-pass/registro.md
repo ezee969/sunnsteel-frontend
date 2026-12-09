@@ -934,6 +934,7 @@ en inglés y en español.
 | 2026-12-09 | Plan del lote 3 («Si soy el ok. 1A»): el plan, la opción A para las series del detalle (B no se construye) y, leído como OK general, las preguntas 2 (`RouteError` en el detalle), 3 (sin el mensaje crudo en Historial y el detalle) y 4 (la página siguiente 600 px antes). El PDF lo dice, para que pueda corregirlo |
 | 2026-12-09 | Lote 3 (PDF `lote3-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No corrigió la lectura de las preguntas 2–4 ni el orden del Resumen |
 | 2026-12-09 | Plan del lote 4 («Si»): el plan entero y el texto del aviso de historial de Ejercicios, «Retry» → «Try again» (en español ya dice «Reintentar») |
+| 2026-12-09 | Lote 4 (PDF `lote4-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el espacio duro del Mes (fuera del plan) ni el diagnóstico corregido del Calendario. No aprueba las propuestas nuevas |
 
 ## Mediciones
 
