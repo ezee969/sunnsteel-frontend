@@ -330,6 +330,21 @@ que contradice una regla documentada se propone como enmienda.
 - Commits `52b378ae` (código y registro) y `4420d55c` (fuentes del informe);
   PDF `lote3-ui-pass-1.pdf`, 12 páginas, 269 KB. El owner dio el OK
   («Doy el OK»).
+- Cierre (Paso 6): `origin/main` seguía en `baa03b7d`; fast-forward
+  `baa03b7d..a9f09f7f` con los 4 commits de la rama, todos de esta pasada.
+  «Frontend CI» y «End-to-end» del commit en verde; Vercel desplegó
+  `dpl_9CTn9iipXs47tiibvwb99N6Umvsr` a producción, READY, y sirve las mismas
+  hojas que la build local (`e2da34d6…`, con las clases del lote, y
+  `bdb99c88…`); `/login` carga sin errores de consola (sin iniciar sesión).
+  Al empujar subí también la rama `ui-pass-1` a origin, por error; la borré
+  enseguida (era el mismo commit que `main`).
+- Las mediciones del lote 3 son las de `main`: la build medida tenía el
+  mismo código de la app que `a9f09f7f` (los commits siguientes son docs).
+- Base del lote 4 (`lote4-antes`) con esa misma build: 90 capturas (3 rutas ×
+  375/390/768/1280/1440 × 5 estados), CLS (24 casos) y teclado (6).
+  `cls.spec` suma el detalle de ejercicio y el Calendario; `focus.spec`, el
+  detalle. En el navegador: el área de «This week», los controles de la
+  semana entre semanas y el enlace tapado a 320 en español.
 
 ## Auditoría
 
@@ -747,6 +762,82 @@ reducido a 375/390/768/1280/1440; Nueva rutina también. Sweep acotado a
 history, progress, routines-new y las suites de interacción, en inglés y en
 español; completo si el arreglo de las fechas va en `Input`.
 
+## Plan del lote 4 (Biblioteca: Ejercicios, detalle de ejercicio, Calendario)
+
+Medido en la build con el código de `main` `a9f09f7f` (`lote4-antes`):
+desborde, contraste y texto chico en 0, consola limpia fuera del error
+forzado, teclado sin paradas sin anillo. Releí §20, §22.3, §26.8, §28.1,
+§28.2 y §28.6. Salen del lote, con su motivo:
+
+- El largo de Ejercicios (8.129 px a 390 con 80 ejercicios): §20 nombra el
+  catálogo como lista que se desplaza entera con la búsqueda fija, y la
+  búsqueda ya está fija. No le pongo «Show more».
+- En el detalle, «Recent performances» y «Progression history» (los de
+  Progreso) empiezan 16 px más adentro que el resto (una columna de ícono) y
+  usan tarjetas; el resto de la página va en filas regladas. Cambiarlos toca
+  Progreso, y una variante solo para esta página sería una variante suelta.
+  Queda anotado.
+- «This week» (lote 0): su área de 44 px ya no tiene vecino encima.
+- El enlace a la rutina dentro de la frase de rotación del Calendario: un
+  enlace en una oración no lleva área (§22.3 habla de controles).
+
+### 4.1 Ejercicios
+
+- **Salta al cargar** (CLS 0,045 a 390): cada fila crece una línea cuando
+  llega el historial («Last trained …» se agrega a la línea de detalles).
+  La lista espera al historial y aparece una vez, como el Resumen del lote 3;
+  si el historial falla, aparece sin él, con el aviso de siempre. Costo: las
+  filas se ven cuando llega la más lenta de las dos lecturas.
+- **Carga**: seis bloques de 56 px → `LoadingRows`, con las mismas
+  etiquetas (§28.6: una lista carga como las filas que va a ser).
+- **«Retry» en la fila de filtros** («Training history is unavailable.»):
+  21 px → área de 44.
+
+### 4.2 Detalle de ejercicio
+
+- **Toque equivocado (ALTA)**: en «Progression history», cuando «Open
+  session recap» y «Send in a message» no entran en un renglón (320 en
+  español; 375 con textos largos), el área de 44 del botón tapa el enlace:
+  tocar el resumen abre el envío. Debajo de `md`, 32 px entre los renglones
+  cuando se parten; en un renglón no cambia nada. Va en el componente de
+  Progreso, que se ve igual en las dos páginas.
+- **Toques**: «Exercises» (volver, 73×21) y el nombre de la rutina en «In
+  your routines» (189×20) → área de 44.
+- **Carga**: tres bloques, sin volver, sin la forma de la página y sin
+  `aria-busy`. Esqueleto con la anatomía: «Exercises» (volver, real), el
+  título y el resumen como filas; las cargas de cada sección con
+  `aria-busy`, y la de «In your routines» con `LoadingRows`. Sin h1, por la
+  decisión del lote 0.
+
+### 4.3 Calendario
+
+- **Salta al cargar** (CLS 0,032 a 390): la línea de totales guarda un
+  espacio común mientras carga, que mide 0; al llegar la semana todo baja
+  20 px. Espacio duro, el arreglo del lote 1 en la semana de Inicio.
+- **Los controles se mueven entre semanas** (390): en «This week» van debajo
+  del título y en «Next week» al lado (sus totales son más cortos), así que
+  saltan 56 px y un segundo toque cae en otra cosa. El Mes ya lo resolvió:
+  controles en el renglón del título, con renglón propio debajo de `sm`, y
+  los totales abajo. La Semana usa lo mismo; desde `sm`, los controles quedan
+  arriba a la derecha, como en Mes (hoy, alineados abajo).
+- **Toques**: el título de cada entrada (21 px, 10 a 390) → área de 44.
+- **Carga**: tres bloques → `LoadingRows` con siete filas, una por día.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Texto**: el «Retry» del aviso de historial en Ejercicios dice «Try
+   again», como todos los demás desde el lote 0 (en español ya dice
+   «Reintentar»).
+
+### Cómo se verifica
+
+Como el lote 3: build de producción contra `lote4-antes`; sonda táctil (y a
+320 en español), estados, CLS (normal, fuente tardía, error, scroll),
+teclado y movimiento reducido a 375/390/768/1280/1440. Sweep acotado a
+`layout exercise` (las cinco rutas de Ejercicios), `layout schedule`,
+`layout progress-strength` (la línea de tiempo) y las suites de interacción,
+en inglés y en español.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -951,6 +1042,28 @@ Lote 3 en la rama (`lote3-despues`, build de producción de `ui-pass-1`):
 | 2026-12-09 | Nueva rutina 390 / 1440 | prod | CLS normal / error | 0,0003 / 0,0002 · 0 / 0,0001 |
 | 2026-12-09 | detalle, Fuerza, Carga, Entrenamientos, Cuerpo, sesión | prod | CLS 4 modos | iguales a la base (± 0,001) |
 | 2026-12-09 | la rama | local | lint / typecheck / tests | verdes / verdes / 1.410/1.410 |
+| 2026-12-09 | todas | prod | sweep completo inglés / español | 712/712 (13,4 min) / 712/712 (13,5 min), 3 workers |
+| 2026-12-09 | /login, producción (`a9f09f7f`) | Vercel | hojas servidas / consola | `e2da34d6…` y `bdb99c88…`, las de la build local / 0 errores |
+
+Base del lote 4 (`lote4-antes`, build de producción con el código de `main`
+`a9f09f7f`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Ejercicios, detalle de ejercicio, Calendario; 5 estados × 375/390/768/1280/1440 | prod | capturas | 90/90 (3,8 min) |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Ejercicios / detalle / Calendario, 390 | prod | controles < 44 px | 0 / 2 (volver, la rutina) / 10 (títulos de cada entrada) |
+| 2026-12-09 | detalle, español largo, 375 | prod | enlaces tapados | 3 «Abrir resumen de la sesión» (el área de «Enviar en un mensaje») |
+| 2026-12-09 | Ejercicios / detalle / Calendario, 390 | prod | alto de main | 8.129 (10.601 en español largo) / 3.622 / 1.649 px |
+| 2026-12-09 | Ejercicios 390 / 1440 | prod | CLS normal / fuente tardía | 0,045 / 0,045 · 0,0006 / 0,0006 |
+| 2026-12-09 | Calendario 390 / 1440 | prod | CLS normal / fuente tardía | 0,032 / 0,032 · 0 / 0 |
+| 2026-12-09 | detalle 390 / 1440 | prod | CLS 4 modos | 0 / 0 |
+| 2026-12-09 | las tres, error y scroll | prod | CLS | ≤ 0,0001 |
+| 2026-12-09 | las tres × 390/1440 | prod | teclado: sin anillo / tapados | 0 / 0 |
+| 2026-12-09 | detalle | prod | h1 cargando | ninguno (tres bloques, sin volver ni `aria-busy`) |
+| 2026-12-09 | Calendario 390, navegador | prod | controles de la semana | bajan 56 px entre «This week» y «Next week» |
+| 2026-12-09 | detalle 320, español, navegador | prod | toque en «Abrir resumen de la sesión» | abre «Enviar el récord…» |
+| 2026-12-09 | Calendario 390, navegador | prod | área de «This week» | 44 px, sin vecino encima (el hallazgo del lote 0 ya no ocurre) |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 

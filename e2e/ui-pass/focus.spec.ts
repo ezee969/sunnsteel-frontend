@@ -56,6 +56,11 @@ const ROUTES: Array<{
 	{ slug: 'progress-workouts', path: () => '/progress/workouts' },
 	{ slug: 'progress-body', path: () => '/progress/body' },
 	{ slug: 'exercises', path: () => '/exercises' },
+	// Lote 4: the exercise page.
+	{
+		slug: 'exercise-detail',
+		path: f => f.exercise && `/exercises/${f.exercise}`,
+	},
 	{ slug: 'profile', path: () => '/profile' },
 	{ slug: 'messages', path: () => '/messages' },
 	{ slug: 'settings', path: () => '/settings' },
