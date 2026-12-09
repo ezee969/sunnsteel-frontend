@@ -1260,6 +1260,7 @@ perfil, perfil público, Ajustes y Planes también en español.
 | 2026-12-09 | Plan del lote 5 («OK, los cuatro»): el plan entero y los cuatro puntos: «Updates» aparece cuando «Today» respondió (con su costo: espera los reintentos si solo fallan las lecturas de «Today»), sin la línea «Internal server error» en los errores de Mensajes, «Retry» → «Try again» en el menú de la campana y sin punto final en los títulos del vacío de Mensajes (en los dos idiomas) |
 | 2026-12-09 | Lote 5 (PDF `lote5-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el envoltorio del error de la conversación (fuera del plan). No aprueba las propuestas nuevas |
 | 2026-12-09 | Plan del lote 6 («ok, elijo los recomendados»): el plan entero; Ajustes con `HeroSection` (el subtítulo se oculta en el teléfono); los seis textos de error nuevos; el pie del perfil público, opción (a), solo `/members`; @usuario y la fecha, opción (a): la propuesta 9 de componentes en un lote propio (no entra en el 6); Planes espera al plan. El opcional (propuesta 7) no tenía recomendación: no entra |
+| 2026-12-09 | Lote 6 (PDF `lote6-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó las tres filas de carga de Lugares (decisión al medir: la carga normal a 0,0014 y el error a 0,020) ni el renglón de «Your plan» guardado también cuando la lectura falla. No aprueba las propuestas nuevas |
 
 ## Mediciones
 
