@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 4</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 4 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 4: Ejercicios, el detalle de ejercicio y el Calendario</h1>
+		<p style="margin-top:12px;font-size:12px">El plan que aprobaste con «Si», con «Retry» → «Try again». Medido sobre la build de producción de la rama. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 9 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ a9f09f7f</code> (el lote 3) · commit <code>b2983e00</code> · sin push.</p>
+		<p><b>Qué toca</b> 6 archivos de la app. Ningún cambio de datos, llamadas a la API, rutas ni analítica. Un texto, el aprobado: «Retry» → «Try again» en el aviso de historial de Ejercicios.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local. Tres pantallas en 375, 390, 768, 1280 y 1440 px; ambos temas; cinco estados; teclado; CLS normal, con fuente tardía, con la API en error y con scroll; sondas en el navegador (historial caído, español a 320, los controles en seis semanas); sweep acotado en inglés y en español.</p>
+		<p><b>Corregí un diagnóstico del plan</b>: el salto del Calendario no venía del espacio de los totales (la semana ya tenía espacio duro), sino de los controles. Lo explico en Calendario.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,032 → 0 · 0,045 → 0,004</div>
+	<p>Los saltos al cargar a 390: Calendario y Ejercicios (CLS normal y con fuente tardía, igual).</p>
+</div>
+<ol>
+	<li><b>Calendario</b>: los controles de la semana van en el renglón del título, como en Mes. Ya no se van abajo cuando llegan los totales ni se mueven entre semanas (56 px → 0). La carga son siete filas. Los títulos de cada entrada llegan a 44 px.</li>
+	<li><b>Detalle de ejercicio</b>: tocar «Abrir resumen de la sesión» ya no abre «Enviar en un mensaje» cuando los dos no entran en un renglón. La carga muestra «Exercises» y la forma de la página. Volver y la rutina llegan a 44 px.</li>
+	<li><b>Ejercicios</b>: la lista aparece una vez, con sus fechas. Si el historial falla, aparece igual, sin fechas. La carga son filas. El aviso dice «Try again».</li>
+</ol>
+<p><b>Sin regresiones</b> en desborde, contraste, texto chico, consola, anillo de foco ni CLS. Sweep acotado: 157/157 en inglés y 157/157 en español.</p>
+
+<h2>1 · Calendario</h2>
+<p>390, oscuro. Antes a la izquierda, después a la derecha.</p>
+<figure><img data-src="capturas/_pdf/l4-schedule-header.png"><figcaption>Los controles debajo del título y los totales debajo de los controles, como en Mes. Antes, mientras cargaba, los controles cabían al lado de «This week»; al llegar «4 ended early · 4 planned · 2 rest days» se iban abajo y empujaban la página. Desde 640 px quedan arriba a la derecha, en el renglón del título (antes, alineados abajo).</figcaption></figure>
+<div class="box"><p style="margin:0"><b>Diagnóstico corregido.</b> El plan decía que la línea de totales medía 0 mientras cargaba. En la semana ya tenía espacio duro: el salto eran los controles. Los arregla el cambio de controles, que estaba aprobado. El espacio común sí estaba en la línea de totales del <b>Mes</b>: le puse el espacio duro (un carácter), así no desaparece mientras carga el mes.</p></div>
+<table>
+	<tr><th>Calendario, 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>CLS al cargar · normal / fuente tardía</td><td class="n">0,032 / 0,032</td><td class="n">0 / 0</td></tr>
+	<tr><td>Los controles entre semanas (seis clics)</td><td class="n">se mueven 56 px</td><td class="n">quietos</td></tr>
+	<tr><td>Controles &lt; 44 px (estado lleno)</td><td class="n">10</td><td class="n">0</td></tr>
+	<tr><td>Toques tapados (10 títulos, 4 botones)</td><td class="n">—</td><td class="n">0</td></tr>
+</table>
+
+<h2>1 · Calendario (sigue)</h2>
+<h3>Cargando</h3>
+<figure><img data-src="capturas/_pdf/l4-schedule-loading.png"><figcaption>Tres bloques → los siete días como filas regladas (<code>LoadingRows</code>, §28.6), con la misma etiqueta para el lector de pantalla. Los controles ya están donde van a quedar.</figcaption></figure>
+
+<h2>2 · Detalle de ejercicio</h2>
+<h3>El toque equivocado</h3>
+<figure><img data-src="capturas/_pdf/l4-timeline-es.png"><figcaption>375, español, nombres largos. Cuando «Abrir resumen de la sesión» y «Enviar en un mensaje» no entran en un renglón, estaban a 18 px: el área de 44 del botón tapaba el enlace y el toque abría el envío. Ahora hay 32 px entre los renglones; en un renglón no cambia nada. Es el componente de Progreso: también se ve en Progreso › Fuerza.</figcaption></figure>
+<table>
+	<tr><th>Sonda táctil, «Progression history»</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Español 375, nombres largos · enlaces tapados</td><td class="n">3</td><td class="n">0</td></tr>
+	<tr><td>Español 320 · el toque en «Abrir resumen…» abre</td><td class="n">el envío</td><td class="n">el resumen</td></tr>
+	<tr><td>Inglés 390 (un renglón) · enlaces tapados</td><td class="n">—</td><td class="n">0</td></tr>
+	<tr><td>Controles &lt; 44 px a 390 (volver, la rutina)</td><td class="n">2</td><td class="n">0</td></tr>
+</table>
+
+<h2>2 · Detalle (sigue)</h2>
+<h3>Cargando</h3>
+<figure><img data-src="capturas/_pdf/l4-detail-loading.png"><figcaption>Antes, tres bloques sin volver. Ahora «Exercises» (el enlace real, ya se puede tocar), el título y su resumen como esqueleto sobre la doble regla, y el resumen como filas. Volver no se mueve cuando llega el ejercicio (a 80 px cargando y cargado). Sin h1, por la decisión del lote 0. Las cargas de cada sección avisan que están ocupadas (<code>aria-busy</code>) y la de «In your routines» son filas.</figcaption></figure>
+
+<h2>3 · Ejercicios</h2>
+<h3>Cargando</h3>
+<figure><img data-src="capturas/_pdf/l4-exercises-loading.png"><figcaption>Seis bloques → filas regladas debajo de la regla de «Catalog». Por dentro: antes las filas aparecían sin fechas y cada una crecía una línea cuando llegaba el historial (CLS 0,045 a 390). Ahora la lista espera la primera respuesta del historial y aparece una vez, con sus fechas.</figcaption></figure>
+<div class="box"><p style="margin:0"><b>Costo</b>: las filas se ven cuando llega la más lenta de las dos lecturas (catálogo e historial). En local llegan juntas. Si el historial falla, la lista no espera los reintentos: aparece apenas falla el primer intento.</p></div>
+
+<h2>3 · Ejercicios (sigue)</h2>
+<h3>Con el historial caído</h3>
+<figure><img data-src="capturas/_pdf/l4-exercises-history-failed.png"><figcaption>Solo el historial en 500, con los filtros abiertos (390, claro). La lista aparece a los 0,8 s, sin fechas; el aviso, a los ~7,9 s, después de tres reintentos. «Try again» lleva el área de 44 (dibujado 53×21). En español ya decía «Reintentar».</figcaption></figure>
+<table>
+	<tr><th>Ejercicios, 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>CLS al cargar · normal / fuente tardía</td><td class="n">0,045 / 0,045</td><td class="n">0,004 / 0,004</td></tr>
+	<tr><td>Historial caído: la lista aparece</td><td class="n">—</td><td class="n">0,8 s</td></tr>
+</table>
+<p>Queda 0,004: «80 exercises» aparece al lado de «New exercise» y corre la fila 70 px; «Catalog» baja 4 px. Ya estaba. Arreglarlo pide mover el contador (abajo, en propuestas).</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ a9f09f7f</code> (90 capturas, mismas medidas).</p>
+<table>
+	<tr><th>CLS, 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Calendario · normal</td><td class="n">0,032 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Calendario · fuente tardía</td><td class="n">0,032 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Ejercicios · normal</td><td class="n">0,045 / 0,0006</td><td class="n">0,004 / 0,0007</td></tr>
+	<tr><td>Ejercicios · fuente tardía</td><td class="n">0,045 / 0,0006</td><td class="n">0,004 / 0,0006</td></tr>
+	<tr><td>Detalle · 4 modos</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Las tres · error y scroll</td><td class="n">≤ 0,0001</td><td class="n">≤ 0,0005</td></tr>
+</table>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: 3 pantallas, 375–1440, 5 estados</td><td class="n">90/90</td><td class="n">90/90</td></tr>
+	<tr><td>Desborde / contraste AA / texto &lt; 12 px</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Controles &lt; 44 px a 390: Ejercicios / detalle / Calendario</td><td class="n">0 / 2 / 10</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Teclado, 3 × 390/1440: sin anillo / tapados</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Consola</td><td class="n">solo 500 forzados</td><td class="n">solo 500 forzados</td></tr>
+	<tr><td>Movimiento reducido, 390</td><td class="n">—</td><td class="n">9/9, sin cambios</td></tr>
+	<tr><td>Sweep acotado, inglés / español</td><td class="n">—</td><td class="n">157 · 157 de 157</td></tr>
+	<tr><td>Tests / lint / typecheck / build</td><td class="n">—</td><td class="n">1.410 · verde · verde · OK</td></tr>
+</table>
+<p class="muted">El sweep: las cinco rutas de Ejercicios, el Calendario, Progreso › Fuerza (la línea de tiempo) y las suites de interacción. El lote no agrega animaciones. Lighthouse no se corrió: las pantallas piden sesión y nada del lote llega a la landing.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Calendario</b>: los controles de la semana debajo del título en el teléfono y arriba a la derecha desde 640; los totales debajo. Carga en siete filas. Mes: la línea de totales ya no desaparece mientras carga.</li>
+	<li><b>Detalle de ejercicio</b>: la carga muestra «Exercises» y la forma de la página. Cuando se parten, «Open session recap» y «Send in a message» quedan más separados; también en Progreso › Fuerza.</li>
+	<li><b>Ejercicios</b>: la lista aparece una vez, con fechas; la carga son filas; «Try again» en el aviso del historial.</li>
+	<li>Áreas de 44 invisibles en volver, la rutina, los títulos del Calendario y «Try again». El dibujo no cambia.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>El diagnóstico del Calendario</b>: corregido, mismo arreglo aprobado; el espacio duro fue a Mes.</li>
+	<li><b>«Send in a message» queda 16 px adentro</b> de «Open session recap» cuando se parten (se ve en la figura): el botón con ícono hereda el relleno de su tamaño. Ya estaba, también en Progreso. No lo toqué.</li>
+	<li><b>«Retry» sigue en cuatro lugares</b>: los errores de ruta de Rutinas y de Entrenar, el menú de notificaciones y las secciones compartidas de un compañero. En el plan dije «como todos los demás»: no era así. Además hay 11 claves «Retry» sin uso.</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Routine Days»…</li>
+	<li>Errores sin «Internal server error» en el resto de la app.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Una etiqueta para la carga de Perfil y perfil público.</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso» bajo el subtítulo.</li>
+	<li>Los días de la tarjeta en una tira.</li>
+	<li>Progreso › Cuerpo vacío: un título corto.</li>
+	<li><b>Nuevo</b>: «Retry» → «Try again» en los cuatro que quedan (arriba). En español ya dicen «Reintentar».</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li><b>Nuevo</b>: el contador de Ejercicios («80 exercises») en su propio renglón bajo «Catalog», como los totales del Calendario: el 0,004 que queda pasa a 0. Cuesta un renglón.</li>
+	<li><b>Nuevo</b>: alinear «Send in a message» con «Open session recap» cuando se parten (una clase en el componente de Progreso).</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Unas clases de CSS. Sin dependencias ni componentes nuevos: <code>LoadingRows</code> y <code>touchTarget</code>, que ya existían.</td></tr>
+	<tr><td>Código</td><td>6 archivos, +120 / −82 líneas. 0 cambios de datos, API, rutas o analítica; un texto aprobado.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. La lista de Ejercicios espera al historial; se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote 5 (Comunidad: Actividad, Mensajes y Notificaciones).</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote.</p>
+
+</body>
+</html>

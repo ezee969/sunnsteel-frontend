@@ -346,6 +346,30 @@ que contradice una regla documentada se propone como enmienda.
   detalle. En el navegador: el área de «This week», los controles de la
   semana entre semanas y el enlace tapado a 320 en español.
 
+### 2026-12-09 — sesión 9 (lote 4: construir y medir)
+
+- Plan aprobado con «Si», con el texto del aviso de historial de Ejercicios
+  («Retry» → «Try again»). Construido en la rama sobre `7e301ea3`; build de
+  producción y backend local.
+- **Diagnóstico corregido (4.3)**: el plan decía que la línea de totales de
+  la Semana guardaba un espacio común que medía 0. La Semana ya tenía
+  espacio duro: el salto (0,032) venía de los controles, que cabían junto a
+  «This week» mientras cargaba y se iban abajo al llegar los totales. Lo
+  arregla el cambio de controles aprobado. El espacio común estaba en los
+  totales del Mes: le puse el duro (un carácter, fuera del plan; lo dice el
+  PDF).
+- Ejercicios: la primera versión esperaba también los reintentos del
+  historial (~7 s con el historial caído). La lista espera solo su primera
+  respuesta, datos o primer fallo, y un «Try again» del miembro no la oculta.
+- Queda 0,004 en Ejercicios a 390: «80 exercises» aparece junto a «New
+  exercise» y corre la fila (ya estaba en la base). Va como propuesta.
+- El plan decía que «Try again» era el texto de «todos los demás» desde el
+  lote 0: en inglés siguen cuatro «Retry». Va como propuesta de texto.
+- Sweep acotado (157 casos, 2 workers): 157/157 en inglés y 157/157 en
+  español. `verify` verde (1.410 tests).
+- Commit `b2983e00` (código); informe `lote4-ui-pass-1.pdf`, 12 páginas,
+  190 KB. Espera el OK del owner.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -814,6 +838,9 @@ forzado, teclado sin paradas sin anillo. Releí §20, §22.3, §26.8, §28.1,
 - **Salta al cargar** (CLS 0,032 a 390): la línea de totales guarda un
   espacio común mientras carga, que mide 0; al llegar la semana todo baja
   20 px. Espacio duro, el arreglo del lote 1 en la semana de Inicio.
+  **Corregido al construir (sesión 9)**: la Semana ya tenía espacio duro; el
+  salto venía de los controles (el punto siguiente). El espacio común estaba
+  en los totales del Mes.
 - **Los controles se mueven entre semanas** (390): en «This week» van debajo
   del título y en «Next week» al lado (sus totales son más cortos), así que
   saltan 56 px y un segundo toque cae en otra cosa. El Mes ya lo resolvió:
@@ -886,6 +913,12 @@ en inglés y en español.
 | 2026-12-09 | `useWorkoutSessionData` devuelve `isFetching` | «Try again» espera el reintento en curso, como en el detalle de rutina. No cambia lecturas |
 | 2026-12-09 | El observador de la página siguiente de Historial mide contra `<main>` (`root`), no contra la ventana | Solo `<main>` se desplaza; su recorte anulaba el margen, así que ni los 200 px de antes ni los 600 aprobados se aplicaban (CLS con scroll igual al de antes). Misma llamada |
 | 2026-12-09 | Progreso › Resumen se llena en orden de lectura: Metas espera sus sugerencias y las secciones de abajo aparecen cuando Metas terminó; nada se retiene mientras la analítica se construye | Metas crecía dos veces y empujaba Plateau y Señales, que ya habían llegado (CLS 0,23 a 390). Las lecturas arrancan igual; solo cambia cuándo se muestra cada sección |
+| 2026-12-09 | `LoadingRows` con `border-t-0` donde va debajo de la regla de su sección (Ejercicios, «In your routines») | La regla de la sección ya es la línea de arriba; dos juntas serían una regla doble |
+| 2026-12-09 | Ejercicios: las filas esperan la primera respuesta del historial (`isLoading && !isFetched && failureCount === 0`) | No crecen al llegar las fechas; si falla, aparecen sin esperar los reintentos, y un «Try again» del miembro no las vuelve a ocultar |
+| 2026-12-09 | La Semana del Calendario usa la cabecera del Mes: controles en el renglón del título (propio bajo `sm`), totales abajo | Lo aprobado en 4.3; arregla también el salto de carga, que venía de los controles |
+| 2026-12-09 | Los totales del Mes guardan su alto con un espacio duro mientras carga | Fuera del plan (un carácter): el espacio común medía 0, el defecto que el plan creía en la Semana. Lo dice el PDF |
+| 2026-12-09 | Línea de tiempo de Progreso: `max-md:gap-y-8` entre «Open session recap» y «Send in a message» | 32 px separan las dos áreas de 44 cuando se parten; en un renglón `gap-y` no actúa |
+| 2026-12-09 | Detalle de ejercicio cargando: «Exercises» real, en una fila del alto que tiene cargada (`min-h-9`, 44 con controles grandes), sin h1 | Volver no se mueve al llegar el ejercicio; sin h1 por la decisión del lote 0 |
 
 ## Aprobado por el owner
 
@@ -900,6 +933,7 @@ en inglés y en español.
 | 2026-12-09 | Lote 2 (PDF `lote2-ui-pass-1.pdf`): OK para merge, push y despliegue, y la opción 1 para el salto de Nueva rutina (la caja de borradores debajo del formulario), en el lote 3 («Doy el OK, opción 1») |
 | 2026-12-09 | Plan del lote 3 («Si soy el ok. 1A»): el plan, la opción A para las series del detalle (B no se construye) y, leído como OK general, las preguntas 2 (`RouteError` en el detalle), 3 (sin el mensaje crudo en Historial y el detalle) y 4 (la página siguiente 600 px antes). El PDF lo dice, para que pueda corregirlo |
 | 2026-12-09 | Lote 3 (PDF `lote3-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No corrigió la lectura de las preguntas 2–4 ni el orden del Resumen |
+| 2026-12-09 | Plan del lote 4 («Si»): el plan entero y el texto del aviso de historial de Ejercicios, «Retry» → «Try again» (en español ya dice «Reintentar») |
 
 ## Mediciones
 
@@ -1065,6 +1099,35 @@ Base del lote 4 (`lote4-antes`, build de producción con el código de `main`
 | 2026-12-09 | detalle 320, español, navegador | prod | toque en «Abrir resumen de la sesión» | abre «Enviar el récord…» |
 | 2026-12-09 | Calendario 390, navegador | prod | área de «This week» | 44 px, sin vecino encima (el hallazgo del lote 0 ya no ocurre) |
 
+Lote 4 en la rama (`lote4-despues`, build de producción de `ui-pass-1`
+`b2983e00`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Ejercicios, detalle de ejercicio, Calendario; 5 estados × 375/390/768/1280/1440 | prod | capturas | 90/90 |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Ejercicios / detalle / Calendario, 390 | prod | controles < 44 px | 0 / 0 / 0 (antes 0 / 2 / 10) |
+| 2026-12-09 | detalle / Calendario, las 90 capturas | prod | controles < 44 px (desde 768, por diseño) | 525 / 615 (antes 545 / 661) |
+| 2026-12-09 | Ejercicios 390 / 1440 | prod | CLS normal / fuente tardía | 0,0040 / 0,0037 · 0,0007 / 0,0006 |
+| 2026-12-09 | Calendario 390 / 1440 | prod | CLS normal / fuente tardía | 0 / 0 · 0 / 0 |
+| 2026-12-09 | detalle 390 / 1440 | prod | CLS 4 modos | 0 / 0 |
+| 2026-12-09 | las tres, error y scroll | prod | CLS | ≤ 0,0005 (Ejercicios con error a 390: 0,0001 → 0,0005) |
+| 2026-12-09 | las tres × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 0 / 0 / 0 (28 paradas c/u, como la base) |
+| 2026-12-09 | Ejercicios 390, solo el historial en 500, navegador | prod | filas / aviso / lecturas del historial | 0,76 s, sin fechas / 7,9 s / 4 |
+| 2026-12-09 | Ejercicios 390 | prod | «Try again»: dibujo / área | 53×21 / 53×44 |
+| 2026-12-09 | detalle, español 320 y 375, inglés 390 | prod | enlaces tapados (6 por pantalla) | 0 / 0 / 0; partidos, a 46 px de renglón a renglón |
+| 2026-12-09 | detalle 390 | prod | volver y la rutina | área de 44, sin tapar |
+| 2026-12-09 | detalle cargando, 390 | prod | estado / h1 / volver | uno («Loading exercise», `aria-busy`) / ninguno / a 80 px cargando y cargado |
+| 2026-12-09 | Calendario 390, navegador | prod | controles en seis cambios de semana | quietos |
+| 2026-12-09 | Calendario 390 | prod | toques tapados | 0 de 10 títulos, 0 de 4 botones |
+| 2026-12-09 | las tres, 390 | prod | movimiento reducido | 9/9 casos, 0 controles chicos |
+| 2026-12-09 | la rama | local | `npm run verify` | 1.410/1.410, build OK |
+| 2026-12-09 | las tres, Progreso › Fuerza e interacción | prod | sweep acotado inglés / español | 157/157 (4,8 min) / 157/157 (4,9 min), 2 workers |
+
+Movimiento reducido: el lote no agrega animaciones. Lighthouse no se corrió:
+las tres pantallas piden sesión y nada del lote llega a la hoja de la
+landing.
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1095,16 +1158,36 @@ Textos:
 11. Progreso › Cuerpo vacío: hoy una línea suelta («Log your weight or a
     measurement to start your history.»); `EmptyModule` (§28.6) pide un
     título corto nuevo (p. ej. «Sin medidas todavía») con esa línea debajo.
+12. «Retry» → «Try again» en los cuatro que quedan en inglés: los errores de
+    ruta de Rutinas y Entrenar (`routines.listing.retry`,
+    `workout.errors.retry`), el menú de notificaciones
+    (`social.notifications.retry`) y las secciones compartidas de un
+    compañero (`social.partnerShared.retry`). En español ya dicen
+    «Reintentar». Hay además 11 claves «Retry» que ningún componente lee
+    (`achievements`, `planning`, `progress`).
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
 - Calendario: «This week» (36 px) tiene un vecino encima del área agregada;
-  sigue tocándose en 36 px (lote 4).
+  sigue tocándose en 36 px (lote 4). **Ya no ocurre (base del lote 4).**
 - Ejercicios: «Training history is unavailable. Retry» en la fila de filtros
-  sigue con su «Retry» en línea (lote 4).
+  sigue con su «Retry» en línea (lote 4). **Aplicada (lote 4): área de 44 y
+  «Try again».**
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 4 (no se tocó):
+
+- Ejercicios a 390: queda 0,004 cuando aparece «80 exercises» junto a «New
+  exercise» (la fila crece hacia la izquierda y «Catalog» baja 4 px). Ya
+  estaba. Ver la propuesta 4 de componentes.
+- Línea de tiempo de Progreso: partidos, «Send in a message» queda 16 px más
+  adentro que «Open session recap» (hereda `has-[>svg]:px-4` del tamaño
+  `default`). Ver la propuesta 5.
+- Detalle de ejercicio: «Recent performances» y «Progression history» (los
+  de Progreso) empiezan 16 px más adentro y usan tarjetas; cambiarlos toca
+  Progreso.
 
 Encontrado al medir el lote 3 (no se tocó):
 
@@ -1135,6 +1218,11 @@ Tokens y componentes:
 2. Área táctil de 44 px en `Button` `sm`/`default`, casilla e interruptor
    bajo `md` (área de toque, no tamaño visual).
 3. Masthead real durante la carga junto a `LoadingRows`.
+4. Ejercicios: el contador («80 exercises») en su propio renglón bajo
+   «Catalog», como los totales del Calendario; el 0,004 que queda pasa a 0.
+   Cuesta un renglón.
+5. Línea de tiempo de Progreso: alinear «Send in a message» con «Open session
+   recap» cuando se parten (una clase en el componente).
 
 Fuera de alcance (lógica; solo con OK):
 

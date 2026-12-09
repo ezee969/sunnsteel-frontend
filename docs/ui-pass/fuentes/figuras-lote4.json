@@ -1,0 +1,43 @@
+{
+	"l4-schedule-header": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote4-antes/schedule/full-390-dark-fold.png", "top": 56, "height": 560, "width": 390 },
+			{ "src": "lote4-despues/schedule/full-390-dark-fold.png", "top": 56, "height": 560, "width": 390 }
+		]
+	},
+	"l4-schedule-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote4-antes/schedule/loading-390-dark-fold.png", "top": 56, "height": 730, "width": 390 },
+			{ "src": "lote4-despues/schedule/loading-390-dark-fold.png", "top": 56, "height": 730, "width": 390 }
+		]
+	},
+	"l4-timeline-es": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote4-antes/exercise-detail/long-375-dark-page.png", "top": 3712, "height": 360, "width": 375 },
+			{ "src": "lote4-despues/exercise-detail/long-375-dark-page.png", "top": 3712, "height": 360, "width": 375 }
+		]
+	},
+	"l4-detail-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote4-antes/exercise-detail/loading-390-dark-fold.png", "top": 56, "height": 520, "width": 390 },
+			{ "src": "lote4-despues/exercise-detail/loading-390-dark-fold.png", "top": 56, "height": 520, "width": 390 }
+		]
+	},
+	"l4-exercises-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote4-antes/exercises/loading-390-dark-fold.png", "top": 56, "height": 620, "width": 390 },
+			{ "src": "lote4-despues/exercises/loading-390-dark-fold.png", "top": 56, "height": 620, "width": 390 }
+		]
+	},
+	"l4-exercises-history-failed": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote4-despues/_probe/exercises-history-failed-390.png", "top": 140, "height": 560, "width": 390 }
+		]
+	}
+}
