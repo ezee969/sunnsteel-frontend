@@ -2,10 +2,11 @@
 //
 //   node e2e/ui-pass/figures.mjs <figures.json>
 //
-// figures.json: { "<out name>": { "gap": 12, "tiles": [ { "src": "<path under
-// docs/ui-pass/capturas>", "top": 0, "height": 844, "width": 390 } ] } }
+// figures.json: { "<out name>": { "gap": 12, "columns": 2, "tiles": [ { "src":
+// "<path under docs/ui-pass/capturas>", "top": 0, "height": 844, "width": 390 } ] } }
 // Tiles are cropped (top/height), resized to the same width and set side by
 // side on a grey ground, written to docs/ui-pass/capturas/_pdf/<out name>.png.
+// "columns" wraps them into a grid, row by row (default: one row).
 import { mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -35,15 +36,28 @@ for (const [name, figure] of Object.entries(spec)) {
 		const { width, height: h } = await sharp(buffer).metadata()
 		tiles.push({ buffer, width, height: h })
 	}
-	const width =
-		tiles.reduce((sum, t) => sum + t.width, 0) + gap * (tiles.length - 1)
-	const height = Math.max(...tiles.map(t => t.height))
-	let left = 0
-	const composite = tiles.map(t => {
-		const placed = { input: t.buffer, left, top: 0 }
-		left += t.width + gap
-		return placed
-	})
+	const columns = figure.columns ?? tiles.length
+	const rows = Math.ceil(tiles.length / columns)
+	const colWidth = Array.from({ length: columns }, (_, c) =>
+		Math.max(0, ...tiles.filter((_, i) => i % columns === c).map(t => t.width)),
+	)
+	const rowHeight = Array.from({ length: rows }, (_, r) =>
+		Math.max(
+			0,
+			...tiles
+				.filter((_, i) => Math.floor(i / columns) === r)
+				.map(t => t.height),
+		),
+	)
+	const offset = (sizes, n) =>
+		sizes.slice(0, n).reduce((sum, s) => sum + s + gap, 0)
+	const width = offset(colWidth, columns) - gap
+	const height = offset(rowHeight, rows) - gap
+	const composite = tiles.map((t, i) => ({
+		input: t.buffer,
+		left: offset(colWidth, i % columns),
+		top: offset(rowHeight, Math.floor(i / columns)),
+	}))
 	await sharp({
 		create: { width, height, channels: 3, background: '#8a857c' },
 	})

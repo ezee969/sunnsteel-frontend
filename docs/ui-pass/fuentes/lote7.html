@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 7</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 7 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 7: Entrada</h1>
+		<p style="margin-top:12px;font-size:12px">Login, registro, recuperar y restablecer la contraseña, la vuelta de Google y Bienvenida. El plan que aprobaste con «Sí, 1a 2a 3a 4a». Medido sobre la build de producción de la rama. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 9 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 12cd9a63</code> (el lote 6) · commit <code>c70c7e4a</code> · sin push.</p>
+		<p><b>Qué toca</b> 8 archivos de la app. Ningún cambio de datos, llamadas a la API, rutas, analítica ni textos. Una sola conducta cambia, la que aprobaste (4a): en Bienvenida, «Continue» espera a que la lectura responda.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local. Las seis pantallas de Entrada y el perfil público (por el pie) en 375, 390, 768, 1280 y 1440 px; ambos temas; cinco estados; también en español y con movimiento reducido; teclado; CLS normal, con fuente tardía, con la API en error y con scroll; Lighthouse de Login y registro; sondas para lo que el arnés no alcanza (registro y Login que fallan, la barra con cada fuerza, la vuelta de Google retenida, Bienvenida con las lecturas en 500); barrido acotado en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">32 → 0</div>
+	<p>Controles por debajo de 44 px a 390 en las seis pantallas de Entrada.</p>
+</div>
+<ol>
+	<li><b>Login, registro, recuperar, restablecer</b>: el logo, «Forgot password?» y el pie legal con áreas de 44. Los botones que envían un formulario pierden el chevron. Registro deja de saltar al cargar (0,024 → 0); su error es un aviso, no carmesí; la barra de fuerza, sin carmesí ni verde.</li>
+	<li><b>La vuelta de Google</b>: la espera cabe en la pantalla (1084 → 844 px a 390) y no salta (0,035 → 0,0002).</li>
+	<li><b>Bienvenida</b>: el título y la introducción llegan con la carga, en su columna (0,042 → 0 a 1440). Con las lecturas caídas, los pasos 5 y 6 lo dicen con Reintentar y «Continue» espera; antes «Continue» podía reemplazar tus lugares o sumar una segunda meta.</li>
+	<li><b>El layout público</b> (perfil público, compartidos, páginas legales) usa el mismo pie: 6 → 1 toque chico a 390. Queda el logo, para el lote 8.</li>
+</ol>
+<p><b>Sin regresiones</b> en desborde, contraste, texto chico, consola ni teclado, en inglés, en español y con movimiento reducido. Barrido acotado: 143/143 en inglés y 143/143 en español. Lighthouse igual o mejor; el CLS de registro, 0,019 → 0.</p>
+
+<h2>1 · Login y las demás</h2>
+<figure><img data-src="capturas/_pdf/l7-login.png"><figcaption>Login, 390, claro. «LOG IN» sin chevron: el botón envía un formulario y el chevron dice «ir a otra página» (lo conservan «Request a new link» y «Go to dashboard», que sí llevan a otra). Igual «Create account» y «Send reset link». El logo, «Forgot password?» y los cinco enlaces del pie tienen áreas de 44 invisibles; en el teléfono las filas del pie se separan 24 px para que las áreas no se pisen, y el pie crece 40 px.</figcaption></figure>
+<table>
+	<tr><th>Controles &lt; 44 px a 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Login</td><td class="n">7</td><td class="n">0</td></tr>
+	<tr><td>Registro / recuperar / restablecer (los dos)</td><td class="n">6 / 6 / 6</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Bienvenida («Skip for now»)</td><td class="n">1</td><td class="n">0</td></tr>
+	<tr><td>Perfil público (layout público)</td><td class="n">6</td><td class="n">1</td></tr>
+</table>
+<p class="muted">Desde 768 nada cambia: allí el área de 44 no aplica (§22.3) y los conteos son los mismos que antes.</p>
+
+<h2>2 · Registro</h2>
+<h3>Cuando falla</h3>
+<figure><img data-src="capturas/_pdf/l7-signup-fail.png"><figcaption>Sonda: registro con un correo ya registrado (la respuesta la da la sonda; nada llega a Supabase), 390, claro. Antes, borde y glifo carmesí, el color de destruir datos (§4.3 regla 5). Ahora <code>AuthNotice</code> en aviso, como el error de Login (§28.5). El texto no cambia. Abajo, «Strong» en tinta en lugar del verde de completado.</figcaption></figure>
+<h3>La barra de fuerza (1 · 2a)</h3>
+<figure><img data-src="capturas/_pdf/l7-strength-light.png"><figcaption>Claro; antes a la izquierda. Débil: carmesí → la marca de riesgo (<code>warning-strong</code>, una marca y no texto, regla 4). Regular: igual. Buena: igual (tinta 2). Fuerte: el verde de completado (regla 2) → la tinta. El largo de la barra y la palabra dicen la fuerza.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l7-strength-dark.png"><figcaption>Lo mismo en oscuro.</figcaption></figure>
+
+<h2>2 · Registro (sigue)</h2>
+<h3>El pie al cargar (3a)</h3>
+<table>
+	<tr><th>CLS · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Normal</td><td class="n">0,0241 / 0,0086</td><td class="n">0 / 0</td></tr>
+	<tr><td>Fuente tardía</td><td class="n">0,0242 / 0,0086</td><td class="n">0,0001 / 0</td></tr>
+	<tr><td>API en error</td><td class="n">0,0242 / 0,0086</td><td class="n">0,0001 / 0</td></tr>
+</table>
+<p>El pie se dibujaba desde el primer cuadro, al pie de la pantalla, y el formulario, más alto que la pantalla, lo empujaba afuera al montar. Ahora llega con el formulario. El costo, el que anticipé: hasta que la página monta no hay pie, y los enlaces legales ya no están en el HTML del servidor. El 0,0001 es el cambio de fuente en «Terms», en la línea de consentimiento (la propuesta 9).</p>
+<div class="box"><p style="margin:0"><b>Una decisión mía, encontrada al medir.</b> La primera build lo hacía al montar. Login y restablecer esperan además a la comprobación de sesión, y Login con «Account created» (la vuelta después de crear la cuenta) es más alto que la pantalla: la primera build lo empujaba (0,0056 en <code>main</code> → 0,0158). Ahora el pie espera también esa comprobación: 0.</p></div>
+<h3>«Account created»</h3>
+<p>El aviso de cuenta creada, en registro y en Login, era una copia a mano de <code>AuthNotice</code>: ahora es el componente, que dibuja lo mismo. En registro lleva <code>role="status"</code>, para que el lector de pantalla lo anuncie.</p>
+
+<h2>3 · La vuelta de Google</h2>
+<figure><img data-src="capturas/_pdf/l7-callback.png"><figcaption><code>/auth/callback</code>, 390, claro, con la verificación retenida por la sonda (en la vida real dura menos de un segundo). Antes, <code>min-h-screen</code> dentro del shell: la página medía 1084 px, el pie quedaba abajo de la pantalla y saltaba (0,035). Ahora el espacio del shell, el cargador mediano y los rangos de tipo, como la espera de Login: 844 px, el pie a la vista, 0,0002.</figcaption></figure>
+<table>
+	<tr><th>Vuelta de Google · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Alto del documento</td><td class="n">1084 / 1171</td><td class="n">844 / 900</td></tr>
+	<tr><td>CLS</td><td class="n">0,035 / 0,0165</td><td class="n">0,0002 / 0</td></tr>
+</table>
+
+<h2>4 · Bienvenida</h2>
+<h3>Cargando, a 1440</h3>
+<figure><img data-src="capturas/_pdf/l7-welcome-loading.png"><figcaption>Arriba antes, abajo después; la lectura del perfil retenida. Antes, el bloque de carga a la izquierda y el contenido centrado: al llegar, React corría el contenedor (0,042). Ahora el título y la introducción, que no esperan a nada, van desde el primer cuadro en la columna de la página; solo el paso espera, y el lugar de «Skip for now» queda reservado.</figcaption></figure>
+<table>
+	<tr><th>CLS · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Normal</td><td class="n">0,0004 / 0,0425</td><td class="n">0,0004 / 0</td></tr>
+	<tr><td>Fuente tardía / API en error</td><td class="n">0,0001 / 0,0424</td><td class="n">0,0004 / 0,0001</td></tr>
+</table>
+<p class="muted">El 0,0004 a 390 es «Skip this step» corriéndose con el cambio de fuente (la propuesta 9); antes aparecía en la carga normal y ahora en los tres modos.</p>
+
+<h2>4 · Bienvenida (sigue)</h2>
+<h3>Con la lectura caída (4a)</h3>
+<figure><img data-src="capturas/_pdf/l7-welcome-equipment.png"><figcaption>Paso 5, Equipo, con la lectura de lugares en 500, 390. Antes, el formulario como si no tuvieras lugares, y «Continue» los habría reemplazado por uno nuevo. Ahora «Training locations could not be loaded» con Reintentar, y «Continue» desactivado hasta que la lectura responda. «Skip this step» sigue.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l7-welcome-target-es.png"><figcaption>Paso 6, Objetivo semanal, en español y oscuro: «Los objetivos no están disponibles». Antes, «Continuar» podía sumar una segunda meta semanal.</figcaption></figure>
+
+<h2>4 · Bienvenida (sigue)</h2>
+<table>
+	<tr><th>Sonda: pasos 5 y 6 con la lectura en 500</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Carga con <code>role="status"</code></td><td class="n">no</td><td class="n">sí</td></tr>
+	<tr><td>Error con Reintentar</td><td class="n">no</td><td class="n">sí</td></tr>
+	<tr><td>«Continue» / «Skip this step»</td><td class="n">activo / activo</td><td class="n">espera / activo</td></tr>
+	<tr><td>CLS al pasar los pasos: inglés 390 / español oscuro 390 / 1440</td><td class="n">0,0035 / 0,2075 / 0,0439</td><td class="n">0,0066 / 0,0113 / 0,0022</td></tr>
+</table>
+<p>La carga de los dos pasos era un bloque gris sin <code>role="status"</code> ni <code>aria-busy</code>: el lector no lo anunciaba y el barrido no lo esperaba (§28.6). El error llega después de los reintentos de la lectura, a los ~7 s; mientras, la carga. Los títulos ya existían en Ajustes y en Progreso: sin textos nuevos. La sonda corta las escrituras del onboarding: no se guardó nada.</p>
+<p class="muted">Lo que queda (0,0066 en inglés) es el error, más alto que la carga, bajando los botones al llegar. Antes llegaba el formulario y también los bajaba; en español, mucho más.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ 12cd9a63</code> (105 capturas, mismas medidas); el perfil público, contra el después del lote 6.</p>
+<table>
+	<tr><th>CLS, 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Registro · normal</td><td class="n">0,0241 / 0,0086</td><td class="n">0 / 0</td></tr>
+	<tr><td>Registro · fuente tardía y error</td><td class="n">0,0242 / 0,0086</td><td class="n">0,0001 / 0</td></tr>
+	<tr><td>Bienvenida · 3 modos</td><td class="n">≤ 0,0004 / ≤ 0,0425</td><td class="n">0,0004 / ≤ 0,0001</td></tr>
+	<tr><td>Login, recuperar, restablecer (×2) · 3 modos</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Perfil público · 3 modos</td><td class="n">≤ 0,0004 / ≤ 0,0003</td><td class="n">igual</td></tr>
+	<tr><td>Login con «Account created», 390</td><td class="n">0,0056</td><td class="n">0</td></tr>
+	<tr><td>Vuelta de Google</td><td class="n">0,035 / 0,0165</td><td class="n">0,0002 / 0</td></tr>
+	<tr><td>Las siete · scroll</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+
+<h2>Mediciones (sigue)</h2>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: 375–1440, 5 estados</td><td class="n">105/105</td><td class="n">135/135</td></tr>
+	<tr><td>Desborde / contraste AA / texto &lt; 12 px</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Controles &lt; 44 px a 390 (las seis)</td><td class="n">32</td><td class="n">0</td></tr>
+	<tr><td>Teclado, 7 × 390/1440: sin anillo / tapados / fuera de vista</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Lighthouse Login: rend. / a11y / BP / SEO</td><td class="n">67–76 / 100 / 100 / 92</td><td class="n">76–79 / 100 / 100 / 92</td></tr>
+	<tr><td>Lighthouse Login: LCP</td><td class="n">4,8–9,1 s</td><td class="n">4,6 s</td></tr>
+	<tr><td>Lighthouse registro: rend. / CLS</td><td class="n">77–78 / 0,019</td><td class="n">70–80 / 0</td></tr>
+	<tr><td>Lighthouse registro: LCP</td><td class="n">4,3–4,7 s</td><td class="n">4,3–6,3 s</td></tr>
+	<tr><td>Consola</td><td class="n">solo 500 forzados</td><td class="n">solo 500 forzados</td></tr>
+	<tr><td>Español, 375–1440 (las siete): capturas · desborde, contraste o consola</td><td class="n">—</td><td class="n">135/135 · 0</td></tr>
+	<tr><td>Movimiento reducido, 390/1440: capturas · desborde, contraste o consola</td><td class="n">—</td><td class="n">24/24 · 0</td></tr>
+	<tr><td>Movimiento reducido: animaciones en la espera de Google y la carga de Bienvenida</td><td class="n">2 / 2</td><td class="n">0 / 0</td></tr>
+	<tr><td>Barrido acotado: inglés / español</td><td class="n">—</td><td class="n">143/143 · 143/143</td></tr>
+	<tr><td>Tests / lint / typecheck / build</td><td class="n">—</td><td class="n">1.410 · verde · verde · OK</td></tr>
+</table>
+<p class="muted">Lighthouse de registro: tres corridas (80, 80 y una de 70 con LCP 6,3 s, la misma clase de corrida suelta que el 9,1 de Login en la base). Alto de main a 390: Login, recuperar y restablecer −40 px (el pie crece); registro y Bienvenida, igual.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Botones que envían</b> («Log in», «Create account», «Send reset link»): sin chevron.</li>
+	<li><b>El pie legal</b>: en el teléfono, las filas más separadas (crece 40 px), también en el layout público. En Entrada aparece con el formulario; no está en el HTML del servidor.</li>
+	<li><b>Registro</b>: el error en ámbar, no carmesí. La barra: débil y regular con la marca de riesgo, buena y fuerte en tinta.</li>
+	<li><b>La vuelta de Google</b>: la espera arriba, con el pie a la vista.</li>
+	<li><b>Bienvenida</b>: título e introducción desde el primer cuadro. Con una lectura caída, error con Reintentar y «Continue» desactivado.</li>
+	<li>Áreas de 44 invisibles en el logo, «Forgot password?», «Skip for now» y el pie. El dibujo no cambia.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>Login y registro que fallan tardan 2,4 s en decirlo.</b> Cada clic manda el pedido tres veces, a 0, 1 y 2 s: la regla general de reintentos de la app repite lo que falla sin código HTTP, y el error de Supabase llega sin él. El aviso aparece a los 2,4 s y empuja el formulario (0,11 en la sonda, sobre el umbral de 0,1; en <code>main</code>, 0,13). Igual en <code>main</code>. Es lógica: no lo toqué (propuesta abajo).</li>
+	<li><b>La propuesta de textos 17 estaba mal.</b> Medido en español: el error de registro se traduce cuando Supabase manda un mensaje conocido («Este correo ya está registrado…»). Solo un mensaje desconocido muestra el texto del proveedor, limpio, con la guía traducida. Lo mismo en recuperar y restablecer. Corregida en el registro.</li>
+	<li><b>El logo del layout público</b> sigue en 28×35 a 390 (lote 8, como estaba).</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2), con los de Entrada («Create Account», «Reset Password»).</li>
+	<li>Errores sin «Internal server error» en lo que queda de la app.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso».</li>
+	<li>Progreso › Cuerpo vacío: un título corto.</li>
+	<li>«Retry» → «Try again» en los que quedan.</li>
+	<li>Rutinas: los días de la tarjeta en una tira mono.</li>
+	<li>Entrada: sin el marcador «••••••••».</li>
+	<li>Registro: el marcador «John Doe», también en español.</li>
+	<li><b>Corregida</b>: registro, recuperar y restablecer con un mensaje desconocido del proveedor, en el idioma de la persona.</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li>El contador de Ejercicios en su propio renglón.</li>
+	<li>Alinear «Send in a message» con «Open session recap».</li>
+	<li>Un <code>BackLink</code> compartido.</li>
+	<li>Actividad: el nombre de cada reacción en el teléfono.</li>
+	<li>Nuevo mensaje carga con su forma.</li>
+	<li>«Your plan» con <code>InlineError</code>.</li>
+	<li>Los vacíos de Lugares y Objetivos con <code>EmptyModule</code>.</li>
+	<li>Avisos de «no se pudo guardar» en ámbar, no carmesí (68 llamadas; Bienvenida también).</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li>Una sesión ABORTED se ve como en curso.</li>
+	<li><b>Nueva</b>: Login, registro, recuperar y restablecer sin reintentos: un rechazo se dice al momento (hoy 2,4 s y tres envíos por clic).</li>
+</ol>
+<p class="muted">Aprobada y pendiente de su lote: la propuesta 9 (la fuente de reemplazo con las medidas de la real), que también se lleva los 0,0001–0,0004 de este lote.</p>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Unas clases de CSS. Sin dependencias ni componentes nuevos: <code>AuthNotice</code>, <code>InlineError</code>, <code>touchTarget</code> y <code>Skeleton</code>, que ya existían. Tres funciones locales para no repetir un bloque (la espera de Google, la columna de Bienvenida y el lugar de «Skip for now»). Dos copias a mano menos (los avisos de cuenta creada).</td></tr>
+	<tr><td>Código</td><td>8 archivos, +218 / −149 líneas. 0 textos nuevos; 0 cambios de datos, API, rutas o analítica. La conducta que aprobaste: «Continue» espera a la lectura en dos pasos de Bienvenida.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. <code>LegalLinks</code> está también en el layout público: por eso el perfil público entra en las capturas y el barrido. Se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote de la fuente (la propuesta 9, ya aprobada; global, con barrido completo). La landing, última.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno nuevo; la imagen de Entrada sigue en «Para después».</p>
+
+</body>
+</html>

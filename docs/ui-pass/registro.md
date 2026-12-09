@@ -487,6 +487,27 @@ que contradice una regla documentada se propone como enmienda.
   Entrada que faltaban.
 - Plan del lote 7 escrito; espera el OK.
 
+### 2026-12-09 — sesión 15 (lote 7 en la rama)
+
+- El owner aprobó el plan del lote 7 («Sí, 1a 2a 3a 4a»).
+- Construido en `ui-pass-1` (commit `c70c7e4a`, sin push): 8 archivos de
+  la app; sin textos, datos, API, rutas ni analítica.
+- Medido sobre la build de producción de la rama (`lote7-despues`):
+  capturas de las seis pantallas y del perfil público (por el pie) en
+  inglés, en español (`lote7-despues-es`) y con movimiento reducido
+  (`lote7-despues-rm`); CLS, teclado, Lighthouse y sondas
+  (`lote7-despues/_probe`). El «antes» de las sondas sale de una build
+  aparte con el código de `main` `12cd9a63`, en el scratchpad.
+- Al medir corregí una cosa propia: la primera build dibujaba el pie de
+  Entrada al montar, y Login con «Account created» lo empujaba (0,0158).
+  Ahora espera también la comprobación de sesión (0). Rebuild y medido
+  otra vez.
+- Barrido acotado 143/143 en inglés y 143/143 en español (2 workers; sin
+  otros agentes en Postgres); `lock:check`, lint, typecheck y 1.410 tests
+  en verde; `next build` OK.
+- `figures.mjs` acepta `columns` (una grilla); sin él, la fila de siempre.
+- PDF `lote7-ui-pass-1.pdf` (260 KB). Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1357,6 +1378,13 @@ en español.
 | 2026-12-09 | Filas de carga por tarjeta de Ajustes: 1 bloqueados; 2 objetivos; 3 lugares, destacados, compañeros, actividad y controles de notificación | Cerca del alto que reemplazan con la cuenta de prueba (medido en la build de `main`), así lo de abajo se mueve menos al llegar. Lugares empezó con 2; medido en la rama, vacío mide 49 px más que dos filas a 390 (30 en escritorio) y con error 31 menos: ninguna cantidad sirve para los dos. Con 3, CLS normal 0,0014 a 390 y 0,0203 con la API en error; con 2, 0,0091 y 0,0068. Elegí la carga normal, la que ve todo el mundo |
 | 2026-12-09 | «Tu plan» guarda su renglón con un espacio oculto (`aria-hidden`) mientras no hay respuesta del plan, también si la lectura falla | El renglón llega siempre que la lectura responde; un esqueleto en una sola línea sería un estado de carga más, y §28.6 deja `LoadingRows` para secciones. La primera versión lo soltaba al fallar (CLS 0,0146 con el plan en 500, sonda); medido otra vez: 0 |
 | 2026-12-09 | Se borran `ProfileLoading` y las claves `tryAgain` de cinco tarjetas de Ajustes | Quedaron sin uso: la carga usa `LoadingRows` y el reintento es el de `InlineError` («Try again» / «Reintentar», el mismo texto) |
+| 2026-12-09 | El pie de Entrada espera al montaje y a la comprobación de sesión (`!isLoading`) | Login y restablecer esperan esa comprobación antes de dibujar el formulario. Con el pie al montar, Login con «Account created» (más alto que la pantalla) lo empujaba: 0,0056 en `main` → 0,0158 en la primera build; con la espera, 0. Es la intención de 3a: el pie llega con la página |
+| 2026-12-09 | «Fuerte» en `bg-foreground`; «buena» sigue en `bg-ink-2` | La tinta de 2a: la plena para fuerte y la segunda para buena, así el tono también ordena la fuerza |
+| 2026-12-09 | El aviso de cuenta creada de registro con `role="status"` | Lo anuncia el lector de pantalla al aparecer; antes no tenía rol (el de error ya tenía `role="alert"`) |
+| 2026-12-09 | El aviso de Login después de crear la cuenta también pasa a `AuthNotice` | Era la misma copia a mano que el de registro; el componente dibuja lo mismo (comparado en captura) |
+| 2026-12-09 | La espera de Google: `ClassicalLoader` mediano (antes grande), `type-panel` y `type-body-sm text-ink-3`, en una función local que usan el contenido y el `Suspense` | Como la espera de Login; `text-lg`/`text-sm` sueltos no son rangos de tipo (§5.3). Dos copias del mismo bloque en el archivo pasan a una |
+| 2026-12-09 | Bienvenida: la columna y el masthead en una función local (`OnboardingColumn`); el lugar de «Skip for now» se guarda con un `span` invisible (`aria-hidden`) | El mismo nodo cargando y cargado, para que React no lo corra; el espacio guardado mantiene el alto y el corte del renglón del título. En el estado final no hay «Skip» ni lugar guardado: al terminar, el renglón del título puede acortarse (llega después de guardar el último paso; no medido) |
+| 2026-12-09 | `figures.mjs` acepta `columns` | La barra de fuerza va en una grilla (antes y después × cuatro fuerzas). Sin `columns`, la misma fila de siempre: las figuras del lote 6 salen iguales (792 px) |
 
 ## Aprobado por el owner
 
@@ -1377,6 +1405,7 @@ en español.
 | 2026-12-09 | Lote 5 (PDF `lote5-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el envoltorio del error de la conversación (fuera del plan). No aprueba las propuestas nuevas |
 | 2026-12-09 | Plan del lote 6 («ok, elijo los recomendados»): el plan entero; Ajustes con `HeroSection` (el subtítulo se oculta en el teléfono); los seis textos de error nuevos; el pie del perfil público, opción (a), solo `/members`; @usuario y la fecha, opción (a): la propuesta 9 de componentes en un lote propio (no entra en el 6); Planes espera al plan. El opcional (propuesta 7) no tenía recomendación: no entra |
 | 2026-12-09 | Lote 6 (PDF `lote6-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó las tres filas de carga de Lugares (decisión al medir: la carga normal a 0,0014 y el error a 0,020) ni el renglón de «Your plan» guardado también cuando la lectura falla. No aprueba las propuestas nuevas |
+| 2026-12-09 | Plan del lote 7 («Sí, 1a 2a 3a 4a»): el plan entero; el pie legal con áreas de 44 en `LegalLinks` (también el layout público); la barra de fuerza con la marca de riesgo en «débil» y «regular» y tinta en «buena» y «fuerte»; el pie de Entrada llega con la página; Bienvenida con la lectura caída: `InlineError` con los títulos que ya existen y «Continue» desactivado hasta que la lectura responda. Sin textos nuevos. No aprueba las propuestas nuevas (textos 15–17, componentes 12, fuera de alcance 4) |
 
 ## Mediciones
 
@@ -1701,6 +1730,36 @@ Base del lote 7 (`lote7-antes`, build de producción con el código de `main`
 | 2026-12-09 | registro, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 78 y 77 / 100 / 100 / 92 · LCP 4,3 y 4,7 s · CLS 0,019 · TBT 294–316 ms |
 | 2026-12-09 | Login y registro, Lighthouse | prod | qué falla | SEO: el canonical apunta a la portada |
 
+Lote 7 en la rama (`lote7-despues`, build de producción de `ui-pass-1`
+`c70c7e4a`; CLS 390 y 1440 en el orden normal / fuente tardía / error):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | las seis y el perfil público; 5 estados × 375/390/768/1280/1440 | prod | capturas | 135/135; en español 135/135; con movimiento reducido (Login, registro, Bienvenida y perfil público; lleno, carga y error; 390/1440) 24/24 |
+| 2026-12-09 | las mismas, en los tres pases | prod | desborde / contraste AA (arnés) / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Login / registro / recuperar / restablecer (los dos) / Bienvenida, 375 y 390 | prod | controles < 44 px | 0 / 0 / 0 / 0 / 0 (antes, a 390, 7 / 6 / 6 / 6 / 1) |
+| 2026-12-09 | perfil público, 375 y 390 | prod | controles < 44 px | 1: el logo del layout público, 28×35 (antes 6) |
+| 2026-12-09 | Login / registro / recuperar / restablecer (los dos), 768–1440 | prod | controles < 44 px | iguales a la base (11 / 13 / 8 / 7 / 10); el área de 44 aplica bajo `md` |
+| 2026-12-09 | Login / recuperar / restablecer (los dos) / registro / Bienvenida, 390 | prod | alto de main | 644 / 644 / 644 / 849 / 731 px (el pie crece 40 px) |
+| 2026-12-09 | registro 390 · 1440 | prod | CLS | 0 / 0,0001 / 0,0001 · 0 / 0 / 0 (el 0,0001: «Terms» con la fuente) |
+| 2026-12-09 | Bienvenida 390 · 1440 | prod | CLS | 0,0004 / 0,0004 / 0,0004 · 0 / 0,0001 / 0,0001 |
+| 2026-12-09 | Login, recuperar, restablecer (los dos), 4 modos, 390 y 1440 | prod | CLS | 0 |
+| 2026-12-09 | perfil público | prod | CLS | igual al lote 6 (0,0004 / 0,0003 normal y fuente tardía; 0 error) |
+| 2026-12-09 | las siete, scroll | prod | CLS | 0 |
+| 2026-12-09 | las siete × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 0 / 0 / 0 (9–27 paradas) |
+| 2026-12-09 | Login, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 76 y 79 / 100 / 100 / 92 · LCP 4,6 y 4,6 s · CLS 0 · TBT 240–320 ms |
+| 2026-12-09 | registro, Lighthouse teléfono (3 corridas) | prod | rendimiento / a11y / BP / SEO | 70, 80 y 80 / 100 / 100 / 92 · LCP 6,3, 4,3 y 4,3 s · CLS 0 · TBT 267–329 ms |
+| 2026-12-09 | sonda: registro que falla, 390 (claro, oscuro, español) | prod | marca / CLS sin input reciente | `warning` en lugar de carmesí / 0,11 (antes 0,12–0,13); el pedido sale 3 veces, antes y después |
+| 2026-12-09 | sonda: Login y registro rechazados, 390 | prod | envíos / aviso | 3, a 0, 1 y 2 s / a los 2,4 s |
+| 2026-12-09 | sonda: barra de fuerza, claro y oscuro | prod | color | débil y regular `warning-strong`; buena `ink-2`; fuerte `foreground` (antes débil `destructive`, fuerte `success-strong`) |
+| 2026-12-09 | sonda: Login con «Account created», 390 | prod | CLS | 0 (antes 0,0056; 0,0158 en la primera build de la rama) |
+| 2026-12-09 | sonda: vuelta de Google con la verificación retenida, 390 · 1440 | prod | alto del documento / CLS | 844 · 900 / 0,0002 · 0 (antes 1084 · 1171 / 0,035 · 0,0165) |
+| 2026-12-09 | sonda: Bienvenida con el perfil retenido, 390 · 1440 | prod | carga con `role=status` / CLS | 1 / 0 (igual que antes) |
+| 2026-12-09 | sonda: Bienvenida, pasos 5 y 6 con las lecturas en 500 (inglés 390, español oscuro 390, 1440) | prod | error / «Continue» / «Skip» / CLS | `InlineError` con su título / desactivado / activo / 0,0066 · 0,0113 · 0,0022 (antes sin error / activo / activo / 0,0035 · 0,2075 · 0,0439); 15 escrituras cortadas, nada guardado |
+| 2026-12-09 | sonda: movimiento reducido, espera de Google y carga de Bienvenida, 390 | prod | animaciones corriendo | 0 / 0 (sin reducir, 2 / 2) |
+| 2026-12-09 | barrido acotado (login, signup, forgot-password, reset-password, members y welcome, más las suites de interacción) | prod | casos | 143/143 en inglés y 143/143 en español (4,5 min cada uno, 2 workers) |
+| 2026-12-09 | rama | — | lock:check / lint / typecheck / tests / build | verde / verde / verde / 1.410 / OK |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1753,10 +1812,14 @@ Textos:
     «Password».
 16. Registro: el nombre tiene el marcador «John Doe», en inglés también en
     español. Sin marcador, o uno traducido.
-17. Registro que falla: muestra el mensaje del proveedor en inglés
-    (`error.message`). Decirlo en el idioma de la persona, como Login
-    (§28.5; I18N-06). Los títulos de Entrada en Title Case («Create
-    Account», «Reset Password», «Choose a New Password») van con la 1.
+17. Registro, recuperar y restablecer que fallan con un mensaje del
+    proveedor que la app no conoce: lo muestran (limpio) con la guía
+    traducida. Los conocidos ya se traducen (`getFullErrorMessage`): en
+    español, «User already registered» sale «Este correo ya está
+    registrado…». Decirlo siempre en el idioma de la persona (§28.5;
+    I18N-06). **Corregida en el lote 7: decía que el mensaje salía siempre
+    en inglés.** Los títulos de Entrada en Title Case («Create Account»,
+    «Reset Password», «Choose a New Password») van con la 1.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -1768,6 +1831,26 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 7:
+
+- Login y registro rechazados tardan 2,4 s en decirlo: el pedido sale tres
+  veces, a 0, 1 y 2 s (sonda). Los hooks de `useSupabaseAuth.ts` no fijan
+  `retry`, la regla general de mutaciones (`query-provider.tsx`) repite
+  dos veces todo error sin `status` 4xx, y el servicio de Supabase lanza un
+  `Error` sin `status`. El aviso llega empujando el formulario: 0,11 sin
+  input reciente (0,13 en `main`), sobre el umbral de 0,1. Igual en
+  `main`. Lógica: fuera de alcance 5.
+- La propuesta de textos 17 estaba mal: corregida arriba. El error de
+  Google (`signInWithGoogle`) se lanza con el texto del proveedor sin
+  traducir; no verifiqué cómo lo muestra Login.
+- El logo del layout público sigue en 28×35 a 390 (lote 8).
+- Bienvenida a 390: 0,0004 en los tres modos (antes solo en la carga
+  normal): «Skip this step» se corre con el cambio de fuente. Registro con
+  fuente tardía y error a 390: 0,0001, «Terms» en la línea de
+  consentimiento. Los dos son la propuesta 9.
+- Lighthouse de registro: una corrida de 70 (LCP 6,3 s) y dos de 80
+  (4,3 s); corrida suelta, como el 9,1 s de Login en la base.
 
 Encontrado al medir el lote 6:
 
@@ -1881,6 +1964,12 @@ Fuera de alcance (lógica; solo con OK):
 4. Bienvenida, pasos de lugares y meta semanal: si la lectura falla,
    «Continue» reemplaza los lugares que hubiera con uno nuevo, o suma una
    segunda meta semanal (visto en la base del lote 7; OK 4 del plan).
+   **Resuelto en el lote 7 con el OK del owner (4a), en la rama.**
+5. Login, registro, recuperar y restablecer sin reintentos: un rechazo se
+   dice al momento. Hoy cada clic manda el pedido tres veces (a 0, 1 y 2
+   s) y el aviso llega a los 2,4 s, empujando el formulario (0,11; visto
+   en el lote 7). Un `retry: false` en esas mutaciones, o que la regla
+   general no repita los errores de Supabase.
 
 ## Para después
 

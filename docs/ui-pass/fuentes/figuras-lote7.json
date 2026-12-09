@@ -1,0 +1,94 @@
+{
+	"l7-login": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote7-antes/login/full-390-light-fold.png", "top": 0, "height": 844, "width": 390 },
+			{ "src": "lote7-despues/login/full-390-light-fold.png", "top": 0, "height": 844, "width": 390 }
+		]
+	},
+	"l7-signup-fail": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/signup-fail-390-light.png", "top": 190, "height": 480, "width": 390 },
+			{ "src": "lote7-despues/_probe/signup-fail-390-light.png", "top": 190, "height": 480, "width": 390 }
+		]
+	},
+	"l7-strength-light": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/strength-weak-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-weak-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-antes/_probe/strength-fair-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-fair-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-antes/_probe/strength-good-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-good-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-antes/_probe/strength-strong-390-light.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-strong-390-light.png", "top": 80, "height": 56, "width": 390 }
+		]
+	},
+	"l7-strength-dark": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/strength-weak-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-weak-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-antes/_probe/strength-fair-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-fair-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-antes/_probe/strength-good-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-good-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-antes/_probe/strength-strong-390-dark.png", "top": 80, "height": 56, "width": 390 },
+			{ "src": "lote7-despues/_probe/strength-strong-390-dark.png", "top": 80, "height": 56, "width": 390 }
+		]
+	},
+	"l7-verify-email": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/verify-email-390-light.png", "top": 180, "height": 260, "width": 390 },
+			{ "src": "lote7-despues/_probe/verify-email-390-light.png", "top": 180, "height": 260, "width": 390 }
+		]
+	},
+	"l7-callback": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/callback-390-light.png", "top": 0, "height": 844, "width": 390 },
+			{ "src": "lote7-despues/_probe/callback-390-light.png", "top": 0, "height": 844, "width": 390 }
+		]
+	},
+	"l7-welcome-loading": {
+		"gap": 12,
+		"columns": 1,
+		"tiles": [
+			{
+				"src": "lote7-antes/_probe/welcome-loading-1440-light.png",
+				"left": 256,
+				"cropWidth": 1184,
+				"top": 0,
+				"height": 560,
+				"width": 680
+			},
+			{
+				"src": "lote7-despues/_probe/welcome-loading-1440-light.png",
+				"left": 256,
+				"cropWidth": 1184,
+				"top": 0,
+				"height": 560,
+				"width": 680
+			}
+		]
+	},
+	"l7-welcome-equipment": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/welcome-equipment-390-light.png", "top": 0, "height": 560, "width": 390 },
+			{ "src": "lote7-despues/_probe/welcome-equipment-390-light.png", "top": 0, "height": 560, "width": 390 }
+		]
+	},
+	"l7-welcome-target-es": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote7-antes/_probe/welcome-target-390-dark-es.png", "top": 0, "height": 560, "width": 390 },
+			{ "src": "lote7-despues/_probe/welcome-target-390-dark-es.png", "top": 0, "height": 560, "width": 390 }
+		]
+	}
+}
