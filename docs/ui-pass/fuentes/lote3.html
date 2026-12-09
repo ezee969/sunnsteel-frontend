@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 3</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+.tag { font-family: Bahnschrift, sans-serif; font-size: 9px; font-weight: 600; letter-spacing: .04em; color: #5c564b; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 3 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 3: Historial, el detalle de sesión y Progreso</h1>
+		<p style="margin-top:12px;font-size:12px">El plan que aprobaste con «1A», y la caja de borradores de Nueva rutina debajo del formulario (tu opción 1). Medido sobre la build de producción de la rama. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 9 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ baa03b7d</code> (el lote 2) · commit <code>52b378ae</code> · sin push.</p>
+		<p><b>Qué toca</b> 17 archivos de la app. Ningún cambio de datos, llamadas a la API, rutas, analítica ni textos: los del error del detalle ya existían; se borran cuatro claves que quedaron sin uso.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local. Nueve pantallas en 375, 390, 768, 1280 y 1440 px; ambos temas; cinco estados; teclado; CLS normal, con fuente tardía, con la API en error y con scroll; sweep completo en inglés y en español (el anillo de las fechas va en <code>Input</code>).</p>
+		<p><b>Leí tu «1A»</b> como OK también para las preguntas 2, 3 y 4 del plan (error del detalle, sin el mensaje crudo, la página siguiente antes). Si no era así, decímelo y lo saco.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,229 → 0,0001</div>
+	<p>El salto de Progreso › Resumen al cargar (CLS a 390; 0,118 → 0,0002 a 1440). Historial al cargar, 0,068–0,080 → 0. Nueva rutina, 0,086 → 0,0003.</p>
+</div>
+<ol>
+	<li><b>Historial</b>: los filtros cerrados ya no son 13 paradas invisibles de Tab; el panel ya está abierto al cargar (desde 768) en vez de abrirse empujando la lista; el calendario de las fechas tiene anillo; la página siguiente se pide antes; el error sin «Internal server error».</li>
+	<li><b>Detalle de sesión</b>: una tabla también en el teléfono (opción A): 3.122 → 1.840 px a 390. La marca de «Ended early» / «Completed» aparece (nunca se dibujaba). Con el servidor caído, la página de error con «Try again» y «Go back».</li>
+	<li><b>Progreso</b>: un nombre largo ya no sale 221 px de la pantalla; Resumen se llena en orden y no salta; «Exercise page» y «Review N set changes» llegan a 44 px.</li>
+	<li><b>Nueva rutina</b>: la caja de borradores debajo de las plantillas.</li>
+</ol>
+<p><b>Sin regresiones</b> en desborde, contraste, texto chico, consola, anillo de foco ni CLS. Sweep completo: 712/712 en inglés y 712/712 en español.</p>
+
+<h2>1 · Historial</h2>
+<p>No cambia cómo se ve en reposo: cambia lo que no se ve.</p>
+<table>
+	<tr><th>Historial</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Paradas de Tab con los filtros cerrados (390)</td><td class="n">13 invisibles</td><td class="n">0</td></tr>
+	<tr><td>Paradas sin anillo (el calendario de «From» y «To»)</td><td class="n">2</td><td class="n">0</td></tr>
+	<tr><td>«Apply filters» tapado a 390 (sonda táctil)</td><td class="n">1</td><td class="n">0</td></tr>
+	<tr><td>CLS al cargar, 1440 · normal / error / fuente tardía</td><td class="n">0,068 / 0,080 / 0,076</td><td class="n">0 / 0,0001 / 0,0007</td></tr>
+	<tr><td>CLS con scroll, 390 / 1440</td><td class="n">0,106 / 0,071</td><td class="n">0 / 0,048</td></tr>
+</table>
+<ul>
+	<li><b>Filtros cerrados</b>: además de medir 0, quedan ocultos (<code>visibility</code>), así salen del Tab y del lector de pantalla. Abrir y cerrar se sigue animando: se pliega y se desvanece; ya no se desliza 4 px.</li>
+	<li><b>Al cargar</b>: desde 768 el panel está abierto en el primer cuadro; antes se animaba desde 0 en cada carga y bajaba la lista.</li>
+	<li><b>Fechas</b>: el arreglo va en <code>Input</code>, así vale en las cinco pantallas con fecha (Historial, Cuerpo, registrar un entrenamiento pasado, bloques y descargas).</li>
+	<li><b>La página siguiente</b> se pide 600 px antes del final. Al medir encontré que el margen nunca se aplicaba, ni el de 200 de antes: el observador medía contra la ventana y solo se desplaza <code>&lt;main&gt;</code>. Ahora mide contra <code>&lt;main&gt;</code>. Misma llamada. El 0,048 de 1440 es el script, que baja 720 px cada 300 ms: la última página llega con el pie a la vista.</li>
+</ul>
+
+<h2>2 · Detalle de sesión</h2>
+<p>390, oscuro. Antes a la izquierda, después a la derecha.</p>
+<figure><img data-src="capturas/_pdf/l3-detail-sets.png"><figcaption>Opción A: la tabla de 768 desde 375. Cada serie era un bloque de seis líneas, con un título sobre cada valor; ahora una fila de dos. La columna «Planned» toma lo que sobra y se parte. La marca de estado (barra a la izquierda de «Ended early») ahora se dibuja: comparaba el texto traducido con el valor del servidor.</figcaption></figure>
+<ul>
+	<li>«Calentamiento», «Descendente»… van arriba de lo planificado en el teléfono: en la columna «Serie» la ensanchaban para todas las filas.</li>
+	<li>«Done» / «Hecha» queda solo para el lector de pantalla debajo de 640 px: el ✓ lo dice y la palabra le quitaba lugar a «Planned». Desde 640, igual que antes.</li>
+	<li>Las filas de ejercicio llegan a 44 px (43).</li>
+</ul>
+
+<h2>2 · Detalle (sigue)</h2>
+<figure><img data-src="capturas/_pdf/l3-detail-long-es.png"><figcaption>En español y con nombres largos: la tabla cabe a 390 sin desbordar.</figcaption></figure>
+<h3>Con el servidor caído</h3>
+<figure><img data-src="capturas/_pdf/l3-detail-error.png"><figcaption>La API en 500. Antes: un recuadro con «Internal server error» y sin volver. Ahora la página de error: «Failed to load workout details», «Check your connection and try again.», «Try again» (lleno) y «Go back». Si la API dice que no existe o no es tuya (4xx): «Session Not Found», su texto y «Go back», los de la sesión en vivo. Textos que ya estaban.</figcaption></figure>
+
+<h2>3 · Progreso</h2>
+<h3>Resumen al cargar</h3>
+<figure><img data-src="capturas/_pdf/l3-progress-loading.png"><figcaption>Cargando. Metas crecía dos veces (llegaban las metas, después ~300 px de sugerencias) y cada vez empujaba Plateau watch y Training signals, que ya habían llegado. Ahora Metas espera sus sugerencias y las secciones de abajo aparecen cuando Metas terminó. Las lecturas arrancan igual, todas juntas; solo cambia cuándo se muestra cada sección.</figcaption></figure>
+<div class="box"><p style="margin:0"><b>Lo decidí yo</b> dentro del punto aprobado (no mueve secciones). Costo: Plateau, que suele llegar primero, se ve ~150 ms después. Si la analítica de la cuenta se está construyendo (la primera vez, puede tardar segundos), no se retiene nada. Si preferís que cada sección aparezca apenas llega, lo vuelvo atrás: el salto vuelve.</p></div>
+
+<h2>3 · Progreso (sigue)</h2>
+<h3>Entrenamientos › Detalle por ejercicio</h3>
+<figure><img data-src="capturas/_pdf/l3-workouts-long.png"><figcaption>Con un nombre largo, la fila salía 221 px de la pantalla a 390 (144 a 768) y el nombre se cortaba. Ahora se parte en líneas, como en el resto de las listas.</figcaption></figure>
+<h3>Fuerza</h3>
+<p>«Exercise page» (79×21) y «Review N set changes» (343×21) llevan el área táctil de 44 del lote 0. El dibujo no cambia.</p>
+
+<h2>4 · Nueva rutina</h2>
+<figure><img data-src="capturas/_pdf/l3-new-routine.png"><figcaption>390, primera pantalla. Antes (lote 2) la caja «Describe your routine» estaba encima del nombre y aparecía medio segundo después, empujando el formulario. Ahora va debajo de las plantillas, donde Free ya veía su bloqueo; mismas condiciones para mostrarse. CLS 0,086 → 0,0003 a 390; con la API caída, 0,117 → 0,0002.</figcaption></figure>
+<p class="muted">En local el borrador dice «Drafting isn't available right now»: no hay proveedor configurado. En producción muestra el campo.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ baa03b7d</code> (72 capturas a 390, 768 y 1440); Nueva rutina, la medición del lote 2.</p>
+<table>
+	<tr><th>CLS, peor caso</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Historial · normal y error</td><td class="n">0,080</td><td class="n">0,0002</td></tr>
+	<tr><td>Historial · fuente tardía 390</td><td class="n">0,062</td><td class="n">0,062</td></tr>
+	<tr><td>Historial · scroll</td><td class="n">0,106</td><td class="n">0,048</td></tr>
+	<tr><td>Resumen · normal / fuente tardía</td><td class="n">0,229 / 0,111</td><td class="n">0,0002 / 0,0004</td></tr>
+	<tr><td>Nueva rutina · normal / error</td><td class="n">0,086 / 0,117</td><td class="n">0,0003 / 0,0002</td></tr>
+	<tr><td>Detalle de sesión · 4 modos</td><td class="n">≤ 0,028</td><td class="n">≤ 0,028</td></tr>
+	<tr><td>Fuerza, Carga, Entrenamientos, Cuerpo · normal</td><td class="n">≤ 0,011</td><td class="n">≤ 0,011</td></tr>
+	<tr><td>Sesión · 4 modos</td><td class="n">≤ 0,0002</td><td class="n">≤ 0,0003</td></tr>
+</table>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: 9 pantallas, 375–1440, 5 estados</td><td class="n">—</td><td class="n">270/270</td></tr>
+	<tr><td>Desborde</td><td class="n">2 (221 y 144 px)</td><td class="n">0</td></tr>
+	<tr><td>Contraste AA / texto &lt; 12 px</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Controles &lt; 44 px a 390 (y 375 después)</td><td class="n">10</td><td class="n">0</td></tr>
+	<tr><td>Teclado, 9 pantallas × 390/1440: sin anillo / tapados</td><td class="n">2 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Consola</td><td class="n">solo 500 forzados</td><td class="n">solo 500 forzados</td></tr>
+	<tr><td>Sweep completo, inglés / español</td><td class="n">—</td><td class="n">712 · 712 de 712</td></tr>
+	<tr><td>Tests / lint / typecheck / build</td><td class="n">—</td><td class="n">1.410 · verde · verde · OK</td></tr>
+</table>
+<p class="muted">Movimiento reducido: el panel de filtros usa el mismo token que antes (baja a 120 ms); el lote no agrega animaciones. Lighthouse no se corrió: las pantallas piden sesión y nada del lote llega a la landing.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Historial</b>: el panel de filtros ya no se desliza 4 px al abrir y cerrar; desde 768 ya está abierto al llegar. Sin la línea del mensaje crudo en su error.</li>
+	<li><b>Fechas</b> (cinco pantallas): el campo se marca con su anillo cuando el foco está en el calendario.</li>
+	<li><b>Detalle de sesión</b>: tabla en el teléfono; el tipo de serie arriba de lo planificado; la marca de estado; la página de error.</li>
+	<li><b>Resumen</b>: mientras carga se ve solo la carga de Metas; Plateau y Señales aparecen con Metas.</li>
+	<li><b>Entrenamientos</b>: los nombres largos se parten en el detalle por ejercicio.</li>
+	<li><b>Nueva rutina</b>: la caja de borradores al final del paso 1.</li>
+	<li>Se borran cuatro claves que quedaron sin uso (los títulos por valor de cada serie en el teléfono). La cabecera de la tabla usa las que ya existían.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>El margen de la página siguiente nunca se aplicaba</b> (arriba). Arreglado en este lote, porque era el punto 4 aprobado.</li>
+	<li><b>El título del detalle gana una línea</b> cuando llega el nombre del bloque (CLS 0,028 a 390). Ya estaba; no lo toqué.</li>
+	<li><b>Historial con fuente tardía</b> a 390 (0,062): las filas se reacomodan con la fuente. Ya estaba; es de la fuente, no del lote.</li>
+	<li><b>El backend local estaba caído</b> al empezar a medir (la app se había reiniciado). Lo levanté y comprobé health y verify; nada se midió durante el corte.</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Routine Days»…</li>
+	<li>Errores sin «Internal server error» en el resto de la app (Rutinas, borradores, Historial y el detalle ya).</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Una etiqueta para la carga de Perfil y perfil público.</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso» bajo el subtítulo.</li>
+	<li>Los días de la tarjeta en una tira.</li>
+	<li><b>Nuevo</b>: Progreso › Cuerpo vacío es una línea suelta; el vacío estándar pide un título corto (p. ej. «Sin medidas todavía»).</li>
+</ol>
+<h3>Componentes</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+</ol>
+<h3>Fuera de alcance</h3>
+<ol>
+	<li>Fuerza y Carga con la API caída saltan a los ~7 s (0,158 y 0,105 a 390), cuando el error reemplaza a la carga. Reservar el alto de cada sección es otra elección.</li>
+	<li>Los errores de Progreso se apilan (3–4) con la API caída: cada sección reintenta lo suyo (§28.6).</li>
+	<li>Una sesión descartada se ve como en curso en su dirección (lógica).</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Unas clases de CSS; menos código en Historial (se va la medición del alto del panel). Sin dependencias nuevas; <code>RouteError</code>, <code>touchTarget</code> y <code>subgrid</code> (Chrome 117, Safari 16, Firefox 71).</td></tr>
+	<tr><td>Código</td><td>17 archivos, +253 / −178 líneas. 0 cambios de datos, API, rutas o analítica. <code>useWorkoutSessionData</code> devuelve además <code>isFetching</code>, para que «Try again» espere su reintento.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Los efectos de la página anterior; se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote 4 (Biblioteca: Ejercicios, detalle de ejercicio y Calendario), con los dos hallazgos que el lote 0 le dejó.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote.</p>
+
+</body>
+</html>

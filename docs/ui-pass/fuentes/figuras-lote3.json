@@ -1,0 +1,44 @@
+{
+	"l3-detail-sets": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote3-antes/history-detail/full-390-dark-fold.png", "top": 80, "height": 706, "width": 390 },
+			{ "src": "lote3-despues/history-detail/full-390-dark-fold.png", "top": 80, "height": 706, "width": 390 }
+		]
+	},
+	"l3-detail-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote3-antes/history-detail/error-390-dark-fold.png", "top": 56, "height": 250, "width": 390 },
+			{ "src": "lote3-despues/history-detail/error-390-dark-fold.png", "top": 56, "height": 250, "width": 390 }
+		]
+	},
+	"l3-detail-long-es": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote3-antes/history-detail/long-390-dark-fold.png", "top": 56, "height": 730, "width": 390 },
+			{ "src": "lote3-despues/history-detail/long-390-dark-fold.png", "top": 56, "height": 730, "width": 390 }
+		]
+	},
+	"l3-progress-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote3-antes/progress/loading-390-dark-fold.png", "top": 56, "height": 730, "width": 390 },
+			{ "src": "lote3-despues/progress/loading-390-dark-fold.png", "top": 56, "height": 730, "width": 390 }
+		]
+	},
+	"l3-workouts-long": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote3-antes/progress-workouts/long-390-dark-page.png", "top": 2045, "height": 480, "width": 390 },
+			{ "src": "lote3-despues/progress-workouts/long-390-dark-page.png", "top": 2045, "height": 480, "width": 390 }
+		]
+	},
+	"l3-new-routine": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-despues/routines-new/full-390-dark-page.png", "top": 56, "height": 730, "width": 390 },
+			{ "src": "lote3-despues/routines-new/full-390-dark-page.png", "top": 56, "height": 730, "width": 390 }
+		]
+	}
+}
