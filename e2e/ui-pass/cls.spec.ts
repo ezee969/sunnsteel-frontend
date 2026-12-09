@@ -62,6 +62,12 @@ const ROUTES: Array<{
 	},
 	{ slug: 'routines', path: () => '/routines' },
 	{ slug: 'routine-detail', path: f => f.routine && `/routines/${f.routine}` },
+	// Lote 2: the builder.
+	{ slug: 'routines-new', path: () => '/routines/new' },
+	{
+		slug: 'routine-edit',
+		path: f => f.routine && `/routines/edit/${f.routine}`,
+	},
 	{ slug: 'progress', path: () => '/progress' },
 	{ slug: 'exercises', path: () => '/exercises' },
 	{ slug: 'profile', path: () => '/profile' },

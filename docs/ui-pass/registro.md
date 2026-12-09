@@ -249,6 +249,52 @@ que contradice una regla documentada se propone como enmienda.
   Docker al crear la cuenta de prueba: no es de esta pasada.
 - Plan del lote 2 escrito, con capturas nuevas de `main` (`lote2-antes`).
 
+### 2026-12-08 — sesión 6 (lote 2: construir y medir)
+
+- El owner aprobó el plan y delegó las tres preguntas («Si, elige tu que es
+  mejor»). Elegí: el detalle muestra `RouteError` salvo cuando la API
+  rechaza la rutina (un 4xx), la cabecera A (B no se construyó: con la
+  elección delegada no hacía falta compararlas) y sin la línea del mensaje
+  crudo en Rutinas y en los borradores.
+- Construido sin commits intermedios. Al mirar las hojas a 390, el corazón y
+  el ⋮ achicaban toda la columna del título (la descripción y «Términos» se
+  partían de más, sobre todo en español): la cabecera pasó a una grilla donde
+  solo la fila del título comparte el ancho con ellos.
+- Foco: al cerrar «Send in a message» (abierto desde el menú ⋮) el foco caía
+  al `body`; vuelve al ⋮. Probado con teclado en la build.
+- Tab con las barras fijas del asistente (WCAG 2.4.11), sonda propia
+  (`obscure.mjs`, en el scratchpad: Tab ×120 y Shift+Tab ×120, cuenta las
+  paradas con el centro tapado). Antes (la build de la rama sin los
+  márgenes ni el gancho, igual a `main` en esto): hasta 62 de 238 en el paso
+  3 de Editar a 390. Con `scroll-margin` (los márgenes de la barra y del paso
+  fijo): 2 en ese caso y 4 en Nueva rutina a 1280. Quedaban los campos que ya
+  estaban dentro del área de scroll: Chrome no desplaza un control visible
+  aunque una barra lo tape. Un gancho en `WizardNavigation` corre el área lo
+  que tapa la barra (o el paso fijo de Editar) más 16 px, solo después de
+  teclado: un clic con el mouse en un `select` medio tapado lo movía (Chrome
+  lo cuenta como `:focus-visible`) y podía cerrar su lista. Resultado: 0 en
+  los 9 casos.
+- Sonda táctil: contaba botones desactivados (Start fuera de su día, Anterior
+  en el paso 1, Siguiente sin nombre); no reciben toques. Ahora los salta.
+  Los «4 / 2 / 1» del plan eran eso: no hubo nada que arreglar en la app. Los
+  pasos 1–4 ya tenían el área de 44.
+- Casillas de serie del vivo: `after:-inset-3.25` (el área se cuenta desde
+  adentro del borde de 1 px). Medido con un entrenamiento de prueba
+  (`bcefd145…`, descartado: ABORTED); ninguno queda activo.
+- La precarga al pasar el mouse por «Create Routine» del vacío se fue con el
+  botón: `EmptyModule` no la acepta. El enlace sigue siendo `next/link`,
+  que en producción precarga la ruta al verse.
+- Incidente (tercera vez): el backend dev se reinició solo a las 23:24:55 con
+  su árbol limpio (`e42cb3d`); una carga dio `ERR_CONNECTION_REFUSED` y al
+  minuto respondía (`/api/health` 200). Nada se midió durante el corte.
+- CLS nuevo medido: Nueva rutina 0,086 a 390 (0,117 con la API en error). Es
+  de `main`: la caja de borradores espera la respuesta del plan
+  (`useEntitlement`, `null` hasta que llega) y aparece encima del formulario.
+  No lo toqué: reservar su lugar haría saltar la página a las cuentas Free.
+  Va a propuestas con opciones.
+- `main` local de este worktree quedó en `438b64eb`; `origin/main` es
+  `47541ad9`, la base de la rama. Los diffs se leen contra `origin/main`.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -506,7 +552,7 @@ un componente compartido.
 ## Plan del lote 2 (Planificar: Rutinas, detalle, asistente)
 
 Medido de nuevo en la build de `main` con el lote 1 (`lote2-antes`, 72
-capturas, 375–1440, 5 estados): desborde 0; controles < 44 px a 390: Rutinas
+capturas, 390/768/1440, 5 estados): desborde 0; controles < 44 px a 390: Rutinas
 0, detalle 4, nueva 2, editar 1. Releí §20, §23.6, §28.3, §28.6 y §36. Salen
 del lote, con su motivo:
 
@@ -606,6 +652,14 @@ interacción, en inglés y en español; completo si toco algo compartido.
 | 2026-12-08 | Un `role="status"` permanente, sin `aria-label`, anuncia el aviso | Una región viva que se inserta ya con texto no siempre se anuncia; con `aria-label` el sweep esperaría 30 s |
 | 2026-12-08 | El inglés del aviso es «Not updated» | El owner aprobó «Sin actualizar»; el inglés es la traducción directa, y se informa |
 | 2026-12-08 | La carga de la ruta de Inicio (`loading.tsx`) también usa el esqueleto, con el masthead | Navegar a Inicio muestra una sola carga, la misma que la página |
+| 2026-12-08 | Detalle: un 4xx sigue siendo «Routine not found»; cualquier otra falla, `RouteError` con «Try again» y «Back to routines» | Delegado por el owner. El 4xx es la API diciendo que no existe o no es tuya; un 5xx o sin conexión no dice eso |
+| 2026-12-08 | Cabecera del detalle, opción A: corazón y ⋮ junto al título, «Edit» de contorno, Archive y «Send in a message» en el menú | Delegado por el owner. Una fila de cuatro se partía en dos a 390 (TD-35); el corazón queda donde está en la tarjeta |
+| 2026-12-08 | La cabecera del detalle es una grilla: solo el título comparte fila con el corazón y el ⋮ | En flex, los dos botones achicaban también el subtítulo, «Términos» y la descripción |
+| 2026-12-08 | El foco vuelve al ⋮ al cerrar el diálogo abierto desde su menú | Radix lo devolvía al `body`: con teclado había que empezar de nuevo |
+| 2026-12-08 | Sin la línea del mensaje crudo en Rutinas y en el uso de los borradores; el borrador que falla la conserva | Delegado por el owner. El título ya dice qué falló; el motivo de un borrador rechazado puede decir por qué |
+| 2026-12-08 | El asistente lleva `scroll-margin` y un gancho que corre el área si una barra tapa el control enfocado, solo después de teclado | WCAG 2.4.11. El margen solo ayuda cuando el navegador desplaza; con el mouse no se mueve nada que el gancho mueva |
+| 2026-12-08 | La sonda táctil salta los controles desactivados | No reciben toques; los contaba como chicos |
+| 2026-12-08 | La caja de borradores de Nueva rutina no se toca por su CLS | Es de `main` y su arreglo es una elección (ver propuestas) |
 
 ## Aprobado por el owner
 
@@ -616,6 +670,7 @@ interacción, en inglés y en español; completo si toco algo compartido.
 | 2026-12-08 | Lote 1: las cuatro propuestas (aviso en el vivo, error en Entrenar, masthead de Entrenar, un nombre para Inicio); opción A para el vivo a 768; enmendar la carga de Inicio a esqueleto, mostrado lado a lado con `?ui=b` |
 | 2026-12-08 | Inicio se llama «Dashboard/Inicio» en todas partes: la barra inferior deja «Today/Hoy» |
 | 2026-12-08 | Lote 1 (PDF `lote1-ui-pass-1.pdf`): la carga de Inicio con esqueleto («1.B»), el aviso del vivo en la cabecera fija («2.la cabecera») y el OK para merge, push y despliegue («Doy el OK») |
+| 2026-12-08 | Plan del lote 2 («Si, elige tu que es mejor»): el plan entero y las tres preguntas delegadas. Elegí: 1 sí (`RouteError` salvo en un 4xx, que sigue diciendo «Routine not found»), 2 opción A (sin construir B: el owner delegó la elección), 3 sí (sin la línea del mensaje crudo) |
 
 ## Mediciones
 
@@ -695,7 +750,31 @@ Lote 1 con las elecciones del owner (build de producción, `25371e98`):
 | 2026-12-08 | Inicio 390 / 1440, solo esqueleto | prod | CLS normal / fuente tarde / API en 500 / scroll | 0 / ≤ 0,0003 / 0 / 0 |
 | 2026-12-08 | — | — | `npm run verify` | 1.410/1.410, build OK |
 | 2026-12-08 | todas | prod | sweep completo inglés / español | 712/712 (13,8 min) / 712/712 (13,7 min), 3 workers |
-| 2026-12-09 | /login, producción | Vercel | hoja servida / consola | `faebcbb1…`, la de la build local / 0 errores |
+| 2026-12-08 | /login, producción | Vercel | hoja servida / consola | `faebcbb1…`, la de la build local / 0 errores |
+
+Lote 2, build de producción de la rama; «antes» = `lote2-antes` (`main`
+`47541ad9`, misma build) y, para el CLS de Rutinas y el detalle, el lote 0:
+
+| Fecha | Pantalla | Build | Métrica | Antes → después |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | Rutinas, detalle, nueva, editar; 5 estados | prod | capturas | 72 (390/768/1440) → 120 (375–1440) |
+| 2026-12-08 | las mismas | prod | desborde / contraste AA / texto < 12 px | 0 / 0 / 0 → 0 / 0 / 0 |
+| 2026-12-08 | las mismas | prod | consola fuera del error forzado | 0 → 0 |
+| 2026-12-08 | las mismas, 390 | prod | controles < 44 px (sonda vieja / corregida) | 32 / — → — / 0 (los 32 eran botones desactivados) |
+| 2026-12-08 | Vivo 375 y 390, ambos temas | prod | controles < 44 px | 3 (casillas, 42–43) → 0 |
+| 2026-12-08 | Asistente: editar paso 1 y 3, nueva paso 1 × 390/768/1280 | prod | paradas de Tab con el centro tapado | hasta 62 de 238 → 0 en los 9 casos |
+| 2026-12-08 | Rutinas 390 / 1440 | prod | CLS normal / fuente tarde / error / scroll | ≤ 0,0004 → ≤ 0,0004, sin cambio |
+| 2026-12-08 | Detalle 390 / 1440 | prod | CLS normal / fuente tarde / error / scroll | ≤ 0,0014 → ≤ 0,0007 |
+| 2026-12-08 | Editar 390 / 1440 | prod | CLS normal / fuente tarde / error / scroll | — → ≤ 0,0035 |
+| 2026-12-08 | Nueva rutina 390 / 1440 | prod | CLS normal / fuente tarde / error / scroll | — → 0,086 / 0,086 / 0,117 / 0 · 0,040 / 0,040 / 0,054 / 0 (de `main`, ver propuestas) |
+| 2026-12-08 | Rutinas, detalle, nueva, editar × 390/1440 | prod | teclado: sin anillo / tapado (`focus.spec`) | 0 / 0 |
+| 2026-12-08 | Detalle 390 | prod | foco al cerrar «Send in a message» | `body` → «Routine actions» con anillo |
+| 2026-12-08 | — | — | `npm run verify` | 1.410/1.410, build OK |
+| 2026-12-08 | rutinas, sesión e interacción | prod | sweep acotado inglés / español | 143/143 (4,6 min) / 143/143 (4,6 min), 2 workers |
+
+Movimiento reducido: el lote no agrega animaciones. Lighthouse no se corrió:
+las cuatro pantallas piden sesión y nada del lote llega a la hoja de la
+landing.
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
@@ -709,7 +788,9 @@ Textos:
 3. Entrenar: masthead «Train/Entrenar»; «No active workout» como subtítulo.
    **Aprobada y aplicada (lote 1).**
 4. Errores: nunca «Internal server error»; texto propio de cada sección.
+   **Aplicada en Rutinas y en los borradores (lote 2).**
 5. Detalle de rutina: texto de error de servidor distinto de «not found».
+   **Aplicada (lote 2), con textos que ya existían.**
 6. Vivo: aviso cuando el servidor no responde (p. ej. «No pudimos actualizar
    el entrenamiento. Lo intentamos de nuevo cada 15 s»). **Aprobada; la
    reemplazó la 10.**
@@ -733,6 +814,21 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
 
+Encontrado al medir el lote 2:
+
+- Nueva rutina salta al cargar (CLS 0,086 a 390, 0,117 con la API en
+  error; ya en `main`): la caja «Describe your routine» espera la respuesta
+  del plan y aparece encima del formulario ~0,5 s después; con la API caída,
+  su error llega a los ~7 s y empuja otra vez. Opciones: (a) la caja va
+  debajo del formulario, donde aparecer no mueve nada; (b) se reserva su
+  lugar mientras el plan no respondió y, en Free, se muestra su bloqueo
+  (§29) en vez de nada. Pide tu elección.
+- Con el mouse, Chrome desplaza 35 px un `select` medio tapado por la barra
+  del asistente al hacer clic (el `scroll-margin`). No pude comprobar si su
+  lista se cierra: el navegador de prueba no abre listas nativas.
+- A 1440 el vivo tiene 65 controles bajo 44 px: el área de 44 vale solo
+  debajo de `md` por diseño (§11.4, §22.3).
+
 Tokens y componentes:
 
 1. «Saltar al contenido» en el shell (componente y texto nuevos).
@@ -746,6 +842,7 @@ Fuera de alcance (lógica; solo con OK):
    Visto otra vez en la sesión 5: en el dispositivo que la tenía abierta,
    Inicio también la ofrece para retomar.
 2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
+   **Resuelto en el lote 2 con el OK del owner.**
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
 

@@ -1,0 +1,70 @@
+{
+	"l2-routines-card": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routines/full-390-dark-fold.png", "top": 190, "height": 460, "width": 390 },
+			{ "src": "lote2-despues/routines/full-390-dark-fold.png", "top": 190, "height": 460, "width": 390 }
+		]
+	},
+	"l2-routines-empty": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routines/empty-390-dark-fold.png", "top": 56, "height": 730, "width": 390 },
+			{ "src": "lote2-despues/routines/empty-390-dark-fold.png", "top": 56, "height": 730, "width": 390 }
+		]
+	},
+	"l2-routines-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routines/error-390-dark-fold.png", "top": 56, "height": 270, "width": 390 },
+			{ "src": "lote2-despues/routines/error-390-dark-fold.png", "top": 56, "height": 270, "width": 390 }
+		]
+	},
+	"l2-detail-header": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routine-detail/full-390-dark-fold.png", "top": 70, "height": 330, "width": 390 },
+			{ "src": "lote2-despues/routine-detail/full-390-dark-fold.png", "top": 70, "height": 330, "width": 390 }
+		]
+	},
+	"l2-detail-long": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routine-detail/long-390-dark-fold.png", "top": 70, "height": 480, "width": 390 },
+			{ "src": "lote2-despues/routine-detail/long-390-dark-fold.png", "top": 70, "height": 480, "width": 390 }
+		]
+	},
+	"l2-detail-1440-before": {
+		"gap": 0,
+		"tiles": [
+			{ "src": "lote2-antes/routine-detail/full-1440-dark-fold.png", "top": 56, "height": 300, "left": 256, "cropWidth": 1184, "width": 680 }
+		]
+	},
+	"l2-detail-1440-after": {
+		"gap": 0,
+		"tiles": [
+			{ "src": "lote2-despues/routine-detail/full-1440-dark-fold.png", "top": 56, "height": 300, "left": 256, "cropWidth": 1184, "width": 680 }
+		]
+	},
+	"l2-detail-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routine-detail/error-390-dark-fold.png", "top": 56, "height": 220, "width": 390 },
+			{ "src": "lote2-despues/routine-detail/error-390-dark-fold.png", "top": 56, "height": 220, "width": 390 }
+		]
+	},
+	"l2-new-top": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routines-new/full-390-dark-fold.png", "top": 56, "height": 250, "width": 390 },
+			{ "src": "lote2-despues/routines-new/full-390-dark-fold.png", "top": 56, "height": 250, "width": 390 }
+		]
+	},
+	"l2-new-bar": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote2-antes/routines-new/full-390-dark-fold.png", "top": 640, "height": 150, "width": 390 },
+			{ "src": "lote2-despues/routines-new/full-390-dark-fold.png", "top": 640, "height": 150, "width": 390 }
+		]
+	}
+}

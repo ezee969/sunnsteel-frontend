@@ -351,6 +351,10 @@ async function measure(page: Page): Promise<Measure> {
 			// A visually hidden native control behind a custom one is not a target.
 			if (r.width <= 2 && r.height <= 2) return false
 			if (r.width >= 44 && r.height >= 44) return false
+			// A disabled control takes no tap (its pointer events are off), so
+			// every probe around it reads "covered" by its parent (lote 2: the
+			// routine's Start and the builder's Previous/Next on step 1).
+			if ((el as HTMLButtonElement).disabled) return false
 			const got = reach(el)
 			reached.set(el, got)
 			return got.w < 44 || got.h < 44

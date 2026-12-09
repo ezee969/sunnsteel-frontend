@@ -40,6 +40,10 @@ const ROUTES: Array<{
 	{ slug: 'routines', path: () => '/routines' },
 	{ slug: 'routine-detail', path: f => f.routine && `/routines/${f.routine}` },
 	{ slug: 'routines-new', path: () => '/routines/new' },
+	{
+		slug: 'routine-edit',
+		path: f => f.routine && `/routines/edit/${f.routine}`,
+	},
 	{ slug: 'schedule', path: () => '/schedule' },
 	{ slug: 'progress', path: () => '/progress' },
 	{ slug: 'exercises', path: () => '/exercises' },

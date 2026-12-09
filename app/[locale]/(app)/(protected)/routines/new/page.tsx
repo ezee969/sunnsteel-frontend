@@ -314,15 +314,17 @@ function CreateRoutineWizard() {
 			/>
 			{/* Header */}
 			<div className="mb-4 sm:mb-8">
-				<div className="flex items-center gap-2 mb-2 sm:mb-4">
+				{/* ui-pass lote 2: as on Edit routine, the word at every width.
+				    Below `sm` it was an arrow with no accessible name. */}
+				<div className="mb-2 flex items-center gap-4 sm:mb-4">
 					<Button
 						variant="ghost"
 						size="sm"
 						onClick={handleCancel}
-						className="flex items-center gap-2 p-2 sm:px-4"
+						className="flex items-center gap-2"
 					>
 						<ArrowLeft aria-hidden className="h-4 w-4" />
-						<span className="hidden sm:inline">{t('backToRoutines')}</span>
+						{t('backToRoutines')}
 					</Button>
 				</div>
 			</div>
@@ -342,7 +344,12 @@ function CreateRoutineWizard() {
 			    stepper above names and describes the step, so its title here is
 			    for screen readers only; the boxes inside it are the exercises, the unit of
 			    work. It was a panel holding a day panel holding exercise panels. */}
-			<section aria-labelledby="wizard-step-title">
+			{/* ui-pass lote 2 (WCAG 2.4.11): a control reached by Tab is scrolled
+			    clear of the sticky Previous/Next bar (65px), not under it. */}
+			<section
+				aria-labelledby="wizard-step-title"
+				className="[&_*]:scroll-mb-20"
+			>
 				<h2 id="wizard-step-title" className="sr-only">
 					{STEPS[currentStep - 1].title}
 				</h2>

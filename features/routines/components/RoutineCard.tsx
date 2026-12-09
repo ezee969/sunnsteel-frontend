@@ -135,159 +135,10 @@ export function RoutineCard({
 						<p className="type-body-sm text-ink-3">{planText}</p>
 					) : null}
 				</div>
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Button
-							variant="ghost"
-							size="icon"
-							aria-label={t('routineActions')}
-							className="-mr-1 size-11 flex-shrink-0 touch-manipulation sm:size-9"
-						>
-							<MoreVertical aria-hidden className="h-4 w-4" />
-						</Button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end">
-						{plan.days.length > 0 && (
-							<>
-								<DropdownMenuLabel>
-									{t('startSessionWithDay')}
-								</DropdownMenuLabel>
-								{plan.days.map(d => {
-									const dayValidation = validateRoutineDayDate(
-										d,
-										todayDow,
-										tDate,
-									)
-									const canStartThisDay = dayValidation.isValid
-
-									return (
-										<DropdownMenuItem
-											key={d.id}
-											onSelect={() => onStartSession(routine, d.id)}
-											disabled={
-												(isStarting && startActingId === routine.id) ||
-												!canStartThisDay
-											}
-											title={
-												!canStartThisDay
-													? t('dayNotScheduled', {
-															day: routineDayTitle(d, 'long', tDate),
-														})
-													: undefined
-											}
-										>
-											{routineDayTitle(d, 'short', tDate)}
-										</DropdownMenuItem>
-									)
-								})}
-								<div className="my-1 h-px bg-rule-faint" />
-							</>
-						)}
-						<DropdownMenuItem asChild>
-							<Link href={`/routines/${routine.id}`}>{t('open')}</Link>
-						</DropdownMenuItem>
-						<DropdownMenuItem asChild>
-							<Link href={`/routines/edit/${routine.id}`}>{t('edit')}</Link>
-						</DropdownMenuItem>
-						<DropdownMenuItem
-							className="text-destructive"
-							onSelect={() => onDelete(routine.id)}
-						>
-							{t('delete')}
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</div>
-
-			{/* §10.2 — the data cluster caps at `--cluster-max`. Unbounded, the
-			    schedule note put its label at the far left of a 1120px row and its
-			    value at the far right, which is QA 7's exact failure. */}
-			<div className="mt-2 max-w-[var(--cluster-max)] space-y-2">
-				<RoutineMetaBadges
-					daysPerWeek={plan.days.length}
-					frequency={describeRoutineFrequency(
-						plan,
-						days => formatDaysPerWeek(days, tFormat),
-						tSchedule,
-					)}
-					isPeriodized={routine.isPeriodized}
-				/>
-
-				<RoutineScheduleNote
-					isCompleted={routine.isCompleted}
-					nextDay={nextDay}
-					rotationNext={
-						rotationNext ? routineDayTitle(rotationNext, 'long', tDate) : null
-					}
-				/>
-
-				{/* UX-25: Start and Resume are outline -- a control repeated on
-				    every row is never the page's primary (§4.3 rule 1); Create
-				    Routine is. */}
-				<div className="flex items-center gap-1.5 pt-1">
-					{isActiveRoutine ? (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="relative flex-1 touch-manipulation pl-6 sm:flex-initial sm:min-w-[120px]"
-							aria-label={t('resumeActiveSession')}
-							onClick={e => {
-								e.preventDefault()
-								if (activeSessionId) {
-									router.push(`/workouts/sessions/${activeSessionId}`)
-								}
-							}}
-							onKeyDown={e => {
-								onPressEnterOrSpace(() => {
-									if (activeSessionId) {
-										router.push(`/workouts/sessions/${activeSessionId}`)
-									}
-								})(e)
-							}}
-							{...preloadOnHover('activeWorkoutSession')}
-						>
-							<span className="absolute left-2 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-current opacity-70 animate-pulse-opacity" />
-							{t('resume')}
-						</Button>
-					) : canStartToday ? (
-						// §36: Start shows only on a day it can start. On any other
-						// day it was the card's largest control, disabled, explained
-						// only by a hover tooltip a phone never shows -- and the
-						// schedule note above already says when the next session is.
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="flex-1 touch-manipulation sm:flex-initial sm:min-w-[120px]"
-							aria-label={t('startSession')}
-							onClick={e => {
-								e.preventDefault()
-								onStartSession(routine, todayRoutineDay?.id)
-							}}
-							onKeyDown={e => {
-								onPressEnterOrSpace(() => {
-									onStartSession(routine, todayRoutineDay?.id)
-								})(e)
-							}}
-							disabled={isStartDisabled}
-							{...preloadOnHover('activeWorkoutSession')}
-						>
-							{isStarting && startActingId === routine.id ? (
-								<Loader2
-									aria-hidden
-									className="mr-1.5 h-3.5 w-3.5 animate-spin"
-								/>
-							) : (
-								<ClassicalIcon
-									name="dumbbell"
-									className="mr-1.5 h-3.5 w-3.5"
-									aria-hidden
-								/>
-							)}
-							{lastStartReused ? t('resume') : t('start')}
-						</Button>
-					) : null}
+				{/* ui-pass lote 2: the favorite sits beside the menu, in one place on
+				    every card. In the Start row it took a row of its own on the days
+				    a card has no Start, which is most of them. */}
+				<div className="-mr-1 flex shrink-0 items-start">
 					<Button
 						type="button"
 						variant="ghost"
@@ -319,7 +170,163 @@ export function RoutineCard({
 							/>
 						)}
 					</Button>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button
+								variant="ghost"
+								size="icon"
+								aria-label={t('routineActions')}
+								className="size-11 flex-shrink-0 touch-manipulation sm:size-9"
+							>
+								<MoreVertical aria-hidden className="h-4 w-4" />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							{plan.days.length > 0 && (
+								<>
+									<DropdownMenuLabel>
+										{t('startSessionWithDay')}
+									</DropdownMenuLabel>
+									{plan.days.map(d => {
+										const dayValidation = validateRoutineDayDate(
+											d,
+											todayDow,
+											tDate,
+										)
+										const canStartThisDay = dayValidation.isValid
+
+										return (
+											<DropdownMenuItem
+												key={d.id}
+												onSelect={() => onStartSession(routine, d.id)}
+												disabled={
+													(isStarting && startActingId === routine.id) ||
+													!canStartThisDay
+												}
+												title={
+													!canStartThisDay
+														? t('dayNotScheduled', {
+																day: routineDayTitle(d, 'long', tDate),
+															})
+														: undefined
+												}
+											>
+												{routineDayTitle(d, 'short', tDate)}
+											</DropdownMenuItem>
+										)
+									})}
+									<div className="my-1 h-px bg-rule-faint" />
+								</>
+							)}
+							<DropdownMenuItem asChild>
+								<Link href={`/routines/${routine.id}`}>{t('open')}</Link>
+							</DropdownMenuItem>
+							<DropdownMenuItem asChild>
+								<Link href={`/routines/edit/${routine.id}`}>{t('edit')}</Link>
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								className="text-destructive"
+								onSelect={() => onDelete(routine.id)}
+							>
+								{t('delete')}
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
+			</div>
+
+			{/* §10.2 — the data cluster caps at `--cluster-max`. Unbounded, the
+			    schedule note put its label at the far left of a 1120px row and its
+			    value at the far right, which is QA 7's exact failure. */}
+			<div className="mt-2 max-w-[var(--cluster-max)] space-y-2">
+				<RoutineMetaBadges
+					daysPerWeek={plan.days.length}
+					frequency={describeRoutineFrequency(
+						plan,
+						days => formatDaysPerWeek(days, tFormat),
+						tSchedule,
+					)}
+					isPeriodized={routine.isPeriodized}
+				/>
+
+				<RoutineScheduleNote
+					isCompleted={routine.isCompleted}
+					nextDay={nextDay}
+					rotationNext={
+						rotationNext ? routineDayTitle(rotationNext, 'long', tDate) : null
+					}
+				/>
+
+				{/* UX-25: Start and Resume are outline -- a control repeated on
+				    every row is never the page's primary (§4.3 rule 1); Create
+				    Routine is. */}
+				{isActiveRoutine || canStartToday ? (
+					<div className="flex items-center gap-1.5 pt-1">
+						{isActiveRoutine ? (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								className="relative flex-1 touch-manipulation pl-6 sm:flex-initial sm:min-w-[120px]"
+								aria-label={t('resumeActiveSession')}
+								onClick={e => {
+									e.preventDefault()
+									if (activeSessionId) {
+										router.push(`/workouts/sessions/${activeSessionId}`)
+									}
+								}}
+								onKeyDown={e => {
+									onPressEnterOrSpace(() => {
+										if (activeSessionId) {
+											router.push(`/workouts/sessions/${activeSessionId}`)
+										}
+									})(e)
+								}}
+								{...preloadOnHover('activeWorkoutSession')}
+							>
+								<span className="absolute left-2 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-current opacity-70 animate-pulse-opacity" />
+								{t('resume')}
+							</Button>
+						) : canStartToday ? (
+							// §36: Start shows only on a day it can start. On any other
+							// day it was the card's largest control, disabled, explained
+							// only by a hover tooltip a phone never shows -- and the
+							// schedule note above already says when the next session is.
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								className="flex-1 touch-manipulation sm:flex-initial sm:min-w-[120px]"
+								aria-label={t('startSession')}
+								onClick={e => {
+									e.preventDefault()
+									onStartSession(routine, todayRoutineDay?.id)
+								}}
+								onKeyDown={e => {
+									onPressEnterOrSpace(() => {
+										onStartSession(routine, todayRoutineDay?.id)
+									})(e)
+								}}
+								disabled={isStartDisabled}
+								{...preloadOnHover('activeWorkoutSession')}
+							>
+								{isStarting && startActingId === routine.id ? (
+									<Loader2
+										aria-hidden
+										className="mr-1.5 h-3.5 w-3.5 animate-spin"
+									/>
+								) : (
+									<ClassicalIcon
+										name="dumbbell"
+										className="mr-1.5 h-3.5 w-3.5"
+										aria-hidden
+									/>
+								)}
+								{lastStartReused ? t('resume') : t('start')}
+							</Button>
+						) : null}
+					</div>
+				) : null}
 			</div>
 		</div>
 	)

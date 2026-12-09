@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 2</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+.pair figure { margin: 4px 0 6px; }
+.tag { font-family: Bahnschrift, sans-serif; font-size: 9px; font-weight: 600; letter-spacing: .04em; color: #5c564b; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 2 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 2: Rutinas, el detalle y el asistente</h1>
+		<p style="margin-top:12px;font-size:12px">El plan que aprobaste, con las tres elecciones que me delegaste. Medido sobre la build de producción contra <code>main</code> con el lote 1. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 8 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 47541ad9</code> · commit <code>@@COMMIT@@</code> · sin push.</p>
+		<p><b>Qué toca</b> 10 archivos de la app. Ningún cambio de lógica, datos, llamadas a la API, rutas ni analítica. Ningún texto nuevo: los del error del detalle ya existían.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local y un entrenamiento de prueba (descartado). Las cuatro pantallas en 375, 390, 768, 1280 y 1440 px; ambos temas; cinco estados; teclado; Tab con las barras fijas; CLS normal, con fuente tardía, con la API en error y con scroll; sweep acotado en inglés y en español.</p>
+		<p><b>Necesito</b> el OK para el merge, y tu elección sobre un salto que ya estaba en Nueva rutina (última página).</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">62 → 0</div>
+	<p>Controles que quedaban tapados por la barra fija al avanzar con Tab por el asistente (paso 3 de Editar, 390 px, de 238). 0 en los nueve casos medidos.</p>
+</div>
+<ol>
+	<li><b>Rutinas</b>: el corazón junto al ⋮, siempre en el mismo lugar (antes, una fila sola los días sin Start); el vacío sin la caja punteada; el error sin «Internal server error».</li>
+	<li><b>Detalle</b>: corazón y ⋮ junto al título, «Edit» solo, Archive y «Send in a message» en el menú. Una fila en vez de dos. Con el servidor caído dice que no pudo cargar y ofrece reintentar, en vez de «Routine not found».</li>
+	<li><b>Asistente</b>: «Previous» y «Next» con su palabra también en el teléfono; «Back to routines» igual que en Editar; Tab nunca deja el campo bajo una barra.</li>
+	<li><b>Vivo</b>: las casillas de serie llegan a 44 px (eran 42–43).</li>
+</ol>
+<p><b>Sin regresiones</b> en desborde, contraste, texto chico, consola, anillo de foco ni CLS. Sweep acotado: 143/143 en inglés y 143/143 en español (las cuatro pantallas, la sesión y las suites de interacción).</p>
+<p><b>Elegí por vos</b> (me lo delegaste): un 4xx sigue siendo «Routine not found» y cualquier otra falla muestra el error con «Try again»; la cabecera A (B no la construí); sin la línea del mensaje crudo.</p>
+
+<h2>1 · Rutinas</h2>
+<p>390, oscuro. Antes a la izquierda, después a la derecha.</p>
+<figure><img data-src="capturas/_pdf/l2-routines-card.png"><figcaption>El corazón sube junto al ⋮. Antes compartía la fila de Start; como Start solo aparece el día que toca, casi siempre era una fila de 44 px con un corazón solo. La fila ya no se dibuja vacía.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l2-routines-error.png"><figcaption>La API en 500. El título ya dice qué falló; «Internal server error», en inglés también en español, se va.</figcaption></figure>
+
+<h2>1 · Rutinas (sigue)</h2>
+<figure><img data-src="capturas/_pdf/l2-routines-empty.png"><figcaption>Sin rutinas: el vacío estándar (§28.6) sobre la regla, con los mismos textos, en vez de la caja punteada centrada. Su «Create Routine» pasa a contorno: el principal es el de la fila de arriba (§4.3). Las plantillas siguen debajo.</figcaption></figure>
+<p class="muted">El vacío de un filtro que no encuentra nada usa el mismo componente, sin botón.</p>
+
+<h2>2 · Detalle: la cabecera</h2>
+<p>390. Antes cuatro botones de contorno en dos filas; ahora el corazón y el ⋮ junto al título (como en la tarjeta) y «Edit» de contorno, la única acción con nombre.</p>
+<figure><img data-src="capturas/_pdf/l2-detail-header.png"><figcaption>El menú ⋮ («Routine actions», la etiqueta de la tarjeta) tiene «Archive» y «Send in a message». Al cerrar el envío, el foco vuelve al ⋮ (antes caía al principio de la página).</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l2-detail-long.png"><figcaption>En español y con un nombre largo. Solo el título comparte ancho con los dos botones; los días, «Términos» y la descripción usan toda la columna.</figcaption></figure>
+
+<h2>2 · Detalle (sigue)</h2>
+<div class="tag">ANTES · 1440</div>
+<figure><img data-src="capturas/_pdf/l2-detail-1440-before.png"></figure>
+<div class="tag">DESPUÉS · 1440</div>
+<figure><img data-src="capturas/_pdf/l2-detail-1440-after.png"></figure>
+<h3>Con el servidor caído</h3>
+<figure><img data-src="capturas/_pdf/l2-detail-error.png"><figcaption>La API en 500. Antes: «Routine not found», de una rutina que existe. Ahora «Could not load this routine», «Check your connection and try again.», «Try again» (lleno) y «Back to routines». Textos que ya estaban en la app. Si la API responde que no existe o no es tuya (4xx), sigue diciendo «Routine not found».</figcaption></figure>
+
+<h2>3 · El asistente</h2>
+<p>Nueva rutina, 390.</p>
+<figure><img data-src="capturas/_pdf/l2-new-top.png"><figcaption>Arriba: la flecha sola (sin nombre para el lector de pantalla) pasa a «Back to routines», como ya decía Editar.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l2-new-bar.png"><figcaption>Abajo: «Previous» y «Next» dicen su palabra en el teléfono; antes eran flechas solas (el texto existía, oculto debajo de 640 px).</figcaption></figure>
+<h3>Tab y las barras fijas</h3>
+<p>Con Tab, el campo enfocado quedaba debajo de la barra de abajo (y en Editar, del paso fijo de arriba). Ahora queda a la vista con 16 px de aire.</p>
+<table>
+	<tr><th>Paradas tapadas (Tab y Shift+Tab)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Editar, paso 3 · 390 / 768 / 1280</td><td class="n">62 / 26 / 49</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Editar, paso 1 · los tres anchos</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Nueva, paso 1 · 390 / 768 / 1280</td><td class="n">11 / 0 / 8</td><td class="n">0 / 0 / 0</td></tr>
+</table>
+<p class="muted">«Antes» es la build de la rama sin los márgenes ni el gancho, igual a <code>main</code> en esto. Solo actúa después del teclado: con el mouse o el dedo no se mueve nada que no mueva el navegador.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ 47541ad9</code> con la misma build (72 capturas a 390, 768 y 1440); el CLS de Rutinas y del detalle, el del lote 0.</p>
+<table>
+	<tr><th>CLS, peor caso</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Rutinas · 4 modos · 390 y 1440</td><td class="n">≤ 0,0004</td><td class="n">≤ 0,0004</td></tr>
+	<tr><td>Detalle · 4 modos · 390 y 1440</td><td class="n">≤ 0,0014</td><td class="n">≤ 0,0007</td></tr>
+	<tr><td>Editar · 4 modos · 390 y 1440</td><td class="n">—</td><td class="n">≤ 0,0035</td></tr>
+	<tr><td>Nueva rutina 390 · normal / error</td><td class="n">—</td><td class="n">0,086 / 0,117</td></tr>
+	<tr><td>Nueva rutina 1440 · normal / error</td><td class="n">—</td><td class="n">0,040 / 0,054</td></tr>
+	<tr><td>Las cuatro con scroll</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<p class="muted">Nueva rutina y Editar no se medían antes. El salto de Nueva rutina ya está en <code>main</code> (última página).</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: 4 pantallas, 375–1440, 5 estados</td><td class="n">120/120</td></tr>
+	<tr><td>Desborde / contraste AA / texto &lt; 12 px</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Consola</td><td class="n">solo los 500 forzados</td></tr>
+	<tr><td>Controles &lt; 44 px, 375 y 390</td><td class="n">0 (vivo: 3 → 0)</td></tr>
+	<tr><td>Teclado, 4 pantallas × 390/1440</td><td class="n">0 sin anillo, 0 tapados</td></tr>
+	<tr><td>Sweep acotado, inglés / español</td><td class="n">143/143 · 143/143</td></tr>
+	<tr><td>Tests / lint / typecheck / build</td><td class="n">1.410/1.410, verdes</td></tr>
+</table>
+<p class="muted">Movimiento reducido: el lote no agrega animaciones. Lighthouse no se corrió: las pantallas piden sesión y nada del lote llega a la landing. El sweep acotado cubre las cuatro pantallas, la sesión y todas las suites de interacción, porque el lote no toca el shell ni componentes compartidos.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Tarjeta de rutina</b>: el corazón está junto al ⋮; la fila de abajo aparece solo con Start o Resume.</li>
+	<li><b>Rutinas vacía</b>: el vacío estándar con «Create Routine» de contorno; ya no precarga el asistente al pasar el mouse (el componente no lo acepta; el enlace lo sigue precargando al verse, en producción).</li>
+	<li><b>Errores de Rutinas y de los borradores</b>: sin el mensaje crudo del servidor. Un borrador rechazado conserva su motivo.</li>
+	<li><b>Detalle</b>: «Unfavorite/Favorite» es el corazón; «Archive/Restore» y «Send in a message» están en el ⋮.</li>
+	<li><b>Detalle con el servidor caído</b>: error con «Try again» en vez de «Routine not found».</li>
+	<li><b>Asistente</b>: palabras en los tres botones de navegación; al tabular, la página se corre para no dejar el campo bajo una barra.</li>
+	<li><b>Vivo</b>: el área de toque de las casillas crece 1 px por lado; el dibujo no cambia.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>La sonda contaba botones desactivados</b> (Start fuera de su día, «Previous» en el paso 1, «Next» sin nombre) como objetivos chicos: no reciben toques. Los «4 / 2 / 1» del plan eran eso; los pasos 1–4 ya tenían 44 px. Corregí la sonda, no la app.</li>
+	<li><b>Clic en un <code>select</code> medio tapado</b>: Chrome lo sube 35 px (el margen nuevo). No pude comprobar si su lista se cierra: el navegador de prueba no abre listas nativas.</li>
+	<li><b>El backend local se reinició solo</b> otra vez, con su árbol limpio. Nada se midió durante el corte.</li>
+</ul>
+
+<h2>Necesito tu elección</h2>
+<h3>El salto de Nueva rutina (ya está en <code>main</code>)</h3>
+<p>La caja «Describe your routine» espera a que el servidor diga si tu plan incluye borradores y aparece encima del formulario medio segundo después: lo empuja (CLS 0,086 a 390). Con la API caída, su error llega a los ~7 s y empuja otra vez (0,117). No lo toqué: no estaba en el plan y arreglarlo es una elección.</p>
+<ol>
+	<li><b>La caja va debajo del formulario.</b> Aparecer ahí no mueve nada que estés usando. Cambia el orden: hoy es lo primero que se ve.</li>
+	<li><b>Reservar su lugar</b> mientras el plan no respondió; en Free, mostrar su bloqueo (§29) en vez de nada. Queda arriba; las cuentas Free ven una caja nueva.</li>
+</ol>
+<div class="box"><p style="margin:0"><b>Recomiendo 1</b>: no agrega nada que Free no tenga hoy y el formulario, que es lo que se completa, queda quieto. Iría en el próximo lote.</p></div>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Routine Days»…</li>
+	<li>Errores sin «Internal server error» en el resto de la app (Rutinas y borradores ya).</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Una etiqueta para la carga de Perfil y perfil público.</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso» bajo el subtítulo.</li>
+	<li>Los días de la tarjeta en una tira («Sun · Thu · Fri · Sat Rest Mon, Tue, Wed»).</li>
+</ol>
+<h3>Componentes</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+</ol>
+<h3>Fuera de alcance (lógica)</h3>
+<ol>
+	<li>Una sesión descartada se ve como en curso en su dirección.</li>
+	<li>Sesiones «PLAT-04 dry run» en la cuenta local ensucian las capturas.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Unas pocas clases de CSS y un gancho de 40 líneas. Sin dependencias nuevas; <code>EmptyModule</code>, <code>InlineError</code>, <code>RouteError</code> y el menú ya estaban.</td></tr>
+	<tr><td>Código</td><td>10 archivos, +407 / −247 líneas (la mayor parte, bloques movidos en la tarjeta). 0 cambios de lógica, datos, API, rutas o analítica.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Los efectos de la página anterior; se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote 3 (Revisar: Historial, detalle de sesión y Progreso), con el salto de Nueva rutina si elegís 1.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote.</p>
+
+</body>
+</html>

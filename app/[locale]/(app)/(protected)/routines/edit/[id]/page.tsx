@@ -360,7 +360,13 @@ export default function EditRoutinePage() {
 			    stepper above names and describes the step, so its title here is
 			    for screen readers only; the boxes inside it are the exercises, the unit of
 			    work. It was a panel holding a day panel holding exercise panels. */}
-			<section aria-labelledby="wizard-step-title">
+			{/* ui-pass lote 2 (WCAG 2.4.11): a control reached by Tab is scrolled
+			    clear of the pinned stepper (105-119px) and of the sticky
+			    Previous/Next bar (65px), not under either. */}
+			<section
+				aria-labelledby="wizard-step-title"
+				className="[&_*]:scroll-mt-36 [&_*]:scroll-mb-20"
+			>
 				<h2 id="wizard-step-title" className="sr-only">
 					{STEPS[currentStep - 1].title}
 				</h2>

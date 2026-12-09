@@ -1,11 +1,18 @@
 'use client'
 
-import { ArrowLeft, Check, Edit, Heart } from 'lucide-react'
+import { ArrowLeft, Edit, Heart, MoreVertical } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useRef, useState } from 'react'
 
 import { GlossaryLine } from '@/components/layout/glossary-line'
 import { Button } from '@/components/ui/button'
-import { SendRoutineInMessage } from '@/features/messages/send-in-message'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { SendInMessageDialog } from '@/features/messages/send-in-message'
 import type { Routine } from '@/lib/api/types/routine.type'
 
 interface RoutineHeaderProps {
@@ -24,6 +31,11 @@ interface RoutineHeaderProps {
  * the schedule as a plain caption, then the routine's actions — all over the
  * page's one double rule. It was a stack under a `container`, with the schedule
  * in a boxed badge (TD-38).
+ *
+ * ui-pass lote 2: the favourite and the actions menu sit at the title row's
+ * end, as on every routine card, and Edit is the one labelled action. Four
+ * outline buttons used to wrap into two rows on a phone; Archive and Send in
+ * a message, the two used least, are in the menu.
  */
 export const RoutineHeader = ({
 	routine,
@@ -35,9 +47,22 @@ export const RoutineHeader = ({
 	isToggling,
 }: RoutineHeaderProps) => {
 	const t = useTranslations('routines.detail')
+	const tCard = useTranslations('routines.card')
+	const tSharing = useTranslations('routines.sharing')
+	const [sending, setSending] = useState(false)
+	const actionsRef = useRef<HTMLButtonElement>(null)
+	// The dialog opens from a menu item that is gone once it closes, so focus
+	// would fall to the page; it goes back to the menu's button instead.
+	const onSendingChange = (open: boolean) => {
+		setSending(open)
+		if (!open) requestAnimationFrame(() => actionsRef.current?.focus())
+	}
 	return (
 		<header className="rule-heading pb-4">
-			<div className="flex items-start gap-2">
+			{/* A grid, so the favourite and the menu share only the title's row:
+			    the caption, the terms and the description below run to the
+			    column's edge rather than beside two buttons. */}
+			<div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2">
 				<Button
 					variant="ghost"
 					size="sm"
@@ -52,6 +77,54 @@ export const RoutineHeader = ({
 					<h1 className="type-page corner-brackets inline-block text-foreground">
 						{routine.name}
 					</h1>
+				</div>
+				<div className="-mr-2 flex shrink-0 items-start">
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						className="size-11 text-ink-2 hover:text-foreground md:size-9"
+						aria-label={routine.isFavorite ? t('unfavorite') : t('favorite')}
+						aria-pressed={routine.isFavorite}
+						onClick={onToggleFavorite}
+						disabled={isToggling}
+					>
+						<Heart
+							aria-hidden
+							className={routine.isFavorite ? 'text-foreground' : undefined}
+							fill={routine.isFavorite ? 'currentColor' : 'none'}
+						/>
+					</Button>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button
+								ref={actionsRef}
+								type="button"
+								variant="ghost"
+								size="icon"
+								aria-label={tCard('routineActions')}
+								className="size-11 text-ink-2 hover:text-foreground md:size-9"
+							>
+								<MoreVertical aria-hidden />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							<DropdownMenuItem
+								onSelect={onToggleCompleted}
+								disabled={isToggling}
+							>
+								{routine.isCompleted ? t('markIncomplete') : t('markComplete')}
+							</DropdownMenuItem>
+							{/* MSG-07: a hidden routine cannot be sent; the server refuses it. */}
+							{routine.isHiddenByModeration ? null : (
+								<DropdownMenuItem onSelect={() => setSending(true)}>
+									{tSharing('sendInMessage')}
+								</DropdownMenuItem>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</div>
+				<div className="col-span-2 col-start-2 min-w-0">
 					<p className="type-body-sm mt-1 text-ink-3">
 						{routine.scheduleMode === 'ROTATION'
 							? t('rotationDays', { days: daysPerWeek })
@@ -73,49 +146,22 @@ export const RoutineHeader = ({
 				</div>
 			</div>
 
-			{/* TD-35: the row wraps. Unwrapped, the three labelled actions pushed
-			    <main> to 551px at 320 and 563px at 768, where the shell leaves this
-			    column 512px (viewport - 256). */}
-			<div className="mt-4 flex flex-wrap items-center gap-2">
-				<Button
-					variant="outline"
-					size="sm"
-					onClick={onToggleFavorite}
-					disabled={isToggling}
-				>
-					<Heart
-						aria-hidden
-						className={`h-4 w-4 mr-2 ${routine.isFavorite ? 'fill-current text-foreground' : ''}`}
-					/>
-					{routine.isFavorite ? t('unfavorite') : t('favorite')}
-				</Button>
-
-				<Button
-					variant="outline"
-					size="sm"
-					onClick={onToggleCompleted}
-					disabled={isToggling}
-				>
-					<Check
-						aria-hidden
-						className={`h-4 w-4 mr-2 ${routine.isCompleted ? 'fill-current text-success' : ''}`}
-					/>
-					{routine.isCompleted ? t('markIncomplete') : t('markComplete')}
-				</Button>
-
+			{/* Edit, the one labelled action. The row of four used to wrap (TD-35). */}
+			<div className="mt-4">
 				<Button variant="outline" size="sm" onClick={onEdit}>
 					<Edit aria-hidden className="h-4 w-4 mr-2" />
 					{t('edit')}
 				</Button>
-
-				{/* MSG-07: a hidden routine cannot be sent; the server refuses it. */}
-				{routine.isHiddenByModeration ? null : (
-					<SendRoutineInMessage
-						routineId={routine.id}
-						routineName={routine.name}
-					/>
-				)}
 			</div>
+			{routine.isHiddenByModeration ? null : (
+				<SendInMessageDialog
+					open={sending}
+					onOpenChange={onSendingChange}
+					attach={{ kind: 'ROUTINE', id: routine.id }}
+					name={routine.name}
+					note={tSharing('sendInMessageNote')}
+				/>
+			)}
 		</header>
 	)
 }

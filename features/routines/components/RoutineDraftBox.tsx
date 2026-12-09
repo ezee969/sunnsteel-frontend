@@ -67,10 +67,12 @@ export function RoutineDraftBox({
 				<p className="type-body-sm mt-1 text-ink-3">{t('intro')}</p>
 			</div>
 
+			{/* ui-pass lote 2 (owner's OK, 2026-12-08; §28.6): the title says what
+			    failed; the server's own English is not shown under it. A failed
+			    draft below keeps its reason, which can say why it was refused. */}
 			{usage.isError ? (
 				<InlineError
 					title={t('usageFailed')}
-					message={errorText(usage.error)}
 					onRetry={() => void usage.refetch()}
 					retrying={usage.isFetching}
 				/>

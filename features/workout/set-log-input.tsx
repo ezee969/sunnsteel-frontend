@@ -756,8 +756,11 @@ export const SetLogInput = ({
 						// Checked colour comes from the primitive (`--success-strong`,
 						// v1.0 §4.3 rule 2). This call site only sizes the box and draws
 						// the save-state ring; it must not re-specify the fill.
-						// LIVE-22: the current set's tick is the larger target.
-						className={`relative ${isCurrent ? 'size-6' : 'size-5'} after:absolute after:-inset-3 after:content-[''] large-controls:size-8 ${saveRingClass}`}
+						// LIVE-22: the current set's tick is the larger target. The tap area
+						// is inset from inside the 1px border, so 13px each way gives the
+						// 20px box 44px and the current 24px box 48px (ui-pass lote 2;
+						// -inset-3 left the 20px box 42px).
+						className={`relative ${isCurrent ? 'size-6' : 'size-5'} after:absolute after:-inset-3.25 after:content-[''] large-controls:size-8 ${saveRingClass}`}
 					/>
 				</div>
 			</div>

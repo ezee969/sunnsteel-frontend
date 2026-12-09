@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
 import { CollapsibleSection } from '@/components/layout/collapsible-section'
+import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LogPastWorkout } from '@/features/routines/components/LogPastWorkout'
@@ -27,6 +28,7 @@ import {
 } from '@/lib/api/hooks/useRoutines'
 import { useUser } from '@/lib/api/hooks/useUser'
 import { useActiveSession } from '@/lib/api/hooks/useWorkoutSession'
+import { HttpError } from '@/lib/api/services/http-error'
 import { logger } from '@/lib/utils/logger'
 import { describeDeloadInForce } from '@/lib/utils/routine-deloads'
 import {
@@ -53,7 +55,13 @@ export default function RoutineDetailsPage() {
 	// ROUT-04: the account rule caps each routine's own visibility.
 	const { user } = useUser()
 	// Data fetching
-	const { data: routine, isLoading } = useRoutine(routineId)
+	const {
+		data: routine,
+		isLoading,
+		error,
+		refetch,
+		isFetching,
+	} = useRoutine(routineId)
 	const { data: activeSession } = useActiveSession()
 
 	// Mutations
@@ -119,6 +127,35 @@ export default function RoutineDetailsPage() {
 	}
 
 	if (!routine) {
+		// ui-pass lote 2 (owner's OK, 2026-12-08; §27.6, §28.6): only a routine
+		// the API refuses (a 4xx) is "not found". A read that failed otherwise
+		// (a 5xx, no connection) says so and offers Try again; it used to call
+		// an existing routine missing.
+		const refused =
+			!error ||
+			(error instanceof HttpError && error.status >= 400 && error.status < 500)
+		if (!refused) {
+			return (
+				<div className="ledger-page py-6 md:py-8">
+					<div role="alert">
+						<RouteError
+							title={tListing('couldNotLoadRoutine')}
+							description={tListing('checkConnection')}
+						>
+							<Button onClick={() => void refetch()} disabled={isFetching}>
+								{tListing('tryAgain')}
+							</Button>
+							<Button
+								variant="outline"
+								onClick={() => router.push('/routines')}
+							>
+								{tBuilder('backToRoutines')}
+							</Button>
+						</RouteError>
+					</div>
+				</div>
+			)
+		}
 		return (
 			<div className="ledger-page space-y-6 py-6 md:py-8">
 				<div className="rule-heading pb-4">

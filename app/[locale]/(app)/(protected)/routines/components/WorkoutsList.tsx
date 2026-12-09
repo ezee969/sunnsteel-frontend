@@ -18,7 +18,6 @@ import { EmptyRoutinesState } from '@/features/routines/components/EmptyRoutines
 import { RoutineCard } from '@/features/routines/components/RoutineCard'
 import { RoutinesSkeletonList } from '@/features/routines/components/RoutinesSkeletonList'
 import { useRoutineListActions } from '@/features/routines/hooks/useRoutineListActions'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useActiveSession } from '@/lib/api/hooks/useWorkoutSession'
 import { Routine } from '@/lib/api/types/routine.type'
 
@@ -46,7 +45,6 @@ export default function WorkoutsList({
 	filtered = false,
 	onRetry,
 }: WorkoutsListProps) {
-	const errorText = useApiErrorMessage()
 	const t = useTranslations('routines.listing')
 	const {
 		isDeleteDialogOpen,
@@ -69,13 +67,10 @@ export default function WorkoutsList({
 	}
 
 	if (error) {
-		return (
-			<InlineError
-				title={t('loadError')}
-				message={errorText(error)}
-				onRetry={onRetry}
-			/>
-		)
+		// ui-pass lote 2 (owner's OK, 2026-12-08; §28.6): the title says what
+		// failed; the server's own English ("Internal server error") is not
+		// shown under it.
+		return <InlineError title={t('loadError')} onRetry={onRetry} />
 	}
 
 	const displayedRoutines = routines ?? []
