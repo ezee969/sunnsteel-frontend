@@ -18,12 +18,14 @@ import { type ReactNode, useMemo, useState } from 'react'
 
 import { EmptyModule } from '@/components/layout/empty-module'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
+import { touchTarget } from '@/components/ui/touch-target'
 import { exerciseLabel } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
 import { dateFormatter } from '@/i18n/date-locale'
@@ -31,6 +33,7 @@ import { useExercises, useStarredExercises } from '@/lib/api/hooks/useExercises'
 import { useTrainingLocations } from '@/lib/api/hooks/useTrainingLocations'
 import { useTrainedExercises } from '@/lib/api/hooks/useWorkoutSession'
 import type { Exercise } from '@/lib/api/types/exercise.type'
+import { cn } from '@/lib/utils'
 import {
 	isArchivedExercise,
 	isCustomExercise,
@@ -72,14 +75,10 @@ const formatDate = (locale: Locale) => (value: string) =>
 		year: 'numeric',
 	}).format(new Date(value))
 
+// ui-pass lote 4 (§28.6): a list loads as the ruled rows it will become,
+// under the catalog heading's own rule.
 function RowsSkeleton({ label }: { label: string }) {
-	return (
-		<div role="status" aria-label={label} className="space-y-3 pt-3">
-			{Array.from({ length: 6 }, (_, index) => (
-				<Skeleton key={index} className="h-14" />
-			))}
-		</div>
-	)
+	return <LoadingRows label={label} rows={6} className="border-t-0" />
 }
 
 export function ExerciseCatalogSkeleton() {
@@ -334,6 +333,13 @@ export function ExerciseCatalog() {
 	// panel always shows.
 	const [filtersOpen, setFiltersOpen] = useState(false)
 	const usesGym = filters.equipment === GYM_EQUIPMENT_FILTER
+	// ui-pass lote 4 (CLS): below `lg` a row gains a line when its last
+	// trained date arrives, so the whole list moved as the history came in
+	// (0.045 at 390). The rows wait for the history's first answer: its data,
+	// or its first failure, after which they show without dates while the
+	// read retries. A retry the member asks for never takes them away.
+	const awaitingHistory =
+		trained.isLoading && !trained.isFetched && trained.failureCount === 0
 
 	let body: ReactNode
 	let showCount = false
@@ -381,6 +387,8 @@ export function ExerciseCatalog() {
 		body = (
 			<EmptyModule {...getGymFilterUnavailableState(t, gym?.name ?? null)} />
 		)
+	} else if (awaitingHistory) {
+		body = <RowsSkeleton label={t('loadingExercises')} />
 	} else if (results.length === 0) {
 		showCount = exercises.length > 0
 		body = (
@@ -550,7 +558,10 @@ export function ExerciseCatalog() {
 								{t('historyInline')}{' '}
 								<button
 									type="button"
-									className="text-primary underline-offset-4 hover:underline"
+									className={cn(
+										'text-primary underline-offset-4 hover:underline',
+										touchTarget,
+									)}
 									onClick={() => void trained.refetch()}
 								>
 									{t('retry')}

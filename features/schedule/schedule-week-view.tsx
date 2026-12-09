@@ -14,8 +14,9 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { touchTarget } from '@/components/ui/touch-target'
 import { useWeekStartsOn } from '@/hooks/use-week-starts-on'
 import type { Locale } from '@/i18n/config'
 import { cn } from '@/lib/utils'
@@ -248,7 +249,10 @@ function EntryRow({
 			<span className="min-w-0 flex-1 basis-[calc(100%-1.5rem)] sm:basis-40">
 				<Link
 					href={entryHref(entry)}
-					className="type-body-sm block w-fit text-foreground underline-offset-4 hover:underline"
+					className={cn(
+						'type-body-sm block w-fit text-foreground underline-offset-4 hover:underline',
+						touchTarget,
+					)}
 				>
 					{entry.routineName}
 					{entry.dayName ? ` · ${entry.dayName}` : ''}
@@ -334,52 +338,58 @@ export function ScheduleWeekView({
 			)
 	return (
 		<section aria-labelledby="schedule-week" className="space-y-4">
-			<div className="rule-row flex flex-wrap items-end justify-between gap-3 pb-2">
-				<div>
+			{/* ui-pass lote 4: as in the month, the week's controls sit in the
+			    heading's row, above the totals, and take a row of their own
+			    below `sm`. Beside the totals they wrapped under them once the
+			    week's totals arrived, so the page moved on load (CLS 0.032 at
+			    390), and they moved 56px between this week and the next, where
+			    a quick second click landed on something else. */}
+			<div className="rule-row space-y-1 pb-2">
+				<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
 					<h2 id="schedule-week" className="type-section text-foreground">
 						{week
 							? describeWeek(week.weekStart, now, locale, t, weekStartsOn)
 							: t('thisWeek')}
 					</h2>
-					<p className="type-body-sm mt-1 text-ink-3" aria-live="polite">
-						{week ? describeMonthTotals(week.totals, tMonth) : ' '}
-					</p>
+					<div
+						role="group"
+						aria-label={t('weekGroup')}
+						className="flex items-center gap-1"
+					>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							className="size-11 sm:size-9"
+							aria-label={t('previousWeek')}
+							onClick={onPrevious}
+						>
+							<ChevronLeft className="size-4" aria-hidden />
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							disabled={isCurrentWeek}
+							onClick={onToday}
+						>
+							{t('thisWeek')}
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							className="size-11 sm:size-9"
+							aria-label={t('followingWeek')}
+							onClick={onNext}
+						>
+							<ChevronRight className="size-4" aria-hidden />
+						</Button>
+					</div>
 				</div>
-				<div
-					role="group"
-					aria-label={t('weekGroup')}
-					className="flex items-center gap-1"
-				>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						className="size-11 sm:size-9"
-						aria-label={t('previousWeek')}
-						onClick={onPrevious}
-					>
-						<ChevronLeft className="size-4" aria-hidden />
-					</Button>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={isCurrentWeek}
-						onClick={onToday}
-					>
-						{t('thisWeek')}
-					</Button>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						className="size-11 sm:size-9"
-						aria-label={t('followingWeek')}
-						onClick={onNext}
-					>
-						<ChevronRight className="size-4" aria-hidden />
-					</Button>
-				</div>
+				<p className="type-body-sm text-ink-3" aria-live="polite">
+					{week ? describeMonthTotals(week.totals, tMonth) : ' '}
+				</p>
 			</div>
 
 			<Explanation summary={t('explanationSummary')}>
@@ -390,16 +400,8 @@ export function ScheduleWeekView({
 			</Explanation>
 
 			{isPending ? (
-				<div
-					aria-busy="true"
-					role="status"
-					aria-label={t('loading')}
-					className="space-y-3"
-				>
-					<Skeleton className="h-14" />
-					<Skeleton className="h-14" />
-					<Skeleton className="h-14" />
-				</div>
+				// ui-pass lote 4 (§28.6): the week loads as its seven ruled days.
+				<LoadingRows label={t('loading')} rows={7} />
 			) : isError || !week ? (
 				<InlineError
 					title={t('unavailableTitle')}

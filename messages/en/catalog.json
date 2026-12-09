@@ -213,7 +213,7 @@
 		"emptyNoMatchBody": "Clear them to browse the whole catalog.",
 		"clearFilters": "Clear filters",
 		"loadingExercises": "Loading exercises",
-		"retry": "Retry",
+		"retry": "Try again",
 		"catalogUnavailable": "The catalog is unavailable",
 		"catalogUnavailableBody": "We could not load the exercise catalog. Try again.",
 		"loadingHistory": "Loading your training history",

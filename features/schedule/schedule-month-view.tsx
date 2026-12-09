@@ -163,7 +163,10 @@ export function ScheduleMonthView({
 							]
 								.filter(Boolean)
 								.join(' · ')
-						: ' '}
+						: // ui-pass lote 4: a no-break space keeps the line's height
+							// while the month loads; a plain one collapsed it to 0 and
+							// the grid below moved.
+							' '}
 				</p>
 				{/* Kept, empty, for a month without one, so the grid stays put. */}
 				<p className="type-body-sm text-ink-2">{consistency ?? ' '}</p>

@@ -9,8 +9,10 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { EmptyModule } from '@/components/layout/empty-module'
 import HeroSection from '@/components/layout/HeroSection'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { PlanLimitNote } from '@/components/layout/locked-module'
 import { Skeleton } from '@/components/ui/skeleton'
+import { touchTarget } from '@/components/ui/touch-target'
 import { ExercisePerformanceHistory } from '@/features/progress/exercise-performance-history'
 import { ProgressTimeline } from '@/features/progress/progress-timeline'
 import { StrengthTrendChart } from '@/features/progress/strength-trend-chart'
@@ -29,6 +31,7 @@ import {
 	useTrainedExercises,
 } from '@/lib/api/hooks/useWorkoutSession'
 import type { Exercise } from '@/lib/api/types/exercise.type'
+import { cn } from '@/lib/utils'
 import {
 	mechanicLabel,
 	movementPatternLabel,
@@ -99,7 +102,10 @@ function BackLink() {
 	return (
 		<Link
 			href="/exercises"
-			className="type-body-sm inline-flex w-fit items-center gap-1 text-ink-3 underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground hover:underline"
+			className={cn(
+				'type-body-sm inline-flex w-fit items-center gap-1 text-ink-3 underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground hover:underline',
+				touchTarget,
+			)}
 		>
 			<ArrowLeft className="size-4" aria-hidden />
 			{t('back')}
@@ -178,14 +184,13 @@ function RoutineUsages({ exerciseId }: { exerciseId: string }) {
 				description={t('inRoutinesDescription')}
 			/>
 			{routines.isPending ? (
-				<div
-					role="status"
-					aria-label={t('loadingRoutines')}
-					className="space-y-3"
-				>
-					<Skeleton className="h-12" />
-					<Skeleton className="h-12" />
-				</div>
+				// ui-pass lote 4 (§28.6): the ruled rows the list will become,
+				// under the heading's own rule.
+				<LoadingRows
+					label={t('loadingRoutines')}
+					rows={2}
+					className="border-t-0"
+				/>
 			) : routines.isError ? (
 				<RetryAlert
 					title={t('routinesUnavailable')}
@@ -211,7 +216,10 @@ function RoutineUsages({ exerciseId }: { exerciseId: string }) {
 						>
 							<Link
 								href={`/routines/${usage.routineId}`}
-								className="type-panel w-fit text-foreground underline-offset-4 hover:underline"
+								className={cn(
+									'type-panel w-fit text-foreground underline-offset-4 hover:underline',
+									touchTarget,
+								)}
 							>
 								{usage.routineName}
 							</Link>
@@ -286,7 +294,12 @@ function BestPerformance({
 			{!hasStrengthTrend ? (
 				<p className="type-body-sm py-3 text-ink-3">{t('noWeightedBest')}</p>
 			) : trend.isPending ? (
-				<div role="status" aria-label={t('loadingBest')} className="space-y-4">
+				<div
+					role="status"
+					aria-busy="true"
+					aria-label={t('loadingBest')}
+					className="space-y-4"
+				>
 					<Skeleton className="h-20" />
 					<Skeleton className="h-64" />
 				</div>
@@ -456,15 +469,20 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 	const summary = trained.data?.find(item => item.exerciseId === exerciseId)
 
 	if (catalog.isPending) {
+		// ui-pass lote 4 (§28.6): the page's anatomy while the catalog loads --
+		// the real way back, in a row as tall as the star beside it once
+		// loaded, the masthead over its double rule and the overview's ruled
+		// rows. No h1: the title is what loads (lote 0).
 		return (
-			<div
-				role="status"
-				aria-label={t('loadingExercise')}
-				className="mx-auto flex max-w-6xl flex-col gap-6"
-			>
-				<Skeleton className="h-24" />
-				<Skeleton className="h-40" />
-				<Skeleton className="h-40" />
+			<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
+				<div className="flex min-h-9 flex-wrap items-center justify-between gap-3 large-controls:min-h-11">
+					<BackLink />
+				</div>
+				<div aria-hidden className="rule-heading space-y-2 pb-4">
+					<Skeleton className="h-8 w-1/3" />
+					<Skeleton className="h-4 w-2/3" />
+				</div>
+				<LoadingRows label={t('loadingExercise')} />
 			</div>
 		)
 	}
@@ -534,7 +552,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 			{exercise.isCustom ? <CustomExerciseActions exercise={exercise} /> : null}
 			<RoutineUsages exerciseId={exercise.id} />
 			{trained.isPending ? (
-				<div role="status" aria-label={t('loadingHistory')}>
+				<div role="status" aria-busy="true" aria-label={t('loadingHistory')}>
 					<Skeleton className="h-40" />
 				</div>
 			) : trained.isError ? (
