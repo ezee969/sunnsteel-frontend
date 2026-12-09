@@ -1,0 +1,65 @@
+{
+	"l6-rank-header": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/profile/full-390-dark-fold.png", "top": 56, "height": 470, "width": 390 },
+			{ "src": "lote6-despues/profile/full-390-dark-fold.png", "top": 56, "height": 470, "width": 390 }
+		]
+	},
+	"l6-profile-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/profile/loading-390-dark-fold.png", "top": 56, "height": 560, "width": 390 },
+			{ "src": "lote6-despues/profile/loading-390-dark-fold.png", "top": 56, "height": 560, "width": 390 }
+		]
+	},
+	"l6-profile-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/profile/error-390-dark-page.png", "top": 680, "height": 345, "width": 390 },
+			{ "src": "lote6-despues/profile/error-390-dark-page.png", "top": 680, "height": 345, "width": 390 }
+		]
+	},
+	"l6-members-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/members/loading-390-dark-fold.png", "top": 0, "height": 844, "width": 390 },
+			{ "src": "lote6-despues/members/loading-390-dark-fold.png", "top": 0, "height": 844, "width": 390 }
+		]
+	},
+	"l6-settings-masthead": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/settings/full-390-dark-fold.png", "top": 56, "height": 230, "width": 390 },
+			{ "src": "lote6-despues/settings/full-390-dark-fold.png", "top": 56, "height": 230, "width": 390 }
+		]
+	},
+	"l6-training-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/settings-training/error-390-dark-fold.png", "top": 56, "height": 600, "width": 390 },
+			{ "src": "lote6-despues/settings-training/error-390-dark-fold.png", "top": 56, "height": 600, "width": 390 }
+		]
+	},
+	"l6-notif-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-antes/settings-notifications/error-390-dark-fold.png", "top": 56, "height": 788, "width": 390 },
+			{ "src": "lote6-despues/settings-notifications/error-390-dark-fold.png", "top": 56, "height": 788, "width": 390 }
+		]
+	},
+	"l6-time-focus": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-despues/_probe/time-focus-390-dark.png", "top": 0, "height": 240, "width": 390 },
+			{ "src": "lote6-despues/_probe/time-focus-390-light.png", "top": 0, "height": 240, "width": 390 }
+		]
+	},
+	"l6-plans-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote6-despues/_probe/plans-billing500-390.png", "top": 56, "height": 300, "width": 390 },
+			{ "src": "lote6-despues/_probe/plans-billing500-390-es.png", "top": 56, "height": 300, "width": 390 }
+		]
+	}
+}

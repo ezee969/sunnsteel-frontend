@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 6</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 6 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 6: Perfil, Ajustes y Planes</h1>
+		<p style="margin-top:12px;font-size:12px">El plan que aprobaste con «ok, elijo los recomendados». Medido sobre la build de producción de la rama. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 9 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ eaa0be1b</code> (el lote 5) · commit <code>459f12ab</code> · sin push.</p>
+		<p><b>Qué toca</b> 19 archivos de la app (uno borrado) y 4 de textos. Ningún cambio de datos, llamadas a la API, rutas ni analítica: los «Reintentar» repiten la misma lectura. Los textos aprobados: seis títulos de error nuevos, sin el texto crudo del servidor.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local. Ocho pantallas (Perfil, perfil público, las cinco pestañas de Ajustes, Planes) en 375, 390, 768, 1280 y 1440 px; ambos temas; cinco estados; teclado; CLS normal, con fuente tardía, con la API en error y con scroll; el contraste del encabezado por píxel en cada rango; Lighthouse del perfil público; sondas (el plan en 500, cargas retenidas); barrido completo en inglés y acotado en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,12 → 0</div>
+	<p>El salto del perfil público al cargar, a 390 (normal y con fuente tardía).</p>
+</div>
+<ol>
+	<li><b>Perfil</b>: el encabezado con rango pasa AA en los 72 casos medidos (3,79:1 → 6,15:1 en el peor). 25 toques chicos → 0. Carga con <code>LoadingRows</code>. Si falla la lectura pública, Destacados y Logros lo dicen, con Reintentar.</li>
+	<li><b>Perfil público</b>: la carga y el error ocupan la pantalla; el pie ya no salta.</li>
+	<li><b>Ajustes</b>: la cabecera es <code>HeroSection</code>. Las siete tarjetas cargan con filas y fallan con <code>InlineError</code>; Controles de notificación ya no desaparece. El campo de hora muestra su anillo. Cuenta, Notificaciones y Entrenamiento saltan menos.</li>
+	<li><b>Planes</b>: Preguntas y la comparación esperan al plan (0,018 → 0). El error dice qué falló.</li>
+</ol>
+<p><b>Sin regresiones</b> en desborde, contraste, texto chico, consola ni teclado. Barrido completo: 712/712 (17,5 min, 2 workers). Español acotado: 171/171, las ocho rutas y las suites de interacción. Un CLS sube: Entrenamiento con la API en error (0,003 → 0,020, decisión en la página de Ajustes).</p>
+
+<h2>1 · Perfil</h2>
+<h3>El encabezado con rango</h3>
+<figure><img data-src="capturas/_pdf/l6-rank-header.png"><figcaption>Perfil propio, 390, oscuro. Antes, @usuario, la fecha y seguidores en <code>text-ink-3</code> sobre el marco: 3,79:1 (AA pide 4,5). Ahora <code>text-ink-2</code> dentro del marco; sin rango no cambia.</figcaption></figure>
+<table>
+	<tr><th>Contraste por píxel · 6 rangos × 3 estilos × 2 temas × 390/1440</th><th class="n">Después</th></tr>
+	<tr><td>Peor texto (el 2 % más oscuro o claro del fondo bajo el renglón)</td><td class="n">6,15:1</td></tr>
+	<tr><td>Peor píxel</td><td class="n">5,24:1</td></tr>
+	<tr><td>Nombre (texto grande, pide 3)</td><td class="n">≥ 12,09:1</td></tr>
+	<tr><td>Lighthouse, accesibilidad del perfil público</td><td class="n">95 → 100</td></tr>
+</table>
+<p class="muted">axe no decide estos textos: el marco es una capa hermana que los tapa. Por eso el texto se vuelve transparente y se mide el fondo dibujado debajo de cada renglón.</p>
+
+<h2>1 · Perfil (sigue)</h2>
+<h3>Cargando</h3>
+<figure><img data-src="capturas/_pdf/l6-profile-loading.png"><figcaption>Antes, un esqueleto propio sin <code>role="status"</code> ni nombre: el lector de pantalla no lo anunciaba y el sweep no lo esperaba. Ahora <code>LoadingRows</code> con «Profile», que ya existía (la propuesta 8 de textos, sin texto nuevo). La copia se borró.</figcaption></figure>
+<h3>Con la lectura pública en 500</h3>
+<figure><img data-src="capturas/_pdf/l6-profile-error.png"><figcaption>Antes, Destacados mostraba su invitación y Logros «Complete training…», como si no hubiera nada. Ahora <code>InlineError</code> con Reintentar: «Featured accomplishments could not be loaded» (nuevo) y «Achievements are unavailable» (ya existía). Si una relectura falla con datos ya cargados, se siguen viendo.</figcaption></figure>
+
+<h2>1 · Perfil público</h2>
+<figure><img data-src="capturas/_pdf/l6-members-loading.png"><figcaption>Cargando, 390, sin sesión. Antes, el pie (Terms, Privacy y los botones de arrepentimiento y de baja) estaba en la primera pantalla y el contenido lo empujaba al llegar. Ahora la carga y el error ocupan la pantalla y el pie empieza debajo. Con <code>svh</code>: no cambia cuando el navegador muestra u oculta su barra.</figcaption></figure>
+<table>
+	<tr><th>CLS al cargar · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Normal</td><td class="n">0,1208 / 0,0185</td><td class="n">0,0004 / 0,0003</td></tr>
+	<tr><td>Fuente tardía</td><td class="n">0,1208 / 0,0185</td><td class="n">0,0004 / 0,0003</td></tr>
+	<tr><td>API en error</td><td class="n">0,0306 / 0,0088</td><td class="n">0 / 0</td></tr>
+</table>
+<p class="muted">El 0,0004 que queda es el cambio de fuente en «Following»; ese arreglo es la propuesta 9, en su propio lote.</p>
+
+<h2>2 · Ajustes</h2>
+<h3>La cabecera</h3>
+<figure><img data-src="capturas/_pdf/l6-settings-masthead.png"><figcaption>La copia a mano → <code>HeroSection</code>. En el teléfono el subtítulo se oculta, como en las demás páginas (§23.4): cada pestaña sube 48 px. En 768 px y más, igual que antes.</figcaption></figure>
+<h3>Una tarjeta con error</h3>
+<figure><img data-src="capturas/_pdf/l6-training-error.png"><figcaption>Lugares con la API en 500. Antes, la caja roja con «Internal server error» (también en español). Ahora <code>InlineError</code> con su título y Reintentar. Igual en Bloqueados, Compañeros y Destacados; Objetivos usa el que ya existía («Goals are unavailable»).</figcaption></figure>
+
+<h2>2 · Ajustes (sigue)</h2>
+<h3>Controles de notificación</h3>
+<figure><img data-src="capturas/_pdf/l6-notif-error.png"><figcaption>Con su lectura en 500. Antes, la tarjeta desaparecía sin aviso. Ahora queda con su cabecera y «Notification controls could not be loaded»; cargando, la misma cabecera con filas.</figcaption></figure>
+<h3>El campo de hora</h3>
+<figure><img data-src="capturas/_pdf/l6-time-focus.png"><figcaption>Con foco de teclado, oscuro y claro. Chrome pone el foco dentro del campo, así que el anillo no aparecía (3 paradas sin anillo a 390). <code>Input</code> ya lo resolvía en las fechas con <code>:focus-within</code>; ahora también en las horas, aquí y al registrar un entrenamiento pasado.</figcaption></figure>
+
+<h2>2 · Ajustes (sigue)</h2>
+<h3>Cargas y saltos</h3>
+<p>La pestaña carga con «Settings» en lugar de un ícono que gira. Las siete tarjetas cargan con <code>LoadingRows</code> y su texto de carga, que ya existía; la cantidad de filas sale del alto medido de cada una.</p>
+<table>
+	<tr><th>CLS · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Cuenta · normal y fuente tardía</td><td class="n">0,0130 / 0,0068</td><td class="n">0 / 0,0001</td></tr>
+	<tr><td>Cuenta · error</td><td class="n">0,0130 / 0,0068</td><td class="n">0 / 0</td></tr>
+	<tr><td>Notificaciones · normal y fuente tardía</td><td class="n">0,0053 / 0,0038</td><td class="n">0 / 0,0001</td></tr>
+	<tr><td>Entrenamiento · normal</td><td class="n">0,0146 / 0,0117</td><td class="n">0,0014 / 0,0046</td></tr>
+	<tr><td>Entrenamiento · fuente tardía</td><td class="n">0,0155 / 0,0126</td><td class="n">0,0022 / 0,0054</td></tr>
+	<tr><td>Entrenamiento · error</td><td class="n">0,0031 / 0,0035</td><td class="n">0,0203 / 0,0163</td></tr>
+</table>
+<div class="box"><p><b>Entrenamiento, una decisión mía.</b> Lugares vacío mide 49 px más que dos filas a 390 (30 en escritorio), y con error, 31 menos. Ninguna cantidad de filas sirve para los dos. Elegí tres: la carga normal, la que ve todo el mundo, baja a 0,0014; con la API en error sube a 0,020. Con dos: 0,0091 normal y 0,0068 error. Las dos quedan muy debajo de 0,1.</p>
+<p style="margin:0"><b>«Your plan»</b> reserva su renglón mientras no hay respuesta, también si la lectura falla. La primera versión lo soltaba al fallar (0,0146 con el plan en 500); medido otra vez: 0.</p></div>
+
+<h2>3 · Planes</h2>
+<figure><img data-src="capturas/_pdf/l6-plans-error.png"><figcaption>Sonda con el plan en 500, 390, inglés y español. Antes, <code>InlineError</code> con el título «Plans» y el texto crudo del servidor. Ahora «Your plan could not be loaded» / «No se pudo cargar tu plan», con Reintentar.</figcaption></figure>
+<table>
+	<tr><th>CLS al cargar · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Normal</td><td class="n">0,0184 / 0,0071</td><td class="n">0 / 0</td></tr>
+	<tr><td>Fuente tardía</td><td class="n">0,0185 / 0,0072</td><td class="n">0 / 0</td></tr>
+	<tr><td>API en error</td><td class="n">0,0185 / 0,0072</td><td class="n">0 / 0</td></tr>
+	<tr><td>Sonda: el plan en 500</td><td class="n">—</td><td class="n">0 / 0</td></tr>
+</table>
+<h3>El costo</h3>
+<div class="box"><p style="margin:0">Preguntas y la comparación aparecen cuando el plan respondió: a 0,95 s en una carga en frío a 390. Con el plan en 500, a los 8 s, después de los reintentos y debajo del error. Antes aparecían enseguida y la línea del plan las movía al llegar.</p></div>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ eaa0be1b</code> (240 capturas, mismas medidas).</p>
+<table>
+	<tr><th>CLS, 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Perfil público · normal</td><td class="n">0,1208 / 0,0185</td><td class="n">0,0004 / 0,0003</td></tr>
+	<tr><td>Perfil público · error</td><td class="n">0,0306 / 0,0088</td><td class="n">0 / 0</td></tr>
+	<tr><td>Planes · 3 modos</td><td class="n">≤ 0,0185 / ≤ 0,0072</td><td class="n">0 / 0</td></tr>
+	<tr><td>Cuenta · 3 modos</td><td class="n">0,0130 / ≤ 0,0068</td><td class="n">0 / ≤ 0,0001</td></tr>
+	<tr><td>Notificaciones · 3 modos</td><td class="n">≤ 0,0053 / ≤ 0,0038</td><td class="n">0 / ≤ 0,0001</td></tr>
+	<tr><td>Entrenamiento · normal / error</td><td class="n">0,0146 / 0,0031 (390)</td><td class="n">0,0014 / 0,0203</td></tr>
+	<tr><td>Perfil · error, 390</td><td class="n">0,1436</td><td class="n">0,1438</td></tr>
+	<tr><td>Ajustes › Perfil y Privacidad</td><td class="n">≤ 0,0001</td><td class="n">≤ 0,0004</td></tr>
+	<tr><td>Las ocho · scroll</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: 8 pantallas, 375–1440, 5 estados</td><td class="n">240/240</td><td class="n">240/240</td></tr>
+	<tr><td>Desborde / contraste AA / texto &lt; 12 px</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Controles &lt; 44 px a 390: Perfil / público / resto</td><td class="n">25 / 6 / 0</td><td class="n">0 / 6 / 0</td></tr>
+	<tr><td>Teclado, 8 × 390/1440: sin anillo / tapados</td><td class="n">3 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Encabezado con rango, peor contraste</td><td class="n">3,79:1</td><td class="n">6,15:1</td></tr>
+	<tr><td>Lighthouse perfil público: rend. / a11y / BP / SEO</td><td class="n">53–57 / 95 / 100 / 90</td><td class="n">53–63 / 100 / 100 / 90</td></tr>
+	<tr><td>Consola</td><td class="n">solo 500 forzados</td><td class="n">solo 500 forzados</td></tr>
+	<tr><td>Movimiento reducido, 390 (carga, vacío, error)</td><td class="n">—</td><td class="n">24/24, 0 defectos</td></tr>
+	<tr><td>Español, 390 (carga, vacío, error)</td><td class="n">—</td><td class="n">24/24, sin desborde</td></tr>
+	<tr><td>Barrido completo (inglés) / acotado (español)</td><td class="n">—</td><td class="n">712/712 · 171/171</td></tr>
+	<tr><td>Tests / lint / typecheck / build</td><td class="n">—</td><td class="n">1.410 · verde · verde · OK</td></tr>
+</table>
+<p class="muted">El 0,1438 del perfil con error es el cambio de fuente en @usuario y la fecha (la propuesta 9, en su lote). Los 0,0004 de Ajustes › Perfil son el mismo cambio de fuente en «First Name / Last Name», que ahora cae dentro de la pantalla porque la cabecera es más baja. Alto de main a 390: las cinco pestañas de Ajustes, −48 px; el resto, igual. Los 6 toques del perfil público son el logo y el pie del layout público (lote 8). Con movimiento reducido, las filas de carga no animan (0 animaciones; 4 a 14 sin él).</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Perfil</b>: @usuario, la fecha y seguidores más claros dentro del marco del rango. Carga con filas. Con la lectura pública caída, dos errores con Reintentar en lugar de secciones vacías.</li>
+	<li><b>Perfil público</b>: mientras carga o falla, el pie queda debajo de la pantalla.</li>
+	<li><b>Ajustes</b>: sin subtítulo en el teléfono. Filas de carga y errores con título en las tarjetas; Controles de notificación ya no desaparece. Anillo de foco en los campos de hora.</li>
+	<li><b>Planes</b>: Preguntas y la comparación aparecen con el plan; si el plan falla, después del error.</li>
+	<li>Áreas de 44 invisibles en el rango, seguidores, seguidos, «View session» y «Log on Progress». El dibujo no cambia.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>«Your plan» sin estado de error</b>: si el plan falla, la tarjeta muestra el título y «Compare plans», sin decir nada (ahora sin saltar). El texto ya existe en este lote (propuesta abajo).</li>
+	<li><b>Los vacíos de Lugares y Objetivos</b> son cajas punteadas propias, no <code>EmptyModule</code> (§28.6). No estaban en el plan (propuesta abajo).</li>
+	<li><b>Un toque chico nuevo, en escritorio</b>: el «Try again» del error de Controles de notificación mide 36 px desde 768; es el de <code>InlineError</code>, que tiene 44 en el teléfono, como en las demás tarjetas.</li>
+	<li><b>Rendimiento del perfil público</b> (53–63; LCP 4,8–9,1 s): la página pide el perfil después de hidratar. Es arquitectura, fuera del lote, como estaba en el plan.</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Routine Days»…</li>
+	<li>Errores sin «Internal server error» en lo que queda de la app.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso» bajo el subtítulo.</li>
+	<li>Progreso › Cuerpo vacío: un título corto.</li>
+	<li>«Retry» → «Try again» en los tres que quedan.</li>
+	<li>Rutinas: los días de la tarjeta en una tira mono.</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li>El contador de Ejercicios en su propio renglón.</li>
+	<li>Alinear «Send in a message» con «Open session recap».</li>
+	<li>Un <code>BackLink</code> compartido (hoy tres copias).</li>
+	<li>Actividad: el nombre de cada reacción visible en el teléfono.</li>
+	<li>Nuevo mensaje carga con su forma.</li>
+	<li><b>Nuevo</b>: «Your plan» con <code>InlineError</code> cuando el plan falla, con el título de este lote («Your plan could not be loaded»).</li>
+	<li><b>Nuevo</b>: los vacíos de Lugares y Objetivos con <code>EmptyModule</code>.</li>
+</ol>
+<p class="muted">Aprobada y pendiente de su lote: la propuesta 9 (la fuente de reemplazo con las medidas de la real).</p>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Unas clases de CSS. Sin dependencias ni componentes nuevos: <code>LoadingRows</code>, <code>InlineError</code>, <code>HeroSection</code> y <code>touchTarget</code>, que ya existían. Un componente propio menos (la carga del perfil).</td></tr>
+	<tr><td>Código</td><td>19 archivos, +281 / −252 líneas. 4 archivos de textos: los seis títulos aprobados; se borran cinco «tryAgain» propios que ya no se leen (<code>InlineError</code> trae el suyo). 0 cambios de datos, API, rutas o analítica.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. <code>Input</code> es un primitivo: por eso el barrido completo. Se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote 7 (Entrada: Login, registro y Bienvenida). La propuesta 9 (la fuente) va en su propio lote, cuando digas; la landing, última.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote.</p>
+
+</body>
+</html>

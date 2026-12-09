@@ -438,6 +438,34 @@ que contradice una regla documentada se propone como enmienda.
   una capa hermana, así que no lo vio. Lighthouse sí (3,79:1).
 - Plan del lote 6 escrito; espera el OK.
 
+### 2026-12-09 — sesión 13 (lote 6 en la rama)
+
+- El owner aprobó el plan del lote 6 con las opciones recomendadas («ok,
+  elijo los recomendados»): 1, 2 y 5 como estaban; 3 (a), solo `/members`;
+  4 (a), la propuesta 9 en un lote propio; el opcional (propuesta 7), no.
+- Perfil: `text-ink-2` dentro del marco del rango. Medido por píxel en 72
+  casos (6 rangos × 3 estilos × 2 temas × 390/1440): 6,15:1 el peor renglón
+  (antes 3,79:1); axe no lo decide porque el marco tapa el texto. Lighthouse
+  a11y del perfil público 95 → 100. Toques chicos a 390, 25 → 0. Carga con
+  `LoadingRows` («Profile»); `ProfileLoading` borrado. La revisión del diff
+  encontró que una relectura fallida habría tapado datos ya cargados: los
+  errores de Destacados y Logros salen solo si la lectura nunca respondió.
+- Perfil público: la carga y el error guardan la primera pantalla
+  (`100svh` menos la cabecera): CLS 0,1208 → 0,0004 a 390.
+- Ajustes: `HeroSection`; siete tarjetas con `LoadingRows` e
+  `InlineError`; Controles de notificación con la misma cabecera en todos
+  los estados; `Input` con anillo en `type=time` (teclado 3 → 0). Al
+  medir: Lugares con 2 filas dejaba 0,0091 a 390; con 3, 0,0014 (y 0,0203
+  con la API en error; ver Decisiones). «Your plan» soltaba su renglón con
+  el plan en 500 (0,0146, sonda): ahora lo guarda también si falla, 0.
+- Planes: Preguntas y la comparación esperan al plan: 0,0184 → 0 a 390.
+  Aparecen a 0,95 s; con el plan en 500, a los 8 s.
+- Barrido completo (cambió `Input`): 712/712 en 17,5 min, 2 workers.
+  Español acotado (las ocho rutas y las suites de interacción): 171/171 en
+  5,3 min. `verify` verde (1.410 tests).
+- Commit `459f12ab` (código); informe `lote6-ui-pass-1.pdf`, 13 páginas,
+  245 KB. Espera el OK del owner.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1206,6 +1234,13 @@ perfil, perfil público, Ajustes y Planes también en español.
 | 2026-12-09 | `touchTarget` en los dos enlaces de volver de Mensajes, sin componente nuevo | Lo aprobado; un `BackLink` compartido sigue como propuesta 6 de componentes |
 | 2026-12-09 | Vacío de Mensajes con `EmptyModule`: el título pasa de `type-body` a `type-panel` | Es el estado estándar (§28.6); mismos textos, sin el punto final (aprobado) |
 | 2026-12-09 | Error de la conversación: el envoltorio pasa de `space-y-3 py-4` a `flex flex-col gap-4`, el de cargando y cargada | Con volver ya en la carga, al llegar el error bajaba 16 px (CLS 0 → 0,0032 a 390, 0,0009 a 1440): el lote no debe agregar CLS. Fuera del plan (una clase); lo dice el PDF |
+| 2026-12-09 | Dentro del marco del rango, @usuario, la fecha y las etiquetas de seguidores van en `text-ink-2`; sin marco siguen en `text-ink-3` | `ink-3` no llega a AA sobre el campo de ningún rango (3,91–3,95:1 en el peor); `ink-2` llega en los 18 pigmentos, los tres fondos y los dos temas (5,61:1 de día y 6,77:1 de noche en el peor, calculado). Medido por píxel en la build, 6 rangos × 3 estilos × 2 temas × 390/1440: 6,15:1 el peor renglón, 5,24:1 el peor píxel |
+| 2026-12-09 | El alto que guarda el perfil público es `100svh` menos la cabecera y el padding de `main`, no `100dvh` | `dvh` cambia cuando el navegador del teléfono esconde su barra, y ese cambio movería el pie: lo que el lote quiere quitar |
+| 2026-12-09 | Los errores del perfil propio salen solo si la lectura pública nunca respondió | Una relectura de fondo que falla conserva lo leído; reemplazarlo por un error sería perder datos que ya se ven |
+| 2026-12-09 | Controles de notificación: la misma cabecera (icono, título, descripción) en carga, error y cargada | Antes el título se corría 28 px a la derecha y la descripción aparecía tarde al responder la lectura; la tarjeta ya no cambia de forma |
+| 2026-12-09 | Filas de carga por tarjeta de Ajustes: 1 bloqueados; 2 objetivos; 3 lugares, destacados, compañeros, actividad y controles de notificación | Cerca del alto que reemplazan con la cuenta de prueba (medido en la build de `main`), así lo de abajo se mueve menos al llegar. Lugares empezó con 2; medido en la rama, vacío mide 49 px más que dos filas a 390 (30 en escritorio) y con error 31 menos: ninguna cantidad sirve para los dos. Con 3, CLS normal 0,0014 a 390 y 0,0203 con la API en error; con 2, 0,0091 y 0,0068. Elegí la carga normal, la que ve todo el mundo |
+| 2026-12-09 | «Tu plan» guarda su renglón con un espacio oculto (`aria-hidden`) mientras no hay respuesta del plan, también si la lectura falla | El renglón llega siempre que la lectura responde; un esqueleto en una sola línea sería un estado de carga más, y §28.6 deja `LoadingRows` para secciones. La primera versión lo soltaba al fallar (CLS 0,0146 con el plan en 500, sonda); medido otra vez: 0 |
+| 2026-12-09 | Se borran `ProfileLoading` y las claves `tryAgain` de cinco tarjetas de Ajustes | Quedaron sin uso: la carga usa `LoadingRows` y el reintento es el de `InlineError` («Try again» / «Reintentar», el mismo texto) |
 
 ## Aprobado por el owner
 
@@ -1224,6 +1259,7 @@ perfil, perfil público, Ajustes y Planes también en español.
 | 2026-12-09 | Lote 4 (PDF `lote4-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el espacio duro del Mes (fuera del plan) ni el diagnóstico corregido del Calendario. No aprueba las propuestas nuevas |
 | 2026-12-09 | Plan del lote 5 («OK, los cuatro»): el plan entero y los cuatro puntos: «Updates» aparece cuando «Today» respondió (con su costo: espera los reintentos si solo fallan las lecturas de «Today»), sin la línea «Internal server error» en los errores de Mensajes, «Retry» → «Try again» en el menú de la campana y sin punto final en los títulos del vacío de Mensajes (en los dos idiomas) |
 | 2026-12-09 | Lote 5 (PDF `lote5-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el envoltorio del error de la conversación (fuera del plan). No aprueba las propuestas nuevas |
+| 2026-12-09 | Plan del lote 6 («ok, elijo los recomendados»): el plan entero; Ajustes con `HeroSection` (el subtítulo se oculta en el teléfono); los seis textos de error nuevos; el pie del perfil público, opción (a), solo `/members`; @usuario y la fecha, opción (a): la propuesta 9 de componentes en un lote propio (no entra en el 6); Planes espera al plan. El opcional (propuesta 7) no tenía recomendación: no entra |
 
 ## Mediciones
 
@@ -1499,6 +1535,37 @@ Base del lote 6 (`lote6-antes`, build de producción con el código de `main`
 | 2026-12-09 | perfil público, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 53–57 / 95 / 100 / 90 · LCP 9,4–9,7 s · CLS 0–0,001 · TBT 740–1.000 ms |
 | 2026-12-09 | perfil público, Lighthouse | prod | qué falla | contraste: @usuario, la fecha y seguidores (`text-ink-3`, #8f8c85) sobre el marco del rango (#3d2e39), 3,79:1; SEO: «sin meta description» (el HTML la tiene; Next la transmite en el body salvo a los bots) |
 
+Lote 6 en la rama (`lote6-despues`, build de producción de `ui-pass-1`
+`459f12ab`; CLS 390 y 1440 en el orden normal / fuente tardía / error):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | las ocho; 5 estados × 375/390/768/1280/1440 | prod | capturas | 240/240 |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA (arnés) / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Perfil / perfil público / Ajustes / Planes, 390 | prod | controles < 44 px | 0 / 6 (layout público, lote 8) / 0 / 0 (antes 25 / 6 / 0 / 0) |
+| 2026-12-09 | Ajustes › Notificaciones con error, 768–1440 | prod | controles < 44 px | uno más: el «Try again» de `InlineError` (95×36; 44 en el teléfono) |
+| 2026-12-09 | Perfil / público / Ajustes: Perfil, Entrenamiento, Privacidad, Notificaciones, Cuenta / Planes, 390 | prod | alto de main | 5.060 / 1.484 / 5.806, 1.101, 6.763, 2.126, 2.535 / 1.941 px (Ajustes −48: el subtítulo; 768 igual) |
+| 2026-12-09 | perfil público 390 · 1440 | prod | CLS | 0,0004 / 0,0004 / 0 · 0,0003 / 0,0003 / 0 |
+| 2026-12-09 | Perfil 390 · 1440 | prod | CLS | 0,0002 / 0,0004 / 0,1438 · 0,0001 / 0,0004 / 0,0003 (el error: la fuente, propuesta 9) |
+| 2026-12-09 | Planes 390 · 1440 | prod | CLS | 0 / 0 / 0 · 0 / 0 / 0 |
+| 2026-12-09 | Ajustes › Cuenta 390 · 1440 | prod | CLS | 0 / 0 / 0 · 0,0001 / 0,0001 / 0 |
+| 2026-12-09 | Ajustes › Entrenamiento 390 · 1440 | prod | CLS | 0,0014 / 0,0022 / 0,0203 · 0,0046 / 0,0054 / 0,0163 |
+| 2026-12-09 | Ajustes › Notificaciones 390 · 1440 | prod | CLS | 0 / 0 / 0 · 0,0001 / 0,0001 / 0,0001 |
+| 2026-12-09 | Ajustes › Perfil y Privacidad | prod | CLS 4 modos | ≤ 0,0004 (Perfil a 390: la fuente en «First Name / Last Name», ahora dentro de la pantalla) |
+| 2026-12-09 | las ocho, scroll | prod | CLS | 0 |
+| 2026-12-09 | las ocho × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 0 / 0 / 0 (28 paradas c/u; los «(body)» del fin del ciclo no cuentan) |
+| 2026-12-09 | encabezado con rango, 6 rangos × 3 estilos × 2 temas × 390/1440 | prod | contraste del texto contra el fondo dibujado (por píxel) | 6,15:1 el peor renglón (2.º percentil), 5,24:1 el peor píxel; el nombre ≥ 12,09:1 |
+| 2026-12-09 | perfil público, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 63 y 53 / 100 / 100 / 90 · LCP 4,8 y 9,1 s · CLS 0–0,001 · TBT 790–1.010 ms · 0 nodos de contraste |
+| 2026-12-09 | Ajustes › Entrenamiento, Lugares cargando → cargado | prod | alto, 375–390 / 768 / 1280–1440 | 424 → 412 / 365 → 334 / 319 → 288 px con 3 filas (con 2: 363 → 412 / 304 → 334 / 258 → 288) |
+| 2026-12-09 | Planes 390 (inglés y español) y 1440, sonda con el plan en 500 | prod | qué se ve / CLS | `InlineError` «Your plan could not be loaded» / «No se pudo cargar tu plan» con Reintentar / 0 |
+| 2026-12-09 | Planes 390, cargas en frío, sonda | prod | Preguntas aparece | 0,93–0,97 s; con el plan en 500, 8,0 s |
+| 2026-12-09 | Ajustes › Cuenta 390, sonda con el plan en 500 | prod | CLS | 0 (la primera versión de la rama, 0,0146) |
+| 2026-12-09 | las ocho, 390 | prod | movimiento reducido (carga, vacío, error) | 24/24, 0 defectos; filas de carga sin animación (4–14 sin él) |
+| 2026-12-09 | las ocho, 390, español (carga, vacío, error) | prod | desborde / contraste / controles < 44 px | 0 / 0 / solo los 6 del layout público (24/24) |
+| 2026-12-09 | la rama | prod | `npm run verify` | 1.410/1.410, build OK |
+| 2026-12-09 | todas las rutas e interacción | prod | sweep completo | 712/712 (17,5 min, 2 workers) |
+| 2026-12-09 | las ocho e interacción | prod | sweep acotado español | 171/171 (5,3 min, 2 workers) |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1512,7 +1579,8 @@ Textos:
    **Aprobada y aplicada (lote 1).**
 4. Errores: nunca «Internal server error»; texto propio de cada sección.
    **Aplicada en Rutinas y en los borradores (lote 2), en Historial y su
-   detalle (lote 3) y en la lista y la conversación de Mensajes (lote 5).**
+   detalle (lote 3), en la lista y la conversación de Mensajes (lote 5) y en
+   las tarjetas de Ajustes y Planes (lote 6).**
 5. Detalle de rutina: texto de error de servidor distinto de «not found».
    **Aplicada (lote 2), con textos que ya existían.**
 6. Vivo: aviso cuando el servidor no responde (p. ej. «No pudimos actualizar
@@ -1521,6 +1589,7 @@ Textos:
 7. Perfil propio vacío: enlace «Completar en Ajustes».
 8. Una etiqueta para la carga de Perfil y perfil público (hoy sin
    `role=status` ni nombre: el lector de pantalla no la anuncia).
+   **Aplicada (lote 6) con «Profile», que ya existía (`shell.titles`).**
 9. Entrenar: la descripción repite el subtítulo («No tienes un
    entrenamiento en curso…» bajo «Sin entrenamiento en curso»); dejar solo
    «Elige una rutina para empezar a entrenar, o revisa tu historial.».
@@ -1555,6 +1624,24 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 6:
+
+- «Your plan» no tiene estado de error: con el plan en 500 muestra el
+  título y «Compare plans», sin aviso. Con el renglón reservado ya no salta;
+  el aviso es la propuesta 10 de componentes.
+- Los vacíos de Lugares y Objetivos no son `EmptyModule` (propuesta 11).
+- El «Try again» nuevo del error de Controles de notificación mide 36 px
+  desde 768: es el de `InlineError`, con 44 en el teléfono, como en las
+  demás tarjetas.
+- axe no decide el contraste del encabezado con rango («incomplete»: el
+  marco es una capa hermana que tapa el texto). Lo medí por píxel: texto
+  transparente y el fondo dibujado bajo cada renglón.
+- Ajustes › Perfil sube de 0 a 0,0004 a 390 (fuente tardía y error): es el
+  cambio de fuente en «First Name / Last Name», que antes caía debajo de la
+  pantalla y ahora, con la cabecera más baja, cae dentro. Propuesta 9.
+- Rendimiento del perfil público en Lighthouse, 53–63 (LCP 4,8–9,1 s): la
+  página pide el perfil después de hidratar. Fuera del lote, como en el plan.
 
 Encontrado al medir el lote 5 (no se tocó):
 
@@ -1625,7 +1712,14 @@ Tokens y componentes:
    cambie el renglón de un texto (precargar Source Sans 3 en las pantallas
    de la app o ajustar la fuente de reemplazo). Es lo que mueve la
    conversación a 390 (ver lo encontrado en el lote 5). Global: sweep
-   completo.
+   completo. **Aprobada en el plan del lote 6 (opción a): va en un lote
+   propio; también arregla @usuario y la fecha del perfil (0,14 a 390).**
+10. «Your plan» (Ajustes › Cuenta) sin estado de error: si el plan falla,
+    muestra el título y «Compare plans» y no dice nada. `InlineError` con el
+    título de este lote («Your plan could not be loaded» / «No se pudo
+    cargar tu plan»), en el renglón que ya se reserva.
+11. Los vacíos de Lugares y Objetivos (Ajustes › Entrenamiento) son cajas
+    punteadas propias, no `EmptyModule` (§28.6). Pasarlos al componente.
 
 Fuera de alcance (lógica; solo con OK):
 
