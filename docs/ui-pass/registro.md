@@ -1406,6 +1406,7 @@ en español.
 | 2026-12-09 | Plan del lote 6 («ok, elijo los recomendados»): el plan entero; Ajustes con `HeroSection` (el subtítulo se oculta en el teléfono); los seis textos de error nuevos; el pie del perfil público, opción (a), solo `/members`; @usuario y la fecha, opción (a): la propuesta 9 de componentes en un lote propio (no entra en el 6); Planes espera al plan. El opcional (propuesta 7) no tenía recomendación: no entra |
 | 2026-12-09 | Lote 6 (PDF `lote6-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó las tres filas de carga de Lugares (decisión al medir: la carga normal a 0,0014 y el error a 0,020) ni el renglón de «Your plan» guardado también cuando la lectura falla. No aprueba las propuestas nuevas |
 | 2026-12-09 | Plan del lote 7 («Sí, 1a 2a 3a 4a»): el plan entero; el pie legal con áreas de 44 en `LegalLinks` (también el layout público); la barra de fuerza con la marca de riesgo en «débil» y «regular» y tinta en «buena» y «fuerte»; el pie de Entrada llega con la página; Bienvenida con la lectura caída: `InlineError` con los títulos que ya existen y «Continue» desactivado hasta que la lectura responda. Sin textos nuevos. No aprueba las propuestas nuevas (textos 15–17, componentes 12, fuera de alcance 4) |
+| 2026-12-09 | Lote 7 (PDF `lote7-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el pie que espera también la comprobación de sesión (decisión al medir) ni las demás decisiones del lote. No aprueba las propuestas nuevas (fuera de alcance 5) |
 
 ## Mediciones
 
