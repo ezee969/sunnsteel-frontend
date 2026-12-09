@@ -213,6 +213,33 @@ que contradice una regla documentada se propone como enmienda.
 - PDF del paso 5: `lote1-ui-pass-1.pdf` (259 KB, 12 páginas). Me paro a
   esperar el OK; pregunto A o B para la carga de Inicio y dónde va el aviso.
 
+### 2026-12-08 — sesión 5 (lote 1: elecciones del owner y cierre)
+
+- El owner eligió («1.B / 2.la cabecera / Doy el OK»): la carga de Inicio
+  con esqueleto, el aviso del vivo en la cabecera fija y el OK para cerrar
+  el lote (merge, push y despliegue).
+- Aviso en la cabecera (`25371e98`): se dibuja encima de las cifras, que
+  quedan invisibles en su lugar, así la caja guarda su tamaño a cualquier
+  ancho y en los dos idiomas. Debajo de `lg`, una línea (glifo, «Sin
+  actualizar», «Reintentar»); en `lg`, apilado como las columnas que tapa,
+  porque en una línea «Not updated» se partía en dos renglones a 1024 y
+  1440. Un `role="status"` permanente anuncia el texto cuando llega.
+  «Reintentar» reutiliza `core.common.tryAgain`; la clave nueva es
+  `sessionHeader.refreshFailed`; se borran `refreshFailedTitle` y
+  `refreshFailedBody`.
+- Inicio carga con su esqueleto en la página y en la ruta (`loading.tsx`,
+  con el masthead); se borran `DashboardLoading`, `hooks/use-ui-option.ts`,
+  `?ui=b` y la clave `loadingLabel`.
+- Arnés: alturas para 320 y 1024 (faltaban, y esos casos fallaban al abrir
+  el contexto), `UI_LOCALE=es` en todos los estados (las capturas `-es`
+  salían en inglés) y sin la ruta `dashboard-b`.
+- Visto de nuevo al medir (es el punto 1 de «Fuera de alcance»): descarté la
+  sesión de prueba por la API y el navegador que la tenía abierta siguió
+  mostrándola en curso: Inicio decía «Workout in progress» y el vivo,
+  «Finish Session», aunque el servidor ya respondía `ABORTED`. No es de esta
+  rama: en esa página el diff solo agrega el reintento.
+- Sesión de prueba `baec90e0…` descartada (ABORTED); ninguna queda activa.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -491,6 +518,11 @@ un componente compartido.
 | 2026-12-08 | La línea de resumen de la semana guarda su alto con un espacio duro mientras carga | Con un espacio normal el párrafo medía 0 y la sección crecía al llegar la semana |
 | 2026-12-08 | El selector `sidebarNav` del sweep excluye la barra inferior por su `aria-label` | La barra dice «Dashboard» desde este lote; el selector encontraba dos enlaces. Es del arnés, no de la app |
 | 2026-12-08 | Las casillas de serie (área 42–43 px) no se tocan en este lote | No estaban en el plan aprobado; van como hallazgo con su arreglo de una clase |
+| 2026-12-08 | El aviso del vivo se dibuja encima de las cifras, que quedan invisibles | La caja conserva su tamaño a cualquier ancho e idioma: nada debajo se mueve (CLS 0,109 → 0,0003) |
+| 2026-12-08 | En `lg` el aviso se apila: el texto arriba, «Reintentar» abajo | En una línea, «Not updated» se partía en dos dentro de la caja de las columnas |
+| 2026-12-08 | Un `role="status"` permanente, sin `aria-label`, anuncia el aviso | Una región viva que se inserta ya con texto no siempre se anuncia; con `aria-label` el sweep esperaría 30 s |
+| 2026-12-08 | El inglés del aviso es «Not updated» | El owner aprobó «Sin actualizar»; el inglés es la traducción directa, y se informa |
+| 2026-12-08 | La carga de la ruta de Inicio (`loading.tsx`) también usa el esqueleto, con el masthead | Navegar a Inicio muestra una sola carga, la misma que la página |
 
 ## Aprobado por el owner
 
@@ -500,6 +532,7 @@ un componente compartido.
 | 2026-12-08 | Lote 0 (PDF `lote0-ui-pass-1.pdf`): merge a `main` («si»). No aprueba las listas de propuestas |
 | 2026-12-08 | Lote 1: las cuatro propuestas (aviso en el vivo, error en Entrenar, masthead de Entrenar, un nombre para Inicio); opción A para el vivo a 768; enmendar la carga de Inicio a esqueleto, mostrado lado a lado con `?ui=b` |
 | 2026-12-08 | Inicio se llama «Dashboard/Inicio» en todas partes: la barra inferior deja «Today/Hoy» |
+| 2026-12-08 | Lote 1 (PDF `lote1-ui-pass-1.pdf`): la carga de Inicio con esqueleto («1.B»), el aviso del vivo en la cabecera fija («2.la cabecera») y el OK para merge, push y despliegue («Doy el OK») |
 
 ## Mediciones
 
@@ -566,6 +599,20 @@ después del lote 0, misma build), el vivo de antes = la auditoría (dev):
 | 2026-12-08 | todas | prod | sweep completo inglés / español | 700/712 + 24/24 al corregir el selector, en los dos |
 | 2026-12-08 | — | — | tests / lint / typecheck | 1.410/1.410, verdes |
 
+Lote 1 con las elecciones del owner (build de producción, `25371e98`):
+
+| Fecha | Pantalla | Build | Métrica | Antes → después |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | Vivo 390 / 1440 | prod | CLS con la lectura en 500, peor de 3 | 0,109 / 0,043 → 0,0003 / 0,0004 |
+| 2026-12-08 | Vivo 390 / 1440 | prod | CLS normal / fuente tarde / scroll | ≤ 0,0005 / ≤ 0,0004 / 0 |
+| 2026-12-08 | Vivo, 320–1440, 7 estados | prod | capturas / desborde / contraste AA / texto < 12 px / consola | 49/49 / 0 / 0 / 0 / solo los 503 forzados |
+| 2026-12-08 | Vivo sin actualizar, español, 320–1440 | prod | capturas | 15/15, el aviso entero en una línea o apilado |
+| 2026-12-08 | Vivo sin actualizar 390 / 1440 | prod | «Reintentar»: Tab llega / anillo / Enter relee | sí / sí / sí |
+| 2026-12-08 | Vivo 390 / 1440 | prod | teclado: paradas / sin anillo / tapado | 28 / 0 / 0 |
+| 2026-12-08 | Inicio 390 / 1440, solo esqueleto | prod | CLS normal / fuente tarde / API en 500 / scroll | 0 / ≤ 0,0003 / 0 / 0 |
+| 2026-12-08 | — | — | `npm run verify` | 1.410/1.410, build OK |
+| 2026-12-08 | todas | prod | sweep completo inglés / español | 712/712 (13,8 min) / 712/712 (13,7 min), 3 workers |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -574,12 +621,14 @@ Textos:
    activity», «Personal records», «Welcome back», «Workout note», «Routine
    days», «Personal information»…
 2. Un solo nombre para Inicio: masthead «Dashboard/Inicio» vs barra
-   «Today/Hoy».
+   «Today/Hoy». **Aprobada y aplicada (lote 1).**
 3. Entrenar: masthead «Train/Entrenar»; «No active workout» como subtítulo.
+   **Aprobada y aplicada (lote 1).**
 4. Errores: nunca «Internal server error»; texto propio de cada sección.
 5. Detalle de rutina: texto de error de servidor distinto de «not found».
 6. Vivo: aviso cuando el servidor no responde (p. ej. «No pudimos actualizar
-   el entrenamiento. Lo intentamos de nuevo cada 15 s»).
+   el entrenamiento. Lo intentamos de nuevo cada 15 s»). **Aprobada; la
+   reemplazó la 10.**
 7. Perfil propio vacío: enlace «Completar en Ajustes».
 8. Una etiqueta para la carga de Perfil y perfil público (hoy sin
    `role=status` ni nombre: el lector de pantalla no la anuncia).
@@ -588,6 +637,7 @@ Textos:
    «Elige una rutina para empezar a entrenar, o revisa tu historial.».
 10. Vivo: si el aviso pasa a la cabecera fija, un texto corto nuevo (p. ej.
     «Sin actualizar · Reintentar») en lugar de la línea de cifras.
+    **Aprobada y aplicada (lote 1); en inglés «Not updated · Try again».**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -609,6 +659,8 @@ Tokens y componentes:
 Fuera de alcance (lógica; solo con OK):
 
 1. Una sesión ABORTED se ve como en curso en `/workouts/sessions/<id>`.
+   Visto otra vez en la sesión 5: en el dispositivo que la tenía abierta,
+   Inicio también la ofrece para retomar.
 2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
