@@ -1081,6 +1081,7 @@ activity`, `layout messages` (bandeja, conversación y nuevo mensaje),
 | 2026-12-09 | Plan del lote 4 («Si»): el plan entero y el texto del aviso de historial de Ejercicios, «Retry» → «Try again» (en español ya dice «Reintentar») |
 | 2026-12-09 | Lote 4 (PDF `lote4-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el espacio duro del Mes (fuera del plan) ni el diagnóstico corregido del Calendario. No aprueba las propuestas nuevas |
 | 2026-12-09 | Plan del lote 5 («OK, los cuatro»): el plan entero y los cuatro puntos: «Updates» aparece cuando «Today» respondió (con su costo: espera los reintentos si solo fallan las lecturas de «Today»), sin la línea «Internal server error» en los errores de Mensajes, «Retry» → «Try again» en el menú de la campana y sin punto final en los títulos del vacío de Mensajes (en los dos idiomas) |
+| 2026-12-09 | Lote 5 (PDF `lote5-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el envoltorio del error de la conversación (fuera del plan). No aprueba las propuestas nuevas |
 
 ## Mediciones
 
