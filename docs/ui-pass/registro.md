@@ -239,6 +239,15 @@ que contradice una regla documentada se propone como enmienda.
   «Finish Session», aunque el servidor ya respondía `ABORTED`. No es de esta
   rama: en esa página el diff solo agrega el reintento.
 - Sesión de prueba `baec90e0…` descartada (ABORTED); ninguna queda activa.
+- Cierre (Paso 6): `main` no había avanzado; fast-forward `51844c41..fddb0989`
+  con los 7 commits de la rama, todos de esta pasada. «Frontend CI» y
+  «End-to-end» del commit en verde; Vercel desplegó
+  `dpl_Fm8BP7SwjETynDoLDsNhNHkyFUWP` a producción, READY, y sirve la misma
+  hoja `faebcbb1…` que la build local; `/login` carga sin errores de consola
+  (sin iniciar sesión: las cuentas de producción son reales). El «Portfolio
+  capture» programado de `51844c41` falló por «Rate exceeded» del registro de
+  Docker al crear la cuenta de prueba: no es de esta pasada.
+- Plan del lote 2 escrito, con capturas nuevas de `main` (`lote2-antes`).
 
 ## Auditoría
 
@@ -494,6 +503,80 @@ Entrenar y el vivo (entrenamiento real de prueba, descartado al terminar) a
 375/390/768/1280/1440; sweep completo en inglés y en español, porque 1.2 toca
 un componente compartido.
 
+## Plan del lote 2 (Planificar: Rutinas, detalle, asistente)
+
+Medido de nuevo en la build de `main` con el lote 1 (`lote2-antes`, 72
+capturas, 375–1440, 5 estados): desborde 0; controles < 44 px a 390: Rutinas
+0, detalle 4, nueva 2, editar 1. Releí §20, §23.6, §28.3, §28.6 y §36. Salen
+del lote, con su motivo:
+
+- El título del detalle en dos líneas a 768: §26.4 permite dos líneas debajo
+  de `lg` y el rango no se achica con utilidades.
+- La carga del detalle sin título: decisión del lote 0 (sin h1 cuando el
+  título es lo que carga).
+- Los días en una tira mono («Sun · Thu · Fri · Sat Rest Mon, Tue, Wed»): es
+  una sola cadena de `describeRoutineFrequency`; partirla cambia texto y
+  lógica. Va a propuestas.
+
+### 2.1 Rutinas
+
+- **Vacío** (§28.6: nunca una caja punteada centrada): `EmptyModule` sobre la
+  regla, con los mismos textos; su «Create routine» pasa a contorno, porque el
+  principal es el de la barra (§4.3 regla 1). Las plantillas siguen debajo.
+  El vacío de un filtro, igual, sin acción.
+- **Favorito**: cuando la tarjeta no tiene Start (casi todos los días), el
+  corazón ocupa una fila sola (~44 px sin otra cosa). Sube a la fila del
+  título, junto al menú ⋮, siempre en el mismo lugar.
+
+### 2.2 Detalle de rutina
+
+- **Start de 36 px**: la sonda lo da sin el área de 44 del lote 0 y tapado
+  por un `div` de la fila del acordeón. Busco la causa al construir; el
+  arreglo no cambia el tamaño dibujado. Lo mismo para Anterior y Siguiente
+  del asistente (50×40, tapados por su propia barra).
+- **Acciones de la cabecera** (pide tu elección, abajo): cuatro botones de
+  contorno iguales en dos filas a 390.
+
+### 2.3 Nueva rutina / editar
+
+- **Anterior y Siguiente con texto también en el teléfono** (hoy solo
+  flechas; el texto existe y está oculto debajo de `sm`), con área de 44.
+- **La barra fija no tapa el campo enfocado** (WCAG 2.4.11): margen de
+  desplazamiento igual a su alto, así Tab deja el campo a la vista.
+- **Pasos 1–4 de 32×32**: área de 44 con `touchTarget`.
+- **Volver**: en Nueva rutina, debajo de `sm`, es una flecha sola en una fila;
+  en Editar dice «Back to routines». Las dos igual que Editar.
+
+### 2.4 Arrastrado del lote 1
+
+- Casillas de serie del vivo: área 42–43 → 44 px (una clase).
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Detalle con la API caída** (fuera de alcance 2): un 500 dice «Routine
+   not found». Con OK, un 404 lo sigue diciendo y cualquier otra falla
+   muestra `RouteError` con textos que ya existen («Could not load this
+   routine», «Check your connection and try again.», «Try again»).
+2. **Acciones de la cabecera del detalle**, lado a lado con `?ui=b`:
+   - **A (recomendada)**: el favorito pasa a ser el corazón junto al título
+     (como en la tarjeta), «Edit» queda de contorno y Archive y «Send in a
+     message» van al menú ⋮ («Routine actions», la etiqueta de la tarjeta).
+     Una fila.
+   - **B**: los cuatro botones quedan, más bajos (fantasma) y en una fila que
+     se parte solo si no entra.
+3. **«Internal server error» en Rutinas y en los borradores del asistente**
+   (propuesta de texto 4): quitar la línea del mensaje crudo; el título ya
+   dice qué falló y §28.6 prohíbe el inglés del error.
+
+### Cómo se verifica
+
+Como el lote 1: build de producción contra `lote2-antes`; sonda táctil,
+estados, CLS (normal, fuente tardía, error, scroll), teclado (incluido Tab
+por el asistente con la barra fija) y movimiento reducido a
+375/390/768/1280/1440; el vivo para 2.4 con un entrenamiento de prueba
+descartado al terminar. Sweep acotado a las rutas de rutinas y las suites de
+interacción, en inglés y en español; completo si toco algo compartido.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -612,6 +695,7 @@ Lote 1 con las elecciones del owner (build de producción, `25371e98`):
 | 2026-12-08 | Inicio 390 / 1440, solo esqueleto | prod | CLS normal / fuente tarde / API en 500 / scroll | 0 / ≤ 0,0003 / 0 / 0 |
 | 2026-12-08 | — | — | `npm run verify` | 1.410/1.410, build OK |
 | 2026-12-08 | todas | prod | sweep completo inglés / español | 712/712 (13,8 min) / 712/712 (13,7 min), 3 workers |
+| 2026-12-09 | /login, producción | Vercel | hoja servida / consola | `faebcbb1…`, la de la build local / 0 errores |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
