@@ -1,0 +1,64 @@
+{
+	"l5-notifications-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/notifications/loading-390-dark-fold.png", "top": 56, "height": 560, "width": 390 },
+			{ "src": "lote5-despues/notifications/loading-390-dark-fold.png", "top": 56, "height": 560, "width": 390 }
+		]
+	},
+	"l5-thread-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/messages-thread/loading-390-dark-fold.png", "top": 56, "height": 520, "width": 390 },
+			{ "src": "lote5-despues/messages-thread/loading-390-dark-fold.png", "top": 56, "height": 520, "width": 390 }
+		]
+	},
+	"l5-messages-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/messages/loading-390-dark-fold.png", "top": 56, "height": 480, "width": 390 },
+			{ "src": "lote5-despues/messages/loading-390-dark-fold.png", "top": 56, "height": 480, "width": 390 }
+		]
+	},
+	"l5-messages-empty": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/messages/empty-390-dark-fold.png", "top": 56, "height": 440, "width": 390 },
+			{ "src": "lote5-despues/messages/empty-390-dark-fold.png", "top": 56, "height": 440, "width": 390 }
+		]
+	},
+	"l5-messages-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/messages/error-390-dark-fold.png", "top": 56, "height": 480, "width": 390 },
+			{ "src": "lote5-despues/messages/error-390-dark-fold.png", "top": 56, "height": 480, "width": 390 }
+		]
+	},
+	"l5-thread-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/messages-thread/error-390-dark-fold.png", "top": 56, "height": 360, "width": 390 },
+			{ "src": "lote5-despues/messages-thread/error-390-dark-fold.png", "top": 56, "height": 360, "width": 390 }
+		]
+	},
+	"l5-activity-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/activity/loading-390-dark-fold.png", "top": 56, "height": 620, "width": 390 },
+			{ "src": "lote5-despues/activity/loading-390-dark-fold.png", "top": 56, "height": 620, "width": 390 }
+		]
+	},
+	"l5-yours-loading": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-antes/activity-yours/loading-390-dark-fold.png", "top": 56, "height": 620, "width": 390 },
+			{ "src": "lote5-despues/activity-yours/loading-390-dark-fold.png", "top": 56, "height": 620, "width": 390 }
+		]
+	},
+	"l5-bell-error": {
+		"gap": 12,
+		"tiles": [
+			{ "src": "lote5-despues/_probe/bell-error-1280.png", "left": 770, "cropWidth": 410, "top": 44, "height": 210, "width": 390 }
+		]
+	}
+}

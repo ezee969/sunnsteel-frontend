@@ -389,6 +389,27 @@ que contradice una regla documentada se propone como enmienda.
   `notifications` y `messages-thread` donde faltaban.
 - Plan del lote 5 escrito; espera el OK.
 
+### 2026-12-09 — sesión 11 (lote 5 en la rama)
+
+- El owner aprobó el plan del lote 5 y los cuatro puntos («OK, los cuatro»).
+- Notificaciones: «Updates» espera a `useTodaysWorkouts().isPending`, las
+  mismas lecturas que hace «Today» (ninguna llamada nueva). CLS 0,066 → 0 a
+  390 y 0,009 → 0 a 1440. El costo, medido: con solo las lecturas de
+  «Today» en 500, «Updates» aparece a los 7,7 s.
+- Mensajes: la conversación carga con volver real, la cabecera como bloques
+  y las filas; volver queda a 72 px cargando y cargada. Al medir, la rama
+  del error bajaba volver 16 px (CLS 0 → 0,0032 a 390): le di el envoltorio
+  de la carga (una clase, fuera del plan; ver Decisiones). Medido otra vez:
+  0.
+- El 0,007 que queda en la conversación a 390 es el cambio de fuente, no el
+  lote (una fila pasa de 88 a 76 px). Va como propuesta 9 de componentes;
+  Nuevo mensaje, que carga sin su forma, como la 8.
+- Actividad: la copia local de `LoadingRows` en Yours se borró.
+- Sweep acotado (143 casos, 2 workers): 143/143 en inglés y 143/143 en
+  español. `verify` verde (1.410 tests).
+- Commit `d1c96d0a` (código); informe `lote5-ui-pass-1.pdf`, 13 páginas,
+  193 KB. Espera el OK del owner.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1035,6 +1056,14 @@ activity`, `layout messages` (bandeja, conversación y nuevo mensaje),
 | 2026-12-09 | Los totales del Mes guardan su alto con un espacio duro mientras carga | Fuera del plan (un carácter): el espacio común medía 0, el defecto que el plan creía en la Semana. Lo dice el PDF |
 | 2026-12-09 | Línea de tiempo de Progreso: `max-md:gap-y-8` entre «Open session recap» y «Send in a message» | 32 px separan las dos áreas de 44 cuando se parten; en un renglón `gap-y` no actúa |
 | 2026-12-09 | Detalle de ejercicio cargando: «Exercises» real, en una fila del alto que tiene cargada (`min-h-9`, 44 con controles grandes), sin h1 | Volver no se mueve al llegar el ejercicio; sin h1 por la decisión del lote 0 |
+| 2026-12-09 | Notificaciones: «Updates» se muestra cuando `useTodaysWorkouts().isPending` es falso; la página lee el mismo gancho que «Today» | Lo aprobado en 5.1. Son las mismas lecturas (las comparten la barra lateral y la inferior): no agrega pedidos; solo cambia cuándo aparece la sección |
+| 2026-12-09 | `LoadingRows` con `border-rule-faint` en Actividad («Following», «Yours» y la vista previa) | La lista de entradas abre con su regla tenue (`ActivityEntryList`); la carga dibuja la misma |
+| 2026-12-09 | `LoadingRows` con `border-t-0` en la lista de Mensajes y en las dos secciones de Notificaciones | La lista de Mensajes no tiene regla arriba (va bajo las pestañas); en Notificaciones la doble regla del título ya es la línea de arriba |
+| 2026-12-09 | Las cargas antes de hidratar (Actividad, Mensajes) usan `LoadingRows` con su regla por defecto | Todavía no están las pestañas; la regla separa la carga del masthead |
+| 2026-12-09 | Conversación cargando: «All messages» real, la cabecera como bloques (avatar, nombre y usuario, opciones) sobre su doble regla y los mensajes con `LoadingRows` de 4 filas; sin h1 | El enlace es el mismo nodo cargando y cargado (React lo reutiliza): no se mueve. Sin h1 por la decisión del lote 0 |
+| 2026-12-09 | `touchTarget` en los dos enlaces de volver de Mensajes, sin componente nuevo | Lo aprobado; un `BackLink` compartido sigue como propuesta 6 de componentes |
+| 2026-12-09 | Vacío de Mensajes con `EmptyModule`: el título pasa de `type-body` a `type-panel` | Es el estado estándar (§28.6); mismos textos, sin el punto final (aprobado) |
+| 2026-12-09 | Error de la conversación: el envoltorio pasa de `space-y-3 py-4` a `flex flex-col gap-4`, el de cargando y cargada | Con volver ya en la carga, al llegar el error bajaba 16 px (CLS 0 → 0,0032 a 390, 0,0009 a 1440): el lote no debe agregar CLS. Fuera del plan (una clase); lo dice el PDF |
 
 ## Aprobado por el owner
 
@@ -1051,6 +1080,7 @@ activity`, `layout messages` (bandeja, conversación y nuevo mensaje),
 | 2026-12-09 | Lote 3 (PDF `lote3-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No corrigió la lectura de las preguntas 2–4 ni el orden del Resumen |
 | 2026-12-09 | Plan del lote 4 («Si»): el plan entero y el texto del aviso de historial de Ejercicios, «Retry» → «Try again» (en español ya dice «Reintentar») |
 | 2026-12-09 | Lote 4 (PDF `lote4-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el espacio duro del Mes (fuera del plan) ni el diagnóstico corregido del Calendario. No aprueba las propuestas nuevas |
+| 2026-12-09 | Plan del lote 5 («OK, los cuatro»): el plan entero y los cuatro puntos: «Updates» aparece cuando «Today» respondió (con su costo: espera los reintentos si solo fallan las lecturas de «Today»), sin la línea «Internal server error» en los errores de Mensajes, «Retry» → «Try again» en el menú de la campana y sin punto final en los títulos del vacío de Mensajes (en los dos idiomas) |
 
 ## Mediciones
 
@@ -1269,6 +1299,36 @@ Base del lote 5 (`lote5-antes`, build de producción con el código de `main`
 | 2026-12-09 | Notificaciones 390, tres cargas en frío | prod | lecturas de «Today» / de «Updates» terminadas | 0,40–0,42 s / 0,40–0,47 s |
 | 2026-12-09 | conversación 390 con toque, dos sondas | prod | CLS | 0 / 0 |
 
+Lote 5 en la rama (`lote5-despues`, build de producción de `ui-pass-1`
+`d1c96d0a`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Actividad (Following y Yours), Notificaciones, Mensajes, conversación; 5 estados × 375/390/768/1280/1440 | prod | capturas | 150/150 |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Following / Yours / Notificaciones / Mensajes / conversación, 390 | prod | controles < 44 px | 0 / 0 / 0 / 0 / 0 (antes 0 / 0 / 0 / 0 / 1) |
+| 2026-12-09 | las mismas, 390 | prod | alto de main | 3.991 / 4.695 / 1.118 / 731 / 753 px (iguales) |
+| 2026-12-09 | Notificaciones 390 / 1440 | prod | CLS normal / fuente tardía / error | 0 / 0 / 0 · 0 / 0,0001 / 0 |
+| 2026-12-09 | conversación 390 / 1440 | prod | CLS normal / fuente tardía / error | 0,0071 / 0,0070 / 0 · 0 / 0 / 0 |
+| 2026-12-09 | Yours 390 / 1440 | prod | CLS normal / fuente tardía / error | 0,0011 / 0,0020 / 0,0011 · 0,0003 / 0,0002 / 0,0003 |
+| 2026-12-09 | Following, Mensajes | prod | CLS 4 modos | ≤ 0,0001 |
+| 2026-12-09 | las cinco, scroll | prod | CLS | 0 |
+| 2026-12-09 | las cinco × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 0 / 0 / 0 (28 paradas c/u, como la base) |
+| 2026-12-09 | conversación cargando, 390, navegador | prod | estado / h1 / volver | uno («Loading messages…», `aria-busy`) / ninguno / a 72 px cargando y cargado |
+| 2026-12-09 | conversación y nuevo mensaje, 390, navegador | prod | volver: dibujo / toque a ±20 px | 95×21 / llega |
+| 2026-12-09 | Notificaciones 390, cargas en frío, navegador | prod | «Updates» aparece: con entrenamiento / descanso / solo «Today» en 500 | 0,59 / 0,56 / 7,66 s; CLS 0 en las tres |
+| 2026-12-09 | campana 1280, notificaciones en 500, navegador | prod | menú | «Try again», «See all notifications» |
+| 2026-12-09 | conversación 390, cuatro cargas, navegador | prod | CLS por la fuente | 0,007 en 1 de 4 (la fila de «Leg day…», 88 → 76 px) |
+| 2026-12-09 | las cinco, 390 | prod | movimiento reducido | 15/15 casos, 0 defectos |
+| 2026-12-09 | las cinco, 390, español (vacío, error, carga) | prod | desborde / contraste / controles < 44 px | 0 / 0 / 0 (15/15) |
+| 2026-12-09 | la rama | prod | `npm run verify` | 1.410/1.410, build OK |
+| 2026-12-09 | las cinco, nuevo mensaje e interacción | prod | sweep acotado inglés / español | 143/143 (4,7 min) / 143/143 (4,5 min), 2 workers |
+
+Movimiento reducido: el lote no agrega animaciones (las filas de carga usan
+el pulso de los bloques que reemplazan, que se apaga). Lighthouse no se
+corrió: las cinco pantallas piden sesión y nada del lote llega a la hoja de
+la landing.
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1281,7 +1341,8 @@ Textos:
 3. Entrenar: masthead «Train/Entrenar»; «No active workout» como subtítulo.
    **Aprobada y aplicada (lote 1).**
 4. Errores: nunca «Internal server error»; texto propio de cada sección.
-   **Aplicada en Rutinas y en los borradores (lote 2).**
+   **Aplicada en Rutinas y en los borradores (lote 2), en Historial y su
+   detalle (lote 3) y en la lista y la conversación de Mensajes (lote 5).**
 5. Detalle de rutina: texto de error de servidor distinto de «not found».
    **Aplicada (lote 2), con textos que ya existían.**
 6. Vivo: aviso cuando el servidor no responde (p. ej. «No pudimos actualizar
@@ -1305,7 +1366,14 @@ Textos:
     (`social.notifications.retry`) y las secciones compartidas de un
     compañero (`social.partnerShared.retry`). En español ya dicen
     «Reintentar». Hay además 11 claves «Retry» que ningún componente lee
-    (`achievements`, `planning`, `progress`).
+    (`achievements`, `planning`, `progress`). **Aplicada en el menú de la
+    campana (lote 5); quedan los otros tres.**
+13. Mensajes: sin punto final en los títulos del vacío («No conversations
+    yet», «No message requests»; en español igual), como los demás títulos
+    de `EmptyModule`. **Aprobada y aplicada (lote 5).**
+14. Rutinas: los días de la tarjeta en una tira mono («Sun · Thu · Fri · Sat
+    Rest Mon, Tue, Wed») son una sola cadena de `describeRoutineFrequency`;
+    partirla cambia texto y lógica (visto en el lote 2).
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -1317,6 +1385,17 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 5 (no se tocó):
+
+- Conversación a 390: el 0,007 intermitente es el cambio de fuente. «Leg day
+  tomorrow? I can spot you on the squats.» ocupa dos renglones con la fuente
+  de reemplazo y uno con Source Sans 3: la fila pasa de 88 a 76 px y lo de
+  abajo sube 12. Pasa cuando la conversación llega antes que las fuentes (1
+  de 4 cargas en la sonda; con fuente tardía, siempre). Ya estaba. Ver la
+  propuesta 9 de componentes.
+- Nuevo mensaje carga con dos bloques sin volver; volver aparece al llegar
+  el miembro (inserción, sin CLS). Ver la propuesta 8.
 
 Encontrado al medir el lote 4 (no se tocó):
 
@@ -1369,6 +1448,14 @@ Tokens y componentes:
    área de 44, en `components/layout/`.
 7. Actividad: el nombre de cada reacción visible en el teléfono (hoy solo el
    ícono, y el tooltip no se abre con el toque).
+8. Nuevo mensaje: la carga con su forma, como la conversación (volver real y
+   la cabecera como bloques). Hoy son dos bloques sueltos y volver aparece al
+   llegar el miembro.
+9. Fuentes: que el cambio de la fuente de reemplazo a la definitiva no
+   cambie el renglón de un texto (precargar Source Sans 3 en las pantallas
+   de la app o ajustar la fuente de reemplazo). Es lo que mueve la
+   conversación a 390 (ver lo encontrado en el lote 5). Global: sweep
+   completo.
 
 Fuera de alcance (lógica; solo con OK):
 

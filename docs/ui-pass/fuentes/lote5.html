@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 5</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 5 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 5: Actividad, Mensajes y Notificaciones</h1>
+		<p style="margin-top:12px;font-size:12px">El plan que aprobaste con «OK, los cuatro». Medido sobre la build de producción de la rama. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 9 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 5596ca29</code> (el lote 4) · commit <code>d1c96d0a</code> · sin push.</p>
+		<p><b>Qué toca</b> 10 archivos de la app y 3 de textos. Ningún cambio de datos, llamadas a la API, rutas ni analítica. Los tres textos aprobados: sin «Internal server error» en Mensajes, «Try again» en la campana y sin punto final en los vacíos de Mensajes.</p>
+		<p><b>Cómo se midió</b> <code>next build</code> + <code>next start</code> de la rama, con la cuenta de prueba local. Cinco pantallas en 375, 390, 768, 1280 y 1440 px; ambos temas; cinco estados; teclado; CLS normal, con fuente tardía, con la API en error y con scroll; sondas en el navegador (solo «Today» en 500, día de descanso, la conversación cargando, la campana con error, toques de volver); sweep acotado en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,066 → 0</div>
+	<p>El salto al cargar Notificaciones a 390 (CLS normal; con fuente tardía, 0,066 → 0).</p>
+</div>
+<ol>
+	<li><b>Notificaciones</b>: «Updates» aparece cuando «Today» respondió. La página crece hacia abajo y nada pintado se mueve. Las dos secciones cargan con filas.</li>
+	<li><b>Mensajes</b>: la conversación carga con su forma y con «All messages» real, que no se mueve al llegar; volver llega a 44 px. La lista carga con filas, el vacío es el estándar y los errores ya no muestran «Internal server error».</li>
+	<li><b>Actividad</b>: «Following» y «Yours» cargan con las filas del proyecto, que se anuncian como carga. La copia local se borró.</li>
+</ol>
+<p><b>Sin regresiones</b> en desborde, contraste, texto chico, consola, anillo de foco ni CLS. Sweep acotado: 143/143 en inglés y 143/143 en español.</p>
+
+<h2>1 · Notificaciones</h2>
+<p>390, oscuro, todas las lecturas retenidas. Antes a la izquierda, después a la derecha.</p>
+<figure><img data-src="capturas/_pdf/l5-notifications-loading.png"><figcaption>Antes, «Today» con un bloque y «Updates» con tres. Ahora «Today» es una fila (<code>LoadingRows</code>, §28.6) bajo su doble regla, y «Updates» todavía no está: aparece cuando «Today» respondió, debajo de lo que ya se ve, con sus propias filas si su lectura sigue en camino.</figcaption></figure>
+<table>
+	<tr><th>CLS al cargar · 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Normal</td><td class="n">0,066 / 0,0090</td><td class="n">0 / 0</td></tr>
+	<tr><td>Fuente tardía</td><td class="n">0,066 / 0,0032</td><td class="n">0 / 0,0001</td></tr>
+	<tr><td>API en error</td><td class="n">0,0115 / 0,0032</td><td class="n">0 / 0</td></tr>
+</table>
+
+<h2>1 · Notificaciones (sigue)</h2>
+<h3>El costo</h3>
+<div class="box"><p style="margin:0">Con solo las lecturas de «Today» en 500, «Updates» aparece a los 7,7 s, cuando «Today» ya mostró su error tras los reintentos. Antes aparecía enseguida y se movía al llegar ese error. Con todo respondiendo aparece junto con «Today».</p></div>
+<table>
+	<tr><th>Sonda, 390, carga en frío</th><th class="n">«Updates» aparece</th><th class="n">CLS</th></tr>
+	<tr><td>Con entrenamiento hoy</td><td class="n">0,59 s</td><td class="n">0</td></tr>
+	<tr><td>Día de descanso</td><td class="n">0,56 s</td><td class="n">0</td></tr>
+	<tr><td>Solo las lecturas de «Today» en 500</td><td class="n">7,7 s</td><td class="n">0</td></tr>
+</table>
+
+<h2>2 · Mensajes</h2>
+<h3>La conversación, cargando</h3>
+<figure><img data-src="capturas/_pdf/l5-thread-loading.png"><figcaption>Antes, tres bloques, sin volver. Ahora «All messages» (el enlace real, ya se puede tocar), la cabecera como bloques (avatar, nombre y usuario, opciones) sobre su doble regla, y los mensajes como filas. Sin h1, por la decisión del lote 0.</figcaption></figure>
+<table>
+	<tr><th>Conversación, 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>«All messages» cargando / cargado</td><td class="n">— / 72 px</td><td class="n">72 / 72 px</td></tr>
+	<tr><td>Toque 20 px arriba o abajo de volver (dibujado 95×21), en la conversación y en Nuevo mensaje</td><td class="n">no llega</td><td class="n">llega</td></tr>
+	<tr><td>CLS al cargar · normal / fuente tardía</td><td class="n">0,0070 / 0,0071</td><td class="n">0,0071 / 0,0070</td></tr>
+	<tr><td>CLS con la API en error</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<div class="box"><p style="margin:0"><b>Fuera del plan, una clase.</b> Con volver ya en la carga, al llegar el error bajaba 16 px (CLS 0 → 0,0032 a 390). La rama del error usa ahora el envoltorio de la carga: volver queda quieto en los tres estados. El 0,007 ya estaba: es el cambio de fuente (en «Encontrado al medir»).</p></div>
+
+<h2>2 · Mensajes (sigue)</h2>
+<h3>La lista, cargando y vacía</h3>
+<figure><img data-src="capturas/_pdf/l5-messages-loading.png"><figcaption>Tres filas propias (avatar y dos líneas) → <code>LoadingRows</code>, con la misma etiqueta. Como la lista, sin regla arriba.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l5-messages-empty.png"><figcaption>Dos párrafos → <code>EmptyModule</code>: el título en su rango (panel) y sin punto final, la línea de ayuda igual. Lo mismo en Solicitudes.</figcaption></figure>
+
+<h2>2 · Mensajes (sigue)</h2>
+<h3>Los errores</h3>
+<figure><img data-src="capturas/_pdf/l5-messages-error.png"><figcaption>La lista con la API en 500: sin la línea «Internal server error» (inglés crudo, también en español). El título ya dice qué falló.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l5-thread-error.png"><figcaption>La conversación con la API en 500: lo mismo, sin el recuadro del mensaje crudo.</figcaption></figure>
+
+<h2>3 · Actividad</h2>
+<figure><img data-src="capturas/_pdf/l5-activity-loading.png"><figcaption>«Following», cargando: tres bloques → filas con su etiqueta y la regla tenue de la lista.</figcaption></figure>
+
+<h2>3 · Actividad (sigue)</h2>
+<figure><img data-src="capturas/_pdf/l5-yours-loading.png"><figcaption>«Yours», cargando. Era una copia local de <code>LoadingRows</code> con el mismo nombre y sin <code>role="status"</code>: el lector de pantalla no la anunciaba y el sweep no la esperaba. Ahora es la del proyecto, también en la vista previa.</figcaption></figure>
+<h3>La campana</h3>
+<figure><img data-src="capturas/_pdf/l5-bell-error.png"><figcaption>El menú con la lectura de notificaciones en 500, 1280: «Retry» → «Try again», como los demás. En español ya decía «Reintentar».</figcaption></figure>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ 5596ca29</code> (150 capturas, mismas medidas).</p>
+<table>
+	<tr><th>CLS, 390 / 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Notificaciones · normal</td><td class="n">0,066 / 0,0090</td><td class="n">0 / 0</td></tr>
+	<tr><td>Notificaciones · fuente tardía</td><td class="n">0,066 / 0,0032</td><td class="n">0 / 0,0001</td></tr>
+	<tr><td>Notificaciones · error</td><td class="n">0,0115 / 0,0032</td><td class="n">0 / 0</td></tr>
+	<tr><td>Conversación · normal</td><td class="n">0,0070 / 0</td><td class="n">0,0071 / 0</td></tr>
+	<tr><td>Conversación · fuente tardía</td><td class="n">0,0071 / 0</td><td class="n">0,0070 / 0</td></tr>
+	<tr><td>Conversación · error</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Yours · normal / f. tardía / error, 390</td><td class="n">0,0008 / 0,0020 / 0,0011</td><td class="n">0,0011 / 0,0020 / 0,0011</td></tr>
+	<tr><td>Following y Mensajes · 4 modos</td><td class="n">≤ 0,0001</td><td class="n">≤ 0,0001</td></tr>
+	<tr><td>Las cinco · scroll</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Capturas: 5 pantallas, 375–1440, 5 estados</td><td class="n">150/150</td><td class="n">150/150</td></tr>
+	<tr><td>Desborde / contraste AA / texto &lt; 12 px</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
+	<tr><td>Controles &lt; 44 px a 390 (la conversación)</td><td class="n">1</td><td class="n">0</td></tr>
+	<tr><td>Teclado, 5 × 390/1440: sin anillo / tapados</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+	<tr><td>Consola</td><td class="n">solo 500 forzados</td><td class="n">solo 500 forzados</td></tr>
+	<tr><td>Movimiento reducido, 390 (lleno y cargando)</td><td class="n">—</td><td class="n">15/15, 0 defectos</td></tr>
+	<tr><td>Español, 390 (vacío, error y carga)</td><td class="n">—</td><td class="n">15/15, sin desborde</td></tr>
+	<tr><td>Sweep acotado, inglés / español</td><td class="n">—</td><td class="n">143/143 · 143/143</td></tr>
+	<tr><td>Tests / lint / typecheck / build</td><td class="n">—</td><td class="n">1.410 · verde · verde · OK</td></tr>
+</table>
+<p class="muted">El alto de cada pantalla a 390 no cambió. Yours ya medía ≤ 0,002 (unos px de texto arriba de la lista al llegar el resto). El sweep: las seis rutas (Actividad y Yours, Mensajes, conversación, nuevo mensaje, Notificaciones) y las suites de interacción. El lote no agrega animaciones: las filas de carga usan el pulso de los bloques que reemplazan, que se apaga con movimiento reducido. Lighthouse no se corrió: las pantallas piden sesión y nada del lote llega a la landing.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Notificaciones</b>: «Updates» aparece después de «Today» (en local, en el mismo momento); si solo «Today» falla, después de sus reintentos. Las dos cargan con filas.</li>
+	<li><b>Mensajes</b>: la conversación carga con su forma; la lista, con filas; el vacío con su título de panel y sin punto; los errores sin «Internal server error».</li>
+	<li><b>Actividad</b>: filas en lugar de bloques, anunciadas como carga.</li>
+	<li><b>La campana</b>: «Try again» en su error.</li>
+	<li>Áreas de 44 invisibles en los dos «All messages» (conversación y nuevo mensaje). El dibujo no cambia.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>«All messages» bajaba con el error</b>: con volver ya en la carga, al llegar el error bajaba 16 px (CLS 0 → 0,0032 a 390). Arreglado en la rama con el envoltorio de la carga (una clase, fuera del plan).</li>
+	<li><b>El 0,007 de la conversación es el cambio de fuente</b>: «Leg day tomorrow? I can spot you on the squats.» ocupa dos renglones con la fuente de reemplazo y uno con la definitiva; la fila pasa de 88 a 76 px y lo de abajo sube 12. Pasa cuando la conversación llega antes que las fuentes (1 de 4 cargas; con fuente tardía, siempre). Ya estaba; es de las fuentes, global (propuesta abajo).</li>
+	<li><b>Nuevo mensaje</b> carga con dos bloques, sin volver, como la conversación antes del lote. No estaba en el plan (propuesta abajo).</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2): «This week», «Routine Days»…</li>
+	<li>Errores sin «Internal server error» en lo que queda de la app.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Una etiqueta para la carga de Perfil y perfil público.</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso» bajo el subtítulo.</li>
+	<li>Progreso › Cuerpo vacío: un título corto.</li>
+	<li>«Retry» → «Try again» en los tres que quedan: los errores de ruta de Rutinas y de Entrenar y las secciones compartidas de un compañero.</li>
+	<li>Rutinas: los días de la tarjeta en una tira mono (una sola cadena; visto en el lote 2, faltaba en la lista).</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li>El contador de Ejercicios en su propio renglón (el 0,004 que queda).</li>
+	<li>Alinear «Send in a message» con «Open session recap» cuando se parten.</li>
+	<li>Un <code>BackLink</code> compartido: hoy son tres copias (detalle de ejercicio y los dos de Mensajes), ya todas con el área de 44.</li>
+	<li>Actividad: el nombre de cada reacción visible en el teléfono.</li>
+	<li><b>Nuevo</b>: Nuevo mensaje carga con su forma, como la conversación (volver real y la cabecera como bloques).</li>
+	<li><b>Nuevo</b>: que el cambio a la fuente definitiva no cambie el renglón de un texto (precargar Source Sans 3 o ajustar la de reemplazo). Es el 0,007 de la conversación. Global: sweep completo.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Unas clases de CSS. Sin dependencias ni componentes nuevos: <code>LoadingRows</code>, <code>EmptyModule</code> y <code>touchTarget</code>, que ya existían.</td></tr>
+	<tr><td>Código</td><td>10 archivos, +126 / −109 líneas (casi la mitad, Notificaciones reindentada). 3 archivos de textos, 5 líneas, los aprobados. 0 cambios de datos, API, rutas o analítica.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. «Updates» espera a «Today»; se deshace con un revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote 6 (Perfil y cuenta: Perfil, Ajustes y Planes).</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno en este lote.</p>
+
+</body>
+</html>
