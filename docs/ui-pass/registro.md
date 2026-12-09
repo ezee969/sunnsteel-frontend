@@ -671,6 +671,7 @@ interacción, en inglés y en español; completo si toco algo compartido.
 | 2026-12-08 | Inicio se llama «Dashboard/Inicio» en todas partes: la barra inferior deja «Today/Hoy» |
 | 2026-12-08 | Lote 1 (PDF `lote1-ui-pass-1.pdf`): la carga de Inicio con esqueleto («1.B»), el aviso del vivo en la cabecera fija («2.la cabecera») y el OK para merge, push y despliegue («Doy el OK») |
 | 2026-12-08 | Plan del lote 2 («Si, elige tu que es mejor»): el plan entero y las tres preguntas delegadas. Elegí: 1 sí (`RouteError` salvo en un 4xx, que sigue diciendo «Routine not found»), 2 opción A (sin construir B: el owner delegó la elección), 3 sí (sin la línea del mensaje crudo) |
+| 2026-12-09 | Lote 2 (PDF `lote2-ui-pass-1.pdf`): OK para merge, push y despliegue, y la opción 1 para el salto de Nueva rutina (la caja de borradores debajo del formulario), en el lote 3 («Doy el OK, opción 1») |
 
 ## Mediciones
 
@@ -822,7 +823,7 @@ Encontrado al medir el lote 2:
   su error llega a los ~7 s y empuja otra vez. Opciones: (a) la caja va
   debajo del formulario, donde aparecer no mueve nada; (b) se reserva su
   lugar mientras el plan no respondió y, en Free, se muestra su bloqueo
-  (§29) en vez de nada. Pide tu elección.
+  (§29) en vez de nada. **El owner eligió (a); va en el lote 3.**
 - Con el mouse, Chrome desplaza 35 px un `select` medio tapado por la barra
   del asistente al hacer clic (el `scroll-margin`). No pude comprobar si su
   lista se cierra: el navegador de prueba no abre listas nativas.
