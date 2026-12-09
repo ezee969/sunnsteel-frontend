@@ -410,6 +410,34 @@ que contradice una regla documentada se propone como enmienda.
 - Commit `d1c96d0a` (código); informe `lote5-ui-pass-1.pdf`, 13 páginas,
   193 KB. Espera el OK del owner.
 
+### 2026-12-09 — sesión 12 (lote 5 en main; base del lote 6)
+
+- El owner dio el OK del lote 5 («Doy el OK»).
+- Cierre (Paso 6): `origin/main` seguía en `5596ca29`; fast-forward
+  `5596ca29..eaa0be1b` con los 4 commits de la rama, todos de esta pasada
+  (empujé solo `ui-pass-1:main`; la rama no se subió). «Frontend CI» y
+  «End-to-end» del commit en verde; Vercel desplegó
+  `dpl_AyuzKu1DYavRU9wBpP3D13KC2VVv` a producción, READY, y sirve las
+  mismas hojas que la build local (`9209ad65…` y `bdb99c88…`); `/login`
+  carga sin errores de consola (sin iniciar sesión).
+- Las mediciones del lote 5 son las de `main`: la build medida tenía el
+  mismo código de la app que `eaa0be1b` (después de `d1c96d0a` solo hay
+  docs).
+- Base del lote 6 (`lote6-antes`, build de producción con el código de
+  `eaa0be1b`): 240/240 capturas, CLS (64 casos) y teclado (16) de las ocho
+  pantallas, y Lighthouse del perfil público (ver Mediciones). `cls` y
+  `focus` suman las pestañas de Ajustes, Planes y el perfil público donde
+  faltaban.
+- Arnés: en las páginas sin sesión la sonda táctil desplaza el documento, no
+  `<main>`, y solo se devolvía `<main>`: la primera pantalla del perfil
+  público salía en el pie. `measure()` devuelve ahora los dos; recapturé el
+  perfil público (30/30). Pudo afectar las capturas de primera pantalla de
+  login, registro y recuperar (lote 1) donde la página es más alta que la
+  pantalla; las mediciones no cambian.
+- Arnés: el contraste lee el fondo de los ancestros, y el marco del rango es
+  una capa hermana, así que no lo vio. Lighthouse sí (3,79:1).
+- Plan del lote 6 escrito; espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1002,6 +1030,120 @@ lecturas de «Today» en 500 (el costo de 5.1). Sweep acotado a `layout
 activity`, `layout messages` (bandeja, conversación y nuevo mensaje),
 `layout notifications` y las suites de interacción, en inglés y en español.
 
+## Plan del lote 6 (Perfil y cuenta: Perfil, Ajustes, Planes)
+
+Medido en la build con el código de `main` `eaa0be1b` (`lote6-antes`):
+desborde, contraste del arnés y texto chico en 0, consola limpia fuera del
+error forzado. Releí §11.5, §21, §22.3, §23.4, §24 y §28.6–28.7. Salen del
+lote, con su motivo:
+
+- Ajustes en tarjetas («secciones en caja», auditoría): §11.5 pide el panel
+  para los formularios de ajustes. Ya cumple.
+- El logo y el pie legal del layout público (los 6 toques chicos del perfil
+  público): los comparten las páginas compartidas y las legales. Van con el
+  lote de la landing (8).
+- LCP del perfil público en el teléfono (9,4–9,7 s, Lighthouse): la página
+  pide el perfil después de hidratar; bajarlo es arquitectura, no UI.
+- «Sin meta description» (Lighthouse): el HTML la tiene; Next la transmite en
+  el body salvo a los bots.
+- El «9+» de la barra inferior que se mueve en Notificaciones: es del shell.
+- Guardar con botón en Entrenamiento (lugares y objetivos): editar una lista
+  y guardarla es comportamiento; §28.7 habla de las elecciones.
+
+### 6.1 Perfil (propio y público)
+
+- **Contraste de la cabecera con rango**: @usuario, la fecha y seguidores en
+  `text-ink-3` sobre el marco dan 3,79:1 (AA pide 4,5). Dentro del marco
+  pasan a `text-ink-2`; lo mido en cada nivel de rango antes de dejarlo.
+- **Toques chicos** (25 a 390): el rango, seguidores y seguidos, los 21
+  «View session» de Logros y «Log on Progress» → área de 44 con
+  `touchTarget`, como en los lotes 4 y 5.
+- **Carga**: el esqueleto propio, sin `role="status"` ni nombre (el sweep no
+  lo espera) → `LoadingRows` con la etiqueta «Profile» que ya existe
+  (`shell.titles.profile`). Es la propuesta 8, sin texto nuevo.
+- **Perfil propio con error**: si falla la lectura pública, Destacados
+  muestra su invitación de vacío y Logros dice que no hay logros, como si no
+  hubiera nada. Pasan a `InlineError` con Reintentar: Logros con el título
+  que ya existe («Achievements are unavailable»), Destacados con uno nuevo
+  (OK 2).
+- **El pie del perfil público salta** (0,12 a 390): OK 3.
+- **@usuario y la fecha saltan 24 px** cuando la fuente llega tarde (0,14 a
+  390 con la API caída): OK 4.
+
+### 6.2 Ajustes
+
+- **Cabecera**: el layout copia a mano la de `HeroSection` → `HeroSection`
+  (OK 1, por el subtítulo).
+- **Carga**: la pestaña espera con un ícono que gira, sin estado ni nombre →
+  `LoadingRows` con «Settings». Cinco tarjetas con ícono y texto
+  (Bloqueados, Destacados, Objetivos, Lugares, Compañeros) y dos con bloques
+  (Compartir actividad, Controles de notificación) → `LoadingRows` con sus
+  textos `loading`, que ya existen (Controles, con su título).
+- **Error**: cinco tarjetas con la caja roja y el texto del servidor
+  («Internal server error», también en español) → `InlineError` con
+  Reintentar. Controles de notificación desaparece cuando falla →
+  `InlineError`. Títulos: OK 2.
+- **Campos de hora sin anillo** (Notificaciones, 3 a 390): Chrome pone el
+  foco dentro del campo, como en las fechas, que `Input` ya resuelve con
+  `:focus-within` → lo mismo para `type=time` (también el de registrar un
+  entrenamiento pasado). Es un primitivo: barrido completo.
+- **CLS de Cuenta** (0,013): «Your plan» dibuja su descripción cuando llega
+  el plan y empuja las tarjetas → reservo su renglón. Entrenamiento (0,015)
+  y Notificaciones (0,005): los mido otra vez con las cargas nuevas; si queda
+  algo, busco la causa.
+
+### 6.3 Planes
+
+- **Salta al cargar** (0,018 a 390): la línea del plan reemplaza una fila de
+  carga más alta y Preguntas y la comparación suben. Propongo que aparezcan
+  cuando el plan respondió, como «Updates» en el lote 5 (OK 5).
+- **Error**: `InlineError` con título «Plans» y el texto del servidor →
+  título propio, sin el texto crudo (OK 2).
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Ajustes con `HeroSection`**: en el teléfono el subtítulo se oculta, como
+   en las demás páginas (§23.4), y la pestaña sube unos 40 px. La otra opción
+   es `subtitleOnPhone`, que lo deja como hoy.
+2. **Textos nuevos** (títulos de error, sin la línea del servidor, como la
+   propuesta 4; el patrón de «Activity sharing could not be loaded.», sin
+   punto final):
+   - «Blocked members could not be loaded» / «No se pudieron cargar los
+     miembros bloqueados»
+   - «Featured accomplishments could not be loaded» / «No se pudieron cargar
+     los logros destacados» (Ajustes y Perfil)
+   - «Training locations could not be loaded» / «No se pudieron cargar los
+     lugares de entrenamiento»
+   - «Training partners could not be loaded» / «No se pudieron cargar los
+     compañeros de entrenamiento»
+   - «Notification controls could not be loaded» / «No se pudieron cargar
+     los controles de notificación»
+   - «Your plan could not be loaded» / «No se pudo cargar tu plan»
+   Objetivos usa el que ya existe («Goals are unavailable»).
+3. **El pie del perfil público**: (a) solo `/members`: la carga y el error
+   ocupan la pantalla, así el pie empieza debajo y no salta (0,12 → 0);
+   (b) el layout público: `main` ocupa la pantalla en todas las páginas
+   públicas, y en las cortas el pie con los botones legales sale de la
+   primera pantalla. Recomiendo (a).
+4. **@usuario y la fecha**: (a) la propuesta 9 de componentes (la fuente de
+   reemplazo con las medidas de la real; global, barrido completo; arregla
+   también Mensajes e Historial) en un lote propio; (b) en el teléfono, en
+   renglones separados (local; 24 px más). Recomiendo (a).
+5. **Planes**: Preguntas y la comparación esperan al plan (6.3). Costo: si el
+   plan no responde, esperan sus reintentos.
+6. (Opcional) **Propuesta 7**: el perfil propio vacío (cuatro secciones
+   seguidas sin acción) con un enlace «Complete in Settings» / «Completar en
+   Ajustes».
+
+### Cómo se verifica
+
+Como el lote 5: build de producción contra `lote6-antes`; sonda táctil,
+estados, CLS (normal, fuente tardía, error, scroll), teclado y movimiento
+reducido a 375/390/768/1280/1440; Lighthouse del perfil público; contraste de
+la cabecera en cada nivel de rango; una sonda de Planes con `billing/me` en
+500 (el arnés lo deja pasar). Barrido completo (por `Input`) y el acotado a
+perfil, perfil público, Ajustes y Planes también en español.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -1329,6 +1471,33 @@ Movimiento reducido: el lote no agrega animaciones (las filas de carga usan
 el pulso de los bloques que reemplazan, que se apaga). Lighthouse no se
 corrió: las cinco pantallas piden sesión y nada del lote llega a la hoja de
 la landing.
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | /login, producción (`eaa0be1b`) | Vercel | hojas servidas / consola | `9209ad65…` y `bdb99c88…`, las de la build local / 0 errores |
+
+Base del lote 6 (`lote6-antes`, build de producción con el código de `main`
+`eaa0be1b`; CLS 390 y 1440 en el orden normal / fuente tardía / error):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Perfil, perfil público, Ajustes (5 pestañas), Planes; 5 estados × 375/390/768/1280/1440 | prod | capturas | 240/240 (10 min); el perfil público, 30/30 otra vez con el arnés corregido |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA (arnés) / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Perfil / perfil público / Ajustes / Planes, 390 | prod | controles < 44 px | 25 (el rango, seguidores y seguidos, 21 «View session», «Log on Progress») / 6 (logo y pie del layout público) / 0 / 0 |
+| 2026-12-09 | Perfil / público / Ajustes: Perfil, Entrenamiento, Privacidad, Notificaciones, Cuenta / Planes, 390 | prod | alto de main | 5.060 / 1.484 / 5.854, 1.149, 6.811, 2.174, 2.583 / 1.941 px |
+| 2026-12-09 | perfil público 390 · 1440 | prod | CLS | 0,1208 / 0,1208 / 0,0306 · 0,0185 / 0,0185 / 0,0088 (el pie, al llegar el contenido) |
+| 2026-12-09 | Perfil 390 · 1440 | prod | CLS | 0,0002 / 0,0004 / 0,1436 · 0,0001 / 0,0004 / 0,0004 |
+| 2026-12-09 | Planes 390 · 1440 | prod | CLS | 0,0184 / 0,0185 / 0,0185 · 0,0071 / 0,0072 / 0,0072 |
+| 2026-12-09 | Ajustes › Cuenta 390 · 1440 | prod | CLS | 0,0130 / 0,0130 / 0,0130 · 0,0067 / 0,0068 / 0,0068 |
+| 2026-12-09 | Ajustes › Entrenamiento 390 · 1440 | prod | CLS | 0,0146 / 0,0155 / 0,0031 · 0,0117 / 0,0126 / 0,0035 |
+| 2026-12-09 | Ajustes › Notificaciones 390 · 1440 | prod | CLS | 0,0053 / 0,0052 / 0 · 0,0038 / 0,0038 / 0,0001 |
+| 2026-12-09 | Ajustes › Perfil y Privacidad | prod | CLS 4 modos | ≤ 0,0001 |
+| 2026-12-09 | las ocho, scroll | prod | CLS | 0 |
+| 2026-12-09 | las ocho × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 3 / 0 / 0 (28 paradas c/u; los tres campos de hora de Notificaciones a 390; los «(body)» del fin del ciclo no cuentan) |
+| 2026-12-09 | Perfil 390, sonda con la API en 500 | prod | qué salta | la vista llega a 1,5 s, antes que las fuentes; @usuario y la fecha van en dos renglones con la fuente de reemplazo y en uno con Space Mono: todo sube 24 px |
+| 2026-12-09 | perfil público 390, sonda | prod | qué salta | a 0,4 s el contenido empuja el pie fuera de la pantalla (el documento pasa de 844 a 1.653 px) |
+| 2026-12-09 | perfil público, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 53–57 / 95 / 100 / 90 · LCP 9,4–9,7 s · CLS 0–0,001 · TBT 740–1.000 ms |
+| 2026-12-09 | perfil público, Lighthouse | prod | qué falla | contraste: @usuario, la fecha y seguidores (`text-ink-3`, #8f8c85) sobre el marco del rango (#3d2e39), 3,79:1; SEO: «sin meta description» (el HTML la tiene; Next la transmite en el body salvo a los bots) |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 

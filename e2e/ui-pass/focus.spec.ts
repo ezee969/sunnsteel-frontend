@@ -73,6 +73,16 @@ const ROUTES: Array<{
 	},
 	{ slug: 'settings', path: () => '/settings' },
 	{ slug: 'plans', path: () => '/plans' },
+	// Lote 6: the public profile and the other Settings tabs.
+	{
+		slug: 'members',
+		path: f => f.username && `/members/${f.username}`,
+		signedOut: true,
+	},
+	{ slug: 'settings-training', path: () => '/settings/training' },
+	{ slug: 'settings-privacy', path: () => '/settings/privacy' },
+	{ slug: 'settings-notifications', path: () => '/settings/notifications' },
+	{ slug: 'settings-account', path: () => '/settings/account' },
 ]
 
 const idsFile = path.join('docs', 'ui-pass', 'capturas', RUN, '_ids.json')

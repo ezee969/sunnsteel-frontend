@@ -298,6 +298,10 @@ async function measure(page: Page): Promise<Measure> {
 		// elementFromPoint, one pixel at a time, up to 44px each way.
 		const scroller = main ?? doc
 		const startTop = scroller.scrollTop
+		// A signed-out page scrolls the document, not <main>: put both back, or
+		// the first screen is shot wherever the last probe left it (lote 6:
+		// /members was shot at its footer).
+		const docTop = doc.scrollTop
 		const hits = (el: Element, x: number, y: number) => {
 			const hit = document.elementFromPoint(x, y)
 			if (!hit) return false
@@ -362,6 +366,7 @@ async function measure(page: Page): Promise<Measure> {
 			return got.w < 44 || got.h < 44
 		})
 		scroller.scrollTop = startTop
+		doc.scrollTop = docTop
 
 		// Contrast: each visible text node's colour against the first opaque
 		// background above it, resolved through a canvas so any colour space

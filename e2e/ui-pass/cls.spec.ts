@@ -92,6 +92,12 @@ const ROUTES: Array<{
 		path: f => f.conversation && `/messages/${f.conversation}`,
 	},
 	{ slug: 'settings-privacy', path: () => '/settings/privacy' },
+	// Lote 6: every Settings tab and Plans.
+	{ slug: 'settings', path: () => '/settings' },
+	{ slug: 'settings-training', path: () => '/settings/training' },
+	{ slug: 'settings-notifications', path: () => '/settings/notifications' },
+	{ slug: 'settings-account', path: () => '/settings/account' },
+	{ slug: 'plans', path: () => '/plans' },
 ]
 
 const idsFile = path.join('docs', 'ui-pass', 'capturas', RUN, '_ids.json')
