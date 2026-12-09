@@ -1,11 +1,12 @@
 'use client'
 
-import { ArrowLeft, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, TriangleAlert, ZoomIn, ZoomOut } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
+import { touchTarget } from '@/components/ui/touch-target'
 import { useDisplayPreference } from '@/hooks/use-display-preference'
 import type { Locale } from '@/i18n/config'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,12 @@ interface SessionHeaderProps {
 	isFinishing: boolean
 	onFinishAttempt: () => void
 	onNavigateBack: () => void
+	/**
+	 * ui-pass lote 1 (owner's choice, 2026-12-08): the server did not answer
+	 * the re-read, so the screen shows what it last had (LIVE-30). The figures
+	 * give way to the notice in the same box, so nothing below moves.
+	 */
+	refresh?: { failed: boolean; retrying: boolean; onRetry: () => void }
 }
 
 /**
@@ -37,8 +44,10 @@ export const SessionHeader = ({
 	isFinishing,
 	onFinishAttempt,
 	onNavigateBack,
+	refresh,
 }: SessionHeaderProps) => {
 	const t = useTranslations('workout.sessionHeader')
+	const tCommon = useTranslations('core.common')
 	const tActions = useTranslations('workout.sessionActionCard')
 	const locale = useLocale() as Locale
 	const { completedSets, totalSets, percentage } = progressData
@@ -56,6 +65,41 @@ export const SessionHeader = ({
 		Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000)),
 	)
 	const setsDone = t('setsDone', { completed: completedSets, total: totalSets })
+	const failed = refresh?.failed ?? false
+	// Drawn over the figures it replaces, which stay in the layout invisible:
+	// the box keeps their size whatever the width or language. Below lg it is
+	// the figures' one line; at lg it stacks like the columns it covers, the
+	// notice above and the retry below, so neither wraps in their narrow box.
+	const refreshNotice = (layout: 'line' | 'stack') =>
+		failed && refresh ? (
+			<div
+				className={cn(
+					'absolute inset-0 flex',
+					layout === 'line'
+						? 'items-center gap-2'
+						: 'flex-col items-end justify-center',
+				)}
+			>
+				<p className="type-body-sm flex min-w-0 items-center gap-2 whitespace-nowrap text-foreground">
+					<TriangleAlert
+						className="size-4 shrink-0 text-warning-strong"
+						aria-hidden
+					/>
+					<span>{t('refreshFailed')}</span>
+				</p>
+				<button
+					type="button"
+					onClick={refresh.onRetry}
+					disabled={refresh.retrying}
+					className={cn(
+						touchTarget,
+						'type-body-sm shrink-0 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
+					)}
+				>
+					{tCommon('tryAgain')}
+				</button>
+			</div>
+		) : null
 
 	return (
 		// The page inscription. This is the one double rule on the screen
@@ -65,6 +109,11 @@ export const SessionHeader = ({
 		// width, so sets scrolled beneath it never show above or beside it.
 		<div className="rule-heading shell-pin shell-bleed z-20 bg-background">
 			<div className="ledger-page py-3">
+				{/* Always present, so the notice is announced when its text
+				    arrives; the visible line is drawn over the figures below. */}
+				<span className="sr-only" role="status">
+					{failed ? t('refreshFailed') : ''}
+				</span>
 				{/* ui-pass lote 1 (§27.5, §26.4): one row that wraps. Below `md` the
 				    title shares its line with the larger-controls switch and the
 				    figures take the next; between `md` and `lg`, where the shell
@@ -102,20 +151,27 @@ export const SessionHeader = ({
 					    UX-27 (§34): ticking readouts beside Finish, so none of it
 					    selects; the routine's name above still does. */}
 					<div className="order-2 flex shrink-0 select-none items-center gap-4 md:order-3 lg:order-2 lg:gap-6">
-						<div className="hidden text-right lg:block">
-							<p className="type-body-sm text-ink-3">{t('elapsed')}</p>
-							{/* §5.4 (UX-24): the elapsed string changes length as it
-							    ticks, so it renders in a reserved slot. */}
-							<p className="type-data duration-slot text-right text-foreground">
-								{duration}
-							</p>
-						</div>
+						<div className="relative hidden lg:block">
+							<div
+								className={cn('flex items-center gap-6', failed && 'invisible')}
+							>
+								<div className="text-right">
+									<p className="type-body-sm text-ink-3">{t('elapsed')}</p>
+									{/* §5.4 (UX-24): the elapsed string changes length as it
+									    ticks, so it renders in a reserved slot. */}
+									<p className="type-data duration-slot text-right text-foreground">
+										{duration}
+									</p>
+								</div>
 
-						{/* §11.8 / §27.5: the screen's one statement of how far the
-						    workout has come -- sets done of all, with the bar below. */}
-						<div className="hidden text-right lg:block">
-							<p className="type-body-sm text-ink-3">{t('sets')}</p>
-							<p className="type-data text-foreground">{setsDone}</p>
+								{/* §11.8 / §27.5: the screen's one statement of how far the
+								    workout has come -- sets done of all, with the bar below. */}
+								<div className="text-right">
+									<p className="type-body-sm text-ink-3">{t('sets')}</p>
+									<p className="type-data text-foreground">{setsDone}</p>
+								</div>
+							</div>
+							{refreshNotice('stack')}
 						</div>
 
 						{/* §27.5: Finish sits in the masthead from `md`, outline until the
@@ -161,24 +217,32 @@ export const SessionHeader = ({
 					    Up to `lg` too: at `md` the shell leaves 512px, and the columns
 					    beside Finish and the larger-controls switch squeezed the title
 					    to nothing. */}
-					<p className="type-body-sm order-3 flex basis-full flex-wrap gap-x-3 text-ink-3 md:order-2 md:flex-1 md:basis-auto lg:hidden">
-						<span>
-							{t('elapsed')}{' '}
-							<span className="type-data duration-slot text-foreground">
-								{duration}
+					<div className="relative order-3 basis-full md:order-2 md:flex-1 md:basis-auto lg:hidden">
+						<p
+							className={cn(
+								'type-body-sm flex flex-wrap gap-x-3 text-ink-3',
+								failed && 'invisible',
+							)}
+						>
+							<span>
+								{t('elapsed')}{' '}
+								<span className="type-data duration-slot text-foreground">
+									{duration}
+								</span>
 							</span>
-						</span>
-						<span>
-							{t('sets')}{' '}
-							<span className="type-data text-foreground">{setsDone}</span>
-						</span>
-						<span>
-							{t('started')}{' '}
-							<span className="type-data text-foreground">
-								{formatTime(startedAt, locale)}
+							<span>
+								{t('sets')}{' '}
+								<span className="type-data text-foreground">{setsDone}</span>
 							</span>
-						</span>
-					</p>
+							<span>
+								{t('started')}{' '}
+								<span className="type-data text-foreground">
+									{formatTime(startedAt, locale)}
+								</span>
+							</span>
+						</p>
+						{refreshNotice('line')}
+					</div>
 				</div>
 
 				{/* §27.5: a 2px bar under the figures -- ink while sets remain, the

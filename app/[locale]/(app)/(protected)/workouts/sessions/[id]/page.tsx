@@ -23,7 +23,6 @@ import {
 } from 'react'
 
 import { GlossaryLine } from '@/components/layout/glossary-line'
-import { InlineError } from '@/components/layout/inline-error'
 import { RouteError } from '@/components/layout/RouteError'
 import {
 	AlertDialog,
@@ -112,7 +111,6 @@ import type {
 	GroupedExerciseLogs,
 	UpsertSetLogPayload,
 } from '@/lib/utils/workout-session.types'
-import { LIVE_SESSION_REREAD_MS } from '@/lib/workout/live-session-snapshot'
 import { forgetLiveWorkout } from '@/lib/workout/live-workout-device'
 
 /**
@@ -790,6 +788,16 @@ export default function ActiveSessionPage() {
 				isFinishing={isFinishing}
 				onFinishAttempt={() => handleFinishAttempt('COMPLETED')}
 				onNavigateBack={handleBack}
+				// ui-pass lote 1 (owner's choice, 2026-12-08): the server did not
+				// answer the re-read and the screen shows what it last had
+				// (LIVE-30). Offline, the shell already says so (TRUST-03); online,
+				// nothing did. In the header, in the figures' place, so the sets
+				// below never move under a thumb.
+				refresh={{
+					failed: Boolean(error) && !isRefused && online,
+					retrying: refreshingSession,
+					onRetry: () => void refetchSession(),
+				}}
 			/>
 
 			{/* The rest bar is fixed, so it would sit on top of the last set and
@@ -801,21 +809,6 @@ export default function ActiveSessionPage() {
 				// now, after the content, rather than fixed over it.
 				className={`ledger-page space-y-6 py-4 md:space-y-8 md:py-8 ${SCROLL_CLEAR_CLASS}`}
 			>
-				{/* ui-pass lote 1 (owner's OK, 2026-12-08): the server did not
-				    answer the re-read and the screen is showing what it last had
-				    (LIVE-30). Offline, the shell already says so (TRUST-03); online,
-				    nothing did, and a set ticked meanwhile fails on its own row. */}
-				{error && !isRefused && online ? (
-					<InlineError
-						title={t('refreshFailedTitle')}
-						message={t('refreshFailedBody', {
-							seconds: LIVE_SESSION_REREAD_MS / 1000,
-						})}
-						onRetry={() => void refetchSession()}
-						retrying={refreshingSession}
-					/>
-				) : null}
-
 				{/* Exercise Groups */}
 				{previousPerformanceError ? (
 					<p

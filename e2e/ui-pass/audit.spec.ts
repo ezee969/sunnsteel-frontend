@@ -25,9 +25,11 @@ const OUT = path.join('docs', 'ui-pass', 'capturas', RUN)
 const API = process.env.UI_API_URL ?? 'http://localhost:4000/api'
 
 const HEIGHT: Record<number, number> = {
+	320: 640,
 	375: 812,
 	390: 844,
 	768: 1024,
+	1024: 768,
 	1280: 800,
 	1440: 900,
 }
@@ -72,8 +74,6 @@ const ROUTES: AuditRoute[] = [
 		signedOut: true,
 	},
 	{ slug: 'dashboard', path: () => '/dashboard' },
-	// A pass's option B, on the same build (`useUiOptionB`).
-	{ slug: 'dashboard-b', path: () => '/dashboard?ui=b' },
 	{ slug: 'workouts', path: () => '/workouts' },
 	{
 		slug: 'session',
@@ -616,9 +616,12 @@ for (const { route, state, width, theme } of CASES) {
 		await context.addInitScript(() =>
 			sessionStorage.setItem('ss-splash-played', '1'),
 		)
-		// "long" also runs in Spanish, the longer language.
+		// "long" also runs in Spanish, the longer language; UI_LOCALE=es runs
+		// every state in it.
 		const cookies = { ...(route.cookies ?? {}) }
-		if (state === 'long') cookies['ss-locale'] = 'es'
+		if (state === 'long' || process.env.UI_LOCALE === 'es') {
+			cookies['ss-locale'] = 'es'
+		}
 		await context.addCookies(
 			Object.entries(cookies).map(([name, value]) => ({
 				name,

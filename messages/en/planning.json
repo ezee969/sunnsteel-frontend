@@ -190,7 +190,6 @@
 		"welcomeNamed": "Welcome back, {name}!",
 		"welcome": "Welcome back!",
 		"customize": "Customize",
-		"loadingLabel": "Loading your dashboard",
 		"loadingStatus": "Loading your dashboard…"
 	},
 	"dashboardRank": {

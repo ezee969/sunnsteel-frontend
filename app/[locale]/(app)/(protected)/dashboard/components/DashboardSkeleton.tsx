@@ -12,8 +12,9 @@ const line = (rank: string, bar: string) => (
 )
 
 /**
- * ui-pass lote 1, option B (the owner chose to amend the centred mark to a
- * skeleton, §28.6, shown beside it with `?ui=b`): the top of the dashboard
+ * ui-pass lote 1 (the owner chose it over the centred mark, 2026-12-08;
+ * §28.6): the dashboard's loading state, here and on the route. The top of
+ * the dashboard
  * as it will arrive -- the greeting and Customize, the rank, and Today's
  * Workouts, the one boxed card -- so nothing above the fold moves when the
  * data lands. The sections below own their own loading states once the page

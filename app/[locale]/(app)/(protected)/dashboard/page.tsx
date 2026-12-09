@@ -18,7 +18,6 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog'
 import { ProOffer } from '@/features/billing/pro-offer'
-import { useUiOptionB } from '@/hooks/use-ui-option'
 import { useEntitlement } from '@/lib/api/hooks/useBilling'
 import { useUpdateOnboarding } from '@/lib/api/hooks/useOnboarding'
 import { pendingSteps, shouldOpenWelcome } from '@/lib/onboarding/steps'
@@ -26,7 +25,6 @@ import { dashboardRows } from '@/lib/utils/dashboard-layout'
 
 import { CustomizeDashboardDialog } from './components/CustomizeDashboardDialog'
 import DashboardGoals from './components/DashboardGoals'
-import DashboardLoading from './components/DashboardLoading'
 import DashboardRank from './components/DashboardRank'
 import DashboardSkeleton from './components/DashboardSkeleton'
 import FollowingPreview from './components/FollowingPreview'
@@ -63,7 +61,6 @@ export default function Dashboard() {
 		useDashboardData()
 
 	const name = user?.name?.trim()
-	const optionB = useUiOptionB()
 	const [customizing, setCustomizing] = useState(false)
 	const customizationLocked =
 		useEntitlement('DASHBOARD_CUSTOMIZATION').allowed === false
@@ -105,12 +102,9 @@ export default function Dashboard() {
 					}}
 				/>
 			) : isLoading ? (
-				// ui-pass lote 1: A is the centred mark, B the page's skeleton.
-				optionB ? (
-					<DashboardSkeleton />
-				) : (
-					<DashboardLoading />
-				)
+				// ui-pass lote 1 (owner's choice, 2026-12-08): the page's skeleton,
+				// not a centred mark (§28.6).
+				<DashboardSkeleton />
 			) : (
 				// §9.2 — no page-level entrance animation. The whole dashboard used
 				// to fade and rise on every visit, which delays perceived load and is

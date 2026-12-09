@@ -43,8 +43,6 @@ const ROUTES: Array<{
 		signedOut: true,
 	},
 	{ slug: 'dashboard', path: () => '/dashboard' },
-	// A pass's option B, on the same build (`useUiOptionB`).
-	{ slug: 'dashboard-b', path: () => '/dashboard?ui=b' },
 	{ slug: 'workouts', path: () => '/workouts' },
 	// The workout in progress, when the run found one (UI_PASS_ALLOW_ACTIVE).
 	{
