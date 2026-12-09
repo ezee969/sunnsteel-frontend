@@ -117,6 +117,8 @@ const ROUTES: AuditRoute[] = [
 	{ slug: 'achievements', path: () => '/achievements' },
 	{ slug: 'profile', path: () => '/profile' },
 	{ slug: 'activity', path: () => '/activity' },
+	// Lote 5: Activity's own view.
+	{ slug: 'activity-yours', path: () => '/activity?view=yours' },
 	{ slug: 'notifications', path: () => '/notifications' },
 	{ slug: 'messages', path: () => '/messages' },
 	{

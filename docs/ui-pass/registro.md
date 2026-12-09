@@ -370,6 +370,25 @@ que contradice una regla documentada se propone como enmienda.
 - Commit `b2983e00` (código); informe `lote4-ui-pass-1.pdf`, 12 páginas,
   190 KB. Espera el OK del owner.
 
+### 2026-12-09 — sesión 10 (lote 4 en main; base del lote 5)
+
+- El owner dio el OK del lote 4 («Doy el OK»).
+- Cierre (Paso 6): `origin/main` seguía en `a9f09f7f`; fast-forward
+  `a9f09f7f..5596ca29` con los 4 commits de la rama, todos de esta pasada
+  (empujé solo `ui-pass-1:main`; la rama no se subió). «Frontend CI» y
+  «End-to-end» del commit en verde; Vercel desplegó
+  `dpl_5pZanGGeBRbR8aFdvkG194Ps8Zny` a producción, READY, y sirve las mismas
+  hojas que la build local (`7097d4f8…`, con las clases del lote, y
+  `bdb99c88…`); `/login` carga sin errores de consola (sin iniciar sesión).
+- Las mediciones del lote 4 son las de `main`: la build medida tenía el
+  mismo código de la app que `5596ca29` (después de `b2983e00` solo hay
+  docs).
+- Base del lote 5 (`lote5-antes`, build de producción con el código de
+  `5596ca29`): 150/150 capturas, CLS y teclado de las cinco pantallas (ver
+  Mediciones). `audit`, `cls` y `focus` suman `activity-yours`,
+  `notifications` y `messages-thread` donde faltaban.
+- Plan del lote 5 escrito; espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -865,6 +884,103 @@ teclado y movimiento reducido a 375/390/768/1280/1440. Sweep acotado a
 `layout progress-strength` (la línea de tiempo) y las suites de interacción,
 en inglés y en español.
 
+## Plan del lote 5 (Comunidad: Actividad, Mensajes, Notificaciones)
+
+Medido en la build con el código de `main` `5596ca29` (`lote5-antes`):
+desborde, contraste y texto chico en 0, consola limpia fuera del error
+forzado, teclado sin paradas sin anillo ni tapadas. Releí §20, §21, §22.3 y
+§28.6. Salen del lote, con su motivo:
+
+- Las cuatro reacciones de solo ícono de cada entrada de Actividad
+  (auditoría): ya tienen el área de 44 (lote 0), nombre accesible y tooltip.
+  Mostrar el nombre en el teléfono, donde no hay hover, cambia el diseño de
+  SOC-05: va a propuestas (componente 7).
+- «Settings» dentro de la frase de «Yours» (48×20): un enlace en una oración
+  no lleva área, como en el lote 4.
+- «Today» de Notificaciones sin plan o con error es una frase suelta, no
+  `EmptyModule` ni `InlineError`: un reintento pide que su hook (el de
+  Inicio) sepa volver a leer, y eso es lógica.
+- El menú de la campana (en la barra de todas las páginas) carga con dos
+  bloques sueltos y arma a mano su error y su vacío: es del shell y es un
+  menú, donde los módulos de página no entran. Queda anotado; su «Retry» va
+  abajo.
+- CLS de «Yours» ≤ 0,002 (unos px de texto al llegar el resto): en el rango
+  que los lotes anteriores dieron por 0.
+
+### 5.1 Notificaciones
+
+- **Salta al cargar** (CLS 0,066 a 390, 0,009 a 1440, 0,012 con la API en
+  500): «Today» carga con un bloque de 48 px y la fila de hoy mide 114 px a
+  390 (el texto en dos renglones y «Start» debajo) y 60 a 1440, así que
+  «Updates» baja 66 y 12 px cuando llega. Un día de descanso, o con error, la
+  frase mide un renglón y «Updates» sube 28. Un esqueleto con la forma de la
+  fila arreglaría el día con entrenamiento y empeoraría el de descanso (sube
+  94). Propongo que «Updates» aparezca cuando «Today» respondió: nada pintado
+  se mueve, porque la página crece hacia abajo. En tres cargas en frío las
+  lecturas de «Today» terminaron antes o junto con la de «Updates» (0,40–0,42 s;
+  0,40–0,47 s), y llegando desde otra página las dos ya están en memoria (las
+  leen la barra lateral, la inferior y la campana). Costo: si fallan solo las
+  lecturas de «Today», «Updates» espera sus reintentos (unos 7 s). Necesita
+  tu OK (abajo).
+- **Carga**: «Updates», tres bloques de 64 px → `LoadingRows` con su
+  etiqueta (`loading`). «Today», el bloque de 48 px → `LoadingRows` de una
+  fila (`todayLoading`), solo con el OK de arriba: sin él, una fila de 61 px
+  movería más la página en un día de descanso.
+
+### 5.2 Actividad
+
+- **Carga de «Following»**: tres bloques de 80 px → `LoadingRows` con su
+  etiqueta (`loading`).
+- **Carga de «Yours»**: una copia local de `LoadingRows`, con el mismo
+  nombre (tres bloques de 80 px, sin `role="status"` ni `aria-busy`), en la
+  lista y en la vista previa → el `LoadingRows` del proyecto, con sus
+  etiquetas (`loadingYours`, `loadingPreview`). La variante suelta se borra.
+- **Antes de hidratar**: un bloque de 160 px donde van las pestañas y la
+  lista → `LoadingRows` (`social.activityUi.loading`).
+
+### 5.3 Mensajes
+
+- **«All messages»** (volver, 95×21 a 390) → área de 44, como «Exercises» en
+  el lote 4. También el enlace igual de «New message», para que no queden dos
+  variantes.
+- **Carga de la conversación**: tres bloques, sin volver ni cabecera.
+  Esqueleto con la anatomía: «All messages» (real), la cabecera (avatar,
+  nombre y opciones como bloques; sin h1, por la decisión del lote 0) y los
+  mensajes con `LoadingRows` (`loading`). Volver no se mueve al llegar.
+- **Carga de la lista**: tres filas propias (avatar y dos líneas) →
+  `LoadingRows` (`loading`): §28.6 reemplaza el esqueleto propio de cada
+  lista.
+- **Vacío** (bandeja y solicitudes): dos párrafos → `EmptyModule` con los
+  mismos textos.
+- **Antes de hidratar**: el bloque de 160 px → `LoadingRows` (`loading`).
+- **CLS de la conversación a 390**: 0,007 en la medición (las filas y el
+  redactor bajan a los 0,5 s); dos sondas con la misma build y el mismo
+  tamaño dieron 0. Lo vuelvo a medir en la build del lote; si aparece, busco
+  la causa.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Notificaciones**: «Updates» aparece cuando «Today» respondió (5.1), con
+   su costo.
+2. **Texto** (propuesta 4): bajo el título del error, la lista y la
+   conversación muestran «Internal server error» (inglés crudo, también en
+   español). Quitar esa línea, como en Rutinas e Historial: el título ya dice
+   qué falló.
+3. **Texto** (propuesta 12): el «Retry» del menú de la campana dice «Try
+   again», como los demás (en español ya dice «Reintentar»).
+4. **Texto**: los títulos del vacío de Mensajes terminan en punto («No
+   conversations yet.», «No message requests.»; en español igual); los demás
+   títulos de `EmptyModule` no. Quitar el punto.
+
+### Cómo se verifica
+
+Como el lote 4: build de producción contra `lote5-antes`; sonda táctil,
+estados, CLS (normal, fuente tardía, error, scroll), teclado y movimiento
+reducido a 375/390/768/1280/1440, y una sonda de Notificaciones con solo las
+lecturas de «Today» en 500 (el costo de 5.1). Sweep acotado a `layout
+activity`, `layout messages` (bandeja, conversación y nuevo mensaje),
+`layout notifications` y las suites de interacción, en inglés y en español.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -1129,6 +1245,30 @@ Movimiento reducido: el lote no agrega animaciones. Lighthouse no se corrió:
 las tres pantallas piden sesión y nada del lote llega a la hoja de la
 landing.
 
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | /login, producción (`5596ca29`) | Vercel | hojas servidas / consola | `7097d4f8…` (con `max-md:gap-y-8`) y `bdb99c88…`, las de la build local / 0 errores |
+
+Base del lote 5 (`lote5-antes`, build de producción con el código de `main`
+`5596ca29`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Actividad (Following y Yours), Notificaciones, Mensajes, conversación; 5 estados × 375/390/768/1280/1440 | prod | capturas | 150/150 (5,7 min) |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Following / Yours / Notificaciones / Mensajes / conversación, 390 | prod | controles < 44 px | 0 / 0 / 0 / 0 / 1 («All messages», 95×21) |
+| 2026-12-09 | las mismas, 390 | prod | alto de main | 3.991 / 4.695 / 1.118 / 731 / 753 px |
+| 2026-12-09 | Notificaciones 390 / 1440 | prod | CLS normal / fuente tardía / error | 0,066 / 0,066 / 0,0115 · 0,0090 / 0,0032 / 0,0032 |
+| 2026-12-09 | conversación 390 / 1440 | prod | CLS normal / fuente tardía | 0,0070 / 0,0071 · 0 / 0 |
+| 2026-12-09 | Yours 390 / 1440 | prod | CLS normal / fuente tardía / error | 0,0008 / 0,0020 / 0,0011 · 0,0001 / 0,0002 / 0,0001 |
+| 2026-12-09 | Following, Mensajes | prod | CLS 4 modos | ≤ 0,0001 |
+| 2026-12-09 | las cinco, scroll | prod | CLS | 0 |
+| 2026-12-09 | las cinco × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 0 / 0 / 0 (28 paradas c/u) |
+| 2026-12-09 | conversación | prod | h1 cargando | ninguno (tres bloques, sin volver ni cabecera) |
+| 2026-12-09 | Notificaciones 390 / 1440, navegador | prod | «Today»: bloque cargando / fila cargada | 48 / 114 px · 48 / 60 px |
+| 2026-12-09 | Notificaciones 390, tres cargas en frío | prod | lecturas de «Today» / de «Updates» terminadas | 0,40–0,42 s / 0,40–0,47 s |
+| 2026-12-09 | conversación 390 con toque, dos sondas | prod | CLS | 0 / 0 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1224,6 +1364,11 @@ Tokens y componentes:
    Cuesta un renglón.
 5. Línea de tiempo de Progreso: alinear «Send in a message» con «Open session
    recap» cuando se parten (una clase en el componente).
+6. Un `BackLink` compartido: hoy hay tres copias del mismo enlace de volver
+   (detalle de ejercicio, conversación, nuevo mensaje). Uno solo, con el
+   área de 44, en `components/layout/`.
+7. Actividad: el nombre de cada reacción visible en el teléfono (hoy solo el
+   ícono, y el tooltip no se abre con el toque).
 
 Fuera de alcance (lógica; solo con OK):
 

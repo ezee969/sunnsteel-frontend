@@ -63,6 +63,14 @@ const ROUTES: Array<{
 	},
 	{ slug: 'profile', path: () => '/profile' },
 	{ slug: 'messages', path: () => '/messages' },
+	// Lote 5: Activity, notifications and a conversation.
+	{ slug: 'activity', path: () => '/activity' },
+	{ slug: 'activity-yours', path: () => '/activity?view=yours' },
+	{ slug: 'notifications', path: () => '/notifications' },
+	{
+		slug: 'messages-thread',
+		path: f => f.conversation && `/messages/${f.conversation}`,
+	},
 	{ slug: 'settings', path: () => '/settings' },
 	{ slug: 'plans', path: () => '/plans' },
 ]
