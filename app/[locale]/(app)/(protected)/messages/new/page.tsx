@@ -9,6 +9,7 @@ import { Suspense, useEffect } from 'react'
 import HeroSection from '@/components/layout/HeroSection'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
+import { touchTarget } from '@/components/ui/touch-target'
 import { MemberAvatar } from '@/features/messages/member-avatar'
 import { MessageComposer } from '@/features/messages/message-composer'
 import {
@@ -57,10 +58,11 @@ function NewMessage() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [existing, member.data, router, attachRef?.kind, attachRef?.id])
 
+	// ui-pass lote 5 (§22.3): the conversation's way back, with its 44px area.
 	const back = (
 		<Link
 			href="/messages"
-			className="type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline"
+			className={`type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline ${touchTarget}`}
 		>
 			<ArrowLeft className="size-4" aria-hidden />
 			{tThread('back')}

@@ -5,10 +5,10 @@ import { Ban, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { EmptyModule } from '@/components/layout/empty-module'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { achievementText, exerciseLabel } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
 import { useConversations } from '@/lib/api/hooks/useConversations'
@@ -34,31 +34,21 @@ export function ConversationList({
 	const tEx = useTranslations('catalog.exercises')
 	const tCatalog = useTranslations('catalog.achievements')
 	const locale = useLocale() as Locale
-	const errorText = useApiErrorMessage()
 	const conversations = useConversations(box)
 
 	if (conversations.isPending) {
-		return (
-			<div role="status" aria-busy="true" aria-label={t('loading')}>
-				{[0, 1, 2].map(index => (
-					<div key={index} className="rule-row flex items-center gap-3 py-3">
-						<Skeleton className="h-10 w-10 rounded-full" />
-						<div className="flex-1 space-y-2">
-							<Skeleton className="h-4 w-40" />
-							<Skeleton className="h-3 w-64 max-w-full" />
-						</div>
-					</div>
-				))}
-			</div>
-		)
+		// ui-pass lote 5 (§28.6): the project's loading rows replace the list's
+		// own skeleton; like the list, no rule above the first row.
+		return <LoadingRows label={t('loading')} rows={3} className="border-t-0" />
 	}
 
 	if (conversations.isError) {
+		// ui-pass lote 5 (approved, text proposal 4): the title says what
+		// failed; the server's raw English is not repeated under it.
 		return (
 			<InlineError
 				className="my-4"
 				title={t('loadError')}
-				message={errorText(conversations.error)}
 				onRetry={() => void conversations.refetch()}
 				retrying={conversations.isFetching}
 			/>
@@ -77,14 +67,13 @@ export function ConversationList({
 		return (
 			<>
 				{restricted}
-				<div className="space-y-1 py-4">
-					<p className="type-body text-ink-2">
-						{box === 'REQUESTS' ? t('requestsEmpty') : t('empty')}
-					</p>
-					<p className="type-body-sm text-ink-3">
-						{box === 'REQUESTS' ? t('requestsEmptyHint') : t('emptyHint')}
-					</p>
-				</div>
+				{/* ui-pass lote 5 (§28.6): the one empty state, same words. */}
+				<EmptyModule
+					title={box === 'REQUESTS' ? t('requestsEmpty') : t('empty')}
+					description={
+						box === 'REQUESTS' ? t('requestsEmptyHint') : t('emptyHint')
+					}
+				/>
 			</>
 		)
 	}

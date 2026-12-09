@@ -7,8 +7,8 @@ import { useMemo } from 'react'
 import { EmptyModule } from '@/components/layout/empty-module'
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ActivityEntryList } from '@/features/activity/activity-entry-list'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { useActivityFeed } from '@/lib/api/hooks/useActivity'
@@ -40,16 +40,13 @@ export function ActivityFeed() {
 			</div>
 
 			{query.isPending ? (
-				<div
-					role="status"
-					aria-busy="true"
-					className="space-y-3"
-					aria-label={t('loading')}
-				>
-					<Skeleton className="h-20" />
-					<Skeleton className="h-20" />
-					<Skeleton className="h-20" />
-				</div>
+				// ui-pass lote 5 (§28.6): the rows it will become, with the list's
+				// own faint top rule.
+				<LoadingRows
+					label={t('loading')}
+					rows={3}
+					className="border-rule-faint"
+				/>
 			) : query.isError ? (
 				<InlineError
 					title={t('errorTitle')}

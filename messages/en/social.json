@@ -348,7 +348,7 @@
 		"loading": "Loading notifications",
 		"errorTitle": "Notifications are unavailable",
 		"errorBody": "We could not load them. Try again.",
-		"retry": "Retry",
+		"retry": "Try again",
 		"emptyTitle": "Nothing new yet",
 		"emptyBody": "Achievements, session progress and updates from other members will appear here.",
 		"unreadCount": "{count} unread",

@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 import { Suspense } from 'react'
 
 import HeroSection from '@/components/layout/HeroSection'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { PageTabs } from '@/components/layout/page-tabs'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ConversationList } from '@/features/messages/conversation-list'
 import { useConversationRequestCount } from '@/lib/api/hooks/useConversations'
 
@@ -47,7 +47,9 @@ export default function MessagesPage() {
 				title={<>{t('pageTitle')}</>}
 				subtitle={<>{t('pageSubtitle')}</>}
 			/>
-			<Suspense fallback={<Skeleton className="h-40" />}>
+			{/* ui-pass lote 5 (§28.6): until the view is known (before
+			    hydration), the list's loading rows. */}
+			<Suspense fallback={<LoadingRows label={t('loading')} rows={3} />}>
 				<MessageViews />
 			</Suspense>
 		</div>

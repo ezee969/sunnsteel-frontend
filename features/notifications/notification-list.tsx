@@ -23,9 +23,9 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { EmptyModule } from '@/components/layout/empty-module'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { ShowMoreButton, useShowMore } from '@/components/layout/show-more'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useLoadMoreOnScroll } from '@/hooks/use-load-more-on-scroll'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import type { Locale } from '@/i18n/config'
@@ -332,16 +332,9 @@ export function NotificationList({
 			</div>
 
 			{isPending ? (
-				<div
-					role="status"
-					aria-busy="true"
-					className="space-y-3"
-					aria-label={t('loading')}
-				>
-					<Skeleton className="h-16" />
-					<Skeleton className="h-16" />
-					<Skeleton className="h-16" />
-				</div>
+				// ui-pass lote 5 (§28.6): the rows it will become, under the
+				// heading's double rule.
+				<LoadingRows label={t('loading')} rows={3} className="border-t-0" />
 			) : isError ? (
 				<InlineError
 					title={t('errorTitle')}

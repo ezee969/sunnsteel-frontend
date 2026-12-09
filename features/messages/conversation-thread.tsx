@@ -26,6 +26,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { RouteError } from '@/components/layout/RouteError'
 import {
 	AlertDialog,
@@ -46,6 +47,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
+import { touchTarget } from '@/components/ui/touch-target'
 import { ReportDialog } from '@/features/profile/report-dialog'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
@@ -179,23 +181,32 @@ export function ConversationThread({
 	}, [newestId])
 
 	if (thread.isPending) {
+		// ui-pass lote 5 (§28.6): the conversation's anatomy while it loads --
+		// the real way back, the header (avatar, name, options) over its double
+		// rule and the messages as ruled rows. No h1: the name is what loads
+		// (lote 0).
 		return (
-			<div
-				role="status"
-				aria-busy="true"
-				aria-label={t('loading')}
-				className="space-y-4 py-4"
-			>
-				<Skeleton className="h-10 w-56" />
-				<Skeleton className="h-16 w-full" />
-				<Skeleton className="h-16 w-3/4" />
+			<div className="flex flex-col gap-4">
+				<BackLink label={t('back')} />
+				<div aria-hidden className="rule-heading flex items-center gap-3 pb-3">
+					<Skeleton className="size-10 shrink-0 rounded-full" />
+					<div className="min-w-0 flex-1 space-y-1">
+						<Skeleton className="h-5 w-40 max-w-full" />
+						<Skeleton className="h-4 w-28 max-w-full" />
+					</div>
+					<Skeleton className="size-9 shrink-0 large-controls:size-11" />
+				</div>
+				<LoadingRows label={t('loading')} rows={4} className="border-t-0" />
 			</div>
 		)
 	}
 
 	if (thread.isError) {
+		// ui-pass lote 5: the loading state's wrapper, so the way back, already
+		// on screen while it loaded, stays put when the error arrives (it moved
+		// 16px down: CLS 0.0032 at 390).
 		return (
-			<div className="space-y-3 py-4">
+			<div className="flex flex-col gap-4">
 				<BackLink label={t('back')} />
 				{/* §27.6: the page failed, so it is RouteError; still announced. */}
 				<div role="alert">
@@ -204,9 +215,8 @@ export function ConversationThread({
 						description={
 							isNotFound(thread.error) ? t('notFoundHint') : undefined
 						}
-						message={
-							isNotFound(thread.error) ? undefined : errorText(thread.error)
-						}
+						// ui-pass lote 5 (approved, text proposal 4): no line of the
+						// server's raw English; the title says what failed.
 					>
 						{isNotFound(thread.error) ? null : (
 							<Button type="button" onClick={() => void thread.refetch()}>
@@ -432,10 +442,11 @@ function NewSinceAware({
 }
 
 function BackLink({ label }: { label: string }) {
+	// ui-pass lote 5 (§22.3): a loose link of 21px, so it takes the 44px area.
 	return (
 		<Link
 			href="/messages"
-			className="type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline"
+			className={`type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline ${touchTarget}`}
 		>
 			<ArrowLeft className="size-4" aria-hidden />
 			{label}

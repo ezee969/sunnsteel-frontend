@@ -14,9 +14,9 @@ import { useMemo, useState } from 'react'
 import { EmptyModule } from '@/components/layout/empty-module'
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
 import {
@@ -62,16 +62,6 @@ function PageError({ onRetry }: { onRetry: () => void }) {
 			message={t('errorBody')}
 			onRetry={onRetry}
 		/>
-	)
-}
-
-function LoadingRows({ label }: { label: string }) {
-	return (
-		<div className="space-y-3" aria-label={label}>
-			<Skeleton className="h-20" />
-			<Skeleton className="h-20" />
-			<Skeleton className="h-20" />
-		</div>
 	)
 }
 
@@ -177,7 +167,17 @@ function ManageList({ weightUnit }: { weightUnit: WeightUnit }) {
 		() => query.data?.pages.flatMap(page => page.entries) ?? [],
 		[query.data],
 	)
-	if (query.isPending) return <LoadingRows label={t('loadingYours')} />
+	// ui-pass lote 5 (§28.6): the project's loading rows, with the list's
+	// faint top rule, in place of a local copy that had no status role.
+	if (query.isPending) {
+		return (
+			<LoadingRows
+				label={t('loadingYours')}
+				rows={3}
+				className="border-rule-faint"
+			/>
+		)
+	}
 	if (query.isError) return <PageError onRetry={() => void query.refetch()} />
 	if (entries.length === 0) {
 		return <EmptyModule title={t('emptyTitle')} description={t('emptyBody')} />
@@ -231,7 +231,11 @@ function AudiencePreview({
 				{t(PREVIEW_NOTES[audience])}
 			</p>
 			{query.isPending ? (
-				<LoadingRows label={t('loadingPreview')} />
+				<LoadingRows
+					label={t('loadingPreview')}
+					rows={3}
+					className="border-rule-faint"
+				/>
 			) : query.isError ? (
 				<PageError onRetry={() => void query.refetch()} />
 			) : entries.length === 0 ? (

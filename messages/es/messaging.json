@@ -26,7 +26,7 @@
 		"pageTitle": "Mensajes",
 		"pageSubtitle": "Tus conversaciones con otros miembros.",
 		"regionTitle": "Conversaciones",
-		"empty": "Todavía no tienes conversaciones.",
+		"empty": "Todavía no tienes conversaciones",
 		"emptyHint": "Inicia una con Mensaje en el perfil de un miembro.",
 		"loading": "Cargando conversaciones…",
 		"loadError": "No se pudieron cargar tus conversaciones.",
@@ -40,7 +40,7 @@
 		"inboxTab": "Bandeja",
 		"requestsTab": "Solicitudes{count, plural, =0 {} other { (#)}}",
 		"requestsRegion": "Solicitudes de mensajes",
-		"requestsEmpty": "No hay solicitudes de mensajes.",
+		"requestsEmpty": "No hay solicitudes de mensajes",
 		"requestsEmptyHint": "Cuando alguien a quien no sigues te escribe, su primer mensaje espera aquí."
 	},
 	"thread": {

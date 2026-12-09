@@ -26,7 +26,7 @@
 		"pageTitle": "Messages",
 		"pageSubtitle": "Your conversations with other members.",
 		"regionTitle": "Conversations",
-		"empty": "No conversations yet.",
+		"empty": "No conversations yet",
 		"emptyHint": "Start one with Message on a member's profile.",
 		"loading": "Loading conversations…",
 		"loadError": "Your conversations couldn't be loaded.",
@@ -40,7 +40,7 @@
 		"inboxTab": "Inbox",
 		"requestsTab": "Requests{count, plural, =0 {} other { (#)}}",
 		"requestsRegion": "Message requests",
-		"requestsEmpty": "No message requests.",
+		"requestsEmpty": "No message requests",
 		"requestsEmptyHint": "When someone you don't follow writes to you, their first message waits here."
 	},
 	"thread": {

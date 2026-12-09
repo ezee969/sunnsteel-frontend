@@ -7,8 +7,8 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { useTodaysWorkouts } from '@/app/[locale]/(app)/(protected)/dashboard/hooks/useTodaysWorkouts'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useStartSession } from '@/lib/api/hooks/useWorkoutSession'
 import { logger } from '@/lib/utils/logger'
 import { routineDayTitle } from '@/lib/utils/routine-schedule'
@@ -51,7 +51,13 @@ export function TodayActions() {
 				<p className="type-body-sm mt-1 text-ink-3">{t('todayBody')}</p>
 			</div>
 			{isPending ? (
-				<Skeleton className="h-12" aria-label={t('todayLoading')} />
+				// ui-pass lote 5 (§28.6): the row it will become; the heading's
+				// double rule is its top line.
+				<LoadingRows
+					label={t('todayLoading')}
+					rows={1}
+					className="border-t-0"
+				/>
 			) : error ? (
 				<p className="type-body-sm text-ink-3">{t('todayError')}</p>
 			) : live ? (
