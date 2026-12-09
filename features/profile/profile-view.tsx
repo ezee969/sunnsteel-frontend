@@ -34,6 +34,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast'
+import { touchTarget } from '@/components/ui/touch-target'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { FeaturedAccomplishments } from '@/features/profile/featured-accomplishments'
 import { MemberModerationMenu } from '@/features/profile/member-moderation-menu'
@@ -87,6 +88,12 @@ type ProfileViewProps = (
 			stats?: WorkoutStatsResponse
 			featuredItems?: FeaturedProfileItem[]
 			achievements?: PublicProfileAchievements
+			/**
+			 * The public read that carries the owner's featured items and
+			 * achievements failed: those two sections say so (§28.6) instead of
+			 * reading as empty.
+			 */
+			publicReadFailed?: { onRetry: () => void; retrying: boolean }
 			weightUnit: WeightUnit
 	  }
 	| {
@@ -255,6 +262,14 @@ export function ProfileView(props: ProfileViewProps) {
 	const isMutating = props.variant === 'member' && props.isMutating
 	/** Your own profile's only header action is Share (see the compact grid). */
 	const shareBesidePortrait = Boolean(decoration) && isOwnProfile
+	/**
+	 * The handle, the join date and the count labels: ink-3 over a rank frame
+	 * misses AA (3.79:1 measured on Pump Princess), ink-2 passes on every
+	 * rank's field in both themes (5.6:1 at worst; ui-pass lote 6).
+	 */
+	const secondaryInk = decoration ? 'text-ink-2' : 'text-ink-3'
+	const publicReadFailed =
+		props.variant === 'owner' ? props.publicReadFailed : undefined
 
 	const onFollowToggle = () => {
 		followAction?.()
@@ -365,7 +380,10 @@ export function ProfileView(props: ProfileViewProps) {
 								{isOwnProfile ? (
 									<Link
 										href="/achievements"
-										className="type-panel text-foreground underline-offset-4 hover:underline"
+										className={cn(
+											'type-panel text-foreground underline-offset-4 hover:underline',
+											touchTarget,
+										)}
 									>
 										{rankText(headerRank, tRanks, rankStyle).title}
 									</Link>
@@ -379,8 +397,15 @@ export function ProfileView(props: ProfileViewProps) {
 						{/* The handle and the join date share a line, wrapping only
 						    when the column is too narrow for both. */}
 						<div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-							<p className="type-data text-ink-3">@{profileUsername}</p>
-							<p className="type-body-sm flex items-center gap-1.5 text-ink-3">
+							<p className={cn('type-data', secondaryInk)}>
+								@{profileUsername}
+							</p>
+							<p
+								className={cn(
+									'type-body-sm flex items-center gap-1.5',
+									secondaryInk,
+								)}
+							>
 								<CalendarDays className="h-4 w-4" aria-hidden />{' '}
 								{t('joined', { when: joinDateText })}
 							</p>
@@ -395,11 +420,13 @@ export function ProfileView(props: ProfileViewProps) {
 								count={followerCount}
 								label={t('followers')}
 								href={props.relationshipHrefs?.followers}
+								labelInk={secondaryInk}
 							/>
 							<ProfileCount
 								count={followingCount}
 								label={t('following')}
 								href={props.relationshipHrefs?.following}
+								labelInk={secondaryInk}
 							/>
 						</div>
 					</div>
@@ -637,6 +664,7 @@ export function ProfileView(props: ProfileViewProps) {
 						isOwnProfile={isOwnProfile}
 						routineHref={featuredRoutineHref}
 						rankStyle={rankStyle}
+						failed={publicReadFailed}
 					/>
 
 					<ProfileAchievements
@@ -644,6 +672,7 @@ export function ProfileView(props: ProfileViewProps) {
 						canView={canViewAchievements}
 						rankStyle={rankStyle}
 						isOwnProfile={isOwnProfile}
+						failed={publicReadFailed}
 					/>
 
 					{/* Final review 7: the three boxed stat cards with oversized
@@ -792,17 +821,25 @@ function ProfileCount({
 	count,
 	label,
 	href,
+	labelInk,
 }: {
 	count: number
 	label: string
 	href?: string
+	/** `text-ink-2` over a rank frame, where ink-3 misses AA (ui-pass lote 6). */
+	labelInk: string
 }) {
 	const content = (
 		<>
 			<span className="type-data type-data-strong text-foreground">
 				{count}
 			</span>
-			<span className="type-body-sm text-ink-3 underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard group-hover:text-foreground group-hover:underline">
+			<span
+				className={cn(
+					'type-body-sm underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard group-hover:text-foreground group-hover:underline',
+					labelInk,
+				)}
+			>
 				{label}
 			</span>
 		</>
@@ -814,7 +851,10 @@ function ProfileCount({
 		<Link
 			href={href}
 			data-clickable="true"
-			className="group flex items-baseline gap-1.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+			className={cn(
+				'group flex items-baseline gap-1.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+				touchTarget,
+			)}
 		>
 			{content}
 		</Link>

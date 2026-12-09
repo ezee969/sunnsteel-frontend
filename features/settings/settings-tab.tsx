@@ -1,8 +1,9 @@
 'use client'
 
-import { Loader2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { useScrollToHash } from '@/hooks/use-scroll-to-hash'
 import { useUser } from '@/lib/api/hooks/useUser'
 
@@ -14,16 +15,13 @@ import { useUser } from '@/lib/api/hooks/useUser'
  * layout stays mounted (design system §21.4).
  */
 export function SettingsTab({ children }: { children: React.ReactNode }) {
+	const t = useTranslations('settings.page')
 	const { user, isLoading } = useUser()
 	const contentRef = useRef<HTMLDivElement>(null)
 	useScrollToHash(contentRef, !isLoading && Boolean(user))
 
 	if (isLoading) {
-		return (
-			<div className="flex justify-center p-8">
-				<Loader2 aria-hidden className="h-8 w-8 animate-spin text-ink-3" />
-			</div>
-		)
+		return <LoadingRows label={t('title')} />
 	}
 
 	return (

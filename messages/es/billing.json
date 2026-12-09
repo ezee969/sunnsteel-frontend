@@ -116,6 +116,7 @@
 		"currentFree": "Estás en Free.",
 		"currentPro": "Estás en Pro, sin fecha de fin.",
 		"currentProUntil": "Estás en Pro hasta el {date}.",
+		"loadFailed": "No se pudo cargar tu plan",
 		"tableCaption": "Free y Pro comparados",
 		"capability": "Función",
 		"free": "Free",

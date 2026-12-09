@@ -11,6 +11,8 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { PlanLimitNote } from '@/components/layout/locked-module'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -195,28 +197,13 @@ export function MeasurableGoalsSettingsCard({
 					<PlanLimitNote>{tBilling('GOALS', { max: goalLimit })}</PlanLimitNote>
 				) : null}
 				{goalsQuery.isLoading ? (
-					<div className="type-body-sm flex items-center justify-center gap-2 py-8 text-ink-3">
-						<Loader2 className="size-4 animate-spin" aria-hidden />
-						{t('loading')}
-					</div>
+					<LoadingRows rows={2} label={t('loading')} />
 				) : goalsQuery.error ? (
-					<div
-						role="alert"
-						className="border border-destructive bg-surface p-4"
-					>
-						<p className="type-body-sm text-destructive">
-							{errorText(goalsQuery.error)}
-						</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => void goalsQuery.refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						title={tGoals('errorTitle')}
+						onRetry={() => void goalsQuery.refetch()}
+						retrying={goalsQuery.isFetching}
+					/>
 				) : (
 					<>
 						{drafts.length === 0 ? (

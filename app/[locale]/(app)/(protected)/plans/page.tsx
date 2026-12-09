@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/accordion'
 import { PlanCheckout } from '@/features/billing/plan-checkout'
 import { PlanComparisonTable } from '@/features/billing/plan-comparison-table'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { Locale } from '@/i18n/config'
 import { dateFormatter } from '@/i18n/date-locale'
 import { useBilling } from '@/lib/api/hooks/useBilling'
@@ -48,7 +47,6 @@ export default function PlansPage() {
 	const tOffer = useTranslations('billing.offer')
 	const locale = useLocale() as Locale
 	const billing = useBilling()
-	const errorText = useApiErrorMessage()
 	const plan = billing.data ? currentPlan(billing.data) : null
 	const offer = billing.data ? checkoutOfferState(billing.data) : null
 	const canBuy = offer?.kind === 'buy' || offer?.kind === 'resume'
@@ -117,9 +115,9 @@ export default function PlansPage() {
 					<LoadingRows rows={1} label={t('title')} />
 				) : billing.isError ? (
 					<InlineError
-						title={t('title')}
-						message={errorText(billing.error)}
+						title={t('loadFailed')}
 						onRetry={() => void billing.refetch()}
+						retrying={billing.isFetching}
 					/>
 				) : (
 					<p className="type-panel text-foreground">{current}</p>
@@ -150,46 +148,59 @@ export default function PlansPage() {
 				</Suspense>
 			</section>
 
-			<section aria-labelledby="plans-faq" className="space-y-1">
-				<h2
-					id="plans-faq"
-					className="type-section rule-row pb-2 text-foreground"
-				>
-					{t('faqTitle')}
-				</h2>
-				<Accordion type="multiple">
-					{FAQ.map(key => (
-						<AccordionItem key={key} value={key} className="border-rule-faint">
-							<AccordionTrigger>{t(`faq.${key}.q`)}</AccordionTrigger>
-							<AccordionContent>
-								<p className="type-body-sm max-w-[68ch] text-ink-2">
-									{answer(key)}
-								</p>
-							</AccordionContent>
-						</AccordionItem>
-					))}
-				</Accordion>
-			</section>
+			{/* The rest waits for the plan: the offer and the checkout above it
+			    arrive with the answer, and would push these down under the
+			    reader (CLS; ui-pass lote 6). */}
+			{billing.isPending ? null : (
+				<>
+					<section aria-labelledby="plans-faq" className="space-y-1">
+						<h2
+							id="plans-faq"
+							className="type-section rule-row pb-2 text-foreground"
+						>
+							{t('faqTitle')}
+						</h2>
+						<Accordion type="multiple">
+							{FAQ.map(key => (
+								<AccordionItem
+									key={key}
+									value={key}
+									className="border-rule-faint"
+								>
+									<AccordionTrigger>{t(`faq.${key}.q`)}</AccordionTrigger>
+									<AccordionContent>
+										<p className="type-body-sm max-w-[68ch] text-ink-2">
+											{answer(key)}
+										</p>
+									</AccordionContent>
+								</AccordionItem>
+							))}
+						</Accordion>
+					</section>
 
-			<section aria-labelledby="plans-compare" className="space-y-3">
-				<h2
-					id="plans-compare"
-					className="type-section rule-row pb-2 text-foreground"
-				>
-					{t('tableCaption')}
-				</h2>
-				<PlanComparisonTable />
-			</section>
+					<section aria-labelledby="plans-compare" className="space-y-3">
+						<h2
+							id="plans-compare"
+							className="type-section rule-row pb-2 text-foreground"
+						>
+							{t('tableCaption')}
+						</h2>
+						<PlanComparisonTable />
+					</section>
 
-			<section aria-labelledby="plans-always-free" className="space-y-2">
-				<h2
-					id="plans-always-free"
-					className="type-section rule-row pb-2 text-foreground"
-				>
-					{t('alwaysFreeTitle')}
-				</h2>
-				<p className="type-body max-w-[68ch] text-ink-2">{t('alwaysFree')}</p>
-			</section>
+					<section aria-labelledby="plans-always-free" className="space-y-2">
+						<h2
+							id="plans-always-free"
+							className="type-section rule-row pb-2 text-foreground"
+						>
+							{t('alwaysFreeTitle')}
+						</h2>
+						<p className="type-body max-w-[68ch] text-ink-2">
+							{t('alwaysFree')}
+						</p>
+					</section>
+				</>
+			)}
 		</div>
 	)
 }

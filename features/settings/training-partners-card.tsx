@@ -1,12 +1,14 @@
 'use client'
 
 import type { TrainingPartnership } from '@sunsteel/contracts'
-import { Handshake, Loader2 } from 'lucide-react'
+import { Handshake } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { SaveStatus } from '@/components/layout/save-status'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -34,7 +36,6 @@ const memberName = (partnership: TrainingPartnership) =>
 		.join(' ')
 
 export function TrainingPartnersCard() {
-	const errorText = useApiErrorMessage()
 	const t = useTranslations('settings.trainingPartners')
 	const partnerships = useTrainingPartners()
 	const items = partnerships.data?.items ?? []
@@ -56,28 +57,13 @@ export function TrainingPartnersCard() {
 			</CardHeader>
 			<CardContent className="space-y-6">
 				{partnerships.isPending ? (
-					<div className="type-body-sm flex items-center justify-center gap-2 py-8 text-ink-3">
-						<Loader2 className="size-4 animate-spin" aria-hidden />
-						{t('loading')}
-					</div>
+					<LoadingRows rows={3} label={t('loading')} />
 				) : partnerships.isError ? (
-					<div
-						role="alert"
-						className="border border-destructive bg-surface p-4"
-					>
-						<p className="type-body-sm text-destructive">
-							{errorText(partnerships.error)}
-						</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => void partnerships.refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						title={t('loadFailed')}
+						onRetry={() => void partnerships.refetch()}
+						retrying={partnerships.isFetching}
+					/>
 				) : (
 					<>
 						{pending.length ? (

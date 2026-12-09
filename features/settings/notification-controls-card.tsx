@@ -5,6 +5,8 @@ import { SlidersHorizontal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import {
 	Card,
@@ -16,7 +18,6 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
 	useNotificationPreferences,
 	useUpdateNotificationPreferences,
@@ -58,24 +59,39 @@ const MESSAGE_CATEGORIES = [
  */
 export function NotificationControlsCard() {
 	const t = useTranslations('settings.notificationPreferences')
-	const { data, isPending } = useNotificationPreferences()
+	const { data, isPending, isFetching, refetch } = useNotificationPreferences()
 	const update = useUpdateNotificationPreferences()
 
-	if (isPending) {
+	// The header is the same in every state, so the card does not change shape
+	// when its read answers; a failed read says so instead of removing the card.
+	const header = (
+		<CardHeader>
+			<div className="flex items-center gap-2">
+				<SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden />
+				<CardTitle>{t('title')}</CardTitle>
+			</div>
+			<CardDescription>{t('description')}</CardDescription>
+		</CardHeader>
+	)
+
+	if (isPending || !data) {
 		return (
 			<Card>
-				<CardHeader>
-					<CardTitle>{t('title')}</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-3">
-					<Skeleton className="h-10" />
-					<Skeleton className="h-10" />
+				{header}
+				<CardContent>
+					{isPending ? (
+						<LoadingRows rows={3} label={t('title')} />
+					) : (
+						<InlineError
+							title={t('loadFailed')}
+							onRetry={() => void refetch()}
+							retrying={isFetching}
+						/>
+					)}
 				</CardContent>
 			</Card>
 		)
 	}
-
-	if (!data) return null
 
 	const { preferences } = data
 	const notice = preferencesNotice(data)
@@ -118,13 +134,7 @@ export function NotificationControlsCard() {
 
 	return (
 		<Card>
-			<CardHeader>
-				<div className="flex items-center gap-2">
-					<SlidersHorizontal className="h-5 w-5 text-primary" aria-hidden />
-					<CardTitle>{t('title')}</CardTitle>
-				</div>
-				<CardDescription>{t('description')}</CardDescription>
-			</CardHeader>
+			{header}
 			<CardContent className="space-y-6">
 				{notice ? (
 					<p role="status" className="type-body-sm max-w-[68ch] text-ink-2">

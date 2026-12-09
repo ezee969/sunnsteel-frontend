@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import {
 	Card,
@@ -24,7 +25,6 @@ import {
 } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
 import { PrivacyCapNote } from '@/features/settings/privacy-cap-note'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
@@ -109,16 +109,7 @@ export function ActivitySharingCard() {
 							retrying={sharing.isFetching}
 						/>
 					) : (
-						<div
-							role="status"
-							aria-busy="true"
-							className="space-y-3"
-							aria-label={t('loading')}
-						>
-							<Skeleton className="h-12" />
-							<Skeleton className="h-12" />
-							<Skeleton className="h-12" />
-						</div>
+						<LoadingRows rows={3} label={t('loading')} />
 					)
 				) : (
 					<div className="divide-y divide-rule">

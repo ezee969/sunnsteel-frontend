@@ -91,7 +91,14 @@ export function PlanCard() {
 					<Crown className="h-5 w-5 text-ink-2" aria-hidden />
 					<CardTitle>{t('title')}</CardTitle>
 				</div>
-				{label ? <CardDescription>{label}</CardDescription> : null}
+				{label ? (
+					<CardDescription>{label}</CardDescription>
+				) : !billing.data ? (
+					// The plan's line arrives with the answer: hold it while there is
+					// none, read failed included, so the card never changes height
+					// under the reader (CLS; ui-pass lote 6).
+					<CardDescription aria-hidden>{'\u00a0'}</CardDescription>
+				) : null}
 			</CardHeader>
 			<CardContent className="space-y-3">
 				{subscription ? (

@@ -1,10 +1,12 @@
 'use client'
 
-import { Loader2, ShieldBan } from 'lucide-react'
+import { ShieldBan } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/components/ui/toast'
@@ -46,28 +48,13 @@ export function BlockedMembersCard() {
 			</CardHeader>
 			<CardContent>
 				{blocks.isLoading ? (
-					<div className="type-body-sm flex items-center justify-center gap-2 py-8 text-ink-3">
-						<Loader2 className="size-4 animate-spin" aria-hidden />
-						{t('loading')}
-					</div>
+					<LoadingRows rows={1} label={t('loading')} />
 				) : blocks.error ? (
-					<div
-						role="alert"
-						className="border border-destructive bg-surface p-4"
-					>
-						<p className="type-body-sm text-destructive">
-							{errorText(blocks.error)}
-						</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => void blocks.refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						title={t('loadFailed')}
+						onRetry={() => void blocks.refetch()}
+						retrying={blocks.isFetching}
+					/>
 				) : items.length ? (
 					<div className="border-t border-rule-faint">
 						{items.map(block => (

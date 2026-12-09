@@ -40,6 +40,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
+import { touchTarget } from '@/components/ui/touch-target'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { Locale } from '@/i18n/config'
 import { useEntitlement } from '@/lib/api/hooks/useBilling'
@@ -850,7 +851,7 @@ export function ProfileBodyProgress({
 				{source.kind === 'own' ? (
 					<Link
 						href="/progress/body"
-						className="type-body-sm text-ink-2 underline underline-offset-4"
+						className={`type-body-sm text-ink-2 underline underline-offset-4 ${touchTarget}`}
 					>
 						{tBody('logOnProgress')}
 					</Link>

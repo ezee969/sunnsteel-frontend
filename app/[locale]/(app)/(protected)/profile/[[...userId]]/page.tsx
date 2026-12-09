@@ -4,8 +4,8 @@ import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { MemberActivity } from '@/features/profile/member-activity'
-import { ProfileLoading } from '@/features/profile/profile-loading'
 import { ProfileView } from '@/features/profile/profile-view'
 import { RelationshipListsView } from '@/features/profile/relationship-lists-view'
 import { TrainingPartnerAction } from '@/features/profile/training-partner-action'
@@ -36,6 +36,7 @@ function getRelationshipHrefs(username: string) {
 
 export default function ProfilePage() {
 	const t = useTranslations('social.profilePage')
+	const tTitles = useTranslations('shell.titles')
 	const params = useParams<{ userId?: string[] }>()
 	const segments = Array.isArray(params?.userId) ? params.userId : []
 	const routeIdentifier = segments[0]
@@ -62,9 +63,13 @@ export default function ProfilePage() {
 		: isOwnByRoute
 			? viewer?.username || ''
 			: routeIdentifier || ''
-	const { data: publicUser, isLoading: isPublicLoading } = usePublicUser(
-		publicProfileIdentifier,
-	)
+	const {
+		data: publicUser,
+		isLoading: isPublicLoading,
+		isError: isPublicError,
+		isFetching: isPublicFetching,
+		refetch: refetchPublic,
+	} = usePublicUser(publicProfileIdentifier)
 	// Both are viewer-scoped endpoints, so the numbers they return only ever
 	// describe the signed-in user -- they are rendered on your own profile only.
 	const { data: progress } = useWorkoutProgress()
@@ -78,7 +83,7 @@ export default function ProfilePage() {
 	}
 
 	if (isViewerLoading || isPublicLoading) {
-		return <ProfileLoading />
+		return <LoadingRows label={tTitles('profile')} />
 	}
 
 	if (!viewer) {
@@ -114,6 +119,16 @@ export default function ProfilePage() {
 				stats={stats}
 				featuredItems={publicUser?.featuredItems}
 				achievements={publicUser?.achievements}
+				// A background re-read that fails keeps what was read; only a profile
+				// read that never answered says it failed.
+				publicReadFailed={
+					isPublicError && !publicUser
+						? {
+								onRetry: () => void refetchPublic(),
+								retrying: isPublicFetching,
+							}
+						: undefined
+				}
 				weightUnit={viewer.weightUnit}
 				lengthUnit={viewer.lengthUnit ?? 'CM'}
 				relationshipHrefs={getRelationshipHrefs(viewer.username)}
@@ -196,11 +211,12 @@ export default function ProfilePage() {
 }
 
 function OwnRoutineRedirect({ routineId }: { routineId: string }) {
+	const tTitles = useTranslations('shell.titles')
 	const router = useRouter()
 	useEffect(() => {
 		router.replace(`/routines/${routineId}`)
 	}, [router, routineId])
-	return <ProfileLoading />
+	return <LoadingRows label={tTitles('profile')} />
 }
 
 function ProfileNotFound({ title }: { title: string }) {

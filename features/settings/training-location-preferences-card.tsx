@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { PlanLimitNote } from '@/components/layout/locked-module'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -42,7 +44,13 @@ export const TrainingLocationPreferencesCard = ({
 	// BILL-02: past the plan's limit every location is kept, and none is added.
 	const locationLimit = usePlanLimit('TRAINING_LOCATIONS')
 	const maxLocations = Math.min(locationLimit ?? 10, 10)
-	const { data: locations, isLoading, error, refetch } = useTrainingLocations()
+	const {
+		data: locations,
+		isLoading,
+		isFetching,
+		error,
+		refetch,
+	} = useTrainingLocations()
 	const replaceLocations = useReplaceTrainingLocations()
 	const { push } = useToast()
 	const [drafts, setDrafts] = useState<TrainingLocationDraft[]>([])
@@ -164,23 +172,13 @@ export const TrainingLocationPreferencesCard = ({
 					<PlanLimitNote>{tBilling('TRAINING_LOCATIONS')}</PlanLimitNote>
 				) : null}
 				{isLoading ? (
-					<div className="type-body-sm flex items-center justify-center gap-2 py-8 text-ink-3">
-						<Loader2 aria-hidden className="h-4 w-4 animate-spin" />
-						{t('loading')}
-					</div>
+					<LoadingRows rows={3} label={t('loading')} />
 				) : error ? (
-					<div className="rounded-sm border border-destructive bg-surface p-4">
-						<p className="type-body-sm text-destructive">{errorText(error)}</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						title={t('loadFailed')}
+						onRetry={() => void refetch()}
+						retrying={isFetching}
+					/>
 				) : (
 					<>
 						{drafts.length === 0 ? (

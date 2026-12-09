@@ -25,6 +25,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { ShowMoreButton, useShowMore } from '@/components/layout/show-more'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -315,31 +317,23 @@ export function FeaturedRecordsSettingsCard({
 			</CardHeader>
 			<CardContent className="space-y-5">
 				{isLoading ? (
-					<div className="type-body-sm flex items-center justify-center gap-2 py-8 text-ink-3">
-						<Loader2 className="size-4 animate-spin" aria-hidden />
-						{t('loading')}
-					</div>
+					<LoadingRows rows={3} label={t('loading')} />
 				) : error ? (
-					<div
-						role="alert"
-						className="border border-destructive bg-surface p-4"
-					>
-						<p className="type-body-sm text-destructive">{errorText(error)}</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => {
-								void selectionsQuery.refetch()
-								void profileQuery.refetch()
-								void achievementsQuery.refetch()
-								void routinesQuery.refetch()
-							}}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						title={t('loadFailed')}
+						onRetry={() => {
+							void selectionsQuery.refetch()
+							void profileQuery.refetch()
+							void achievementsQuery.refetch()
+							void routinesQuery.refetch()
+						}}
+						retrying={
+							selectionsQuery.isFetching ||
+							profileQuery.isFetching ||
+							achievementsQuery.isFetching ||
+							routinesQuery.isFetching
+						}
+					/>
 				) : (
 					<>
 						<div>

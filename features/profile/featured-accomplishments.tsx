@@ -7,6 +7,7 @@ import { Bookmark } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { InlineError } from '@/components/layout/inline-error'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { achievementText, exerciseLabel, rankText } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
@@ -26,6 +27,8 @@ interface FeaturedAccomplishmentsProps {
 	routineHref?: (routineId: string) => string
 	/** ACH-13: the holder's rank title style. */
 	rankStyle?: RankTitleStyle
+	/** The read of the items failed: say so (§28.6), never the empty invitation. */
+	failed?: { onRetry: () => void; retrying: boolean }
 }
 
 export function FeaturedAccomplishments({
@@ -34,6 +37,7 @@ export function FeaturedAccomplishments({
 	isOwnProfile,
 	routineHref,
 	rankStyle = 'NEUTRAL',
+	failed,
 }: FeaturedAccomplishmentsProps) {
 	const locale = useLocale() as Locale
 	const tExercises = useTranslations('catalog.exercises')
@@ -41,7 +45,8 @@ export function FeaturedAccomplishments({
 	const tRanks = useTranslations('catalog.ranks')
 	const tSharing = useTranslations('routines.sharing')
 	const t = useTranslations('social.profile')
-	if (!items.length && !isOwnProfile) return null
+	const tSettings = useTranslations('settings.featuredItems')
+	if (!items.length && !isOwnProfile && !failed) return null
 
 	return (
 		<section aria-labelledby="featured-accomplishments">
@@ -51,7 +56,14 @@ export function FeaturedAccomplishments({
 			>
 				<Bookmark className="size-4 text-ink-3" aria-hidden /> {t('featured')}
 			</h2>
-			{items.length ? (
+			{failed ? (
+				<InlineError
+					className="mt-3"
+					title={tSettings('loadFailed')}
+					onRetry={failed.onRetry}
+					retrying={failed.retrying}
+				/>
+			) : items.length ? (
 				<div className="pt-1">
 					{items.map(item => (
 						<div

@@ -8,6 +8,8 @@ import { Award, Check, Medal, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { InlineError } from '@/components/layout/inline-error'
+import { touchTarget } from '@/components/ui/touch-target'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { achievementText, rankText } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
@@ -25,6 +27,8 @@ interface ProfileAchievementsProps {
 	isOwnProfile: boolean
 	/** ACH-13: the holder's rank title style. */
 	rankStyle?: RankTitleStyle
+	/** The read of the achievements failed: say so (§28.6), never "none yet". */
+	failed?: { onRetry: () => void; retrying: boolean }
 }
 
 function MilestoneRow({
@@ -62,7 +66,7 @@ function MilestoneRow({
 				{isOwnProfile && achievement.sourceSessionId ? (
 					<Link
 						href={`/workouts/history/${achievement.sourceSessionId}`}
-						className="type-body-sm mt-1 inline-block text-primary underline-offset-4 hover:underline"
+						className={`type-body-sm mt-1 inline-block text-primary underline-offset-4 hover:underline ${touchTarget}`}
 					>
 						{t('viewSession')}
 					</Link>
@@ -106,7 +110,7 @@ function ComebackRow({
 				{isOwnProfile ? (
 					<Link
 						href={`/workouts/history/${comeback.sourceSessionId}`}
-						className="type-body-sm mt-1 inline-block text-primary underline-offset-4 hover:underline"
+						className={`type-body-sm mt-1 inline-block text-primary underline-offset-4 hover:underline ${touchTarget}`}
 					>
 						{t('viewSession')}
 					</Link>
@@ -121,8 +125,10 @@ export function ProfileAchievements({
 	canView,
 	isOwnProfile,
 	rankStyle = 'NEUTRAL',
+	failed,
 }: ProfileAchievementsProps) {
 	const tCategories = useTranslations('achievements.categories')
+	const tLedger = useTranslations('achievements.ledger')
 	const tRanks = useTranslations('catalog.ranks')
 	const t = useTranslations('social.profileAchievements')
 	const groups = groupAchievements(data?.achievements ?? [])
@@ -143,6 +149,12 @@ export function ProfileAchievements({
 
 			{!canView ? (
 				<p className="type-body-sm text-ink-3">{t('private')}</p>
+			) : failed ? (
+				<InlineError
+					title={tLedger('errorTitle')}
+					onRetry={failed.onRetry}
+					retrying={failed.retrying}
+				/>
 			) : !hasVisibleProfileAchievements(data) ? (
 				<p className="type-body-sm text-ink-3">
 					{isOwnProfile ? t('emptyOwn') : t('empty')}
