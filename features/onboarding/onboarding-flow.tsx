@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { touchTarget } from '@/components/ui/touch-target'
 import { useUpdateOnboarding } from '@/lib/api/hooks/useOnboarding'
 import { useUser } from '@/lib/api/hooks/useUser'
 import {
@@ -24,6 +25,7 @@ import {
 	saveHandoff,
 	type SiteHandoff,
 } from '@/lib/site/handoff'
+import { cn } from '@/lib/utils'
 
 import {
 	DaysStep,
@@ -108,17 +110,23 @@ export function OnboardingFlow() {
 		update.mutate({ offered: true })
 	}, [user, update])
 
+	// The title and the introduction wait for nothing, so the page draws them
+	// in its own column from the first frame and only the step waits (ui-pass
+	// lote 7): the loading block used to sit apart, at the left of the screen,
+	// and the column moved when the step came (CLS 0.042 at 1440).
 	if (!user || !queue) {
 		return (
-			<div
-				aria-busy="true"
-				role="status"
-				aria-label={t('loading')}
-				className="space-y-3"
-			>
-				<Skeleton className="h-10 max-w-sm" />
-				<Skeleton className="h-40" />
-			</div>
+			<OnboardingColumn skip={<SkipPlaceholder label={t('skipForNow')} />}>
+				<div
+					aria-busy="true"
+					role="status"
+					aria-label={t('loading')}
+					className="space-y-3"
+				>
+					<Skeleton className="h-10 max-w-sm" />
+					<Skeleton className="h-40" />
+				</div>
+			</OnboardingColumn>
 		)
 	}
 
@@ -183,29 +191,28 @@ export function OnboardingFlow() {
 	}
 
 	return (
-		<div className="mx-auto flex max-w-3xl flex-col gap-8">
-			<header className="space-y-3">
-				<div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-					<h1 className="type-page corner-brackets inline-block text-foreground">
-						{t('title')}
-					</h1>
-					{step ? (
-						<Link
-							href={leave}
-							className="type-body-sm text-ink-2 underline-offset-4 hover:underline"
-						>
-							{t('skipForNow')}
-						</Link>
-					) : null}
-				</div>
-				<p className="type-body max-w-[68ch] text-ink-2">{t('intro')}</p>
-				{step ? (
+		<OnboardingColumn
+			skip={
+				step ? (
+					<Link
+						href={leave}
+						className={cn(
+							'type-body-sm text-ink-2 underline-offset-4 hover:underline',
+							touchTarget,
+						)}
+					>
+						{t('skipForNow')}
+					</Link>
+				) : null
+			}
+			stepOf={
+				step ? (
 					<p className="type-body-sm text-ink-3" aria-live="polite">
 						{t('stepOf', { current: index + 1, total: queue.length })}
 					</p>
-				) : null}
-			</header>
-
+				) : null
+			}
+		>
 			{!step ? (
 				<section
 					aria-labelledby="onboarding-done-heading"
@@ -227,6 +234,44 @@ export function OnboardingFlow() {
 			) : (
 				renderStep(step.id)
 			)}
+		</OnboardingColumn>
+	)
+}
+
+/** The page's column and masthead, the same while it loads and after. */
+function OnboardingColumn({
+	skip,
+	stepOf = null,
+	children,
+}: {
+	skip: React.ReactNode
+	stepOf?: React.ReactNode
+	children: React.ReactNode
+}) {
+	const t = useTranslations('onboarding.page')
+	return (
+		<div className="mx-auto flex max-w-3xl flex-col gap-8">
+			<header className="space-y-3">
+				<div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+					<h1 className="type-page corner-brackets inline-block text-foreground">
+						{t('title')}
+					</h1>
+					{skip}
+				</div>
+				<p className="type-body max-w-[68ch] text-ink-2">{t('intro')}</p>
+				{stepOf}
+			</header>
+			{children}
 		</div>
+	)
+}
+
+/** Holds «Skip for now»'s place while the steps load, so the title row keeps
+ *  its height and wrap when the link arrives. */
+function SkipPlaceholder({ label }: { label: string }) {
+	return (
+		<span aria-hidden className="type-body-sm invisible">
+			{label}
+		</span>
 	)
 }

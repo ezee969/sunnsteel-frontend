@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronRight, Loader2, Mail } from 'lucide-react'
+import { Loader2, Mail } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -147,10 +147,7 @@ function ForgotPasswordContent() {
 											{t('sending')}
 										</>
 									) : (
-										<>
-											{t('sendResetLink')}
-											<ChevronRight className="ml-2 h-4 w-4" aria-hidden />
-										</>
+										t('sendResetLink')
 									)}
 								</Button>
 							</form>

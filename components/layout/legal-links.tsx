@@ -1,9 +1,17 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
+import { touchTarget } from '@/components/ui/touch-target'
 import { LEGAL_PATHS } from '@/lib/legal/legal-facts'
 import { cn } from '@/lib/utils'
 import { CONSUMER_REQUEST_PATHS } from '@/lib/utils/consumer-requests'
+
+// §22.3: each link takes a 44px tap on a touch width; the rows sit 24px apart
+// there so the areas of two rows never overlap (ui-pass lote 7).
+const linkClass = cn(
+	'underline underline-offset-4 hover:text-foreground',
+	touchTarget,
+)
 
 /**
  * BILL-07: the terms, privacy and refund texts, and the botón de
@@ -17,38 +25,23 @@ export function LegalLinks({ className }: { className?: string }) {
 		<nav
 			aria-label={t('label')}
 			className={cn(
-				'flex flex-wrap gap-x-4 gap-y-1 type-body-sm text-ink-3',
+				'flex flex-wrap gap-x-4 gap-y-6 type-body-sm text-ink-3 md:gap-y-1',
 				className,
 			)}
 		>
-			<Link
-				href={LEGAL_PATHS.terms}
-				className="underline underline-offset-4 hover:text-foreground"
-			>
+			<Link href={LEGAL_PATHS.terms} className={linkClass}>
 				{t('terms')}
 			</Link>
-			<Link
-				href={LEGAL_PATHS.privacy}
-				className="underline underline-offset-4 hover:text-foreground"
-			>
+			<Link href={LEGAL_PATHS.privacy} className={linkClass}>
 				{t('privacy')}
 			</Link>
-			<Link
-				href={LEGAL_PATHS.refunds}
-				className="underline underline-offset-4 hover:text-foreground"
-			>
+			<Link href={LEGAL_PATHS.refunds} className={linkClass}>
 				{t('refunds')}
 			</Link>
-			<Link
-				href={CONSUMER_REQUEST_PATHS.REVOCATION}
-				className="underline underline-offset-4 hover:text-foreground"
-			>
+			<Link href={CONSUMER_REQUEST_PATHS.REVOCATION} className={linkClass}>
 				{t('revocation')}
 			</Link>
-			<Link
-				href={CONSUMER_REQUEST_PATHS.CANCELLATION}
-				className="underline underline-offset-4 hover:text-foreground"
-			>
+			<Link href={CONSUMER_REQUEST_PATHS.CANCELLATION} className={linkClass}>
 				{t('cancellation')}
 			</Link>
 		</nav>

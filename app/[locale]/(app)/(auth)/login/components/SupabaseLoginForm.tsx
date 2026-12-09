@@ -1,15 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-	CheckCircle2,
-	ChevronRight,
-	Eye,
-	EyeOff,
-	Loader2,
-	Lock,
-	Mail,
-} from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -28,10 +20,12 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { TopLoadingBar } from '@/components/ui/top-loading-bar'
+import { touchTarget } from '@/components/ui/touch-target'
 import {
 	useSupabaseGoogleSignIn,
 	useSupabaseSignIn,
 } from '@/lib/api/hooks/useSupabaseAuth'
+import { cn } from '@/lib/utils'
 import { sanitizeInternalRedirect } from '@/lib/utils/internal-redirect'
 import { LoginFormValues, loginSchema } from '@/schema/login-schema'
 
@@ -88,16 +82,9 @@ export function SupabaseLoginForm() {
 			<TopLoadingBar show={isPending || isGooglePending} />
 
 			{message === 'verify-email' && (
-				<div className="type-body-sm mark mark-success mb-6 flex items-start gap-3 bg-surface-sunk p-3 text-foreground">
-					<CheckCircle2
-						className="mt-0.5 h-5 w-5 shrink-0 text-success"
-						aria-hidden
-					/>
-					<div className="flex-1">
-						<p className="type-panel mb-1">{tCommon('accountCreated')}</p>
-						<p className="text-ink-2">{tCommon('checkEmailVerify')}</p>
-					</div>
-				</div>
+				<AuthNotice tone="success" title={tCommon('accountCreated')}>
+					{tCommon('checkEmailVerify')}
+				</AuthNotice>
 			)}
 
 			{/* UX-25: a failed sign-in destroys nothing, so it is AuthNotice's
@@ -159,7 +146,10 @@ export function SupabaseLoginForm() {
 										<FormLabel>{tCommon('password')}</FormLabel>
 										<Link
 											href="/forgot-password"
-											className="type-body-sm -mr-2 p-2 text-ink-2 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground"
+											className={cn(
+												'type-body-sm -mr-2 p-2 text-ink-2 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground',
+												touchTarget,
+											)}
 										>
 											{t('forgotPasswordLink')}
 										</Link>
@@ -214,10 +204,7 @@ export function SupabaseLoginForm() {
 									{t('signingIn')}
 								</>
 							) : (
-								<>
-									{tCommon('logIn')}
-									<ChevronRight className="ml-2 h-4 w-4" aria-hidden />
-								</>
+								tCommon('logIn')
 							)}
 						</Button>
 					</form>

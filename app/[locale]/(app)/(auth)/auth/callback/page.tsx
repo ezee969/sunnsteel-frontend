@@ -12,6 +12,31 @@ import { useSupabaseAuth } from '@/providers/supabase-auth-provider'
 // Force this page to be client-side only to avoid prerendering issues
 export const dynamic = 'force-dynamic'
 
+/**
+ * The wait while the provider settles the session, in the shell's own space
+ * and type ranks, as Login's check (ui-pass lote 7): `min-h-screen` inside the
+ * shell made the page taller than the screen and left the footer below it.
+ */
+function CallbackWait({
+	label,
+	title,
+	body,
+}: {
+	label: string
+	title: string
+	body: string
+}) {
+	return (
+		<div className="flex min-h-[400px] flex-col items-center justify-center gap-3 text-center">
+			<ClassicalLoader size="md" label={label} />
+			<div className="space-y-1">
+				<p className="type-panel text-foreground">{title}</p>
+				<p className="type-body-sm text-ink-3">{body}</p>
+			</div>
+		</div>
+	)
+}
+
 function AuthCallbackContent() {
 	const t = useTranslations('core.authCallback')
 	const router = useRouter()
@@ -40,17 +65,11 @@ function AuthCallbackContent() {
 	}, [error, isLoading, router, searchParams, session, user])
 
 	return (
-		<div className="flex min-h-screen items-center justify-center">
-			<div className="flex flex-col items-center space-y-4">
-				<ClassicalLoader size="lg" label={t('completingAuthLabel')} />
-				<div className="text-center space-y-2">
-					<p className="text-lg font-medium">{t('completingAuthTitle')}</p>
-					<p className="text-sm text-muted-foreground">
-						{t('completingAuthBody')}
-					</p>
-				</div>
-			</div>
-		</div>
+		<CallbackWait
+			label={t('completingAuthLabel')}
+			title={t('completingAuthTitle')}
+			body={t('completingAuthBody')}
+		/>
 	)
 }
 
@@ -59,17 +78,11 @@ export default function AuthCallback() {
 	return (
 		<Suspense
 			fallback={
-				<div className="flex min-h-screen items-center justify-center">
-					<div className="flex flex-col items-center space-y-4">
-						<ClassicalLoader size="lg" label={t('preparingAuthLabel')} />
-						<div className="text-center space-y-2">
-							<p className="text-lg font-medium">{t('loadingFallback')}</p>
-							<p className="text-sm text-muted-foreground">
-								{t('preparingAuthText')}
-							</p>
-						</div>
-					</div>
-				</div>
+				<CallbackWait
+					label={t('preparingAuthLabel')}
+					title={t('loadingFallback')}
+					body={t('preparingAuthText')}
+				/>
 			}
 		>
 			<AuthCallbackContent />

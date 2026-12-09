@@ -23,6 +23,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useId, useMemo, useState } from 'react'
 
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -84,6 +85,8 @@ import { formatWeight } from '@/lib/utils/weight-unit'
  * ONBOARD-01: one screen per registry step. Each saves through the write the
  * app already uses for that preference and then hands on; Skip hands on
  * without saving. The frame holds the screen's one filled action.
+ * `waiting`: Continue needs a read that has not answered (it decides what
+ * Continue writes); Skip still hands on (ui-pass lote 7, the owner's choice).
  */
 export function StepFrame({
 	title,
@@ -92,6 +95,7 @@ export function StepFrame({
 	onContinue,
 	onSkip,
 	pending = false,
+	waiting = false,
 	continueLabel,
 }: {
 	title: string
@@ -100,6 +104,7 @@ export function StepFrame({
 	onContinue: () => void
 	onSkip: () => void
 	pending?: boolean
+	waiting?: boolean
 	continueLabel?: string
 }) {
 	const t = useTranslations('onboarding.page')
@@ -116,7 +121,11 @@ export function StepFrame({
 			</div>
 			<div className="space-y-5">{children}</div>
 			<div className="flex flex-wrap items-center gap-3 pt-2">
-				<Button type="button" onClick={onContinue} disabled={pending}>
+				<Button
+					type="button"
+					onClick={onContinue}
+					disabled={pending || waiting}
+				>
 					{pending ? (
 						<Loader2 className="size-4 animate-spin" aria-hidden />
 					) : null}
@@ -466,6 +475,7 @@ export function EquipmentStep({ profile, onDone }: StepProps) {
 	const t = useTranslations('onboarding.steps.equipment')
 	const tPage = useTranslations('onboarding.page')
 	const tEquipment = useTranslations('routines.equipment')
+	const tLocations = useTranslations('settings.trainingLocations')
 	const locale = useLocale() as Locale
 	const baseId = useId()
 	const failed = useSaveFailed()
@@ -506,9 +516,22 @@ export function EquipmentStep({ profile, onDone }: StepProps) {
 			onContinue={() => void save()}
 			onSkip={onDone}
 			pending={replace.isPending}
+			// Without the read, Continue would replace places it cannot see.
+			waiting={!locations.data}
 		>
 			{locations.isPending ? (
-				<Skeleton className="h-24" aria-label={tPage('loading')} />
+				<Skeleton
+					role="status"
+					aria-busy="true"
+					className="h-24"
+					aria-label={tPage('loading')}
+				/>
+			) : !locations.data ? (
+				<InlineError
+					title={tLocations('loadFailed')}
+					onRetry={() => void locations.refetch()}
+					retrying={locations.isFetching}
+				/>
 			) : existing > 0 ? (
 				<p className="type-body text-ink-2">
 					{t.rich('already', {
@@ -621,6 +644,7 @@ export function TargetStep({
 }) {
 	const t = useTranslations('onboarding.steps.target')
 	const tPage = useTranslations('onboarding.page')
+	const tGoals = useTranslations('progress.goals')
 	const baseId = useId()
 	const failed = useSaveFailed()
 	const goals = useMeasurableGoals()
@@ -651,9 +675,22 @@ export function TargetStep({
 			onContinue={() => void save()}
 			onSkip={onDone}
 			pending={add.isPending}
+			// Without the read, Continue could add a second weekly goal.
+			waiting={!goals.data}
 		>
 			{goals.isPending ? (
-				<Skeleton className="h-10" aria-label={tPage('loading')} />
+				<Skeleton
+					role="status"
+					aria-busy="true"
+					className="h-10"
+					aria-label={tPage('loading')}
+				/>
+			) : !goals.data ? (
+				<InlineError
+					title={tGoals('errorTitle')}
+					onRetry={() => void goals.refetch()}
+					retrying={goals.isFetching}
+				/>
 			) : held ? (
 				<p className="type-body text-ink-2">{t('already')}</p>
 			) : count === 0 ? (

@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { SunnsteelLockup } from '@/components/brand/sunnsteel-lockup'
 import { LegalLinks } from '@/components/layout/legal-links'
 import { ModeToggle } from '@/components/mode-toggle'
+import { touchTarget } from '@/components/ui/touch-target'
+import { useSupabaseAuth } from '@/providers/supabase-auth-provider'
 
 /**
  * The signed-out shell.
@@ -19,10 +21,17 @@ import { ModeToggle } from '@/components/mode-toggle'
  *
  * The page-level fade-and-rise is gone (§9.2). The `mounted` gate is kept
  * exactly as it was: children and the theme control render only after mount.
+ * The legal footer arrives with the page's form (ui-pass lote 7, the owner's
+ * choice): drawn from the first frame, it sat at the foot of the screen and a
+ * page taller than the screen pushed it away when it mounted (sign-up, CLS
+ * 0.024). Login and Reset password first wait for the session check, so the
+ * footer waits for it too, or a form taller than the screen (Login with a
+ * notice) pushes it the same way.
  * The group's `layout.tsx` gives it the app's messages (SITE-01).
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
 	const [mounted, setMounted] = useState(false)
+	const { isLoading } = useSupabaseAuth()
 
 	useEffect(() => {
 		setMounted(true)
@@ -33,7 +42,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 			<header className="flex h-14 shrink-0 items-center justify-between border-b border-rule px-4 md:h-16 md:px-8">
 				{/* SITE-01: the name leads to the landing, a separate root (a full
 				    page load), so nothing is prefetched. */}
-				<Link href="/" prefetch={false} aria-label="Sunnsteel">
+				<Link
+					href="/"
+					prefetch={false}
+					aria-label="Sunnsteel"
+					className={touchTarget}
+				>
 					<SunnsteelLockup className="text-xl text-foreground" />
 				</Link>
 				{mounted ? (
@@ -47,9 +61,11 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 					{mounted ? children : null}
 				</div>
 			</main>
-			<footer className="border-t border-rule px-4 py-4 md:px-8">
-				<LegalLinks className="mx-auto max-w-md justify-center" />
-			</footer>
+			{mounted && !isLoading ? (
+				<footer className="border-t border-rule px-4 py-4 md:px-8">
+					<LegalLinks className="mx-auto max-w-md justify-center" />
+				</footer>
+			) : null}
 		</div>
 	)
 }

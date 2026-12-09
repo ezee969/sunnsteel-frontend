@@ -1,17 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-	AlertCircle,
-	CheckCircle2,
-	ChevronRight,
-	Eye,
-	EyeOff,
-	Loader2,
-	Lock,
-	Mail,
-	User,
-} from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
@@ -44,7 +34,12 @@ import {
 } from '@/lib/site/handoff'
 import { SignupFormValues, signupSchema } from '@/schema/signup-schema'
 
-// Password strength calculator
+import { AuthNotice } from '../../components/AuthPageParts'
+
+// Password strength calculator. The bar is a mark (ui-pass lote 7, the owner's
+// choice): risk on weak and fair (§4.3 rule 4), ink on good and strong, never
+// crimson (rule 5: nothing is destroyed) nor the completion green (rule 2).
+// Its length and the word beside it say the strength.
 function calculatePasswordStrength(
 	password: string,
 	t: Translator<'core.signup'>,
@@ -68,17 +63,16 @@ function calculatePasswordStrength(
 	if (/[^a-zA-Z0-9]/.test(password)) strength += 25
 
 	let label = t('passwordStrengthWeak')
-	let color = 'bg-destructive'
+	let color = 'bg-warning-strong'
 
 	if (strength >= 80) {
 		label = t('passwordStrengthStrong')
-		color = 'bg-success-strong'
+		color = 'bg-foreground'
 	} else if (strength >= 60) {
 		label = t('passwordStrengthGood')
 		color = 'bg-ink-2'
 	} else if (strength >= 40) {
 		label = t('passwordStrengthFair')
-		color = 'bg-warning-strong'
 	}
 
 	return { strength, label, color }
@@ -147,31 +141,21 @@ export function SupabaseSignupForm() {
 			<TopLoadingBar show={isPending || isGooglePending} />
 
 			{isSuccess && (
-				<div className="type-body-sm mark mark-success mb-6 flex items-center gap-3 bg-surface-sunk p-3 text-foreground">
-					<CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden />
-					<div className="flex-1">
-						<p className="type-panel">{tCommon('accountCreated')}</p>
-						<p className="text-ink-2">{tCommon('checkEmailVerify')}</p>
-					</div>
-				</div>
+				<AuthNotice
+					tone="success"
+					title={tCommon('accountCreated')}
+					role="status"
+				>
+					{tCommon('checkEmailVerify')}
+				</AuthNotice>
 			)}
 
+			{/* A failed sign-up destroys nothing: AuthNotice's warning, as Login's
+			    failure (§28.5; §4.3 rules 4 and 5). */}
 			{isError && (
-				<div
-					role="alert"
-					className="type-body-sm mark mb-6 flex items-center gap-3 border-l-destructive bg-surface-sunk p-3 text-foreground"
-				>
-					<AlertCircle
-						className="h-5 w-5 shrink-0 text-destructive"
-						aria-hidden
-					/>
-					<div className="flex-1">
-						<p className="type-panel">{t('signUpFailedTitle')}</p>
-						<p className="text-ink-2">
-							{error?.message || t('genericSignupError')}
-						</p>
-					</div>
-				</div>
+				<AuthNotice tone="warning" title={t('signUpFailedTitle')} role="alert">
+					{error?.message || t('genericSignupError')}
+				</AuthNotice>
 			)}
 
 			<div className="grid gap-6">
@@ -352,10 +336,7 @@ export function SupabaseSignupForm() {
 									{t('creatingAccount')}
 								</>
 							) : (
-								<>
-									{t('createAccountTitle')}
-									<ChevronRight className="ml-2 h-4 w-4" aria-hidden />
-								</>
+								t('createAccountTitle')
 							)}
 						</Button>
 						<ConsentLine kind="signup" />
