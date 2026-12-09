@@ -68,6 +68,19 @@ const ROUTES: AuditRoute[] = [
 		signedOut: true,
 		states: STATIC,
 	},
+	// Lote 7: signed out the reset page says the link can't be used (FIX-11);
+	// signed in it shows the form a recovery link opens (nothing is sent).
+	{
+		slug: 'reset-password',
+		path: () => '/reset-password',
+		signedOut: true,
+		states: STATIC,
+	},
+	{
+		slug: 'reset-password-form',
+		path: () => '/reset-password',
+		states: STATIC,
+	},
 	{
 		slug: 'members',
 		path: f => f.username && `/members/${f.username}`,

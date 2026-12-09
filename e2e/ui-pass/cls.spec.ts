@@ -37,6 +37,12 @@ const ROUTES: Array<{
 	signedOut?: boolean
 }> = [
 	{ slug: 'login', path: () => '/login', signedOut: true },
+	// Lote 7: the rest of the way in.
+	{ slug: 'signup', path: () => '/signup', signedOut: true },
+	{ slug: 'forgot-password', path: () => '/forgot-password', signedOut: true },
+	{ slug: 'reset-password', path: () => '/reset-password', signedOut: true },
+	{ slug: 'reset-password-form', path: () => '/reset-password' },
+	{ slug: 'welcome', path: () => '/welcome' },
 	{
 		slug: 'members',
 		path: f => f.username && `/members/${f.username}`,

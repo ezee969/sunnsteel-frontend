@@ -466,6 +466,27 @@ que contradice una regla documentada se propone como enmienda.
 - Commit `459f12ab` (código); informe `lote6-ui-pass-1.pdf`, 13 páginas,
   245 KB. Espera el OK del owner.
 
+### 2026-12-09 — sesión 14 (lote 6 en main; base del lote 7)
+
+- El owner dio el OK del lote 6 («Doy el OK»).
+- Cierre (Paso 6): `origin/main` seguía en `eaa0be1b`; fast-forward
+  `eaa0be1b..12cd9a63` con los 4 commits de la rama, todos de esta pasada
+  (empujé solo `ui-pass-1:main`). «Frontend CI» y «End-to-end» del commit
+  en verde; Vercel desplegó `dpl_HWHfZquycpbdJPn5pEtAT7uADfRZ` a producción,
+  READY, y sirve las mismas hojas que la build local (`fb939cde…` y
+  `bdb99c88…`); `/login` carga sin errores de consola (sin iniciar sesión).
+- Las mediciones del lote 6 son las de `main`: la build medida tenía el
+  mismo código de la app que `12cd9a63` (después de `459f12ab` solo hay
+  docs).
+- La app cerró los dos servidores locales; los levanté otra vez sin
+  rebuild (ningún archivo de la app es posterior a la build).
+- Base del lote 7 (`lote7-antes`): 105/105 capturas, CLS (48 casos) y
+  teclado (12) de Login, registro, recuperar, restablecer (sin sesión y con
+  el formulario) y Bienvenida; Lighthouse de Login y registro; una sonda de
+  qué se mueve al cargar. `audit`, `cls` y `focus` suman las páginas de
+  Entrada que faltaban.
+- Plan del lote 7 escrito; espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1172,6 +1193,101 @@ la cabecera en cada nivel de rango; una sonda de Planes con `billing/me` en
 500 (el arnés lo deja pasar). Barrido completo (por `Input`) y el acotado a
 perfil, perfil público, Ajustes y Planes también en español.
 
+## Plan del lote 7 (Entrada: Login, registro, recuperar y restablecer, Bienvenida)
+
+Medido en la build con el código de `main` `12cd9a63` (`lote7-antes`):
+desborde, contraste del arnés y texto chico en 0, consola limpia fuera del
+error forzado, teclado sin fallos en las seis pantallas. Releí §4.3,
+§11.4–11.6, §11.11, §22.3 y §28.5–28.6. Salen del lote, con su motivo:
+
+- El formulario en una caja y «nada característico de Sunnsteel a 1440»
+  (auditoría): §11.5 pide el panel para los formularios, y TD-31 sacó a
+  propósito la pantalla partida con la cita. Ya cumple. La imagen sigue en
+  «Para después» (Nano Banana Pro).
+- Bienvenida centrada a 1440 (auditoría): Mensajes, el asistente de rutinas
+  y las páginas legales centran igual su columna. No es una excepción.
+- Rendimiento de Login y registro en el teléfono (67–78; LCP 4,3–9,1 s):
+  `AuthShell` dibuja la página recién montado, después de hidratar. Es
+  arquitectura, como el perfil público en el lote 6.
+- SEO 92: el canonical apunta a la portada. Es metadata, no UI.
+- Bienvenida avisa en rojo cuando falla guardar; lo mismo hacen 68 avisos
+  de la app. Es transversal: propuesta 12 de componentes.
+
+### 7.1 Login, registro, recuperar y restablecer
+
+- **«LOG IN ›»**: el chevron dice «ir a otra página» (así lo usan «Details»
+  en Inicio y las filas de Entrenar), pero en «Log in», «Create account» y
+  «Send reset link» el botón envía un formulario. Se los saco, como ya está
+  «Update password». Lo conservan los dos enlaces que sí llevan a otra
+  página («Request a new link», «Go to dashboard»).
+- **Toques chicos a 390**: el logo (174×33), «Forgot password?» (119×37) y
+  los cinco enlaces legales del pie (21 px) → área de 44 con `touchTarget`.
+  El pie es `LegalLinks`, el mismo del layout público: OK 1.
+- **Registro que falla**: caja con borde y glifo carmesí → `AuthNotice` en
+  aviso, como Login (§28.5; §4.3 regla 5: un registro fallido no destruye
+  nada). El texto no cambia (propuesta de textos 17). El aviso de cuenta
+  creada, hecho a mano, → `AuthNotice` de éxito, que dibuja lo mismo.
+- **Barra de fuerza de la contraseña**: «débil» en carmesí y «fuerte» en el
+  verde de completado (§4.3 reglas 5 y 2): OK 2.
+- **El pie salta en registro** (0,0241 a 390; 0,0086 a 1440): `AuthShell`
+  dibuja el pie desde el primer cuadro y la página recién montado; el
+  formulario es más alto que la pantalla y lo empuja afuera: OK 3. Login,
+  recuperar y restablecer ya dan 0.
+- **La espera al volver de Google** (`/auth/callback`): `min-h-screen`
+  dentro del shell hace la página más alta que la pantalla y deja el pie
+  abajo; el texto usa tamaños sueltos → el espacio del shell y los rangos de
+  tipo, como la espera de Login.
+
+### 7.2 Bienvenida
+
+- **Salta a 1440** (0,0424): la carga dibuja su esqueleto a la izquierda y
+  el contenido sale centrado; React reusa el contenedor y lo corre → la
+  carga va en la misma columna, con el título y la introducción de la
+  página, que no esperan a nada (el lugar de «Skip for now» queda reservado,
+  sin enlace).
+- **«Skip for now»** (73×21) → `touchTarget`.
+- **Lugares y meta semanal** (pasos 5 y 6): esperan con un bloque gris sin
+  `role="status"` ni `aria-busy` (§28.6; el barrido no los espera) → se los
+  agrego. Si la lectura falla: OK 4.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **El pie legal** (`LegalLinks`): (a) le doy las áreas de 44 en el
+   componente; arregla también 5 de los 6 toques chicos del layout público
+   (perfil público, compartidos, páginas legales), que el lote 6 dejó para el
+   8 (el logo de ese layout sigue para el 8); en el teléfono el pie crece
+   unos 50 px; (b) todo el pie para el lote 8. Recomiendo (a).
+2. **Barra de fuerza**: (a) «débil» y «regular» con la marca de riesgo
+   (`warning-strong`, una marca y no texto, regla 4), «buena» y «fuerte» en
+   tinta; (b) una sola tinta: el largo y la palabra dicen la fuerza.
+   Recomiendo (a).
+3. **El pie de registro**: (a) llega con la página (0,0241 → 0); hasta que
+   la página monta no hay pie, y los enlaces legales dejan de estar en el
+   HTML del servidor (aparecen con el formulario); (b) se queda (0,024 está
+   bajo el umbral de 0,1). Recomiendo (a).
+4. **Bienvenida con la lectura caída** (lugares u objetivos): hoy el paso
+   ofrece crear un lugar o una meta como si no hubiera, y «Continue»
+   reemplaza los lugares que existan o suma una segunda meta. (a)
+   `InlineError` con Reintentar en lugar del formulario, con los títulos que
+   ya existen («Training locations could not be loaded», «Goals are
+   unavailable»), y «Continue» desactivado hasta que la lectura responda
+   («Skip this step» sigue); (b) solo `InlineError` (Continue escribe como
+   hoy); (c) nada. Recomiendo (a). Toca qué hace un botón: por eso pido OK.
+
+Textos nuevos: ninguno.
+
+### Cómo se verifica
+
+Como el lote 6: build de producción contra `lote7-antes`; sonda táctil,
+estados, CLS (normal, fuente tardía, error, scroll), teclado y movimiento
+reducido a 375/390/768/1280/1440; Lighthouse de Login y registro. Sondas
+(el arnés no llega solo): registro que falla, la barra con cada fuerza, la
+espera de Google con la verificación retenida, y Bienvenida en los pasos 5
+y 6 con la lectura en 500, sin guardar nada (la sonda corta las escrituras
+del onboarding). Barrido acotado a login, signup, forgot-password,
+reset-password, members y welcome más las suites de interacción, también
+en español.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -1567,6 +1683,24 @@ Lote 6 en la rama (`lote6-despues`, build de producción de `ui-pass-1`
 | 2026-12-09 | todas las rutas e interacción | prod | sweep completo | 712/712 (17,5 min, 2 workers) |
 | 2026-12-09 | las ocho e interacción | prod | sweep acotado español | 171/171 (5,3 min, 2 workers) |
 
+Base del lote 7 (`lote7-antes`, build de producción con el código de `main`
+`12cd9a63`; CLS 390 y 1440 en el orden normal / fuente tardía / error):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Login, registro, recuperar, restablecer (sin sesión y con el formulario), Bienvenida; 375/390/768/1280/1440 | prod | capturas | 105/105 (3,3 min): sin sesión en lleno y largo (español); Bienvenida en los 5 estados, pero la carga y el error se ven como el lleno (el arnés deja viva la lectura del perfil) |
+| 2026-12-09 | las mismas | prod | desborde / contraste AA (arnés) / texto < 12 px / consola | 0 / 0 / 0 / solo 500 forzados |
+| 2026-12-09 | Login / registro / recuperar / restablecer (los dos) / Bienvenida, 390 | prod | controles < 44 px | 7 (el logo 174×33, «Forgot password?» 119×37 y los 5 enlaces legales de 21 px) / 6 / 6 / 6 / 1 («Skip for now» 73×21) |
+| 2026-12-09 | las mismas, 390 | prod | alto de main | 684 / 849 / 684 / 684 / 731 px |
+| 2026-12-09 | registro 390 · 1440 | prod | CLS | 0,0241 / 0,0242 / 0,0242 · 0,0086 / 0,0086 / 0,0086 (el pie: a los 263 ms la página monta y lo empuja fuera de la pantalla) |
+| 2026-12-09 | Bienvenida 390 · 1440 | prod | CLS | 0,0004 / 0,0001 / 0,0001 · 0,0425 / 0,0424 / 0,0424 (la columna: la carga va a la izquierda y el contenido centrado; React reusa el contenedor) |
+| 2026-12-09 | Login, recuperar, restablecer (los dos) | prod | CLS, 4 modos, 390 y 1440 | 0 |
+| 2026-12-09 | las seis, scroll | prod | CLS | 0 |
+| 2026-12-09 | las seis × 390/1440 | prod | teclado: sin anillo / tapados / fuera de vista | 0 / 0 / 0 (25–27 paradas) |
+| 2026-12-09 | Login, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 76 y 67 / 100 / 100 / 92 · LCP 4,8 y 9,1 s (la descripción bajo el título) · CLS 0 · TBT 314–335 ms |
+| 2026-12-09 | registro, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 78 y 77 / 100 / 100 / 92 · LCP 4,3 y 4,7 s · CLS 0,019 · TBT 294–316 ms |
+| 2026-12-09 | Login y registro, Lighthouse | prod | qué falla | SEO: el canonical apunta a la portada |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1614,6 +1748,15 @@ Textos:
 14. Rutinas: los días de la tarjeta en una tira mono («Sun · Thu · Fri · Sat
     Rest Mon, Tue, Wed») son una sola cadena de `describeRoutineFrequency`;
     partirla cambia texto y lógica (visto en el lote 2).
+15. Entrada: el marcador «••••••••» de las contraseñas (Login, registro y
+    restablecer) parece un campo ya lleno. Sin marcador; la etiqueta ya dice
+    «Password».
+16. Registro: el nombre tiene el marcador «John Doe», en inglés también en
+    español. Sin marcador, o uno traducido.
+17. Registro que falla: muestra el mensaje del proveedor en inglés
+    (`error.message`). Decirlo en el idioma de la persona, como Login
+    (§28.5; I18N-06). Los títulos de Entrada en Title Case («Create
+    Account», «Reset Password», «Choose a New Password») van con la 1.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -1721,6 +1864,10 @@ Tokens y componentes:
     cargar tu plan»), en el renglón que ya se reserva.
 11. Los vacíos de Lugares y Objetivos (Ajustes › Entrenamiento) son cajas
     punteadas propias, no `EmptyModule` (§28.6). Pasarlos al componente.
+12. Avisos de «no se pudo guardar» en carmesí: 68 llamadas usan la
+    variante `destructive` del aviso (Bienvenida también), y §4.3 regla 5
+    reserva el carmesí para destruir datos. El aviso ya tiene `warning`.
+    Transversal (visto en la base del lote 7).
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -1731,6 +1878,9 @@ Fuera de alcance (lógica; solo con OK):
    **Resuelto en el lote 2 con el OK del owner.**
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
+4. Bienvenida, pasos de lugares y meta semanal: si la lectura falla,
+   «Continue» reemplaza los lugares que hubiera con uno nuevo, o suma una
+   segunda meta semanal (visto en la base del lote 7; OK 4 del plan).
 
 ## Para después
 
