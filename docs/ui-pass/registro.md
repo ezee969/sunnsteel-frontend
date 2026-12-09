@@ -316,6 +316,21 @@ que contradice una regla documentada se propone como enmienda.
   `#status` recibe el foco y todos los campos siguen en el árbol de
   accesibilidad.
 
+### 2026-12-09 — sesión 8 (lote 3: construir, medir y cierre)
+
+- Plan aprobado con «Si soy el ok. 1A». Construido en la rama sobre
+  `baa03b7d`; build de producción, backend local (estaba caído al empezar:
+  la app se había reiniciado; lo levanté y comprobé health y verify).
+- La primera medición con scroll no bajó (0,106 / 0,071): el observador de
+  Historial medía contra la ventana y solo se desplaza `<main>`, así que
+  ningún `rootMargin` se aplicaba. Con `root: <main>`, 0 / 0,048.
+- Sin otros agentes en la base: sweep completo con 3 workers, 712/712 en
+  inglés (13,4 min) y 712/712 en español (13,5 min), por el cambio en
+  `Input`. `verify` verde (1.410 tests).
+- Commits `52b378ae` (código y registro) y `4420d55c` (fuentes del informe);
+  PDF `lote3-ui-pass-1.pdf`, 12 páginas, 269 KB. El owner dio el OK
+  («Doy el OK»).
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -793,6 +808,7 @@ español; completo si el arreglo de las fechas va en `Input`.
 | 2026-12-08 | Plan del lote 2 («Si, elige tu que es mejor»): el plan entero y las tres preguntas delegadas. Elegí: 1 sí (`RouteError` salvo en un 4xx, que sigue diciendo «Routine not found»), 2 opción A (sin construir B: el owner delegó la elección), 3 sí (sin la línea del mensaje crudo) |
 | 2026-12-09 | Lote 2 (PDF `lote2-ui-pass-1.pdf`): OK para merge, push y despliegue, y la opción 1 para el salto de Nueva rutina (la caja de borradores debajo del formulario), en el lote 3 («Doy el OK, opción 1») |
 | 2026-12-09 | Plan del lote 3 («Si soy el ok. 1A»): el plan, la opción A para las series del detalle (B no se construye) y, leído como OK general, las preguntas 2 (`RouteError` en el detalle), 3 (sin el mensaje crudo en Historial y el detalle) y 4 (la página siguiente 600 px antes). El PDF lo dice, para que pueda corregirlo |
+| 2026-12-09 | Lote 3 (PDF `lote3-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No corrigió la lectura de las preguntas 2–4 ni el orden del Resumen |
 
 ## Mediciones
 
