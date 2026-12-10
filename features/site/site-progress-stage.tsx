@@ -3,8 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { touchTarget } from '@/components/ui/touch-target'
 import { MuscleMap } from '@/features/body-map/body-map'
 import { MUSCLE_WEEKS, muscleSets } from '@/lib/site/landing-examples'
+import { cn } from '@/lib/utils'
 
 import { prefersStill } from './site-motion'
 
@@ -137,7 +139,7 @@ export function SiteProgressStage({
 								type="button"
 								aria-pressed={index + 1 === week}
 								onClick={() => pick(index + 1)}
-								className="site-week"
+								className={cn('site-week', touchTarget)}
 							>
 								{label}
 							</button>

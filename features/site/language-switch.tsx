@@ -2,6 +2,7 @@
 
 import { useLocale } from 'next-intl'
 
+import { touchTarget } from '@/components/ui/touch-target'
 import { type Locale, LOCALES } from '@/i18n/config'
 import { writeLocaleCookie } from '@/i18n/locale-cookie'
 import { cn } from '@/lib/utils'
@@ -20,9 +21,11 @@ export function LanguageSwitch({
 }) {
 	const current = useLocale()
 	return (
-		<ul aria-label={label} className="flex items-center gap-1.5">
+		// On a phone each language takes a 44px tap (§22.3), so EN, the dot and
+		// ES stand further apart there: their centres 45px, not 29 (lote 9).
+		<ul aria-label={label} className="flex items-center gap-1.5 max-md:gap-3.5">
 			{LOCALES.map((locale, index) => (
-				<li key={locale} className="flex items-center gap-1.5">
+				<li key={locale} className="flex items-center gap-1.5 max-md:gap-3.5">
 					{index > 0 ? (
 						<span aria-hidden="true" className="text-ink-3">
 							·
@@ -39,6 +42,7 @@ export function LanguageSwitch({
 						}}
 						className={cn(
 							'type-label text-ink-3 hover:text-foreground',
+							touchTarget,
 							locale === current &&
 								'text-foreground underline underline-offset-[5px]',
 						)}

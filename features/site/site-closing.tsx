@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
+import { touchTarget } from '@/components/ui/touch-target'
 import { PUBLIC_ORIGIN } from '@/lib/config/env'
 import { installUrl, qrPath } from '@/lib/site/qr'
 
@@ -93,7 +94,9 @@ export async function SiteClosing() {
 						</Link>
 					</div>
 					<p className="site-install">
-						<Link href="/#install">{t('install')}</Link>
+						<Link href="/#install" className={touchTarget}>
+							{t('install')}
+						</Link>
 					</p>
 				</div>
 				{url && qr ? (

@@ -27,12 +27,20 @@ export async function SiteProofBand() {
 					const label = t(cell.label)
 					return (
 						<li key={cell.label} className="site-proof-cell">
-							<span
-								className="type-site-numeral"
-								data-count-up={cell.value}
-								data-count-suffix={cell.kind === 'floor' ? '+' : undefined}
-							>
-								{value}
+							{/* The final figure, unseen, holds the width while the one
+							    over it counts up from its left edge: centred, a growing
+							    figure moved on every frame (ui-pass lote 9). */}
+							<span className="type-site-numeral site-proof-figure">
+								<span aria-hidden="true" className="site-proof-ghost">
+									{value}
+								</span>
+								<span
+									className="site-proof-count"
+									data-count-up={cell.value}
+									data-count-suffix={cell.kind === 'floor' ? '+' : undefined}
+								>
+									{value}
+								</span>
 							</span>
 							<span className="type-label site-proof-label">{label}</span>
 							{cell.kind === 'number' && cell.mock ? (

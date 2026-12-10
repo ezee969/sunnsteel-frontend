@@ -138,11 +138,13 @@ export async function SitePlans() {
 				{/* A line of links, not a landmark: the footer's legal nav already
 				    carries this label, and two landmarks may not share one. */}
 				<p className="site-plans-legal type-body-sm">
-					<Link href={LEGAL_PATHS.refunds}>{tLegal('refunds')}</Link>
-					<Link href={CONSUMER_REQUEST_PATHS.CANCELLATION}>
+					<Link prefetch={false} href={LEGAL_PATHS.refunds}>
+						{tLegal('refunds')}
+					</Link>
+					<Link prefetch={false} href={CONSUMER_REQUEST_PATHS.CANCELLATION}>
 						{tLegal('cancellation')}
 					</Link>
-					<Link href={CONSUMER_REQUEST_PATHS.REVOCATION}>
+					<Link prefetch={false} href={CONSUMER_REQUEST_PATHS.REVOCATION}>
 						{tLegal('revocation')}
 					</Link>
 				</p>

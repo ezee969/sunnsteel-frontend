@@ -2935,7 +2935,11 @@ loaded (§5.1):
 
 Display headings wrap naturally with `text-wrap: balance` and are measured in
 Spanish at 320 and 390; a line that does not fit wraps, and type is never
-shrunk to make it fit (the app's rule). Headings still take at most two ranks a
+shrunk to make it fit (the app's rule). **The landing's headline** (the
+owner, 2026-12-10, ui-pass lote 9) also starts each sentence on its own line
+and keeps the brand with the word before it ("Train with a plan. / Leave the
+math / to SUNNSTEEL."), at every width; a sentence longer than its line
+still wraps within itself. Headings still take at most two ranks a
 screen (§5.3): the page's title and its section headings. Labels,
 buttons, data and body keep their ranks.
 
@@ -3130,9 +3134,11 @@ go through entire animations") and decided:
   hidden until the page's JavaScript runs.
 - **The first screen is the footage and the headline alone**: the hero fills
   the viewport, so the proof band arrives on scroll; it has one action
-  (Create a free account), the bar's Get started appears once that has
-  scrolled away, and the install line left it (the closing band and the
-  questions keep "How to install"). The proof band's fourth cell is the
+  (Start free), which the bar repeats, with the same name, once that has
+  scrolled away (the owner, 2026-12-10, ui-pass lote 9; below 1024 it takes
+  Sign in's place without moving the bar), and the install line left it
+  (the closing band and the questions keep "How to install"). The proof
+  band's fourth cell is the
   17 muscles of the body map, not the languages.
 - **The landing's text is not selectable**, except the questions (the support
   address and the answers are there to be copied).

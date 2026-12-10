@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 import { SunnsteelLockup } from '@/components/brand/sunnsteel-lockup'
+import { touchTarget } from '@/components/ui/touch-target'
+import { cn } from '@/lib/utils'
 
 import { LanguageSwitch } from './language-switch'
 import { SiteMenu } from './site-menu'
@@ -12,18 +14,26 @@ import { SITE_NAV_GROUPS } from './site-nav-groups'
  * SITE-01 §12.1: the public site's bar, transparent over the hero with the
  * Night tokens (the hero's `.dark` scope). From 768 Product opens its panel
  * on hover or focus; the link itself goes to /features, the bar's
- * no-JavaScript behaviour. Below 1024 Sign in holds the bar until Get
- * started takes its place (the owner, 2026-11-23: a returning member found
- * no way in on a phone); the menu lists it first.
+ * no-JavaScript behaviour. Below 1024 Sign in holds the bar until Start
+ * free takes its place (the owner, 2026-11-23: a returning member found
+ * no way in on a phone), the two in one spot so the bar does not move
+ * (ui-pass lote 9); the menu lists Sign in first.
  */
 export async function SiteTopBar() {
 	const t = await getTranslations('site.topBar')
+	// The bar's action says what the hero's does, one action with one name
+	// (the owner, 2026-12-10: text proposal 18, ui-pass lote 9).
+	const tHero = await getTranslations('site.hero')
 	return (
 		<header className="site-bar dark">
 			<a href="#content" className="site-skip type-action">
 				{t('skip')}
 			</a>
-			<Link href="/" aria-label={t('home')} className="text-foreground">
+			<Link
+				href="/"
+				aria-label={t('home')}
+				className={cn('text-foreground', touchTarget)}
+			>
 				<SunnsteelLockup
 					className="site-lockup"
 					markClassName="site-lockup-mark"
@@ -72,7 +82,10 @@ export async function SiteTopBar() {
 				<Link
 					prefetch={false}
 					href="/login"
-					className="site-bar-signin type-action text-foreground"
+					className={cn(
+						'site-bar-signin type-action text-foreground',
+						touchTarget,
+					)}
 				>
 					{t('signIn')}
 				</Link>
@@ -81,7 +94,7 @@ export async function SiteTopBar() {
 					href="/signup"
 					className="site-filled site-filled-bar site-filled-accent"
 				>
-					{t('start')}
+					{tHero('createAccount')}
 				</Link>
 				<SiteMenu />
 			</div>

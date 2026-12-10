@@ -174,12 +174,14 @@ export function HeroVideo({
 
 	return (
 		<>
-			{/* One pixel shorter than the poster under it, on purpose: Chrome
-			    counts a video's first frame as a contentful paint, and a clip a
-			    hair larger than its poster became the page's Largest Contentful
+			{/* Shorter than the poster under it, on purpose: Chrome counts a
+			    video's first frame as a contentful paint, and a clip a hair
+			    larger than its poster became the page's Largest Contentful
 			    Paint seconds after the poster had painted (Lighthouse,
 			    2026-11-24: 7.2s on a phone). Smaller, it never replaces it; the
-			    strip it leaves is the poster's own darkest edge. */}
+			    strip it leaves is the poster's own darkest edge. The hero's
+			    poster is itself a pixel shorter than the hero, so there it is
+			    two (ui-pass lote 9). */}
 			<video
 				ref={video}
 				aria-hidden="true"
@@ -189,7 +191,8 @@ export function HeroVideo({
 				preload="none"
 				onPlaying={() => setShown(true)}
 				className={cn(
-					'absolute inset-x-0 top-0 h-[calc(100%-1px)] w-full object-cover opacity-0 transition-opacity duration-[600ms] ease-standard',
+					'absolute inset-x-0 top-0 w-full object-cover opacity-0 transition-opacity duration-[600ms] ease-standard',
+					cut === 'hero' ? 'h-[calc(100%-2px)]' : 'h-[calc(100%-1px)]',
 					shown && 'opacity-100',
 				)}
 			/>

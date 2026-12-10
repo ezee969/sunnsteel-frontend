@@ -2,7 +2,10 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 import { SunnsteelLockup } from '@/components/brand/sunnsteel-lockup'
+import { touchTarget } from '@/components/ui/touch-target'
 import { LEGAL_PATHS, SELLER } from '@/lib/legal/legal-facts'
+import { isSitePath } from '@/lib/site/site-paths'
+import { cn } from '@/lib/utils'
 import { CONSUMER_REQUEST_PATHS } from '@/lib/utils/consumer-requests'
 
 import { LanguageSwitch } from './language-switch'
@@ -63,7 +66,11 @@ export async function SiteFooter() {
 		<footer className="site-footer">
 			<div className="site-footer-inner">
 				<div className="site-footer-brand">
-					<Link href="/" aria-label={tBar('home')} className="text-foreground">
+					<Link
+						href="/"
+						aria-label={tBar('home')}
+						className={cn('text-foreground', touchTarget)}
+					>
 						<SunnsteelLockup
 							className="site-lockup"
 							markClassName="site-lockup-mark"
@@ -80,7 +87,15 @@ export async function SiteFooter() {
 							<ul>
 								{column.links.map(([label, href]) => (
 									<li key={href}>
-										<Link href={href} className="site-footer-link">
+										{/* A legal page is the app's: a full load, never prefetched
+										    (the landing downloaded the app's pages on scroll, lote 9). */}
+										<Link
+											href={href}
+											prefetch={
+												isSitePath(href.split('#')[0]) ? undefined : false
+											}
+											className={cn('site-footer-link', touchTarget)}
+										>
 											{label}
 										</Link>
 									</li>
@@ -93,14 +108,16 @@ export async function SiteFooter() {
 			<div className="site-footer-bottom">
 				<nav aria-label={tLegal('label')} className="site-footer-legal">
 					<Link
+						prefetch={false}
 						href={CONSUMER_REQUEST_PATHS.REVOCATION}
-						className="site-footer-link"
+						className={cn('site-footer-link', touchTarget)}
 					>
 						{tLegal('revocation')}
 					</Link>
 					<Link
+						prefetch={false}
 						href={CONSUMER_REQUEST_PATHS.CANCELLATION}
-						className="site-footer-link"
+						className={cn('site-footer-link', touchTarget)}
 					>
 						{tLegal('cancellation')}
 					</Link>

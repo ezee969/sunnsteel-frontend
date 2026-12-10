@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Fragment } from 'react'
 
-import { headlineWords } from '@/lib/site/headline-words'
+import { headlineRuns, headlineWords } from '@/lib/site/headline-words'
 
 import { HeroPhone } from './hero-phone'
 import { HeroVideo } from './hero-video'
@@ -22,32 +22,48 @@ import { motionVars } from './site-parts'
 export async function SiteHero() {
 	const t = await getTranslations('site.hero')
 	const words = headlineWords(t.raw('headline') as string)
+	const word = (index: number) => (
+		<span className="site-w" style={motionVars({ '--i': index })}>
+			<span>
+				{words[index].map((segment, part) =>
+					segment.marked ? (
+						<mark key={part}>{segment.text}</mark>
+					) : (
+						<Fragment key={part}>{segment.text}</Fragment>
+					),
+				)}
+			</span>
+		</span>
+	)
 	return (
 		<section className="site-hero">
 			<div id="content" className="site-hero-text">
 				{/* Each word behind its own mask, rising in turn at first paint
-				    (plan §12.2); read as one sentence. */}
+				    (plan §12.2); read as one sentence. Each sentence starts its
+				    line and the brand keeps the word before it (§33.3, lote 9). */}
 				<h1 className="type-site-display">
-					{words.map((segments, index) => (
-						<Fragment key={index}>
-							<span className="site-w" style={motionVars({ '--i': index })}>
-								<span>
-									{segments.map((segment, part) =>
-										segment.marked ? (
-											<mark key={part}>{segment.text}</mark>
-										) : (
-											<Fragment key={part}>{segment.text}</Fragment>
-										),
-									)}
+					{headlineRuns(words).map((run, index, runs) => (
+						<Fragment key={run.words[0]}>
+							{run.words.length > 1 ? (
+								<span className="whitespace-nowrap">
+									{run.words.map((each, place) => (
+										<Fragment key={each}>
+											{place > 0 ? ' ' : null}
+											{word(each)}
+										</Fragment>
+									))}
 								</span>
-							</span>
-							{index < words.length - 1 ? ' ' : null}
+							) : (
+								word(run.words[0])
+							)}
+							{index < runs.length - 1 ? ' ' : null}
+							{run.breakAfter ? <br /> : null}
 						</Fragment>
 					))}
 				</h1>
 				<p className="type-site-lead site-lead">{t('subline')}</p>
 				{/* One action (the owner, 2026-11-22): Sign in lives in the bar,
-				    and the bar's Get started waits until this one has scrolled
+				    and the bar's own Start free waits until this one has scrolled
 				    away (`data-hero-cta`, read by the motion runtime). */}
 				<div className="site-actions">
 					<Link
@@ -75,12 +91,21 @@ export async function SiteHero() {
 					type="image/avif"
 					srcSet="/site/video/hero-desktop-poster.avif"
 				/>
+				{/* One pixel shorter than the hero, on purpose: from 768 the hero
+				    fills the viewport, and Chrome passes over an image exactly the
+				    viewport's size as a background, so the clip, then the
+				    headline, became the Largest Contentful Paint (ui-pass lote 9).
+				    The video is shorter still (hero-video.tsx). Decoded with the
+				    frame (`sync`): with the sections below no longer drawn at
+				    load, the first frame often came before an `async` decode
+				    finished, so the headline painted alone and the picture a frame
+				    later (lote 9). */}
 				<img
 					src="/site/video/hero-desktop-poster.webp"
 					alt=""
 					fetchPriority="high"
-					decoding="async"
-					className="absolute inset-0 size-full object-cover"
+					decoding="sync"
+					className="absolute inset-x-0 top-0 h-[calc(100%-1px)] w-full object-cover"
 				/>
 			</picture>
 			<HeroVideo pauseLabel={t('pauseVideo')} playLabel={t('playVideo')} />

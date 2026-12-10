@@ -19,7 +19,8 @@ import { useEffect } from 'react'
  * - `data-tilt`: a mock-up leans toward a fine pointer (§33.14).
  * - `[data-region="night"]`: the top bar takes the Night tokens while it lies
  *   over one, and the page's ground once it leaves (§33.6).
- * - `.site-heading` words are numbered by line so each line rises in turn.
+ * - `.site-heading` words are numbered by line as the heading arrives, so
+ *   each line rises in turn.
  */
 export function prefersStill(): boolean {
 	return (
@@ -28,19 +29,33 @@ export function prefersStill(): boolean {
 	)
 }
 
-/** Numbers each word of a heading by the line it sits on. */
-function numberLines(heading: HTMLElement) {
-	const words = heading.querySelectorAll<HTMLElement>('.site-w')
+/** The line each word of a heading sits on: reads layout, writes nothing. */
+function measureLines(heading: HTMLElement) {
+	const words = [...heading.querySelectorAll<HTMLElement>('.site-w')]
 	let line = -1
 	let top = Number.NEGATIVE_INFINITY
-	for (const word of words) {
-		if (word.offsetTop > top + 2) {
+	const lines = words.map(word => {
+		const offset = word.offsetTop
+		if (offset > top + 2) {
 			line += 1
-			top = word.offsetTop
+			top = offset
 		}
-		word.style.setProperty('--line', String(line))
-	}
-	heading.style.setProperty('--lines', String(line + 1))
+		return line
+	})
+	return { heading, words, lines, count: line + 1 }
+}
+
+/** Numbers each word by its line, so each line rises in turn. */
+function numberLines({
+	heading,
+	words,
+	lines,
+	count,
+}: ReturnType<typeof measureLines>) {
+	words.forEach((word, index) =>
+		word.style.setProperty('--line', String(lines[index])),
+	)
+	heading.style.setProperty('--lines', String(count))
 }
 
 /** Counts a clock (`m:ss`) down, as the rest bar does, over a script. */
@@ -111,7 +126,7 @@ export function SiteMotion() {
 				bar.toggleAttribute('data-scrolled', !entry.isIntersecting),
 			)
 			top.observe(sentinel)
-			// The bar's Get started repeats the hero's one action, so it shows
+			// The bar's Start free repeats the hero's one action, so it shows
 			// only once that has scrolled away (the owner, 2026-11-22).
 			const heroAction = document.querySelector('[data-hero-cta]')
 			const action = heroAction
@@ -136,14 +151,22 @@ export function SiteMotion() {
 			}
 		}
 
-		document.querySelectorAll<HTMLElement>('.site-heading').forEach(numberLines)
-
 		const reveal = new IntersectionObserver(
 			entries => {
-				for (const entry of entries) {
-					if (!entry.isIntersecting) continue
-					entry.target.setAttribute('data-in', '')
-					reveal.unobserve(entry.target)
+				const arriving = entries
+					.filter(entry => entry.isIntersecting)
+					.map(entry => entry.target as HTMLElement)
+				// A heading's lines are numbered as it arrives, not at load: the
+				// sections far from the screen are not laid out until they near it
+				// (ui-pass lote 9), and reading every heading at load laid out the
+				// whole page. Every read first, then the writes.
+				arriving
+					.filter(element => element.classList.contains('site-heading'))
+					.map(measureLines)
+					.forEach(numberLines)
+				for (const element of arriving) {
+					element.setAttribute('data-in', '')
+					reveal.unobserve(element)
 				}
 			},
 			{ threshold: 0.2 },

@@ -55,7 +55,7 @@
 .site .type-site-display mark {
   color: var(--site-accent);
 }
-/* The bar's Get started waits for the hero's to scroll away. */
+/* The bar's Start free waits for the hero's to scroll away. */
 .site-js .site-bar:not([data-cta]) .site-filled-bar {
   visibility: hidden;
   opacity: 0;
@@ -135,8 +135,11 @@
   height: 84px;
   padding-inline: var(--site-gutter);
 }
+/* Over the logo, which its tap area positions (lote 9): positioned and
+   later in the bar, it painted over the skip link that lands on it. */
 .site-skip {
   position: absolute;
+  z-index: 1;
   left: var(--site-gutter);
   top: 8px;
   transform: translateY(-200%);
@@ -433,6 +436,18 @@
 .site-proof-cell + .site-proof-cell {
   border-left: 1px solid var(--rule-faint);
 }
+.site-proof-figure {
+  position: relative;
+}
+.site-proof-ghost {
+  visibility: hidden;
+}
+.site-proof-count {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
 .site-proof-label {
   margin-top: 12px;
   font-size: 14px;
@@ -647,12 +662,14 @@
     margin-top: 6px;
   }
 }
-/* Spanish runs longer: its two actions stack below 420px (the approved 390 comp). */
+/* Spanish runs longer: two actions stack below 420px (the approved 390
+   comp). The hero has one, which keeps its own width as in English (the
+   owner, 2026-12-10, ui-pass lote 9). */
 @media (max-width: 419px) {
-  html[lang='es'] .site-actions {
+  html[lang='es'] :where(:not(.site-hero-text)) > .site-actions {
     flex-direction: column;
   }
-  html[lang='es'] .site-actions > * {
+  html[lang='es'] :where(:not(.site-hero-text)) > .site-actions > * {
     width: 100%;
     justify-content: center;
   }
@@ -664,25 +681,39 @@
     display: none;
   }
 }
-/* Below 1024 Sign in holds the bar until Get started takes its place (the
+/* Below 1024 Sign in holds the bar until Start free takes its place (the
    owner, 2026-11-23: a member coming back found no way in on a phone). The
-   two never share the bar: in Spanish at 390 they do not fit together. */
-@keyframes site-bar-swap {
-  from {
-    opacity: 0;
-  }
-}
+   two never show together -- in Spanish at 390 they do not fit -- but they
+   share one place, as wide as the wider, so nothing in the bar moves when
+   they change (ui-pass lote 9: the swap shifted the bar). The one arriving
+   fades in, the one leaving goes at once. */
 @media (max-width: 1023px) {
-  .site-js .site-bar:not([data-cta]) .site-bar-signin {
+  .site-js .site-bar-actions {
+    display: grid;
+  }
+  .site-js .site-bar .site-bar-signin,
+  .site-js .site-bar .site-filled-bar {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+  .site-js .site-bar .site-menu-button {
+    grid-area: 1 / 2;
+  }
+  .site-js .site-bar .site-bar-signin {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
-  .site-js .site-bar:not([data-cta]) .site-filled-bar {
-    display: none;
+  .site-js .site-bar[data-cta] .site-bar-signin {
+    visibility: hidden;
+    opacity: 0;
   }
   .site-anim .site-bar :is(.site-bar-signin, .site-filled-bar) {
-    animation: site-bar-swap 240ms var(--ease-standard);
+    transition: opacity 240ms var(--ease-standard);
+  }
+  .site-anim .site-bar[data-cta] .site-bar-signin,
+  .site-anim .site-bar:not([data-cta]) .site-filled-bar {
+    transition: none;
   }
 }
 
@@ -715,6 +746,108 @@
   max-width: calc(1328px + 2 * var(--site-gutter));
   margin-inline: auto;
   padding: clamp(88px, 10vw, 160px) var(--site-gutter) 0;
+}
+/* §33.12 (ui-pass lote 9): the browser skips the style, layout and paint of
+   a landing section until it nears the screen, then keeps the height it
+   last had. Until then each holds a reserve, its content's height measured
+   at 390, 768 and 1440 (2026-12-10). The Night bands and their footage stay
+   out. Paint is contained, so each box reaches 120px below its content and
+   its margin gives the space back: the ranks' phone drifts 56px past its
+   section and its light 112px, the entrances start 24px below their place,
+   and none of it is cut. */
+.site-landing > :not(.site-night),
+.site-landing + .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--site-reserve, 1000px);
+}
+.site-landing > :not(.site-night) {
+  padding-bottom: 120px;
+  margin-bottom: -120px;
+}
+.site-landing > [aria-labelledby='verbs-heading'] {
+  --site-reserve: 940px;
+}
+.site-landing > [aria-labelledby='tools-heading'] {
+  --site-reserve: 1800px;
+}
+.site-landing > [aria-labelledby='progress-heading'] {
+  --site-reserve: 2460px;
+}
+.site-landing > [aria-labelledby='ranks-heading'] {
+  --site-reserve: 1020px;
+}
+.site-landing > [aria-labelledby='templates-heading'] {
+  --site-reserve: 810px;
+}
+.site-landing > [aria-labelledby='people-heading'] {
+  --site-reserve: 1780px;
+}
+.site-landing > [aria-labelledby='plans-heading'] {
+  --site-reserve: 1570px;
+}
+.site-landing > [aria-labelledby='questions-heading'] {
+  --site-reserve: 710px;
+}
+.site-landing + .site-footer {
+  --site-reserve: 1320px;
+}
+@media (min-width: 768px) {
+  .site-landing > [aria-labelledby='verbs-heading'] {
+    --site-reserve: 1745px;
+  }
+  .site-landing > [aria-labelledby='tools-heading'] {
+    --site-reserve: 1150px;
+  }
+  .site-landing > [aria-labelledby='progress-heading'] {
+    --site-reserve: 1680px;
+  }
+  .site-landing > [aria-labelledby='ranks-heading'] {
+    --site-reserve: 1230px;
+  }
+  .site-landing > [aria-labelledby='templates-heading'] {
+    --site-reserve: 730px;
+  }
+  .site-landing > [aria-labelledby='people-heading'] {
+    --site-reserve: 1610px;
+  }
+  .site-landing > [aria-labelledby='plans-heading'] {
+    --site-reserve: 970px;
+  }
+  .site-landing > [aria-labelledby='questions-heading'] {
+    --site-reserve: 725px;
+  }
+  .site-landing + .site-footer {
+    --site-reserve: 800px;
+  }
+}
+@media (min-width: 1024px) {
+  .site-landing > [aria-labelledby='verbs-heading'] {
+    --site-reserve: 1000px;
+  }
+  .site-landing > [aria-labelledby='tools-heading'] {
+    --site-reserve: 1060px;
+  }
+  .site-landing > [aria-labelledby='progress-heading'] {
+    --site-reserve: 1070px;
+  }
+  .site-landing > [aria-labelledby='ranks-heading'] {
+    --site-reserve: 655px;
+  }
+  .site-landing > [aria-labelledby='templates-heading'] {
+    --site-reserve: 770px;
+  }
+  .site-landing > [aria-labelledby='people-heading'] {
+    --site-reserve: 885px;
+  }
+  .site-landing > [aria-labelledby='plans-heading'] {
+    --site-reserve: 930px;
+  }
+  .site-landing > [aria-labelledby='questions-heading'] {
+    --site-reserve: 590px;
+  }
+  .site-landing + .site-footer {
+    --site-reserve: 510px;
+  }
 }
 .site-body {
   margin-top: 12px;

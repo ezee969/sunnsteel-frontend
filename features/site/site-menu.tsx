@@ -29,7 +29,7 @@ import { SITE_NAV_GROUPS as GROUPS } from './site-nav-groups'
  * of the bar whose menu button has become the close button (Radix Dialog:
  * focus moves in, Escape closes it, focus returns to the button). Sign in
  * leads it (the owner, 2026-11-23); the Product panel's three columns become
- * accordion groups, and Pricing and the language switch follow. Get started
+ * accordion groups, and Pricing and the language switch follow. Start free
  * stays the bar's one filled control.
  */
 

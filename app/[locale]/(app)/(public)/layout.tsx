@@ -5,7 +5,9 @@ import { SunnsteelLockup } from '@/components/brand/sunnsteel-lockup'
 import { LegalLinks } from '@/components/layout/legal-links'
 import { ModeToggle } from '@/components/mode-toggle'
 import { Button } from '@/components/ui/button'
+import { touchTarget } from '@/components/ui/touch-target'
 import type { Locale } from '@/i18n/config'
+import { cn } from '@/lib/utils'
 import { AppMessages } from '@/providers/app-messages'
 
 export default async function PublicLayout({
@@ -29,7 +31,11 @@ export default async function PublicLayout({
 				    buys the row back ~40px rather than spending any. The link carries
 				    the name in both states, so hiding the word costs no label. */}
 					<div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
-						<Link href="/" aria-label="Sunnsteel" className="text-foreground">
+						<Link
+							href="/"
+							aria-label="Sunnsteel"
+							className={cn('text-foreground', touchTarget)}
+						>
 							<SunnsteelLockup
 								className="text-xl"
 								markClassName="size-7 sm:size-6"

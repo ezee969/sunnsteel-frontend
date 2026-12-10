@@ -55,7 +55,9 @@ export default async function LandingPage({
 	return (
 		<div className="site">
 			<SiteTopBar />
-			<main>
+			{/* `site-landing`: the sections after the Night region render as
+			    they near the screen (public-site.css, lote 9). */}
+			<main className="site-landing">
 				{/* §33.2: the hero and its proof band are a Night region in both
 				    themes; from the four verbs on, the page follows the visitor's. */}
 				<div className="dark site-night" data-region="night">

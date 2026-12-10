@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import type { Locale } from '@/i18n/config'
 import { SELLER } from '@/lib/legal/legal-facts'
 import { LANDING_FACTS } from '@/lib/site/landing-examples'
+import { isSitePath } from '@/lib/site/site-paths'
 import { formatPlanPrice } from '@/lib/utils/checkout'
 import { CONSUMER_REQUEST_PATHS } from '@/lib/utils/consumer-requests'
 import { formatWeight } from '@/lib/utils/weight-unit'
@@ -48,7 +49,11 @@ export async function SiteQuestions() {
 	}
 	const link = (href: string) => {
 		const InlineLink = (chunks: ReactNode) => (
-			<Link href={href} className="site-inline-link">
+			<Link
+				href={href}
+				prefetch={isSitePath(href) ? undefined : false}
+				className="site-inline-link"
+			>
 				{chunks}
 			</Link>
 		)
