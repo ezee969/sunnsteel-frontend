@@ -545,7 +545,61 @@ que contradice una regla documentada se propone como enmienda.
   El aviso «7 new setup choices are waiting» llega con el perfil (0,76 s),
   arriba de «This Week», y lo baja; el lote 1 se midió sin ese aviso. No es
   de este lote → «Para después».
-- Plan del lote 8 escrito; espera el OK.
+- Plan del lote 8 escrito. El owner lo aprobó con 1a, 2a y 3 («Ok»).
+
+### 2026-12-10 — sesión 17 (lote 8 en la rama)
+
+- Construido en `ui-pass-1`, sin push. El plan, en `12e751b8`: las 28
+  caras (`app/styles/font-fallbacks.css`, que escribe
+  `scripts/generate-font-fallbacks.mjs` desde `scripts/font-fallbacks.mjs`),
+  `RootDocument` con `adjustFontFallback: false` y nuestras caras en
+  `fallback`, `--font-mono` con `ui-monospace, monospace`, el test que ata la
+  hoja al script y cada peso a su cara, la sonda (`e2e/ui-pass/fonts.mjs`) y
+  una línea en §5.1. Sin textos, datos, API, rutas ni analítica.
+- La primera build (solo el plan; resultados en `lote8-a`) mostró dos cosas
+  fuera del plan. Van en commits propios, para sacarlas con un revert:
+  - `95174526`, `PageTabs`: el subrayado se medía al montar y otra vez solo
+    si cambiaba el tamaño de la lista. Una pestaña cambia de ancho sin que
+    cambie la lista (llega su fuente, o un número), y el subrayado quedaba
+    donde lo dejó la de reemplazo: en `main`, hasta 16 px corrido a 1440;
+    con las caras del lote, hasta 23. Ahora el observador mira también cada
+    pestaña.
+  - `6dad9b41`, la cara de Oswald 500: solo dibuja `type-label`, que va en
+    mayúsculas, y el promedio de Capsize es de minúsculas. Con la cara del
+    plan (87,03 %) las etiquetas salían una mediana de 12 % más anchas que
+    en Oswald (con la de `main`, 6 %), y el miércoles 9, en Inicio a 390, la
+    etiqueta junto al nombre de la rutina bajaba de renglón: CLS con la
+    fuente 3 s tarde 0,023 → 0,055 (tres corridas). Medida sobre el
+    alfabeto en mayúsculas (75,83 %), la mediana queda en −1 % y el CLS en
+    0,0228.
+- Corregí dos errores míos antes de presentar. El patrón del escenario
+  Android de la sonda había perdido una barra invertida y no sacaba ninguna
+  cara (lo vi porque daba igual que otra medición; medido de nuevo). El
+  último commit decía «9 a 13 % más ancha» sin una medición detrás; medí
+  (mediana 12 %) y lo reescribí con `--amend`, antes de empujar nada.
+- `verify` sobre la rama final: lock:check, lint, typecheck, 1.414 tests y
+  `next build` en verde.
+- Medido sobre la build final (`lote8-despues`): CLS de las 36 rutas en 4
+  modos (288/288, 23,9 min), Lighthouse (3 corridas por página), la sonda
+  con escenarios armados el mismo día (`main`, la variante del plan y
+  Android), capturas, teclado, el subrayado y el ancho de las etiquetas.
+  Números en Mediciones.
+- El 10 Inicio no se compara con el 9: el entrenamiento del día cambió y su
+  etiqueta va en su propio renglón con cualquier cara.
+- Progreso a 1440 con la API caída dio 0,0014 en la corrida completa (en
+  `main`, 0,0002). Medí 10 cargas en la rama y 7 en `main` (6 con una build
+  de `748a2e6c` en una carpeta aparte): el salto extra, 0,0012 en
+  «Training signals» cuando las secciones muestran su error, salió 2 veces
+  de 10 en la rama y ninguna en `main`. Es una carrera de la página, que el
+  lote no toca: si la lectura de Plateau watch falla después que la de
+  objetivos, la sección muestra un momento su estado de carga, 22 px más
+  alto que el de error, y la de abajo sube. Haciendo fallar esa lectura más
+  tarde sale siempre, en la rama y en `main`. Propuesta 14.
+- A la 01:00 la app detuvo los servidores: el barrido en inglés y la sonda
+  con la API caída ya habían terminado; las capturas y el barrido en
+  español quedaron a medias. A las 10:00 levanté los dos (health 200; la
+  verificación responde 401 a un token malo) sobre la misma build y retomé
+  desde ahí.
 
 ## Auditoría
 
@@ -1578,6 +1632,17 @@ en inglés y en español. Tests, typecheck, lint y build.
 | 2026-12-09 | La espera de Google: `ClassicalLoader` mediano (antes grande), `type-panel` y `type-body-sm text-ink-3`, en una función local que usan el contenido y el `Suspense` | Como la espera de Login; `text-lg`/`text-sm` sueltos no son rangos de tipo (§5.3). Dos copias del mismo bloque en el archivo pasan a una |
 | 2026-12-09 | Bienvenida: la columna y el masthead en una función local (`OnboardingColumn`); el lugar de «Skip for now» se guarda con un `span` invisible (`aria-hidden`) | El mismo nodo cargando y cargado, para que React no lo corra; el espacio guardado mantiene el alto y el corte del renglón del título. En el estado final no hay «Skip» ni lugar guardado: al terminar, el renglón del título puede acortarse (llega después de guardar el último paso; no medido) |
 | 2026-12-09 | `figures.mjs` acepta `columns` | La barra de fuerza va en una grilla (antes y después × cuatro fuerzas). Sin `columns`, la misma fila de siempre: las figuras del lote 6 salen iguales (792 px) |
+| 2026-12-09 | Las familias de reemplazo se llaman por la cara local cuyas medidas usan: «Oswald Fallback Arial», «… Roboto», «Space Mono Fallback Consolas/Menlo/Courier», «Cinzel Fallback Times» | Cada nombre dice sobre qué cara se dibuja; no chocan con los «X Fallback» que Next generaba. El test exige `adjustFontFallback: false` en cada fuente, así Next no vuelve a emitir los suyos |
+| 2026-12-09 | Cada cara nombra también las que miden igual en Linux (Liberation Sans/Serif/Mono; Arimo, Tinos y Cousine en Chrome OS) y, la de Courier en 400, Droid Sans Mono (Android) | Mismas medidas que la cara de referencia, así el mismo tamaño sirve. «Courier New en el resto» (OK 1a): en Android el Courier es Droid Sans Mono (1229/2048, el avance de Courier New); no tiene negrita, así que en 700 sigue como hoy |
+| 2026-12-09 | Bebas Neue al 71,92 % y Menlo al 101,65 % (el plan decía 71,93 % y 101,64 %) | Salen de las unidades de los archivos (cifras de Bebas 400/1000 y de Arial 1139/2048; Menlo 1233/2048), no de una medición redondeada. La diferencia es de una centésima |
+| 2026-12-09 | Roboto: la regular hasta 500 y la negrita desde 600 (sin Roboto Medium), con su nombre completo y el PostScript | Como Arial. Si un Android con Roboto variable no encuentra «Roboto Bold», el texto en negrita sigue como hoy (no medible acá) |
+| 2026-12-09 | Las medidas que Capsize no tiene van escritas en `scripts/font-fallbacks.mjs` con su origen: avance de Consolas (1126/2048) y de Menlo (1233/2048), cifras de Bebas Neue, «SUNNSTEEL» en Cinzel SemiBold (6037/1000) y en Times New Roman Negrita (12179/2048, con kerning) y el interlineado del archivo de Bebas (0,1 em) | El resto sale de la tabla de Capsize que trae Next. Las de Bebas, Cinzel y Consolas se midieron en Chrome sobre los archivos |
+| 2026-12-09 | La sonda (`e2e/ui-pass/fonts.mjs`) saca de la página las caras con fuente `url()` en vez de cambiar las variables | Mide cualquier build tal como sale (también la palabra de la portada, que nombra 'Cinzel' después de la variable). Sobre la build de base da los mismos números que la primera sonda |
+| 2026-12-10 | `PageTabs` observa también el tamaño de cada pestaña (`95174526`, fuera del plan) | Una pestaña cambia de ancho sin que cambie la lista: el subrayado quedaba donde lo dejó la fuente de reemplazo (en `main`, hasta 16 px a 1440). Cuatro líneas; no cambia el dibujo. Commit aparte, para sacarlo con un revert |
+| 2026-12-10 | La cara de Oswald 500 se mide sobre mayúsculas: 75,83 % de Arial (`6dad9b41`, fuera del plan) | `type-label` es el único rango en Oswald 500 y va en mayúsculas (§5.3); el promedio de Capsize es de minúsculas. El alfabeto en mayúsculas con la frecuencia del inglés y sus espacios da 75,83 %; los textos de las etiquetas, 77,22 %, que en la sonda deja más textos cambiando de renglón (36 contra 33). Roboto, con la misma proporción (acá no hay Roboto para medirla). Oswald 600 queda como en el plan: lo comparten un rango en mayúsculas (`type-button`) y dos que no (`type-panel`, `type-action`) |
+| 2026-12-10 | La tarjeta de Fuerza a 1440 cambia de alto entre cargas: no es la fuente | `content-visibility: auto` con `contain-intrinsic-size: auto 9rem`: una fila fuera de pantalla guarda el último alto que se dibujó. Tres cargas iguales dieron hasta 177 px de diferencia |
+| 2026-12-10 | Inicio a 390 se compara el mismo día | El entrenamiento del día cambia la tarjeta. El 10, la etiqueta va en su propio renglón con cualquier cara (real 197 px, la del lote 196, la del plan 216), y el CLS de Inicio no se compara con el del 9. El salto y su arreglo se midieron el 9, tres corridas por variante |
+| 2026-12-10 | Historial con scroll a 390 no es del lote | 0,0589 en una corrida de la primera build y 0 en la repetición, en `main` y en la build final: el «Load more» que ya se anotó a 1440 (0,048) |
 
 ## Aprobado por el owner
 
@@ -1600,6 +1665,7 @@ en inglés y en español. Tests, typecheck, lint y build.
 | 2026-12-09 | Lote 6 (PDF `lote6-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó las tres filas de carga de Lugares (decisión al medir: la carga normal a 0,0014 y el error a 0,020) ni el renglón de «Your plan» guardado también cuando la lectura falla. No aprueba las propuestas nuevas |
 | 2026-12-09 | Plan del lote 7 («Sí, 1a 2a 3a 4a»): el plan entero; el pie legal con áreas de 44 en `LegalLinks` (también el layout público); la barra de fuerza con la marca de riesgo en «débil» y «regular» y tinta en «buena» y «fuerte»; el pie de Entrada llega con la página; Bienvenida con la lectura caída: `InlineError` con los títulos que ya existen y «Continue» desactivado hasta que la lectura responda. Sin textos nuevos. No aprueba las propuestas nuevas (textos 15–17, componentes 12, fuera de alcance 4) |
 | 2026-12-09 | Lote 7 (PDF `lote7-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el pie que espera también la comprobación de sesión (decisión al medir) ni las demás decisiones del lote. No aprueba las propuestas nuevas (fuera de alcance 5) |
+| 2026-12-09 | Plan del lote 8 («Ok», a «¿Das el OK al plan del lote 8 con 1a, 2a y 3?»): el plan entero; Space Mono, opción (a): Consolas en Windows, Menlo en Mac y Courier New en el resto; Android, opción (a): caras sobre Roboto con sus medidas publicadas; el token `--font-mono` con `ui-monospace, monospace` al final |
 
 ## Mediciones
 
@@ -1980,6 +2046,40 @@ elementos de la primera pantalla que cambian de lugar):
 | 2026-12-09 | Login, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 72 y 78 / 100 / 100 / 92 · LCP 5,3 y 4,6 s · CLS 0 · TBT 358 y 270 ms |
 | 2026-12-09 | perfil público, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 66 y 68 / 100 / 100 / 90 · LCP 9,6 y 5,9 s · CLS 0,0002 · TBT 370 y 424 ms |
 
+Lote 8 en la rama. `lote8-a` es la primera build (solo el plan, `12e751b8`);
+`lote8-despues`, la final (más `95174526` y `6dad9b41`). La sonda de la
+final corre también, el mismo día, las caras de `main` y las del plan
+inyectadas en la página:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | Inicio 390, inglés (miércoles: «WED · FULL BODY B») | prod (`lote8-a`) | CLS con la fuente 3 s tarde, 3 corridas: caras del plan / Oswald 500 al 75,83 % inyectada | 0,0552, 0,0548, 0,0553 / 0,0227, 0,0228, 0,0228 (`main`, el mismo día: 0,0230) |
+| 2026-12-09 | 114 vistas | prod (`lote8-a`) | sonda, textos que cambian de renglón: plan / Oswald 500 al 77,22 % / al 75,83 % | 45 (24 vistas; 10 en la primera pantalla) / 36 (21; 8) / 33 (19; 8); ninguna página peor |
+| 2026-12-09 | 117 vistas, con la fuente real | prod (`lote8-a`) | layout igual a `main` el mismo día (el mismo criterio) | 105; las 12 restantes: el reloj del entrenamiento en curso (3: el tiempo transcurrido se alarga y corre lo que tiene al lado) y el subrayado (9; en Fuerza a 1440, también filas con `content-visibility`) |
+| 2026-12-10 | 132 etiquetas (`type-label`) de 11 páginas, inglés y español, 1440 | prod | ancho con la cara de reemplazo frente a Oswald, mediana (p10 a p90): `main` 81,43 % / plan 87,03 % / rama 75,83 % | +5,6 % (0,1 a 9,6) / +12,1 % (6,2 a 16,4) / −0,9 % (−6,1 a 2,7) |
+| 2026-12-10 | 114 vistas | prod | sonda, textos que cambian de renglón (vistas; en la primera pantalla) / se corren: `main` / plan / rama | 79 (30; 25) / 1.821 · 44 (23; 9) / 1.043 · 33 (19; 8) / 993 |
+| 2026-12-10 | las mismas, por fuente | prod | sonda, rama | Source Sans 3 22, Space Mono 9, Oswald 2, Archivo 0 (`main`: 37, 11, 29, 2) |
+| 2026-12-10 | portada (390 inglés y español, 1440 inglés) | prod | sonda, textos: `main` / rama | 39 / 26 (18 de Space Mono en la tabla de 1440) |
+| 2026-12-10 | 114 vistas, Android simulado | prod | sonda, textos (vistas; en la primera pantalla): hoy / con las caras de Roboto / sin Roboto | 2.174 (113; 469) / 49 (23; 15) / 2.057 (113; 453) |
+| 2026-12-10 | 117 vistas, con la fuente real | prod | layout igual a `lote8-a` (cada elemento en el mismo lugar y con el mismo alto; un texto que cambia sin mover nada cuenta como igual) | 92; las 25 restantes: el subrayado (9, ahora en su lugar), el contenido del día, que cambió pasada la medianoche (13: Inicio, Rutinas, el detalle de rutina y la Agenda en las tres vistas, y la cuenta regresiva de la portada a 1440) y filas con `content-visibility` (3: Fuerza a 390, detalle de ejercicio a 1440; dos cargas de la misma build ya difieren) |
+| 2026-12-10 | 12 páginas con pestañas × 768/1440 × inglés/español × fuente a tiempo y 3 s tarde (96 casos) | prod | subrayado contra su pestaña | 0 px en los 96 (antes del arreglo: en `main` hasta 16 px, con las caras del plan hasta 23) |
+| 2026-12-10 | 36 rutas × 390 / 1440 (el vivo, salteado) | prod | CLS ≥ 0,001 en normal / fuente tardía / error / scroll | 8 / 11 / 10 / 1, de 72 cada uno (288/288, 23,9 min, 2 workers) |
+| 2026-12-10 | las mismas | prod | CLS con la fuente tardía, `main` → rama | Historial 390 0,0622 → 0,0023; detalle de Historial 390 0,0277 → 0,0002; Fuerza 390 0,0026 → 0; Ejercicios 390 0,0037 → 0,0031; Yours 390 0,0020 → 0,0016; Ajustes › Entrenamiento 1440 0,0054 → 0,0048; conversación 390 0,0070 → 0,0070; Inicio 390 0,0230 → 0,0061 (el contenido del día cambió); el resto, menos de 0,0005 |
+| 2026-12-10 | las mismas | prod | CLS normal, error y scroll, `main` → rama | bajan el detalle de Historial 390 normal 0,0274 → 0, el Perfil 390 con la API en 500 0,1438 → 0 y el detalle de ejercicio 1440 normal 0,0097 → 0 (no es la fuente: con la fuente tardía no salta en ninguna build, y el salto de `main` es un esqueleto de carga); sube Progreso 1440 con la API en 500, 0,0002 → 0,0014 (una carrera de la página que también tiene `main`: ver abajo); Inicio 390 0,0227 → 0,0057 (el contenido del día cambió); el resto, menos de 0,001 |
+| 2026-12-10 | Login, Lighthouse teléfono (3 corridas) | prod | rendimiento / a11y / BP / SEO | 78, 74 y 77 / 100 / 100 / 92 · LCP 4,6 s · CLS 0 · TBT 280–380 ms (`main`: 72 y 78) |
+| 2026-12-10 | perfil público, Lighthouse teléfono (3 corridas) | prod | rendimiento / a11y / BP / SEO | 65, 68 y 71 / 100 / 100 / 90 · LCP 5,6–6,4 s · CLS 0 · TBT 350–460 ms (`main`: 66 y 68, CLS 0,0002) |
+| 2026-12-10 | hojas de estilo de la app y de la portada | prod | las 28 caras | +5,8 KB cada una, +0,8 KB con gzip (Next deja de emitir sus 6) |
+| 2026-12-10 | rama | — | lock:check / lint / typecheck / tests / build | verde / verde / verde / 1.414 / OK |
+| 2026-12-10 | 39 rutas × 390, lecturas en 500 | prod | sonda, caras inyectadas el mismo día: `main` → rama | 4 páginas (las 4 en la primera pantalla), 5 textos, 193 se corren → 2 (2), 2, 152; el Perfil 2 → 0, Ajustes › Notificaciones 1 → 0; portada 5 → 2 |
+| 2026-12-10 | Inicio 390, inglés (jueves: la etiqueta del día va en su propio renglón) | prod | CLS con la fuente 3 s tarde: rama (6 cargas) / caras del plan (3) / caras de `main` (3), inyectadas | 0,0055–0,0061 / 0,0057–0,0061 / 0,0058–0,0061: igual con cualquier cara; el salto, entre 0,7 y 1,9 s, es antes de que llegue la fuente |
+| 2026-12-10 | Progreso 1440, API en 500 | prod; `main` en una build de `748a2e6c` del mismo día | CLS: más cargas, y con la lectura de Plateau watch fallando 0,4 s más tarde en cada intento | rama: 0,0014 en 2 de 10 cargas, 0,0002 en las otras 8; `main`: 0,0002 en 7 de 7. Con la lectura de Plateau watch fallando después que la de objetivos, 0,0014 en 2 de 2 en la rama y en 2 de 2 en `main`: la sección muestra un momento su estado de carga, 22 px más alto que el de error, y «Training signals» sube 22 px cuando llega el error (0,0012). Sale según qué lectura falla primero, y el lote no toca esa página (propuesta 14) |
+| 2026-12-10 | detalle de sesión 390, la tabla de series | prod | ancho de las columnas, fuente real / de reemplazo | Set 28,8 / 28,7; Planned 122,7 / 117,1; Reps 28,4 / 30,6; Weight 40,8 / 40,6; RPE 23,3 / 27,0 (Reps y RPE toman el ancho de su encabezado, en Source Sans 3; Planned, lo que sobra) |
+| 2026-12-10 | Historial y su detalle, Perfil, conversación, Logros, Progreso › Carga × 375/390/768/1280/1440 (30 vistas) | prod | capturas con la fuente real y con la de reemplazo: desbordes / consola / contraste / objetivos < 44 px | 0 / 0 / 0 / los mismos que `main` en las 30 (la barra lateral a 36 px y los botones de la barra superior a 40, ya anotados) |
+| 2026-12-10 | las mismas 6 × 390 y 1440, movimiento reducido | prod | ídem | 0 / 0 / 0 / los mismos que sin movimiento reducido |
+| 2026-12-10 | Historial y su detalle, Perfil, conversación, Carga | prod | teclado (`focus.spec`) | 10/10 a 390 y 1440: 28 paradas cada una, todas con anillo y a la vista, igual que `main`; lo único sin anillo es el cuerpo de la página cuando el foco da la vuelta (también en `main`) |
+| 2026-12-10 | barrido completo, inglés | prod | `ui:regression`, 2 workers | 712/712 (21,9 min), sin inestables |
+| 2026-12-10 | barrido completo, español | prod | ídem | 712/712 (19,0 min), sin inestables |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -2140,7 +2240,9 @@ Tokens y componentes:
 
 1. «Saltar al contenido» en el shell (componente y texto nuevos).
 2. Área táctil de 44 px en `Button` `sm`/`default`, casilla e interruptor
-   bajo `md` (área de toque, no tamaño visual).
+   bajo `md` (área de toque, no tamaño visual). **Construida en el lote 0
+   (`touchTarget`); la casilla y los interruptores ya la tenían (corrección
+   de la auditoría, sesión 2).**
 3. Masthead real durante la carga junto a `LoadingRows`.
 4. Ejercicios: el contador («80 exercises») en su propio renglón bajo
    «Catalog», como los totales del Calendario; el 0,004 que queda pasa a 0.
@@ -2161,6 +2263,7 @@ Tokens y componentes:
    conversación a 390 (ver lo encontrado en el lote 5). Global: sweep
    completo. **Aprobada en el plan del lote 6 (opción a): va en un lote
    propio; también arregla @usuario y la fecha del perfil (0,14 a 390).**
+   **Construida en el lote 8 (en la rama; espera el OK).**
 10. «Your plan» (Ajustes › Cuenta) sin estado de error: si el plan falla,
     muestra el título y «Compare plans» y no dice nada. `InlineError` con el
     título de este lote («Your plan could not be loaded» / «No se pudo
@@ -2171,6 +2274,18 @@ Tokens y componentes:
     variante `destructive` del aviso (Bienvenida también), y §4.3 regla 5
     reserva el carmesí para destruir datos. El aviso ya tiene `warning`.
     Transversal (visto en la base del lote 7).
+13. `type-button` con su propia cara de reemplazo, medida sobre mayúsculas.
+    Hasta que llega Oswald, los botones y las pestañas salen entre 6 y 11 %
+    más anchos que la real (en `main`, entre 3 y 8 %; medido en las
+    pestañas a 1440, lote 8), porque la cara de Oswald 600 se mide con
+    minúsculas y la comparten `type-panel` y `type-action`, que no van en
+    mayúsculas. Haría falta una familia de reemplazo aparte en el rango
+    (token y CSS global): sweep completo. Visto en el lote 8.
+14. Progreso › Plateau watch: que la carga mida lo mismo que el error. Hoy
+    mide 22 px más (a 1440), y si su lectura falla después que la de
+    objetivos, «Training signals» sube cuando llega el error (0,0012 con la
+    API caída, también en `main`). Toca una sección: barrido de Progreso.
+    Visto en el lote 8.
 
 Fuera de alcance (lógica; solo con OK):
 

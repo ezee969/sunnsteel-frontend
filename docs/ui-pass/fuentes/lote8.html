@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 8</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 8 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 8: Fuentes</h1>
+		<p style="margin-top:12px;font-size:12px">Hasta que llega cada fuente, el texto se dibuja en una de reemplazo. Antes había una por fuente, medida para el peso regular. Ahora cada peso tiene la suya, con el ancho de la fuente real. Es el plan que aprobaste con «Ok» (1a, 2a y 3), más dos arreglos que salieron al medir, cada uno en su commit. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 9 y 10 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 748a2e6c</code> (el lote 7) · commits <code>12e751b8</code> (el plan), <code>95174526</code> y <code>6dad9b41</code> (fuera del plan) · sin push.</p>
+		<p><b>Qué toca</b> <code>RootDocument</code> (las seis fuentes nombran sus caras), <code>shared.css</code> (importa las caras; <code>--font-mono</code> termina en <code>ui-monospace, monospace</code>), la hoja con las 28 caras, el script que la escribe, un test y §5.1 del sistema de diseño. Fuera del plan: <code>PageTabs</code> (el subrayado se vuelve a medir cuando llega la fuente) y el tamaño de una de las 28 caras (Oswald 500, medida sobre mayúsculas). Ningún cambio de datos, llamadas a la API, rutas, analítica ni textos.</p>
+		<p><b>Cómo se midió</b> Builds limpias de <code>main</code> y de la rama (<code>next build</code> + <code>next start</code>), con la cuenta de prueba local. Una sonda que saca la fuente real de la página y mide qué cambia: 114 vistas (38 rutas a 390 en inglés y en español, y a 1440 en inglés), la portada y la app con las lecturas en 500; el mismo día, también con las caras de <code>main</code> y las del plan puestas en la página. CLS de las 36 rutas del arnés en 4 modos, a 390 y 1440. Capturas de seis páginas de 375 a 1440, con la fuente real y con la de reemplazo, más una pasada con movimiento reducido. Teclado, Lighthouse de Login y del perfil público, y el barrido completo en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">79 → 33</div>
+	<p>Textos que cambian de renglón cuando llega la fuente, en 114 vistas, medidos el mismo día con las caras de <code>main</code> y con las de la rama. En la primera pantalla, 25 → 8. Elementos que se corren: 1.821 → 993.</p>
+</div>
+<ol>
+	<li><b>Historial, 26 → 0.</b> Hasta que llegaba la fuente, cada título de sesión entraba en un renglón; al llegar pasaba a dos y la lista se corría. CLS con la fuente tardía: 0,0622 → 0,0023.</li>
+	<li><b>Detalle de sesión</b>: CLS 0,0274 → 0. Lo tenía anotado como ajeno a la fuente, pero era la fuente.</li>
+	<li><b>Space Mono (1a).</b> Hasta que llega, se dibuja en Consolas (Windows), Menlo (Mac) o Courier New (el resto), al ancho exacto. Antes era Arial al 137 %.</li>
+	<li><b>Con las lecturas caídas</b>, el Perfil ya no se corre: CLS 0,1438 → 0.</li>
+	<li><b>Android (2a)</b>, simulado: 2.174 → 49 textos. No lo puedo ver en un teléfono real.</li>
+	<li><b>El token <code>--font-mono</code> (3)</b> termina en <code>ui-monospace, monospace</code>.</li>
+</ol>
+<p><b>Fuera del plan, cada uno en su commit</b>: la cara de Oswald 500 medida sobre mayúsculas, sin la cual Inicio sumaba CLS (punto 5), y el subrayado de las pestañas (punto 6). Se sacan con un revert.</p>
+<p><b>Con la fuente real</b>, el texto queda donde estaba en <code>main</code>. Comparadas el mismo día, la primera build tuvo cada elemento en el mismo lugar y con el mismo alto en 105 de 117 vistas; en las otras 12 se movían el reloj del entrenamiento en curso, que avanza solo, y el subrayado. La final difiere de la primera en el subrayado, ahora en su lugar, en el contenido del día siguiente y en filas que el navegador dibuja recién al verlas.</p>
+<p><b>Lo demás</b>: el barrido completo pasó 712/712 en inglés y en español. Las capturas de seis páginas a cinco anchos, con la fuente real, con la de reemplazo y con movimiento reducido, no tienen desbordes ni errores de consola, y el contraste, los controles de 44 px y el teclado quedan como en <code>main</code>. Lint, typecheck, 1.414 tests y build, en verde. Progreso con la API caída sumó 0,0012 en 2 de 10 cargas: es una carrera de la página que también tiene <code>main</code> (en Encontrado al medir).</p>
+
+<h2>1 · Historial</h2>
+<figure><img data-src="capturas/_pdf/l8-history.png"><figcaption>Historial, 390, oscuro. Izquierda: <code>main</code> hasta que llega la fuente. Centro: la rama hasta que llega. Derecha: la fuente real (igual en las dos builds). En <code>main</code>, cada título entra en un renglón y, al llegar la fuente, pasa a dos: las tarjetas crecen y la lista baja. En la rama, el centro ya tiene los mismos renglones que la derecha.</figcaption></figure>
+<table>
+	<tr><th>Historial</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Textos que cambian de renglón (390, inglés y español)</td><td class="n">26</td><td class="n">0</td></tr>
+	<tr><td>CLS a 390 con la fuente 3 s tarde</td><td class="n">0,0622</td><td class="n">0,0023</td></tr>
+</table>
+
+<h2>2 · Detalle de sesión y Space Mono</h2>
+<figure><img data-src="capturas/_pdf/l8-session.png"><figcaption>Detalle de sesión, 390, oscuro; el mismo orden. En <code>main</code>, el título queda en dos renglones (la fuente real usa tres) y lo que va en Space Mono (duración, volumen, «5-7 reps @ 77.5 kg») sale en Arial al 137 %, más grande. En la rama, el título y los números ya tienen el tamaño real. Queda una diferencia: «5-7 reps @ 77.5 kg» se parte después de «@» y no después de «77.5».</figcaption></figure>
+<table>
+	<tr><th>Detalle de sesión, 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>CLS normal · con la fuente 3 s tarde</td><td class="n">0,0274 · 0,0277</td><td class="n">0 · 0,0002</td></tr>
+	<tr><td>Textos que cambian de renglón (en la primera pantalla)</td><td class="n">11 (2)</td><td class="n">9 (0)</td></tr>
+</table>
+<p>El 0,0274 del modo normal estaba anotado como ajeno a la fuente. Era la fuente: la build local no precarga las fuentes, así que la de reemplazo también se ve en una carga normal, y el título pasaba de dos renglones a tres a los 0,6 s.</p>
+<p>Space Mono tiene todas las letras del mismo ancho, así que una cara con ese ancho lo reproduce exacto: Consolas al 111,31 % en Windows, Menlo al 101,65 % en Mac y Courier New al 101,98 % en el resto (Linux con sus equivalentes, Android con Droid Sans Mono). La diferencia que queda no viene de Space Mono: «Reps» y «RPE» toman el ancho de su encabezado, en Source Sans 3, y con la de reemplazo salen 2 y 4 px más anchas. «Planned» se queda con lo que sobra, 117 px contra 123, y «77.5» ya no entra en el primer renglón.</p>
+
+<h2>3 · Página por página</h2>
+<table>
+	<tr><th>Textos que cambian de renglón (390 inglés y español, 1440 inglés)</th><th class="n"><code>main</code></th><th class="n">Plan</th><th class="n">Rama</th></tr>
+	<tr><td>Historial</td><td class="n">26</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Detalle de Historial (en la primera pantalla)</td><td class="n">11 (2)</td><td class="n">9 (0)</td><td class="n">9 (0)</td></tr>
+	<tr><td>Progreso › Carga</td><td class="n">9</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Logros</td><td class="n">3</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Ejercicios</td><td class="n">4</td><td class="n">3</td><td class="n">3</td></tr>
+	<tr><td>Bienvenida · Búsqueda</td><td class="n">1 · 1</td><td class="n">0 · 0</td><td class="n">0 · 0</td></tr>
+	<tr><td>Progreso › Fuerza</td><td class="n">2</td><td class="n">6</td><td class="n">0</td></tr>
+	<tr><td>Detalle de ejercicio</td><td class="n">2</td><td class="n">5</td><td class="n">0</td></tr>
+	<tr><td>Detalle de rutina</td><td class="n">3</td><td class="n">4</td><td class="n">4</td></tr>
+	<tr><td>Las demás (10 páginas)</td><td class="n">17</td><td class="n">17</td><td class="n">17</td></tr>
+	<tr><td><b>Total</b> (vistas con algún cambio)</td><td class="n"><b>79</b> (30)</td><td class="n"><b>44</b> (23)</td><td class="n"><b>33</b> (19)</td></tr>
+</table>
+<p>Las tres columnas se midieron el mismo día, sobre la build final: «Plan» es la rama con las caras tal como las aprobaste, puestas en la página. Con el plan, Fuerza y el detalle de ejercicio suben: una etiqueta en mayúsculas junto a un nombre sale más ancha y baja de renglón (punto 5). En la rama, ninguna página queda peor que en <code>main</code> salvo el detalle de rutina, con un texto más en español.</p>
+<p class="muted">No hay tamaño que sirva para todos los textos: Source Sans 3 y Arial difieren alrededor de un 3 % según el texto, así que un párrafo largo todavía puede partirse distinto (22 de los 33). Mensajes sigue igual: un mensaje largo a 390 cambia de renglón (2, como antes), como anticipaba el plan.</p>
+
+<h2>4 · Android, la portada y con la API caída</h2>
+<h3>Android (2a), simulado</h3>
+<table>
+	<tr><th>114 vistas</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Vistas con textos que cambian de renglón</td><td class="n">113</td><td class="n">23</td></tr>
+	<tr><td>Textos (en la primera pantalla)</td><td class="n">2.174 (469)</td><td class="n">49 (15)</td></tr>
+	<tr><td>Si el teléfono no encuentra Roboto</td><td class="n">—</td><td class="n">2.057 (como hoy)</td></tr>
+</table>
+<p>Sin Android a mano: Segoe UI hace de Roboto (su ancho promedio difiere menos de 0,3 %), Courier New de Droid Sans Mono y Georgia de la serif de Android. En Android no hay Arial, y hoy todo pasa a Roboto sin ajustar. Con las caras de Roboto (2a), el texto se dibuja al ancho de la fuente real. Bebas Neue, Cinzel y Space Mono en negrita no tienen cara en Android y siguen como hoy.</p>
+<h3>La portada</h3>
+<p>39 → 26 textos (390 inglés 5 → 2, español 8 → 5, 1440 inglés 26 → 19). Los que quedan son sobre todo la tabla de 1440 en Space Mono (18), por el ancho de sus columnas. La portada es el lote 9.</p>
+<h3>Con las lecturas en 500 (39 rutas, 390)</h3>
+<table>
+	<tr><th>Lecturas caídas</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Páginas de la app con textos que cambian (todas en la primera pantalla) · textos</td><td class="n">4 · 5</td><td class="n">2 · 2</td></tr>
+	<tr><td>Perfil · Ajustes › Notificaciones: textos que cambian</td><td class="n">2 · 1</td><td class="n">0 · 0</td></tr>
+	<tr><td>CLS del Perfil a 390</td><td class="n">0,1438</td><td class="n">0</td></tr>
+</table>
+
+<h2>5 · Oswald 500: una etiqueta que bajaba de renglón</h2>
+<figure><img data-src="capturas/_pdf/l8-inicio.png"><figcaption>Inicio, 390, oscuro, el miércoles 9. Izquierda: la cara de Oswald 500 del plan; «WED · FULL BODY B» baja de renglón y la tarjeta crece 28 px, y al llegar la fuente todo lo de abajo sube. Centro: la cara medida sobre mayúsculas, la que quedó en la rama. Derecha: la fuente real.</figcaption></figure>
+<p>Encontrado al medir la primera build. Oswald 500 solo dibuja <code>type-label</code>, que va siempre en mayúsculas, y la cara del plan sale del ancho promedio publicado, que es el de un texto casi todo en minúsculas. En mayúsculas, Arial es más ancha de lo que ese promedio dice.</p>
+<table>
+	<tr><th>Oswald 500</th><th class="n"><code>main</code></th><th class="n">Plan</th><th class="n">Rama</th></tr>
+	<tr><td>Tamaño de la cara (sobre Arial)</td><td class="n">81,43 %</td><td class="n">87,03 %</td><td class="n">75,83 %</td></tr>
+	<tr><td>132 etiquetas, ancho frente a la real: mediana (8 de cada 10)</td><td class="n">+6 % (0 a +10)</td><td class="n">+12 % (+6 a +16)</td><td class="n">−1 % (−6 a +3)</td></tr>
+	<tr><td>Inicio 390, CLS con la fuente 3 s tarde (el 9; plan y rama, 3 corridas cada uno)</td><td class="n">0,0230</td><td class="n">0,055</td><td class="n">0,0228</td></tr>
+	<tr><td>Textos que cambian de renglón, 114 vistas</td><td class="n">79</td><td class="n">44</td><td class="n">33</td></tr>
+</table>
+<p>La rama usa el alfabeto en mayúsculas con la frecuencia del inglés y sus espacios (75,83 %). Medida sobre los textos de las etiquetas da 77,22 %, que dejó más textos cambiando de renglón (36 contra 33). Android toma la misma proporción sobre Roboto. Oswald 600 queda como en el plan: lo usan tanto un rango en mayúsculas como dos que no lo son.</p>
+<div class="box"><p style="margin:0"><b>Fuera del plan, en su commit</b> (<code>6dad9b41</code>). Cambia el tamaño de una de las 28 caras y de su par para Android. Si preferís el plan tal cual, se saca con un revert, y en Inicio vuelve el salto cuando la etiqueta va junto al nombre (el 10, la del día va en su propio renglón con cualquier cara).</p></div>
+
+<h2>6 · El subrayado de las pestañas</h2>
+<figure><img data-src="capturas/_pdf/l8-tabs.png"><figcaption>Progreso › Carga, 1440, con la fuente real. Arriba <code>main</code>; abajo la rama. El subrayado se medía una vez, antes de que llegara la fuente, y no se volvía a medir: quedaba corrido el ancho que la de reemplazo les sumaba a las pestañas de la izquierda (10 px acá, 16 en Cuerpo). Ahora queda debajo de «LOAD».</figcaption></figure>
+<div class="box"><p style="margin:0"><b>Fuera del plan, en su commit</b> (<code>95174526</code>). Con las caras nuevas, el subrayado quedaba más corrido que en <code>main</code> (hasta 23 px contra 16), porque las mayúsculas de Oswald 600 salen más anchas. Arreglé la causa: <code>PageTabs</code> también observa el tamaño de cada pestaña, así que el subrayado se vuelve a medir cuando llega la fuente o un número, como en «Yours». Son 4 líneas y no cambian el dibujo. Medido en 96 casos (12 páginas con pestañas, 768 y 1440, inglés y español, con la fuente a tiempo y 3 s tarde): el subrayado queda a 0 px de su pestaña.</p></div>
+
+<h2>Mediciones</h2>
+<p class="muted">Build de producción. «Antes» es <code>main @ 748a2e6c</code>, también con build limpia, el 9; «después», la build final de la rama, el 10.</p>
+<table>
+	<tr><th>CLS, 36 rutas × 390 y 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Casos ≥ 0,001: normal / fuente tardía / error / scroll (de 72)</td><td class="n">11 / 13 / 10 / 1</td><td class="n">8 / 11 / 10 / 1</td></tr>
+	<tr><td>Historial 390, fuente tardía</td><td class="n">0,0622</td><td class="n">0,0023</td></tr>
+	<tr><td>Detalle de sesión 390, normal · fuente tardía</td><td class="n">0,0274 · 0,0277</td><td class="n">0 · 0,0002</td></tr>
+	<tr><td>Perfil 390, API en 500</td><td class="n">0,1438</td><td class="n">0</td></tr>
+	<tr><td>Fuerza 390, fuente tardía</td><td class="n">0,0026</td><td class="n">0</td></tr>
+	<tr><td>Ejercicios 390 · Yours 390, fuente tardía</td><td class="n">0,0037 · 0,0020</td><td class="n">0,0031 · 0,0016</td></tr>
+	<tr><td>Conversación 390, fuente tardía</td><td class="n">0,0070</td><td class="n">0,0070</td></tr>
+	<tr><td>Progreso 1440, API en 500</td><td class="n">0,0002</td><td class="n">0,0002; 0,0014 en 2 de 10 cargas</td></tr>
+	<tr><td>Inicio 390, normal · fuente tardía</td><td class="n">0,0227 · 0,0230</td><td class="n">0,0057 · 0,0061</td></tr>
+	<tr><td>El resto</td><td class="n" colspan="2">cambia menos de 0,001</td></tr>
+</table>
+<p class="muted">Inicio no se compara de un día al otro: el 10 cambió el entrenamiento del día, y su etiqueta va en su propio renglón con cualquier cara. El salto y su arreglo se midieron el 9 (punto 5); el 10, con las tres caras puestas en la misma build, Inicio da lo mismo con cualquiera: entre 0,0055 y 0,0061. El detalle de ejercicio a 1440 bajó de 0,0097 a 0 en la carga normal, pero no es la fuente: con la fuente tardía no salta en ninguna de las dos builds, y lo que saltaba en <code>main</code> era un esqueleto de carga. En Progreso a 1440 con la API caída, 2 de las 10 cargas de la rama sumaron 0,0012, y ninguna de las 7 de <code>main</code>; forzando el orden de las lecturas sale en las dos (abajo, en Encontrado al medir). Siguen, sin cambios, los ya anotados: Fuerza, Carga y Entrenamientos con la API caída, e Historial con scroll a 1440.</p>
+
+<h2>Mediciones (sigue)</h2>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Con la fuente real: vistas con cada elemento en el mismo lugar y alto que en <code>main</code> (primera build, el mismo día)</td><td class="n">—</td><td class="n">105/117</td></tr>
+	<tr><td>Capturas de 6 páginas a 5 anchos, con la fuente real y la de reemplazo (30 vistas): desbordes · errores de consola</td><td class="n">0 · 0</td><td class="n">0 · 0</td></tr>
+	<tr><td>Las mismas: contraste AA y controles de menos de 44 px</td><td class="n" colspan="2">iguales en las 30</td></tr>
+	<tr><td>Movimiento reducido (12 vistas): desbordes · errores de consola</td><td class="n">—</td><td class="n">0 · 0</td></tr>
+	<tr><td>Teclado, 5 rutas a 390 y 1440 (28 paradas cada una): paradas sin anillo o fuera de la vista</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Login, Lighthouse (rendimiento / a11y / BP / SEO)</td><td class="n">72–78 / 100 / 100 / 92</td><td class="n">74–78 / 100 / 100 / 92</td></tr>
+	<tr><td>Perfil público, Lighthouse</td><td class="n">66–68 / 100 / 100 / 90</td><td class="n">65–71 / 100 / 100 / 90</td></tr>
+	<tr><td>Perfil público, CLS en Lighthouse</td><td class="n">0,0002</td><td class="n">0</td></tr>
+	<tr><td>Hojas de estilo: las 28 caras</td><td class="n">—</td><td class="n">+0,8 KB gzip</td></tr>
+	<tr><td>Lint, typecheck, tests, build</td><td class="n">—</td><td class="n">verde, 1.414 tests</td></tr>
+	<tr><td>Barrido completo: inglés · español</td><td class="n">—</td><td class="n">712/712 · 712/712</td></tr>
+</table>
+<p class="muted">Lighthouse: 2 corridas antes y 3 después, en el teléfono simulado; la diferencia está dentro de lo que varía entre corridas. La build local no precarga las fuentes (Next en Windows; Vercel sí), así que acá la de reemplazo se ve más que en producción, antes y después.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Hasta que llega la fuente</b>, el texto tiene casi el ancho final: menos saltos al cargar, sobre todo en Historial y su detalle, Progreso › Carga, Logros y el Perfil con la API caída.</li>
+	<li><b>Los números en Space Mono</b>, hasta que llega, en Consolas, Menlo o Courier New, al mismo ancho.</li>
+	<li><b>El subrayado de las pestañas</b> queda debajo de la pestaña también después de que llega la fuente.</li>
+	<li>Con la fuente real, el texto no cambia: mismo archivo, mismo tamaño, mismo lugar.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ul>
+	<li><b>Oswald en mayúsculas sale más ancha que la real</b> hasta que llega, porque cada cara se mide con un texto casi todo en minúsculas. En las etiquetas (Oswald 500) lo arreglé (punto 5). Los botones y las pestañas (<code>type-button</code>, Oswald 600) siguen entre 6 y 11 % más anchos (en <code>main</code>, entre 3 y 8 %), medido en las pestañas a 1440. Oswald 600 también dibuja rangos que no van en mayúsculas, así que no alcanza con cambiar su cara: queda como propuesta.</li>
+	<li><b>Una carrera en Progreso con la API caída.</b> Si la lectura de Plateau watch falla después que la de objetivos, la sección muestra un momento su estado de carga, 22 px más alto que el de error, y «Training signals» sube cuando llega el error (0,0012 a 1440). Haciendo fallar esa lectura más tarde sale siempre, en la rama y en <code>main</code>: no es el lote. Queda como propuesta.</li>
+	<li><b>El 0,0274 del detalle de sesión</b> era la fuente, no otra cosa (arriba).</li>
+	<li><b>El subrayado de las pestañas</b> no seguía a la fuente (arriba, arreglado).</li>
+	<li><b>Dos errores míos, corregidos antes de presentar.</b> El escenario Android de la sonda no sacaba ninguna cara (un patrón perdió una barra); lo medí de nuevo. Y el mensaje de un commit decía «9 a 13 % más ancha» sin una medición detrás: lo medí (12 %) y lo corregí.</li>
+</ul>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2), con los de Entrada («Create Account», «Reset Password»).</li>
+	<li>Errores sin «Internal server error» en lo que queda de la app.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso».</li>
+	<li>Progreso › Cuerpo vacío: un título corto.</li>
+	<li>«Retry» → «Try again» en los que quedan.</li>
+	<li>Rutinas: los días de la tarjeta en una tira mono.</li>
+	<li>Entrada: sin el marcador «••••••••».</li>
+	<li>Registro: el marcador «John Doe», también en español.</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li>El contador de Ejercicios en su propio renglón.</li>
+	<li>Alinear «Send in a message» con «Open session recap».</li>
+	<li>Un <code>BackLink</code> compartido.</li>
+	<li>Actividad: el nombre de cada reacción en el teléfono.</li>
+	<li>Nuevo mensaje carga con su forma.</li>
+	<li>«Your plan» con <code>InlineError</code>.</li>
+	<li>Los vacíos de Lugares y Objetivos con <code>EmptyModule</code>.</li>
+	<li>Avisos de «no se pudo guardar» en ámbar, no carmesí.</li>
+	<li><b>Nueva</b>: Progreso › Plateau watch, la carga con la altura del error.</li>
+	<li><b>Nueva</b>: <code>type-button</code> con su propia cara de reemplazo, medida sobre mayúsculas (hoy comparte la de Oswald 600 con rangos en minúsculas).</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li>Una sesión ABORTED se ve como en curso.</li>
+	<li>Login, registro, recuperar y restablecer sin reintentos.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>28 caras locales (no descargan nada): +5,8 KB en cada hoja, +0,8 KB con gzip. Next deja de generar sus 6. Sin dependencias ni componentes nuevos.</td></tr>
+	<tr><td>Código</td><td>7 archivos de la app, +678 líneas: la hoja generada (284), el script con sus medidas (234), el test (109), el generador (16), <code>RootDocument</code> (26), <code>shared.css</code> (5) y <code>PageTabs</code> (4). Además, la sonda (373) y §5.1 (7). 0 textos nuevos; 0 cambios de datos, API, rutas o analítica.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Toca la fuente de cada página, por eso el barrido completo. Si un sistema no tiene la cara local, la pila sigue a la siguiente, como hoy. Se deshace con un revert, y cada arreglo fuera del plan, con el suyo.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit, y que producción sirve las caras.</li>
+	<li>Mido en <code>main</code> y lo anoto en el registro.</li>
+	<li>Plan del lote 9: la landing.</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno nuevo; la imagen de Entrada sigue en «Para después».</p>
+
+</body>
+</html>

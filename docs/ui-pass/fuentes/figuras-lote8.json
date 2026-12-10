@@ -1,0 +1,96 @@
+{
+	"l8-history": {
+		"gap": 8,
+		"columns": 3,
+		"tiles": [
+			{
+				"src": "lote8-antes/history/fonts-normal-390-reemplazo.png",
+				"top": 236,
+				"height": 520,
+				"width": 390
+			},
+			{
+				"src": "lote8-despues/history/fonts-normal-390-reemplazo.png",
+				"top": 236,
+				"height": 520,
+				"width": 390
+			},
+			{
+				"src": "lote8-despues/history/fonts-normal-390-real.png",
+				"top": 236,
+				"height": 520,
+				"width": 390
+			}
+		]
+	},
+	"l8-session": {
+		"gap": 8,
+		"columns": 3,
+		"tiles": [
+			{
+				"src": "lote8-antes/history-detail/fonts-normal-390-reemplazo.png",
+				"top": 90,
+				"height": 610,
+				"width": 390
+			},
+			{
+				"src": "lote8-despues/history-detail/fonts-normal-390-reemplazo.png",
+				"top": 90,
+				"height": 610,
+				"width": 390
+			},
+			{
+				"src": "lote8-despues/history-detail/fonts-normal-390-real.png",
+				"top": 90,
+				"height": 610,
+				"width": 390
+			}
+		]
+	},
+	"l8-tabs": {
+		"gap": 8,
+		"columns": 1,
+		"tiles": [
+			{
+				"src": "lote8-antes/progress-load/fonts-normal-1440-real.png",
+				"top": 222,
+				"left": 256,
+				"cropWidth": 520,
+				"height": 64,
+				"width": 520
+			},
+			{
+				"src": "lote8-despues/progress-load/fonts-normal-1440-real.png",
+				"top": 222,
+				"left": 256,
+				"cropWidth": 520,
+				"height": 64,
+				"width": 520
+			}
+		]
+	},
+	"l8-inicio": {
+		"gap": 8,
+		"columns": 3,
+		"tiles": [
+			{
+				"src": "lote8-caps/dashboard/dashboard-390-a.png",
+				"top": 380,
+				"height": 330,
+				"width": 390
+			},
+			{
+				"src": "lote8-caps/dashboard/dashboard-390-b.png",
+				"top": 380,
+				"height": 330,
+				"width": 390
+			},
+			{
+				"src": "lote8-caps/dashboard/dashboard-390-real.png",
+				"top": 380,
+				"height": 330,
+				"width": 390
+			}
+		]
+	}
+}
