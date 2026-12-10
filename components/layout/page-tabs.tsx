@@ -77,6 +77,10 @@ export function PageTabs({
 		measure()
 		const observer = new ResizeObserver(measure)
 		observer.observe(list)
+		// A link changes width without the list changing size: when its font
+		// arrives and replaces the fallback, or when a count arrives. Watched
+		// too, or the mark stays where the fallback put it (ui-pass lote 8).
+		for (const link of list.querySelectorAll('a')) observer.observe(link)
 		return () => observer.disconnect()
 	}, [current])
 
