@@ -717,6 +717,25 @@ que contradice una regla documentada se propone como enmienda.
 - Con el lote 9 termina la lista de Lotes propuestos. Este registro queda
   en la rama, sin push, hasta el próximo OK.
 
+### 2026-12-10 — sesión 21 (plan del lote 10)
+
+- OK del owner a un lote 10 con las propuestas que tocan una sola pantalla,
+  empezando por las dos de la landing («si», a «¿Armo el plan del lote 10
+  así, o cerramos la pasada acá y subo solo el registro a `main`?»). Lo que
+  toca toda la app queda para un lote aparte.
+- Base: la landing en producción (`main` `67aa1361`) y la app en una build
+  de producción local de la rama (`lote10-antes`, con `VERCEL_ENV=production`),
+  con el backend local y la cuenta de prueba. Auditoría (76 casos), CLS
+  (`cls.spec.ts`, 88 casos) y sondas del scratchpad (`land10.mjs`,
+  `land10b.mjs`, `app10.mjs`). Los estados de error, el login rechazado y
+  la carga se hicieron respondiendo en el navegador: nada salió a Supabase.
+- Lo nuevo de la base, en «Encontrado al medir la base del lote 10»: los
+  cuatro enlaces a «How to install» la dejan cerrada (no solo dos), y
+  Exercises a 390 deja 0,0022, no 0,004. El salto de Strength con error
+  (0,158 a 390) sigue igual y fuera, como decidió el lote 3.
+- Paré el backend y el servidor de la build al terminar.
+- Plan escrito abajo («Plan del lote 10»). Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -792,6 +811,9 @@ Por pantalla (lo principal):
 8. **Fuentes** (sesión 16): la propuesta 9 de componentes, aprobada en el
    plan del lote 6 para un lote propio. Global → barrido completo.
 9. **Landing** (§33), con su propio proceso (era el 8).
+10. **Una pantalla cada una** (sesión 21): las propuestas abiertas que tocan
+    una sola pantalla, empezando por las dos de la landing. Lo que toca toda
+    la app, en un lote aparte.
 
 ## Plan del lote 0 (transversal)
 
@@ -1861,6 +1883,223 @@ movimiento reducido y sin JavaScript; los anclas y buscar en la página. El
 layout público a 390 (su logo). Barrido `layout site` y los de las páginas
 del layout público, en inglés y en español. Tests, typecheck, lint y build.
 
+## Plan del lote 10 (lo propuesto que toca una sola pantalla)
+
+Las propuestas abiertas que tocan una sola pantalla: las dos de la landing
+(tokens y componentes 16 y 15), los textos 7, 9, 11, 15 y 16, los
+componentes 4, 5, 7, 8, 10, 11 y 14, y dos de lógica, solo con OK (5 y 6).
+Lo que toca toda la app va en un lote aparte (Fuera de este lote). Base: la
+landing en producción (`main` `67aa1361`, con la cookie de vista previa) y la
+app en una build de producción local de la rama, que es `main` más este
+registro (`lote10-antes`); números en Mediciones.
+
+### Hoy
+
+- **Rangos crece cuando se acerca** (16). Hasta que el teléfono está a una
+  pantalla, dibuja solo el panel que se ve; ahí llegan los otros cinco y la
+  pila crece: en inglés 21 px a 375 y 390, 18 a 768 y 1440, 16 a 1024 y
+  1280 y nada a 320; en español 95 a 320, 42 a 375 y 390, 35 a 768 y 1440
+  y 31 a 1024 y 1280. Ningún panel solo da el alto final: cada renglón de
+  la pila toma el de su panel más alto (el encabezado, el de Gym Legend; lo
+  de abajo, el de otros), así que reservar el alto de uno no alcanza. La
+  decoración de cada rango va en posición absoluta y no suma alto. Los
+  cinco paneles sin su decoración son unos 280 elementos (la página tiene
+  1.701 al cargar, a 390).
+- **Las etiquetas de la banda, a 11 px en el teléfono** (15). A 375×667
+  terminan en 648 (inglés) y 663 (español) de 667. Inyectado: a 12 px, en
+  648 y 667 (en el borde; dos etiquetas en español pasan a dos renglones);
+  a 12 px con 4 px arriba en vez de 8, en 648 y 659. A 360×640 el inglés
+  termina en 622, y a 12 px en 640, el borde (632 con 4 px arriba). A
+  390×844 y 412×915 terminan en el mismo lugar de 11 a 14 px. El español a
+  360×640 y los dos idiomas a 320×568 ya quedan debajo de la primera
+  pantalla hoy.
+- **«How to install» no abre la pregunta desde la landing** (lógica 6). Los
+  cuatro enlaces (el menú a 390, el panel de Product a 1440, el cierre y el
+  pie a 390 y 1440) llevan a la pregunta, a 24 px del borde, y la dejan
+  cerrada: el enlace de Next cambia la dirección sin `hashchange`. El lote 9
+  anotó solo el menú y el panel. Un ancla común al mismo lugar sí la abre
+  (medido reemplazando la del cierre después de hidratar), y desde otra
+  página del sitio (`/features` → Product) también, porque la lista lee la
+  dirección al montarse.
+- **Perfil propio vacío** (texto 7): About, Training Identity y Body Metrics
+  dicen «Todavía no…» sin salida; las tres cosas se editan en Ajustes ›
+  Perfil. Featured ya enlaza a Ajustes.
+- **Entrenar** (9): bajo «Sin entrenamiento en curso», la descripción empieza
+  con «No tienes un entrenamiento en curso en este momento.».
+- **Progreso › Body vacío** (11): una línea suelta («Log your weight or a
+  measurement to start your history.»), no `EmptyModule`.
+- **Entrada** (15 y 16): «••••••••» en los cuatro campos de contraseña
+  (Login, los dos del registro y restablecer) y «John Doe» en el nombre del
+  registro, también en español: escritos en el código, no en los mensajes.
+- **Ejercicios** (componentes 4): al aparecer «80 exercises», el grupo de la
+  derecha (el número y «New exercise») crece hacia la izquierda y
+  «Catalog», alineado por la base, se mueve con él: 0,0022 a 390 (0,0031
+  con la fuente tarde) y 0,0003 a 1440. Centrar la fila (inyectado, a 1440)
+  deja quieto «Catalog» pero no el grupo: 0,00027.
+- **Línea de tiempo** (5, Progreso › Strength): en español a 320 las dos
+  acciones se parten y la de enviar empieza 16 px más adentro que la del
+  resumen (el relleno que hereda el botón con ícono). En un renglón (inglés
+  a 320 y 375, español a 390) quedan a 32 px: 16 de espacio y 16 de
+  relleno.
+- **Reacciones de Activity** (7): cuatro íconos de 40×36; el nombre, solo
+  con el puntero (con el toque el tooltip no se abre: se reacciona). Con el
+  nombre a la vista (inyectado) no entran en un renglón de 320 a 390 en
+  ningún idioma: quedan tres y una.
+- **Nuevo mensaje** (8): mientras carga el miembro, el masthead y dos bloques
+  sueltos (224×40 y 358×96 a 390); «All messages» aparece cuando llega.
+- **«Your plan»** (10, Settings › Account): con la lectura del plan en 500,
+  el título, un renglón vacío y «Compare plans», sin aviso.
+- **Lugares y Objetivos vacíos** (11, Settings › Training): cajas punteadas
+  centradas con su título y su texto, no `EmptyModule`.
+- **Plateau watch** (14): la carga mide 140 px (dos bloques); el error, 118
+  a 1440 y 138 a 390. Mientras carga, el bloque empieza en 1.074 de 844 a
+  390 y en 942 de 900 a 1440 (debajo de la primera pantalla), y en 983 de
+  1.024 a 768 (se ven sus primeros 41 px).
+- **Login rechazado** (lógica 5), con la respuesta dada en el navegador: el
+  pedido sale tres veces (a 0, 1 y 2 s) y el aviso llega a los 2,45 s. CLS
+  0,0675 a 390 en inglés (0,0642 en español) y 0,0146 a 1440; en el lote 7
+  eran 0,11.
+- Sin desborde ni áreas de menos de 44 en el teléfono en lo que midió la
+  auditoría (76 casos, en inglés y en español); el CLS de estas pantallas,
+  como en los lotes anteriores (Mediciones).
+
+### 10.1 Landing
+
+- Rangos (OK 1) y la banda (OK 2). De la banda cambia solo la regla del
+  teléfono de `.site-proof-label`.
+- «How to install»: solo con el OK 7.
+
+### 10.2 Entrada
+
+- Sin los marcadores de contraseña y de nombre (OK 3).
+- Sin reintentos en las mutaciones de Entrada: solo con el OK 8.
+
+### 10.3 Perfil y Ajustes
+
+- Perfil: el enlace del OK 3 al final de cada sección vacía del perfil propio
+  (en el público, no).
+- «Your plan»: OK 6.
+- Lugares y Objetivos vacíos: `EmptyModule`, con el título y el texto que ya
+  tienen.
+
+### 10.4 Entrenar, Progreso y Ejercicios
+
+- Entrenar y Body vacío: los textos del OK 3 (Body, con `EmptyModule`).
+- Plateau watch: la carga con `LoadingRows` (§28.6), dos renglones, unos
+  123 px. Cuando llega el error, la sección se acorta 5 px a 1440 (hoy 22)
+  y se alarga 15 a 390 (hoy se acorta 2), en los dos casos debajo de la
+  primera pantalla; 768, en la build.
+- Línea de tiempo: el botón de enviar sin el relleno de 16 px que hereda; en
+  un renglón las dos acciones siguen a 32 px (el espacio pasa a la fila).
+- Ejercicios: OK 4.
+
+### 10.5 Comunidad
+
+- Reacciones: OK 5.
+- Nuevo mensaje: la carga con la forma de lo que llega, como la
+  conversación: volver (el enlace de la página, «All messages»), la
+  cabecera con avatar y dos renglones como bloques, y el bloque del
+  compositor. Sigue anunciándose como carga, con su etiqueta.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Rangos** (16): (a) los seis paneles desde el principio; la decoración
+   sigue llegando a una pantalla, como hoy. La pila tendría su alto final
+   desde la carga en todos los tamaños e idiomas, y al subir desde abajo no
+   quedaría el salto (hoy 0,0249 a 390 y 0,0122 a 1440). Cuesta unos 280
+   elementos más en el HTML y en la hidratación (1.701 → unos 1.980 a 390).
+   Mido el Lighthouse del teléfono (10 corridas, la base y la rama en la
+   misma máquina): si la mediana baja, lo vuelvo atrás y te lo digo. (b)
+   Como hoy. Recomiendo (a).
+2. **La banda** (15): (a) 12 px, con 4 px arriba en vez de 8: a 375×667 el
+   español termina en 659 de 667 (hoy 663) y el inglés en 648, como hoy; a
+   360×640 el inglés, en 632 (hoy 622). (b) 12 px con los 8 px: el español
+   a 375×667 y el inglés a 360×640 terminan justo en el borde. (c) 11 px,
+   como hoy. Recomiendo (a).
+3. **Textos**:
+   - 7: un enlace «Complete in Settings» / «Completar en Ajustes» (nuevo)
+     al final de cada sección vacía del perfil propio (About, Training
+     Identity, Body Metrics), a Ajustes › Perfil. En el lote 6 fue sin
+     recomendación; ahora la recomiendo: esas secciones no tienen otra
+     salida.
+   - 9: la descripción de Entrenar queda en «Pick a routine to start
+     training, or review your history.» / «Elige una rutina para empezar a
+     entrenar, o revisa tu historial.».
+   - 11: Body vacío con el título «No measurements yet» / «Todavía no hay
+     medidas» (nuevo) y debajo la línea de hoy.
+   - 15: sin «••••••••» en los cuatro campos de contraseña.
+   - 16: sin «John Doe»; mejor que traducirlo, porque la etiqueta ya dice
+     «Full Name» / «Nombre completo».
+
+   (a) Los cinco. (b) Los que elijas. Recomiendo (a).
+4. **Ejercicios** (4): (a) el número en su renglón bajo «Catalog», reservado
+   mientras carga, como los totales del Calendario: al llegar no mueve nada
+   (se espera 0; hoy 0,0022 a 390 y 0,0003 a 1440). Cuesta un renglón,
+   unos 20 px. (b) Como hoy. Recomiendo (a).
+5. **Reacciones** (7): (a) el nombre a la vista debajo de `md`, en dos
+   columnas (Strength y Discipline, Respect e Inspiring); cada entrada crece
+   unos 44 px en el teléfono (dos renglones, con las áreas de 44 sin
+   pisarse); desde 768, como hoy. (b) Como hoy. Recomiendo (a): hoy, tocar
+   un ícono que no se reconoce publica una reacción que el otro ve.
+6. **«Your plan»** (10): (a) si la lectura falla, `InlineError` con el título
+   que ya usa Planes («Your plan could not be loaded» / «No se pudo cargar
+   tu plan») y «Try again», en lugar del renglón reservado; «Compare plans»
+   sigue abajo. Tiene un costo: el aviso llega después de los reintentos
+   (unos 7 s) y empuja las tarjetas de abajo unos 70 px: 0,02 a 1440
+   (simulado con el aviso de Planes) y, estimado, 0,04–0,06 a 390 (un
+   bloque de 90 px dio 0,053–0,068). Pasa solo cuando la lectura falla; el
+   lote 6 dejó 0,020 en Lugares en el mismo caso. Reservar ese alto
+   mientras carga movería la tarjeta en la carga buena, la de todos. (b)
+   Como hoy, sin aviso. Recomiendo (a).
+7. **«How to install»** (lógica 6): (a) la lista abre también su pregunta
+   cuando un enlace de la misma página la nombra (la navegación de Next);
+   los enlaces no cambian. (b) Los cuatro enlaces como anclas comunes:
+   desde la landing la abren; desde otra página del sitio pasan a ser una
+   carga completa en vez de la navegación de Next. (c) Como hoy. Recomiendo
+   (a).
+8. **Entrada sin reintentos** (lógica 5): (a) `retry: false` en las
+   mutaciones de login, registro, recuperar y restablecer. Un rechazo se
+   dice al momento (hoy a los 2,45 s) y, si llega antes de medio segundo
+   del clic, el aviso no cuenta como salto. (b) Como hoy. Recomiendo (a).
+
+Textos nuevos: dos (el enlace del 7 y el título del 11); uno cambiado (9) y
+dos marcadores quitados (15 y 16). Componentes nuevos: ninguno.
+
+### Fuera de este lote
+
+- Lo que toca toda la app, para un lote aparte: los textos 1 (sentence case,
+  con los títulos de Entrada) y 12 (los tres «Retry» que quedan); tokens y
+  componentes 1 («Saltar al contenido»), 3 (masthead en la carga), 6 (un
+  `BackLink` compartido), 12 (avisos en carmesí) y 13 (la cara de reemplazo
+  de `type-button`).
+- Los textos 14 (los días de Rutinas: lógica) y 17 (los mensajes del
+  proveedor en el idioma de la persona: pide un texto genérico y decidir
+  cuándo se usa).
+- Lógica 1 (una sesión ABORTED que se ve en curso) y 3 (las sesiones de
+  prueba de la cuenta local).
+- El salto de Strength con la API caída (0,158 a 390 y 0,046 a 1440, igual
+  que en los lotes 3 y 8): el lote 3 lo dejó anotado, fuera.
+- El arranque de JavaScript de la landing (Para después).
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`); las
+opciones con más de una salida, lado a lado con `?ui=b`. Landing: el alto de
+la pila de Rangos antes y después de acercarse, de 320 a 1440 en los dos
+idiomas; CLS al subir desde abajo (anclas, tecla Fin, un `scrollTo`) a 390 y
+1440; Lighthouse del teléfono (10 corridas) y de escritorio (5) contra la
+base; los elementos al cargar; la banda a 320×568, 360×640, 375×667,
+390×844 y 412×915 en los dos idiomas (a 375×667, dentro de la primera
+pantalla); «How to install» desde los cuatro enlaces y desde `/features`, si
+entra. App: la auditoría (lleno, vacío, error y carga) de las pantallas
+tocadas a 320/390/768/1440, en los dos temas y en español; CLS normal, con
+la fuente tarde, con error y con scroll a 390 y 1440 (`cls.spec.ts`);
+teclado; áreas de 44 sin pisarse (las reacciones en dos columnas);
+contraste; consola; movimiento reducido. El login rechazado, con la
+respuesta dada en el navegador, si entra el 8. Barridos de las pantallas
+tocadas y `layout site`, en inglés y en español. Tests, typecheck, lint y
+build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -2510,6 +2749,35 @@ Lighthouse con la misma cookie y el mismo idioma (español) que la base:
 | 2026-12-10 | landing, 390×844, recorrida entera | prod | red al hacer scroll | 46 recursos y 1.458 KB, con el prefetch de 5 páginas de la app → 20 pedidos y 320 KB comprimidos, con el prefetch de las 11 del sitio y ninguna de la app |
 | 2026-12-10 | `/#questions`, `/#install`, recarga en Planes y de `/features` a `/#questions`, 390 / 1440 | prod | dónde queda el destino / CLS subiendo hasta arriba | 0 y 24 px, `/#install` a 1440 a 4 px (como la build local), y `/#install` abre su pregunta al llegar / 0,0249 (390) y 0,0122 (1440), un solo salto: Rangos |
 
+Base del lote 10. La landing, en producción (`main` `67aa1361`, con la cookie
+de vista previa y movimiento reducido); la app, en una build de producción
+local de la rama, que es `main` más este registro (`lote10-antes`, con
+`VERCEL_ENV=production`), con el backend local y la cuenta de prueba. Los
+errores, la carga y el login rechazado, respondidos en el navegador:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 | landing, Rangos, antes → después de acercarse | prod | alto de la pila (px) | en: 320 626,6 → 626,6; 375 y 390 584,6 → 605,6; 768 y 1440 500,1 → 517,8; 1024 y 1280 440,8 → 456,3. es: 320 626,6 → 721,6; 375 y 390 605,6 → 647,6; 768 y 1440 517,8 → 553,1; 1024 y 1280 456,3 → 487,3 |
+| 2026-12-10 | ídem, en-390 | prod | elementos de la sección / de la página | 196 → 800 (los otros cinco paneles, unos 280; la decoración de los dos que se piden, 155 y 173) / 1.701 → 2.305 |
+| 2026-12-10 | ídem, 390 | prod | el panel más alto solo / la pila | Gym Legend 585,6 (su encabezado, 419,1, el más alto) / 605,6; en español, Leyenda del gimnasio 627,6 / 647,6: cada renglón de la pila toma el de su panel más alto |
+| 2026-12-10 | landing, etiquetas de la banda a 11 px / 12 / 12 con 4 px arriba (inyectado) | prod | dónde terminan (el alto de la pantalla) | en-375×667 648 / 648 / 648 (667); es-375×667 663 / 667 / 659; en-360×640 622 / 640 / 632 (640); es-360×640 663 / 667 / 659, ya debajo; 390×844 y 412×915, 825 y 896 de 11 a 14 px; 320×568, debajo en todos |
+| 2026-12-10 | ídem | prod | renglones de las cuatro etiquetas | es-375×667 1/1/1/2 a 11 y 1/1/2/2 a 12; en-375×667 1/1/1/1 a 11 y a 12 |
+| 2026-12-10 | «How to install»: el menú (390), el panel de Product (1440), el cierre y el pie (390 y 1440) | prod | destino / la pregunta | a 24 px / cerrada en los cuatro |
+| 2026-12-10 | ídem, de `/features` a Product › How to install; un ancla común o `location.hash` en la landing | prod | la pregunta | abierta (al montarse la lista; con `hashchange`) |
+| 2026-12-10 | auditoría: lleno a 320/390/1440 en los dos temas (Activity, Exercises, Login, restablecer, Signup, Workouts, Progress y Strength; los dos últimos, también con error y cargando), vacío a 320/390/1440 (Profile, Body, Settings › Training), y en español a 390 (Login, restablecer, Signup y Workouts llenos; Profile, Body y Settings › Training vacíos) | build local | casos / desborde / áreas < 44 en el teléfono | 76/76 / 0 / 0 |
+| 2026-12-10 | 11 pantallas × 390 / 1440 × normal, fuente tarde, error y scroll | build local | CLS (`cls.spec.ts`, 88/88) | menos de 0,0005, salvo: Exercises 0,0022 / 0,0031 (normal / fuente tarde) a 390 y 0,0003 / 0,0004 a 1440; Settings › Training 0,0014 / 0,0019 / 0,0202 (normal / fuente tarde / error) a 390 y 0,0046 / 0,0048 / 0,0159 a 1440, como en el lote 6; Strength con error 0,1578 a 390 y 0,0456 a 1440, como en los lotes 3 y 8. Los 0,0002–0,0003 de Progress y Body a 1440 son sus pestañas |
+| 2026-12-10 | Exercises, la fila de «Catalog» | build local | qué se mueve | el grupo de la derecha y «Catalog» (alineado por la base) cuando llega el número; con la fila centrada (inyectado, 1440), solo el grupo: 0,00027 |
+| 2026-12-10 | Settings › Account con la lectura del plan en 500 | build local | lo que se ve / CLS | el título, un renglón vacío y «Compare plans», sin aviso / 0 a 390, 0,0001 a 1440 |
+| 2026-12-10 | ídem, un bloque de 90 px que aparece al principio de `main` / al principio de la tarjeta / después de la tarjeta (inyectado) | build local | CLS 390 · 768 · 1440 | no lo cuenta / 0,0683 / 0,0533 · no lo cuenta / 0,0422 / 0,0361 · 0,0439 / 0,0309 / 0,0252 |
+| 2026-12-10 | ídem, el aviso de Planes (`InlineError`, 358×92 a 390 y 541×93 a 1440) en lugar del renglón (inyectado) | build local | CLS 1440 | 0,0205–0,0235 (a 390 esa sonda no registró el salto; ver Encontrado) |
+| 2026-12-10 | Progress › Plateau watch: carga / error / lista | build local | alto de la sección y del bloque (px), 390 · 1440 | 210 y 140 / 208 y 138 / 732 y 452 · 213 y 140 / 190 y 118 / 400 y 237 |
+| 2026-12-10 | ídem, cargando | build local | dónde empieza el bloque (el alto de la pantalla) | 390: 1.074 (844); 768: 983 (1.024); 1440: 942 (900) |
+| 2026-12-10 | Activity, reacciones | build local | hoy / con el nombre a la vista (inyectado), 320/375/390 en y es | cuatro de 40×36 en un renglón (36 px) / 85–106 px cada una: tres y una (76 px con el espacio de hoy) |
+| 2026-12-10 | Strength, línea de tiempo | build local | renglones / el ícono de enviar | es-320: dos; el resumen empieza en x 16 y el ícono en x 32 (su texto, en 50) / en-320, en-375 y es-390: uno, con el espacio de la fila (16) más el relleno del botón (16) |
+| 2026-12-10 | Messages › New (`?to=`), cargando | build local | lo que se ve a 390 | el masthead (el h1 en y 72), un bloque de 224×40 y otro de 358×96; volver aparece al llegar el miembro |
+| 2026-12-10 | ídem, con el propio usuario | build local | estado / CLS | no disponible (volver y el aviso) / 0 |
+| 2026-12-10 | Login rechazado (respuesta dada en el navegador) | build local | pedidos / el aviso / CLS en-390 · es-390 · en-1440 | a 43, 1.061 y 2.075 ms / a unos 2,45 s / 0,0675 · 0,0642 · 0,0146 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -2591,6 +2859,30 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir la base del lote 10:
+
+- «How to install» deja la pregunta cerrada desde los cuatro enlaces de la
+  landing, no solo desde el menú y el panel de Product: también el cierre y
+  el pie. Un ancla común al mismo lugar sí la abre. Propuesta de lógica 6
+  (OK 7 del plan).
+- Exercises a 390 deja 0,0022 (0,0031 con la fuente tarde), no 0,004, y
+  0,0003 a 1440: se mueven el grupo de la derecha y «Catalog». Propuesta de
+  componentes 4.
+- Login rechazado: 0,0675 a 390 (0,11 en el lote 7); el aviso sigue
+  llegando a los 2,45 s. Propuesta de lógica 5.
+- Plateau watch: el 0,0012 del lote 8 no aparece hoy; con error, lo único
+  que se mueve en Progress a 1440 son las pestañas (0,0002). La propuesta
+  14 queda por §28.6 (la carga como las demás) y por el alto.
+- Un bloque que aparece al principio de `main` no cuenta como salto a 390
+  ni a 768 (sí a 1440, 0,0439); dentro o después de la tarjeta de «Your
+  plan», cuenta en los tres anchos. La sonda que simuló el aviso de Planes
+  en la tarjeta (`app10.mjs`) dio 0 a 390; la que inserta el bloque desde
+  la página (`shiftcheck2.mjs`), 0,053–0,068. Sin explicar; el costo del
+  OK 6 sale de la segunda.
+- Strength con error: 0,158 a 390 y 0,046 a 1440, igual que en los lotes 3
+  y 8: se mueve la línea de tiempo cuando el error reemplaza a la carga de
+  lo de arriba (a los 7,4 s). El lote 3 lo dejó fuera.
 
 Encontrado al medir el lote 9:
 
