@@ -1666,6 +1666,7 @@ en inglés y en español. Tests, typecheck, lint y build.
 | 2026-12-09 | Plan del lote 7 («Sí, 1a 2a 3a 4a»): el plan entero; el pie legal con áreas de 44 en `LegalLinks` (también el layout público); la barra de fuerza con la marca de riesgo en «débil» y «regular» y tinta en «buena» y «fuerte»; el pie de Entrada llega con la página; Bienvenida con la lectura caída: `InlineError` con los títulos que ya existen y «Continue» desactivado hasta que la lectura responda. Sin textos nuevos. No aprueba las propuestas nuevas (textos 15–17, componentes 12, fuera de alcance 4) |
 | 2026-12-09 | Lote 7 (PDF `lote7-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el pie que espera también la comprobación de sesión (decisión al medir) ni las demás decisiones del lote. No aprueba las propuestas nuevas (fuera de alcance 5) |
 | 2026-12-09 | Plan del lote 8 («Ok», a «¿Das el OK al plan del lote 8 con 1a, 2a y 3?»): el plan entero; Space Mono, opción (a): Consolas en Windows, Menlo en Mac y Courier New en el resto; Android, opción (a): caras sobre Roboto con sus medidas publicadas; el token `--font-mono` con `ui-monospace, monospace` al final |
+| 2026-12-10 | Lote 8 (PDF `lote8-ui-pass-1.pdf`): OK para merge, push y despliegue, con los dos arreglos fuera del plan: el subrayado de las pestañas (`95174526`) y la cara de Oswald 500 medida sobre mayúsculas (`6dad9b41`) («Doy el OK», a «¿Das el OK al lote 8, con los dos arreglos fuera del plan?»). No aprueba las propuestas nuevas (componentes 13 y 14) |
 
 ## Mediciones
 
