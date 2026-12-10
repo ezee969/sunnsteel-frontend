@@ -19,6 +19,8 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/components/ui/dialog'
+import { touchTarget } from '@/components/ui/touch-target'
+import { cn } from '@/lib/utils'
 
 import { LanguageSwitch } from './language-switch'
 import { SITE_NAV_GROUPS as GROUPS } from './site-nav-groups'
@@ -54,7 +56,11 @@ export function SiteMenu() {
 					<div className="site-menu-top">
 						<DialogTitle className="sr-only">{t('menuTitle')}</DialogTitle>
 						<DialogClose asChild>
-							<Link href="/" aria-label={t('home')} className="text-foreground">
+							<Link
+								href="/"
+								aria-label={t('home')}
+								className={cn('text-foreground', touchTarget)}
+							>
 								<SunnsteelLockup
 									className="site-lockup"
 									markClassName="site-lockup-mark"
