@@ -97,9 +97,9 @@
   font-family: 'Oswald Fallback Arial';
   src: local('Arial'), local('Liberation Sans'), local('Arimo');
   font-weight: 500;
-  size-adjust: 87.03%;
-  ascent-override: 137.07%;
-  descent-override: 33.21%;
+  size-adjust: 75.83%;
+  ascent-override: 157.33%;
+  descent-override: 38.11%;
   line-gap-override: 0.00%;
 }
 
@@ -137,9 +137,9 @@
   font-family: 'Oswald Fallback Roboto';
   src: local('Roboto'), local('Roboto-Regular');
   font-weight: 500;
-  size-adjust: 87.23%;
-  ascent-override: 136.77%;
-  descent-override: 33.13%;
+  size-adjust: 76.00%;
+  ascent-override: 156.98%;
+  descent-override: 38.03%;
   line-gap-override: 0.00%;
 }
 

@@ -111,6 +111,28 @@ const BEBAS_LINE_GAP = 0.1
 const SUNNSTEEL = { cinzel: 6037 / 1000, times: 12179 / 2048 }
 
 /**
+ * Oswald 500 sets only `type-label`, which is upper case (§5.3), and
+ * Capsize's average is a lower-case one. Sized by it (87.03 % of Arial)
+ * the app's labels set a median 12 % wider than in Oswald, and on Inicio
+ * at 390 the one beside the routine's name dropped to a line of its own
+ * until the font came (CLS 0.023 -> 0.055 with the font 3 s late; ui-pass
+ * lote 8). So that weight is sized to the upper-case alphabet instead,
+ * weighted as English text with its spaces: there Oswald Medium is 75.83 %
+ * of Arial's width (measured in Chrome on both files), and the labels set
+ * a median 1 % narrower than in Oswald. Over the labels themselves the
+ * ratio is 77.22 %, which re-wrapped more texts in the probe (36, not 33).
+ * Roboto is not on the machine that measured it, so its face takes the
+ * same ratio to its average as Arial's.
+ */
+const OSWALD_LABEL = 500
+const OSWALD_LABEL_TO_ARIAL = 0.7583
+const oswald = local => weight => {
+	const size = byAverage('oswald', local)(weight)
+	if (weight !== OSWALD_LABEL) return size
+	return size * (OSWALD_LABEL_TO_ARIAL / byAverage('oswald', 'arial')(weight))
+}
+
+/**
  * Every font RootDocument loads: the weights that get a face (the loaded
  * ones; for Source Sans 3, one variable file, the ones the type ranks set),
  * Capsize's key for its vertical measures, and its fallbacks in the order
@@ -130,10 +152,7 @@ export const FONT_FALLBACKS = [
 		family: 'Oswald',
 		metrics: 'oswald',
 		weights: [400, 500, 600, 700],
-		faces: {
-			Arial: byAverage('oswald', 'arial'),
-			Roboto: byAverage('oswald', 'roboto'),
-		},
+		faces: { Arial: oswald('arial'), Roboto: oswald('roboto') },
 	},
 	{
 		family: 'Archivo',
