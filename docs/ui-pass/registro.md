@@ -508,6 +508,45 @@ que contradice una regla documentada se propone como enmienda.
 - `figures.mjs` acepta `columns` (una grilla); sin él, la fila de siempre.
 - PDF `lote7-ui-pass-1.pdf` (260 KB). Espera el OK.
 
+### 2026-12-09 — sesión 16 (lote 7 en main; base del lote 8)
+
+- El owner dio el OK del lote 7 («Doy el OK»).
+- Cierre (Paso 6): `origin/main` seguía en `12cd9a63`; fast-forward
+  `12cd9a63..748a2e6c` con los 4 commits de la rama, todos de esta pasada
+  (empujé solo `ui-pass-1:main`). «Frontend CI» en verde. «End-to-end»
+  falló la primera vez antes de probar nada: `next build` no pudo leer una
+  fuente que devolvió Google Fonts (`next/font`, TypeError en
+  `loader.js:122`: la URL del archivo sin extensión). No era el código: el
+  mismo commit compiló en «Frontend CI» y en Vercel. Relancé el job y pasó
+  (5 min 22 s). Vercel desplegó `dpl_8bwYciy8sNu3rbiQZapeBvxeSojx` a
+  producción, READY, y sirve las mismas hojas que la build local
+  (`b0aa1653…` y `bdb99c88…`); `/login` carga sin errores de consola (sin
+  iniciar sesión), con las áreas de 44 del pie y los botones sin chevron.
+- Las mediciones del lote 7 son las de `main`: la build medida tenía el
+  mismo código de la app que `748a2e6c` (después de `c70c7e4a` solo hay
+  docs).
+- Limpieza: borré la copia de `main` del scratchpad (`before7`; primero su
+  enlace a `node_modules`, que apunta al de la rama) y su entrada en el
+  `.claude/launch.json` del workspace.
+- Numeración: el lote de la fuente (propuesta 9) es el 8 y la landing pasa
+  al 9. Lo que este registro anotó «para el lote 8» antes de esta sesión
+  (la landing y el logo del layout público) es del 9.
+- Base del lote 8 (`lote8-antes`; números en Mediciones): una sonda de
+  fuentes nueva (cambia la fuente real por la de reemplazo de Next o por
+  caras candidatas en 114 vistas, la portada y con la API caída), CLS de las
+  36 rutas del arnés en 4 modos (288 casos, 23,8 min, 2 workers; el vivo,
+  sin entrenamiento en curso, salteado) y Lighthouse de Login y del perfil
+  público, sobre una build limpia de `748a2e6c`. La caché de webpack no era
+  lo que dejaba la build local sin precargas: es Next en Windows (ver «Para
+  después»).
+- El CLS de todas las rutas mostró, fuera de la fuente, lo ya anotado
+  (Fuerza, Carga y Entrenamientos con la API caída; el detalle de Historial
+  a 390; Historial con scroll a 1440) y algo nuevo: **Inicio a 390, 0,023**.
+  El aviso «7 new setup choices are waiting» llega con el perfil (0,76 s),
+  arriba de «This Week», y lo baja; el lote 1 se midió sin ese aviso. No es
+  de este lote → «Para después».
+- Plan del lote 8 escrito; espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -580,7 +619,9 @@ Por pantalla (lo principal):
 5. **Comunidad**: Actividad, Mensajes, Notificaciones.
 6. **Perfil y cuenta**: Perfil, Ajustes, Planes.
 7. **Entrada**: Login, registro/recuperar, Bienvenida.
-8. **Landing** (§33), con su propio proceso.
+8. **Fuentes** (sesión 16): la propuesta 9 de componentes, aprobada en el
+   plan del lote 6 para un lote propio. Global → barrido completo.
+9. **Landing** (§33), con su propio proceso (era el 8).
 
 ## Plan del lote 0 (transversal)
 
@@ -1309,6 +1350,158 @@ del onboarding). Barrido acotado a login, signup, forgot-password,
 reset-password, members y welcome más las suites de interacción, también
 en español.
 
+## Plan del lote 8 (Fuentes: la de reemplazo con las medidas de la real)
+
+La propuesta 9 de componentes, aprobada en el plan del lote 6 para un lote
+propio. Base medida en una build de producción limpia del código de `main`
+`748a2e6c` (`lote8-antes`). Releí §5.1–5.3 y §15.
+
+Hasta que llega cada fuente, el navegador dibuja la de reemplazo que arma
+Next: Arial (Times New Roman para Cinzel), con un solo tamaño por familia,
+medido en el peso normal. Una sonda cambia en cada página la fuente real por
+la de reemplazo y cuenta los textos que cambian de renglón y lo que se corre
+en la primera pantalla: 38 rutas de la app a 390 (inglés y español) y a
+1440 (inglés), 114 vistas, y la portada aparte.
+
+- Hoy, en la app: 79 textos cambian de renglón en 30 de las 114 vistas (16
+  en la primera pantalla; Source Sans 3 37, Oswald 29, Space Mono 11,
+  Archivo 2) y se corren 1.834 elementos de la primera pantalla. Con las
+  lecturas caídas (390), 5 textos en 4 páginas, todos en la primera
+  pantalla.
+- CLS que pone la fuente (fuente tardía menos normal, 36 rutas a 390 y
+  1440): Historial 0,062 y la conversación de Mensajes 0,007, a 390;
+  Fuerza 0,002; Ejercicios, Actividad › Yours y Ajustes › Entrenamiento,
+  ≤ 0,0013; el resto, < 0,001. Con las lecturas caídas, el Perfil a 390:
+  0,144.
+
+Por qué:
+
+1. **Un tamaño por familia, medido en el peso normal.** Las negritas son
+   Arial engrosada por el navegador, que no ensancha: con la fuente real,
+   Archivo 800 es 15 % más ancha que su reemplazo y Oswald 600, 8 %. Los
+   títulos de Historial (Oswald) cambian de renglón: 26 textos.
+2. **Space Mono cae en Arial**, que no es monoespaciada: según el texto, el
+   reemplazo es hasta 11 % más ancho o más angosto. En el Perfil, el
+   @usuario y la fecha pasan a dos renglones y todo sube 24 px (el 0,14 de
+   CLS con las lecturas caídas).
+3. **Cinzel**: Next mide una minúscula promedio y Cinzel solo tiene
+   mayúsculas; «SUNNSTEEL» sale 30 % más ancha que la real.
+4. **Android no tiene Arial**: la cara de reemplazo no carga y el texto cae
+   en la fuente del sistema, sin ajustar. Simulado con Segoe UI (no hay
+   Roboto en esta máquina): cambian 1.545 textos en 77 de 78 vistas.
+5. **`font-mono` no termina en una familia genérica**: sin Arial cae en la
+   fuente estándar del navegador, que en Windows es Times New Roman (medido).
+
+Salen del lote:
+
+- La precarga: en producción no falta. Las páginas estáticas precargan las
+  7 fuentes en el HTML y las dinámicas (perfil público, compartidos) en la
+  cabecera `Link` de la respuesta (verificado sin sesión). La build local no
+  precarga ninguna, con caché o sin ella: Next busca su cargador de fuentes
+  con la ruta `/next-font-loader/index.js?`, y en Windows la ruta lleva `\`
+  (Vercel compila en Linux). Las mediciones locales lo tienen igual antes y
+  después → «Para después».
+- `font-display: optional` (no cambiar nunca de fuente): es lo único que
+  llevaría el resto a cero, pero en una primera visita lenta deja el
+  reemplazo hasta la próxima carga, y la app casi no recarga. Es una
+  decisión de diseño, no de medidas.
+- Servir las fuentes desde el repositorio (`next/font/local`): el e2e de la
+  sesión 16 falló porque Google no respondió durante el build. Es
+  infraestructura → «Para después».
+
+### 8.1 Una cara de reemplazo por peso
+
+Para cada peso que se carga (§5.1): Source Sans 3 400/500/600/700, Oswald
+400/500/600/700 y Archivo 700/800, una cara sobre la fuente local de ese
+peso (Arial hasta 500, Arial Negrita desde 600), del tamaño del ancho
+promedio publicado de ese peso: las medidas de Capsize que Next usa para el
+peso normal, aplicadas a cada uno. Probé medir sobre los textos de la app:
+queda peor (60 textos contra 45), y separar las mayúsculas no cambia nada.
+En Linux, las mismas caras nombran Liberation Sans y Arimo, que miden igual
+que Arial.
+
+Con estas caras (y 8.2 y 8.3), en la app: 45 textos en 24 vistas (10 en la
+primera pantalla), y 1.090 elementos que se corren. Historial pasa de 26
+textos a 0, Progreso › Carga de 9 a 0 y Logros de 3 a 0. Con las lecturas
+caídas, 2 textos en 2 páginas; el Perfil, de 2 a 0 (ya no sube 24 px).
+
+Lo que no alcanza:
+
+- Source Sans 3 y Arial difieren según el texto (±3 %): un párrafo largo
+  puede seguir cambiando de renglón (24 textos). **Mensajes no queda
+  resuelto**: en el plan del lote 6 dije que este lote lo arreglaba, y un
+  mensaje largo a 390 sigue cambiando de renglón (2, igual que hoy).
+- Historial › detalle (9 textos, ninguno en la primera pantalla) y la tabla
+  de la portada (18, lote 9) reparten sus columnas por el ancho de los
+  encabezados, en Oswald: aunque Space Mono mida exacto, la columna cambia y
+  el texto con ella.
+
+### 8.2 Space Mono con una monoespaciada
+
+En una monoespaciada todas las letras miden lo mismo: escalada al ancho de
+Space Mono (0,612 em), cada texto termina donde termina el real (medido:
+±0,2 px). Cuál: OK 1.
+
+### 8.3 Cinzel y Bebas Neue
+
+- Cinzel, al ancho de «SUNNSTEEL» sobre Times New Roman Negrita (101,52 %;
+  hoy Times New Roman al 136,86 %).
+- Bebas Neue, al ancho de sus dígitos (lo único que dibuja, §5.1: 71,93 %),
+  con el interlineado que trae su archivo y que Capsize no registra (sin él,
+  con `line-height: normal`, el reemplazo es 10 % más bajo).
+
+### 8.4 Android
+
+Las caras de 8.1 sobre Roboto, con las medidas publicadas de Roboto: OK 2.
+
+### 8.5 `font-mono` con una familia genérica
+
+`--font-mono` pasa de `var(--font-space-mono)` a `var(--font-space-mono),
+ui-monospace, monospace`: OK 3.
+
+### 8.6 Cómo queda armado
+
+`RootDocument` deja de pedirle a Next su reemplazo (`adjustFontFallback:
+false`) y nombra los nuestros en `fallback`: la app y la portada los toman
+sin tocar sus 38 pilas. Las caras van en `app/styles/font-fallbacks.css`,
+que importa `shared.css`. Las escribe un script con las medidas de Capsize
+que trae Next, como los íconos, y un test falla si un peso que carga
+`RootDocument` no tiene su cara o si el archivo no es el que sale del
+script. La sonda queda en `e2e/ui-pass/`. Una línea en §5.1: cada peso
+cargado lleva su cara de reemplazo.
+
+Con la fuente real no cambia nada: mismo archivo, mismo tamaño.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Space Mono hasta que llega** (imagen
+   `capturas/lote8-antes/mono-reemplazo.jpg`): (a) Consolas en Windows
+   (111,31 %), Menlo en Mac (101,64 %) y Courier New en el resto (101,98 %);
+   (b) Courier New en todos. Las dos miden exacto; (a) se parece más a Space
+   Mono; (b) es una sola cara, de máquina de escribir. Recomiendo (a).
+2. **Android**: (a) caras sobre Roboto con sus medidas publicadas; (b) como
+   hoy. No lo puedo ver: acá no hay Android ni Roboto. La misma cuenta,
+   hecha sobre Segoe UI, bajó de 1.545 textos a 24. Si el teléfono no
+   encuentra una cara, queda como hoy. Recomiendo (a).
+3. **Token `--font-mono`**: sumar `ui-monospace, monospace` al final.
+   Recomiendo que sí.
+
+Textos nuevos: ninguno.
+
+### Cómo se verifica
+
+Builds limpias antes y después. La sonda en las 114 vistas, la portada y con
+las lecturas caídas: textos que cambian de renglón y lo que se corre, antes
+y después; con la fuente real, la posición y el alto de cada elemento,
+iguales a la base. CLS (normal, fuente tardía, error, scroll) en las 36
+rutas del arnés a 390 y 1440 (el vivo pide un entrenamiento en curso).
+Capturas a 375/390/768/1280/1440 de las páginas que más
+cambian (Historial y su detalle, Perfil, Mensajes, Logros, Progreso ›
+Carga), con la fuente real y con la de reemplazo, en las dos builds; en ese
+pase, desborde, contraste, toques de 44, consola, teclado y movimiento
+reducido. Lighthouse de Login y del perfil público. Barrido completo (712)
+en inglés y en español. Tests, typecheck, lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -1761,6 +1954,32 @@ Lote 7 en la rama (`lote7-despues`, build de producción de `ui-pass-1`
 | 2026-12-09 | barrido acotado (login, signup, forgot-password, reset-password, members y welcome, más las suites de interacción) | prod | casos | 143/143 en inglés y 143/143 en español (4,5 min cada uno, 2 workers) |
 | 2026-12-09 | rama | — | lock:check / lint / typecheck / tests / build | verde / verde / verde / 1.410 / OK |
 
+Base del lote 8 (`lote8-antes`, build de producción con el código de `main`
+`748a2e6c`; la sonda de fuentes cambia la fuente real por la de reemplazo en
+cada vista; «textos» son los que cambian de renglón, «se corren» los
+elementos de la primera pantalla que cambian de lugar):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | /login, /terminos · /members/x, /shared/sessions/x (producción, sin sesión) | Vercel | fuentes precargadas | 7 en el HTML · 7 en la cabecera `Link` |
+| 2026-12-09 | build local (Windows) | prod | manifiesto de fuentes / precargas | vacío / ninguna, también con build limpia (Next busca `/next-font-loader/index.js?`; en Windows la ruta del cargador lleva `\`) |
+| 2026-12-09 | 38 rutas × 390 (inglés y español) y 1440 (inglés), 114 vistas | prod | sonda, reemplazo de Next: vistas / en la primera pantalla / textos / se corren | 30 / 16 / 79 (Source Sans 3 37, Oswald 29, Space Mono 11, Archivo 2) / 1.834 |
+| 2026-12-09 | las mismas | prod | sonda, caras por peso con el promedio publicado (8.1–8.3) | 24 / 10 / 45 (Source Sans 3 24, Oswald 12, Space Mono 9) / 1.090 |
+| 2026-12-09 | las mismas | prod | sonda, caras por peso medidas sobre los textos de la app / ídem con las mayúsculas aparte | 24 / 10 / 60 / 1.161 · 24 / 10 / 60 / 1.143 |
+| 2026-12-09 | las mismas, por página | prod | sonda: textos hoy → propuesta | Historial 26 → 0; detalle de Historial 11 → 9 (0 en la primera pantalla); Progreso › Carga 9 → 0; Logros 3 → 0; Mensajes 2 → 2; Ejercicios 4 → 3; resto ≤ 6 |
+| 2026-12-09 | portada (390 inglés y español, 1440 inglés) | prod | sonda, hoy → propuesta | 39 → 27 textos (18 de Space Mono en la tabla de 1440, por el ancho de las columnas) |
+| 2026-12-09 | 39 rutas × 390 y 1440, inglés (78 vistas) | prod | sonda, Android simulado (sin Arial, Segoe UI sin ajustar) / con caras ajustadas a Segoe UI | 77 vistas, 1.545 textos / 10 vistas, 24 textos (hoy, con Arial: 17 y 65) |
+| 2026-12-09 | 39 rutas × 390, lecturas en 500 | prod | sonda: vistas con textos que cambian, hoy → propuesta | 4 páginas (las 4 en la primera pantalla), 5 textos, 193 se corren → 2 (2), 2, 153; el Perfil, 2 → 0 |
+| 2026-12-09 | Space Mono contra Courier New 101,98 % y Consolas 111,31 % | prod | ancho de cada texto | ±0,2 px (hoy, Arial 137,28 %: −1 a +30 px) |
+| 2026-12-09 | Bebas Neue, `line-height: normal`, 100 px | prod | alto real / reemplazo de Next | 130 / 120 px (con el interlineado del archivo: 130) |
+| 2026-12-09 | 36 rutas × 390 / 1440 (el vivo, salteado) | prod | CLS ≥ 0,001 en normal / fuente tardía / error / scroll | 11 / 13 / 10 / 1, de 72 cada uno (288 casos, 23,8 min, 2 workers) |
+| 2026-12-09 | las mismas | prod | CLS que pone la fuente (fuente tardía − normal) | Historial 390 0,0620; conversación 390 0,0070; Fuerza 390 0,0023; Ejercicios 390 0,0013; Yours 390 0,0009; Ajustes › Entrenamiento 1440 0,0009; el resto < 0,001 |
+| 2026-12-09 | Perfil 390 | prod | CLS con la API en 500 | 0,1438 (la fuente: @usuario y la fecha en dos renglones) |
+| 2026-12-09 | Inicio 390 | prod | CLS normal / fuente tardía | 0,0227 / 0,0230 (a los 0,76 s, el aviso de pasos nuevos; no es la fuente) |
+| 2026-12-09 | ya anotados | prod | CLS | detalle de Historial 390, normal 0,0274; con la API en 500, Fuerza / Carga / Entrenamientos 0,158 / 0,105 / 0,027 a 390 y 0,046 / 0,044 / 0,060 a 1440, Ajustes › Entrenamiento 0,020 / 0,016; Historial con scroll a 1440, 0,048 |
+| 2026-12-09 | Login, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 72 y 78 / 100 / 100 / 92 · LCP 5,3 y 4,6 s · CLS 0 · TBT 358 y 270 ms |
+| 2026-12-09 | perfil público, Lighthouse teléfono (2 corridas) | prod | rendimiento / a11y / BP / SEO | 66 y 68 / 100 / 100 / 90 · LCP 9,6 y 5,9 s · CLS 0,0002 · TBT 370 y 424 ms |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -1978,5 +2197,17 @@ Fuera de alcance (lógica; solo con OK):
   imágenes, vectores o assets mejorarían la app o la landing; se generan
   después, no en esta pasada. Candidatos: estados vacíos, primera pantalla de
   Login (hoy nada característico de Sunnsteel salvo el logo), landing.
+- **Las fuentes desde el repositorio** (`next/font/local`): hoy el build
+  descarga las seis de Google, y el 2026-12-09 un archivo que Google devolvió
+  sin extensión tumbó el e2e de `main` (sesión 16). Es infraestructura, no
+  de esta pasada.
+- **Next en Windows no precarga las fuentes**: `NextFontManifestPlugin`
+  busca los módulos de `/next-font-loader/index.js?` y en Windows la ruta
+  del cargador lleva `\`, así que el manifiesto queda vacío y la build
+  local no precarga ninguna (la de Vercel, en Linux, sí). Solo afecta las
+  mediciones locales, igual antes y después.
+- **Inicio, el aviso de pasos nuevos** (lote 1): «N new setup choices are
+  waiting» aparece cuando llega el perfil, arriba de «This Week», y la baja
+  (CLS 0,023 a 390, sesión 16). Solo lo ve quien tiene pasos pendientes.
 - **Claim en el roadmap**: la tabla In-flight de `main` está vacía; esta pasada
   no es un ítem del roadmap. Si al construir toca módulos de otro claim, parar.
