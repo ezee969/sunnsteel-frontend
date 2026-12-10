@@ -764,6 +764,22 @@
   padding-bottom: 120px;
   margin-bottom: -120px;
 }
+/* A visit that starts below the top lays every section out at its height:
+   `site-laid-out`, which the page sets when the address names a place (not
+   the hero's, where Skip to content lands), on a reload or a return the
+   browser restores, on an arrival from another site page, on a link to a
+   section of this one and at the first move longer than the screen, which
+   passes sections never measured (site-motion.tsx). Scrolling back up from
+   there met each section above still at its reserve, and it changed size as
+   it neared the screen; scroll anchoring kept the view still, but Chrome
+   reports each change as a layout shift (0.28 at 390 coming up from
+   Questions, 0.33 after a jump to the end; lote 9).
+   Not `:has(:target)`: with it, each frame of the count-up restyled the
+   page, a long task a frame at CPU ×4 (lote 9). */
+.site-laid-out .site-landing > :not(.site-night),
+.site-laid-out .site-landing + .site-footer {
+  content-visibility: visible;
+}
 .site-landing > [aria-labelledby='verbs-heading'] {
   --site-reserve: 940px;
 }

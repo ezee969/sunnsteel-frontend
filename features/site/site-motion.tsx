@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 
 /**
  * SITE-01 §33.9: the landing's motion runtime, one island for the whole
@@ -21,12 +21,37 @@ import { useEffect } from 'react'
  *   over one, and the page's ground once it leaves (§33.6).
  * - `.site-heading` words are numbered by line as the heading arrives, so
  *   each line rises in turn.
+ * - `site-laid-out` on <html>: every section at its real height when the
+ *   visit starts at one of them or jumps past them (public-site.css).
  */
 export function prefersStill(): boolean {
 	return (
 		window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
 		document.documentElement.dataset.motion === 'reduce'
 	)
+}
+
+/**
+ * Runs as the page is parsed, before the sections: an address that names a
+ * place (any but `#content`, the hero's, where Skip to content lands), a
+ * reload and a return through the history all start the visit below the
+ * top, so every section is laid out at its real height (`site-laid-out`).
+ * Any other visit is laid out the same at its first move longer than the
+ * screen (a link to a passage, find in page, a drag of the scrollbar): it
+ * passes sections the browser never measured, which would grow under the
+ * visitor on the way back up. It counts from 0, where such a visit starts:
+ * reading `scrollY` here forced a layout in the middle of parsing (lote 9).
+ */
+export const SECTION_LAYOUT_SCRIPT =
+	"(function(){var r=document.documentElement,h=location.hash,n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],y=0;" +
+	"function l(){r.classList.add('site-laid-out');removeEventListener('scroll',j)}" +
+	'function j(){var m=scrollY-y;y=scrollY;if(m>innerHeight)l()}' +
+	"if((h.length>1&&h!=='#content')||(n&&(n.type==='reload'||n.type==='back_forward')))l();else addEventListener('scroll',j,{passive:true})})()"
+
+/** Whether an address's fragment names a place inside a landing section. */
+function namesSection(hash: string) {
+	const place = hash.length > 1 ? document.getElementById(hash.slice(1)) : null
+	return Boolean(place?.closest('.site-landing > :not(.site-night)'))
 }
 
 /** The line each word of a heading sits on: reads layout, writes nothing. */
@@ -89,6 +114,40 @@ function runCountdown(element: HTMLElement) {
 }
 
 export function SiteMotion() {
+	// An arrival from another site page at a section of this one (the
+	// footer's Questions), and a link on this one to a section (the menu's
+	// How to install): Next scrolls there without the browser's `:target`,
+	// after this has run, so the sections above it are laid out first. A
+	// move longer than the screen lays them out too, as in
+	// SECTION_LAYOUT_SCRIPT, which a visit that began on another site page
+	// never ran (a return through the history to far down the page).
+	useLayoutEffect(() => {
+		const layOut = () => document.documentElement.classList.add('site-laid-out')
+		if (namesSection(window.location.hash)) layOut()
+		let last = window.scrollY
+		const jump = () => {
+			const moved = window.scrollY - last
+			last = window.scrollY
+			if (moved > window.innerHeight) layOut()
+		}
+		const follow = (event: MouseEvent) => {
+			const link =
+				event.target instanceof Element ? event.target.closest('a[href]') : null
+			if (
+				link instanceof HTMLAnchorElement &&
+				link.pathname === window.location.pathname &&
+				namesSection(link.hash)
+			)
+				layOut()
+		}
+		document.addEventListener('click', follow, true)
+		window.addEventListener('scroll', jump, { passive: true })
+		return () => {
+			document.removeEventListener('click', follow, true)
+			window.removeEventListener('scroll', jump)
+		}
+	}, [])
+
 	useEffect(() => {
 		const root = document.documentElement
 		root.classList.add('site-js')

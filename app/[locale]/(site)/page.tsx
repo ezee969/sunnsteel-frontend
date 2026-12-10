@@ -9,7 +9,7 @@ import {
 	SiteInstallHelper,
 } from '@/features/site/site-install-helper'
 import { SiteInterlude } from '@/features/site/site-interlude'
-import { SiteMotion } from '@/features/site/site-motion'
+import { SECTION_LAYOUT_SCRIPT, SiteMotion } from '@/features/site/site-motion'
 import { SitePeople } from '@/features/site/site-people'
 import { SitePlans } from '@/features/site/site-plans'
 import { SiteProgress } from '@/features/site/site-progress'
@@ -64,6 +64,10 @@ export default async function LandingPage({
 					{/* §12.12: the QR code's `?install=1` helper, on phones only; the
 					    browser's install offer is caught before React runs. */}
 					<script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
+					{/* Before the sections: an address that names a place, a reload
+					    and a return through the history start below the top
+					    (site-motion.tsx, lote 9). */}
+					<script dangerouslySetInnerHTML={{ __html: SECTION_LAYOUT_SCRIPT }} />
 					<SiteInstallHelper />
 					<SiteHero />
 					<SiteProofBand />
