@@ -689,6 +689,34 @@ que contradice una regla documentada se propone como enmienda.
 - PDF `docs/ui-pass/lote9-ui-pass-1.pdf` (229 KB, 3 figuras), enviado. **Esperando
   OK.**
 
+### 2026-12-10 — sesión 20 (lote 9 en `main`)
+
+- OK del owner al lote 9, con los dos arreglos fuera del plan («Si»): en
+  Aprobado.
+- Merge: fast-forward de `main`, `6d7fd7b5..67aa1361`, con los 6 commits de
+  esta pasada (`705e51c6`, `4437217e`, `74500dfc`, `f04101b2`, `10093bd4`,
+  `67aa1361`); empujé solo `ui-pass-1:main`. CI en verde (Frontend CI
+  4m23s, End-to-end 4m53s) y Vercel `dpl_Fvcrc3qit2VNyMD4jmEavy6PSm4R`
+  READY en producción.
+- Medido en producción (Mediciones, «Lote 9 en `main`»): Lighthouse del
+  teléfono 75 → 92,5 (mediana de 10; antes, 3 corridas) y de escritorio
+  92 → 100; el póster es el LCP en las 32 cargas de la primera pantalla
+  (dos tandas) y la acción se ve sin scroll en todas; CLS 0 al cargar y al
+  hacer scroll; recorrer la página baja 320 KB en vez de 1.458, sin páginas
+  de la app; las anclas, como en la build local (al subir queda Rangos).
+  §33 pide 95: escritorio llega y el teléfono no (3 de 10 corridas); lo que
+  falta es el arranque de JavaScript (Para después).
+- La primera carga después del despliegue dio un LCP de 3,7 s (inglés,
+  375×667). En la segunda tanda ese caso dio 520 ms, y todos, 428–552.
+- Limpieza: borré la base del scratchpad (`base9`; primero su enlace a
+  `node_modules`) y su entrada en el `.claude/launch.json` del workspace,
+  y paré el backend que había levantado para los barridos.
+- Visto de paso, no es de esta pasada: el workflow Portfolio capture de
+  `main` falló en sus últimas seis corridas (del 3 al 9); el paso de
+  captura sale con código 2 después de levantar los dos servidores.
+- Con el lote 9 termina la lista de Lotes propuestos. Este registro queda
+  en la rama, sin push, hasta el próximo OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -2465,6 +2493,23 @@ frame) no tocan es de la tercera build:
 | 2026-12-10 | rama | — | lock:check / lint / typecheck / tests / build | OK / OK / OK / 1.417/1.417 / OK |
 | 2026-12-10 | barrido `layout site @` y `layout members @`, inglés / español | rama | `ui:regression`, 2 workers | 28/28 (1,9 min) / 28/28 (0,8 min) |
 
+Lote 9 en `main` (`67aa1361`), en producción el 10, después del despliegue;
+«antes» es producción con `main` `6d7fd7b5` (la base del lote 9, más arriba).
+Lighthouse con la misma cookie y el mismo idioma (español) que la base:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 | landing, teléfono | prod | Lighthouse: rendimiento (mediana y rango) / a11y / BP / SEO | 75 (71–86, 3 corridas) → 92,5 (89–97, 10) / 100 / 100 / 92 → 100 (el texto del enlace) |
+| 2026-12-10 | landing, teléfono | prod | FCP / LCP / TBT / CLS / Speed Index (medianas) / el LCP en el primer frame | 1,55 s / 1,78 s / 1.158 ms / 0,0002 / 3,33 s / 2 de 3 → 1,26 s / 1,67 s / 298 ms (168–403) / 0 / 2,43 s / 10 de 10 |
+| 2026-12-10 | landing, escritorio | prod | Lighthouse: rendimiento (mediana y rango) / a11y / BP / SEO | 92 (73–96, 3) → 100 (99–100, 5) / 100 / 100 / 100 |
+| 2026-12-10 | landing, escritorio | prod | FCP / LCP / TBT (medianas) | 0,46 s / 0,88 s (el video) / 195 ms → 0,36 s / 0,41 s (el póster) / 0 ms (0–13) |
+| 2026-12-10 | landing, primera pantalla: 6 tamaños × 2 idiomas, y 375 y 1440 con movimiento reducido (16), dos tandas | prod | la acción sin scroll / dónde, a 375×667 / ancho | 12/12 → 16/16 en las dos / en 323–371 → 338–386, es 352–400 → 352–400 / teléfono: en 118, es 343–358 → en 118, es 142; desde 768: en 144, es 173, igual |
+| 2026-12-10 | ídem | prod | elemento LCP | el póster en el teléfono, el video desde 768 y el título a 1440 con movimiento reducido → el póster en las 32 cargas: 396–956 ms en la primera tanda, salvo su primera carga (en-375×667, la primera después del despliegue: 3.704 ms), y 428–552 ms en la segunda |
+| 2026-12-10 | ídem | prod | CLS / pausa / desborde / errores de consola | ~0 → 0 en las 32 / 44×44 / 0 / 0 |
+| 2026-12-10 | landing, 390 y 1440 × en/es | prod | CLS al cargar / al hacer scroll / con la fuente 3 s tarde | 0 / 0 / en-390 0,0004, es-390 0,0007, en-1440 0,0008, es-1440 0,0008 (la barra, la acción del hero y palabras del título, como en la build local) |
+| 2026-12-10 | landing, 390×844 | prod | red al cargar / al recorrerla | 1 pedido / 46 recursos y 1.458 KB, con 5 páginas de la app → 20 pedidos y 320 KB comprimidos, prefetch solo de páginas del sitio |
+| 2026-12-10 | `/#questions`, `/#install`, recarga en Planes y de `/features` a `/#questions`, 390 / 1440 | prod | dónde queda el destino / CLS subiendo hasta arriba | 0 y 24 px, `/#install` a 1440 a 4 px (como la build local), y `/#install` abre su pregunta al llegar / 0,0249 (390) y 0,0122 (1440), un solo salto: Rangos |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -2533,7 +2578,8 @@ Textos:
     nombre. Entra en la barra del teléfono (inyectado en producción: 122 px
     en español, a 16 px del logo a 375; sin desborde de 320 a 768). §33 la
     llama «Get started»: cambiaría también ahí. Lote 9. **Aprobada (plan del
-    lote 9). Construida en el lote 9 (en la rama; espera el OK).**
+    lote 9). Construida en el lote 9; en `main` desde `67aa1361` (el SEO del
+    teléfono, 92 → 100 en producción).**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -2795,7 +2841,8 @@ Fuera de alcance (lógica; solo con OK):
 - **Arranque de JavaScript de la landing** (lote 9): unos 0,6 s a CPU ×4
   entre evaluar el código y la hidratación, lo que queda del hilo principal
   después de 9.1. Es arquitectura de la página (qué se hidrata y cuándo),
-  no de esta pasada.
+  no de esta pasada. En producción, el teléfono queda en 92,5 de mediana
+  (89–97): lo que le falta para el 95 de §33.
 - **Precargas de fuente** (lote 9): las 7 de `RootDocument` se piden junto
   con el póster del hero en el teléfono y comparten la red con él. Son
   comunes a la app.
