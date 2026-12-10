@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 9</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 9 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 9: La landing</h1>
+		<p style="margin-top:12px;font-size:12px">La primera pantalla y lo que cuesta cargarla. Es el plan que aprobaste con «Si» (1a, 2b, 3 y 4), más dos arreglos fuera del plan, cada uno en su commit: que la página no salte al volver a subir desde una sección, y el área del logo en el menú abierto. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 10 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 6d7fd7b5</code> (el lote 8) · commits <code>4437217e</code> (el plan), <code>74500dfc</code> y <code>f04101b2</code> (fuera del plan) · sin push.</p>
+		<p><b>Qué toca</b> Solo el sitio público: la hoja de la landing (<code>public-site.css</code>), el script de movimiento, el hero, la barra, la banda de cifras, el pie, el menú, el cierre, Planes, Preguntas, el selector de idioma, el video del hero, la página y el logo del layout público. Además, §33 del sistema de diseño (el título y el nombre de la acción de la barra), una función con tests para los renglones del título y la sonda de medición (<code>e2e/ui-pass/landing.mjs</code>). Sale una clave de texto que quedó sin uso («Get started» / «Empezar»). Ningún cambio de datos, llamadas a la API, rutas, analítica ni textos nuevos.</p>
+		<p><b>Cómo se midió</b> Builds de producción limpias de <code>main</code> y de la rama (<code>next build</code> + <code>next start</code>, con la banda de cifras como en producción), con la cookie de vista previa. Lighthouse intercalado, 10 veces por build en el teléfono y 5 en escritorio; trazas del hilo principal a CPU ×4, 3 por build. La primera pantalla en 6 tamaños y 2 idiomas; LCP; CLS al cargar, con la fuente 3 s tarde, al hacer scroll, al volver a subir desde un ancla y después de «atrás»; la red al recorrer la página; capturas de la página entera a 375/390/768/1280/1440 en los dos temas; contraste, áreas de 44, teclado, sin JavaScript, movimiento reducido. El barrido <code>layout site</code> y el del layout público, en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">79,5 → 90</div>
+	<p>Lighthouse en el teléfono, mediana de 10 corridas intercaladas con <code>main</code>; en escritorio, 88 → 99. La acción se ve sin scroll a 375×667 y el póster es el LCP en todos los tamaños. Llega al 90 del registro, no al 95 de §33: lo que falta es el arranque de JavaScript, que este lote no toca.</p>
+</div>
+<ol>
+	<li><b>La acción del hero, compacta en los dos idiomas (1a).</b> En español mide 142 px (antes, todo el ancho: 343–358). Se ve sin scroll en los 16 casos medidos, de 375×667 a 1440×900.</li>
+	<li><b>El título (2b)</b>: una oración por renglón y la marca con la palabra anterior, «Train with a plan. / Leave the math / to SUNNSTEEL.», de 320 a 1440. En español no cambia de 375 para arriba.</li>
+	<li><b>El póster es el LCP en todos los tamaños (9.2)</b>: 172–296 ms. Antes, desde 768, lo era el video (632–832 ms) y, con movimiento reducido, el título.</li>
+	<li><b>Menos trabajo al cargar (9.1).</b> Las secciones lejos de la pantalla se calculan recién al acercarse. Bloqueo del hilo principal a CPU ×4: la mitad que en <code>main</code> en las tres tandas medidas (la última, 2,69–2,99 s → 1,39–1,49 s).</li>
+	<li><b>CLS 0 al hacer scroll (9.3)</b>: la barra y las cifras ya no se corren (antes, 0,0017 a 390 en inglés).</li>
+	<li><b>Áreas de 44 en el teléfono (9.4)</b>: de 11 controles chicos a ninguno (sin contar 4 enlaces dentro de una frase). EN y ES más separados en el pie y el menú.</li>
+	<li><b>Sin prefetch hacia la app (3)</b>: recorrer la página en el teléfono baja de 1.412 a 318 KB (45 → 21 pedidos), sin ninguna página de la app.</li>
+	<li><b>La barra dice «Start free» / «Empezá gratis» (4)</b>, como el hero. Lighthouse ya no marca el texto del enlace.</li>
+</ol>
+<p><b>Fuera del plan</b>, en commits propios: la página ya no salta al volver a subir desde una sección o después de un salto (0,20–0,33 → 0,0249 a 390, lo de <code>main</code>; punto 6), y el logo del menú abierto tiene su área de 44.</p>
+<p><b>Lo demás</b>: fuera de eso, las capturas de la página entera a cinco anchos y en los dos temas no cambian (el mismo alto, sin desbordes ni errores de consola); el teclado sigue con sus 73 y 86 paradas, todas con anillo y a la vista; sin JavaScript la página llega a su estado final. Barridos <code>layout site</code> y del layout público: 28 de 28 en inglés y en español. Lint, typecheck, tests y build: en verde (1.417 tests).</p>
+
+<h2>1 · La primera pantalla</h2>
+<figure><img data-src="capturas/_pdf/l9-hero.png"><figcaption>375×667, la primera pantalla. Arriba inglés, abajo español; a la izquierda <code>main</code>, a la derecha la rama. En inglés el título corta ahora entre oraciones; en español la acción deja de ocupar todo el ancho y queda como en inglés y en la computadora. La acción baja 15 px en inglés (el título suma un renglón) y sigue lejos del borde.</figcaption></figure>
+<table>
+	<tr><th>Primera pantalla</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>La acción sin scroll (6 tamaños × 2 idiomas, más 4 con movimiento reducido)</td><td class="n">16/16</td><td class="n">16/16</td></tr>
+	<tr><td>Dónde, a 375×667: inglés · español</td><td class="n">323–371 · 352–400</td><td class="n">338–386 · 352–400</td></tr>
+	<tr><td>Ancho de la acción en el teléfono: inglés · español</td><td class="n">118 · 343–358</td><td class="n">118 · 142</td></tr>
+	<tr><td>LCP en el teléfono</td><td class="n">póster, 228–300 ms</td><td class="n">póster, 172–220 ms</td></tr>
+	<tr><td>LCP desde 768</td><td class="n">video, 632–832 ms</td><td class="n">póster, 200–296 ms</td></tr>
+	<tr><td>LCP a 1440 con movimiento reducido</td><td class="n">título, 268–280 ms</td><td class="n">póster, 236–264 ms</td></tr>
+</table>
+<p>El póster ahora es un píxel más bajo que el hero y el video dos: Chrome dejaba de contar una imagen que ocupaba justo la pantalla, como si fuera un fondo, y el LCP pasaba al video cuando arrancaba. Al pie del hero queda una línea de un píxel del fondo Night; en las capturas no se distingue.</p>
+<p>El póster, además, se decodifica con su frame (<code>decoding="sync"</code>). Con la página más liviana, el primer frame salía a veces antes de que terminara la decodificación: el título se pintaba solo y el póster 133–167 ms después (7 de 16 corridas de Lighthouse en la cuarta build). Ahora entran juntos en el primer frame: en las 10 corridas del teléfono de la build final, como en las 10 de <code>main</code>.</p>
+
+<h2>2 · Lo que cuesta cargarla</h2>
+<p>Hasta ahora el navegador calculaba la página entera al cargar (unos 14.600 px de alto en el teléfono) y otra vez al hidratar. Ahora cada sección después de la región Night se calcula cuando se acerca a la pantalla, con un alto reservado mientras tanto. A la vista no cambia nada, y el contenido sigue ahí para buscar, para el lector de pantalla y para los anclas. El script de movimiento, además, numera los renglones de cada título cuando ese título llega, no todos al cargar.</p>
+<table>
+	<tr><th>Teléfono, traza a CPU ×4 (412×823), 3 por build, intercaladas</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Bloqueo del hilo principal</td><td class="n">2.694–2.990 ms</td><td class="n">1.394–1.492 ms</td></tr>
+	<tr><td>Estilo</td><td class="n">1.123–1.603 ms</td><td class="n">671–736 ms</td></tr>
+	<tr><td>Layout</td><td class="n">1.158–1.291 ms</td><td class="n">681–838 ms</td></tr>
+	<tr><td>Pintura</td><td class="n">613–721 ms</td><td class="n">248–303 ms</td></tr>
+	<tr><td>Tareas largas</td><td class="n">8–9</td><td class="n">7–8</td></tr>
+</table>
+<p class="muted">La máquina cambia de una tanda a otra (esta fue la más lenta); dentro de cada una la rama bloquea la mitad: con la tercera build, 1.860–2.084 → 1.133–1.164 ms; con la cuarta, 1.824–2.215 → 935–993.</p>
+<table>
+	<tr><th>Lighthouse, teléfono: mediana de 10 corridas por build, intercaladas</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Rendimiento (rango)</td><td class="n">79,5 (74–85)</td><td class="n">90 (77–94)</td></tr>
+	<tr><td>FCP · LCP</td><td class="n">1,21 · 1,44 s</td><td class="n">1,21 · 1,44 s</td></tr>
+	<tr><td>TBT (rango)</td><td class="n">850 ms (553–1.414)</td><td class="n">401 ms (270–969)</td></tr>
+	<tr><td>Speed Index · CLS</td><td class="n">3,14 s · 0,0004</td><td class="n">2,84 s · 0,0004</td></tr>
+	<tr><td>Accesibilidad · buenas prácticas · SEO</td><td class="n">100 · 100 · 58</td><td class="n">100 · 100 · 66</td></tr>
+</table>
+<table>
+	<tr><th>Lighthouse, escritorio: mediana de 5</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Rendimiento (rango)</td><td class="n">88 (81–93)</td><td class="n">99 (96–100)</td></tr>
+	<tr><td>LCP · TBT</td><td class="n">1,17 s (el video) · 233 ms</td><td class="n">0,39 s (el póster) · 23 ms</td></tr>
+</table>
+<p class="muted">El SEO sube por el texto del enlace de la barra; las dos builds locales llevan <code>noindex</code>. Lighthouse varía mucho en esta máquina con la misma build: por eso diez corridas en el teléfono.</p>
+
+<h2>3 · La barra y las cifras, quietas</h2>
+<figure><img data-src="capturas/_pdf/l9-bar.png"><figcaption>La barra a 375 después de bajar, inglés arriba y español abajo; <code>main</code> a la izquierda, la rama a la derecha. Dice lo mismo que el hero. «Sign in» y la acción comparten un lugar del ancho de la más ancha, así que el grupo no se corre cuando una reemplaza a la otra.</figcaption></figure>
+<table>
+	<tr><th>CLS</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Al hacer scroll hasta el pie: 390 inglés · español</td><td class="n">0,0017 · 0,0001</td><td class="n">0 · 0</td></tr>
+	<tr><td>Al hacer scroll: 1440 inglés · español (las cifras)</td><td class="n">0,0001 · 0,0001</td><td class="n">0 · 0</td></tr>
+	<tr><td>Al cargar: teléfono (las cifras que cuentan)</td><td class="n">0–0,0002</td><td class="n">0</td></tr>
+	<tr><td>Al cargar: desde 768 (el título, cuando llega la fuente)</td><td class="n">0,0008–0,0027</td><td class="n">0,0009–0,0025</td></tr>
+	<tr><td>Con la fuente 3 s tarde: 390 inglés</td><td class="n">0,0004</td><td class="n">0,0002–0,0004</td></tr>
+	<tr><td>Con la fuente 3 s tarde: 390 español</td><td class="n">0,0003</td><td class="n">0,0005–0,0009</td></tr>
+	<tr><td>Con la fuente 3 s tarde: 1440</td><td class="n">0,0008</td><td class="n">0,0008</td></tr>
+</table>
+<p>Las cifras de la banda reservan el ancho del número final y cuentan desde la izquierda de ese ancho; al terminar quedan centradas, como antes. Con la fuente 3 s tarde, el español a 390 sube de 0,0003 a 0,0005–0,0009 (tres corridas): la acción del hero, ahora compacta, cambia de ancho cuando llega su fuente, y con ella la barra. La build local no precarga las fuentes (Next en Windows); producción sí.</p>
+
+<h2>4 · Áreas de 44 en el teléfono</h2>
+<figure><img data-src="capturas/_pdf/l9-menu.png"><figcaption>El selector de idioma del menú abierto, 375, español; <code>main</code> a la izquierda, la rama a la derecha. EN, el punto y ES se separan 14 px: con 44 px de área cada uno, sus centros quedan a 45 px y ya no se pisan (antes, a 29). Es lo único de este punto que cambia a la vista; en el pie, igual.</figcaption></figure>
+<table>
+	<tr><th>Controles de menos de 44 px, 375 y 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Landing (sin los enlaces en una frase): inglés · español</td><td class="n">11 · 9</td><td class="n">0 · 0</td></tr>
+	<tr><td>Menú abierto (su logo)</td><td class="n">1</td><td class="n">0</td></tr>
+	<tr><td>Layout público (su logo)</td><td class="n">1</td><td class="n">0</td></tr>
+	<tr><td>Enlaces dentro de una frase (no cuentan)</td><td class="n">4</td><td class="n">4</td></tr>
+</table>
+<p>Eran el logo de la barra (153×31), «Sign in» (39×44), las cuatro semanas del mapa (63–64×36), «How to install» del cierre (80×20), el logo del pie (343–358×31), «Terms» del pie (38×44) y EN y ES (13×16). Llevan el área táctil del proyecto (<code>touchTarget</code>): invisible, centrada, y el dibujo no cambia. Ninguna pisa a otra ni queda tapada.</p>
+
+<h2>5 · Lo que baja al recorrerla</h2>
+<table>
+	<tr><th>Recorrer la página a 390×844</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Pedidos · KB comprimidos</td><td class="n">45 · 1.412</td><td class="n">21 · 318</td></tr>
+	<tr><td>Páginas del sitio con prefetch</td><td class="n">11</td><td class="n">11</td></tr>
+	<tr><td>Páginas de la app con prefetch (términos, privacidad, reembolsos, baja, arrepentimiento), con el código de la app</td><td class="n">5</td><td class="n">0</td></tr>
+	<tr><td>Al cargar</td><td class="n">1 pedido</td><td class="n">1 pedido</td></tr>
+</table>
+<p>Los enlaces legales y los de Planes hacían prefetch de cinco páginas de la app, que son de la otra raíz: tocarlos es igual una carga completa. Ahora un enlace del pie o de una respuesta hace prefetch solo si va a una página del sitio. Destino y texto no cambian.</p>
+
+<h2>6 · Fuera del plan: llegar a una sección</h2>
+<p>Lo encontré al medir el punto 2. Si la visita empieza abajo, al volver a subir cada sección pasa de su alto reservado a su alto real cuando entra en la pantalla, y la página salta bajo el dedo. En <code>main</code> no pasa porque todo se calcula al cargar. Lo arreglé fuera del plan, en un commit propio (se saca con un revert):</p>
+<ol>
+	<li>Una visita que empieza abajo (una dirección con un lugar, como <code>/#questions</code>; una recarga; una vuelta por el historial; un enlace a una sección) calcula todas las secciones antes de dibujar, como <code>main</code>.</li>
+	<li>Cualquier otra, en su primer movimiento más largo que la pantalla: un enlace a un pasaje desde un buscador, buscar en la página, arrastrar la barra de scroll. Es justo el movimiento que saltea secciones sin medirlas; en uno más corto, cada sección pasa por la pantalla y queda medida.</li>
+</ol>
+<table>
+	<tr><th>CLS al volver a subir</th><th class="n"><code>main</code></th><th class="n">Sin el arreglo</th><th class="n">Con él</th></tr>
+	<tr><td>390, desde Preguntas (<code>/#questions</code>)</td><td class="n">0,0269–0,0282</td><td class="n">0,28–0,31</td><td class="n">0,0249</td></tr>
+	<tr><td>390, saltando al final</td><td class="n">0,0266</td><td class="n">0,3282</td><td class="n">0,0249</td></tr>
+	<tr><td>390, saltando a Planes</td><td class="n">0,0266</td><td class="n">0,1991</td><td class="n">0,0249</td></tr>
+	<tr><td>390, desde un enlace a un pasaje</td><td class="n">0,0266</td><td class="n">0,3140</td><td class="n">0,0249</td></tr>
+	<tr><td>1440, saltando al final</td><td class="n">0,0122</td><td class="n">0,0361</td><td class="n">0,0122</td></tr>
+</table>
+<p>Lo que queda (0,0249 a 390, 0,0122 a 1440) es Rangos, que crece al acercarse, igual en <code>main</code>: propuesta nueva de componentes. Con la tecla Fin y movimiento reducido, en cambio, <code>main</code> deja menos (0,0017 a 390, 0 a 1440); no encontré por qué, y la misma propuesta lo quitaría en las dos.</p>
+<p><b>El costo.</b> Calcular todo en el salto es, en el teléfono a CPU ×4, una tarea de 333–507 ms y otra de 85–93 ms (326–492 ms de bloqueo), solo en las visitas que saltan. Probé también calcular las secciones de a una cuando el navegador queda libre: deja 0,0255, pero cada visita del teléfono suma 5–6 tareas largas después de cargar (288–296 ms de bloqueo en vez de 92–94). Elegí pagarlo en el salto, que es raro, y no en cada visita. Con los números de la misma tanda, una visita que salta suma eso a los 0,94–0,99 s de su carga y sigue por debajo de los 1,82–2,22 s de cualquier visita en <code>main</code>.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 10: «antes» es <code>main @ 6d7fd7b5</code>; «después», la quinta build de la rama. Lo que sus dos últimos cambios no tocan viene de la tercera.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Página entera a 375/390/768/1280/1440 × 2 temas, y en español a 390 y 1440 (12): desbordes · errores de consola</td><td class="n">0 · 0</td><td class="n w">0 · 0, el mismo alto en las 12</td></tr>
+	<tr><td>Contraste AA a 390 y 1440 × 2 temas y en español, con la barra fija medida contra lo que tiene debajo</td><td class="n">—</td><td class="n">0 de 261–273 textos</td></tr>
+	<tr><td>Teclado, 390 · 1440: paradas; sin anillo o fuera de la vista</td><td class="n">73 · 86; 0</td><td class="n">73 · 86; 0</td></tr>
+	<tr><td>Sin JavaScript, 390 y 1440: estado final; desbordes</td><td class="n">sí; 0</td><td class="n">sí; 0</td></tr>
+	<tr><td>Algo dibujado fuera de su sección (390/768/1440 × inglés y español)</td><td class="n">—</td><td class="n">nada</td></tr>
+	<tr><td>Texto de menos de 12 px</td><td class="n w">las 4 etiquetas de la banda</td><td class="n">igual (propuesta 15)</td></tr>
+	<tr><td>Anclas (<code>/#questions</code>, <code>/#install</code>, recarga en Planes, de <code>/features</code> a Preguntas): dónde queda el destino</td><td class="n">0 y 24 px</td><td class="n w">igual; <code>/#install</code> a 1440, 4 px</td></tr>
+	<tr><td>«Atrás» desde la app (de Planes a Sign in, otra raíz): dónde vuelve · CLS al subir, 390 · 1440</td><td class="n w">21 px arriba · 0,0266 · 0,0122</td><td class="n">igual · 0,0249 · 0,0122</td></tr>
+	<tr><td>Layout público (<code>/terminos</code>) en el teléfono: controles de menos de 44 px, sin los enlaces de una frase</td><td class="n">1 (el logo)</td><td class="n">0</td></tr>
+	<tr><td>Lint, typecheck, tests, build</td><td class="n">—</td><td class="n">verde; 1.417 tests</td></tr>
+	<tr><td>Barridos <code>layout site</code> y <code>layout members</code>: inglés · español</td><td class="n">—</td><td class="n">28/28 · 28/28</td></tr>
+</table>
+<p class="muted">La build local no precarga las fuentes (Next en Windows; Vercel sí), antes y después. Las dos builds locales llevan <code>noindex</code>, como la landing hasta el lanzamiento: por eso su SEO es 58–66 y no se compara con el de producción.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>El hero</b>: en inglés el título corta entre oraciones; en español la acción es compacta, como en inglés y en la computadora.</li>
+	<li><b>La barra</b> dice «Start free» / «Empezá gratis» y no se corre cuando cambia.</li>
+	<li><b>EN · ES</b>, más separados en el pie y en el menú del teléfono.</li>
+	<li><b>Las cifras</b> cuentan desde la izquierda del ancho final y terminan centradas.</li>
+	<li>Lo demás se ve igual: las áreas táctiles son invisibles, y las secciones lejanas se dibujan al acercarse, antes de que se vean.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Rangos crece al acercarse</b> (21 px a 390, 18 a 1440): es el único salto que queda al subir desde abajo, 0,0249 y 0,0122, igual en <code>main</code>; con la tecla Fin, <code>main</code> deja menos (0,0017 y 0), y no encontré por qué. Propuesta nueva de componentes.</li>
+	<li><b>«How to install»</b>, en el menú y en el panel de Product, lleva a la pregunta sin abrirla: la lista solo escucha <code>hashchange</code>, y el enlace de Next no lo dispara. Igual en <code>main</code>. Propuesta nueva de lógica.</li>
+	<li><b>«Atrás» desde la app</b> (otra raíz, una carga completa) no usa la caché de atrás/adelante en ninguna build: recarga la página y el navegador restaura el scroll 21 px más arriba de donde salió, igual en <code>main</code>. La rama la calcula entera antes de dibujar, y al subir queda Rangos.</li>
+	<li><b>Lighthouse del teléfono</b>: la cuarta build medía 85 (la tercera, 92). En 7 de 16 corridas el primer frame salía con el título y sin el póster, que llegaba 133–167 ms después, y Lighthouse simulaba el LCP en 2,9 s; además, el script en línea leía el scroll al parsear y forzaba un layout. La quinta corrige las dos (el póster se decodifica con su frame; el script cuenta desde 0) y mide 90. En las trazas de Lighthouse hay tareas de 50–280 ms sin nada adentro justo después del primer frame, en las dos builds: son del entorno, no de la página.</li>
+	<li><b><code>/#install</code> a 1440</b>: en la sonda de anclas la rama deja la pregunta a 4 px del borde y <code>main</code> a 24; cuadro a cuadro, las dos terminan a 24. Algo de arriba se encoge 20 px justo después de cargar y el navegador vuelve a alinear, o no, según cuándo. Sin explicar del todo.</li>
+	<li><b>Una regla que costaba</b>: <code>:has(:target)</code>, en la segunda build, volvía cada cuadro del conteo de cifras una tarea larga. La reemplazó el script en línea.</li>
+	<li><b>Mis sondas</b> medían las semanas sin su área táctil (36 px) y el contraste de la barra fija contra el fondo de la página (1,02:1). Corregidas y vueltas a correr en las dos builds.</li>
+	<li><b>El layout público en español a 375</b>: dos enlaces de una frase que cortan renglón salen «tapados» en la sonda, que mira su rectángulo entero. Igual en <code>main</code>; no es del lote.</li>
+</ol>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro. Sale de la lista la de la barra («Start free»): la aprobaste en el plan y está en este lote.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2), con los de Entrada («Create Account», «Reset Password»).</li>
+	<li>Errores sin «Internal server error» en lo que queda de la app.</li>
+	<li>Perfil propio vacío: «Completar en Ajustes».</li>
+	<li>Entrenar repite «no tienes un entrenamiento en curso».</li>
+	<li>Progreso › Cuerpo vacío: un título corto.</li>
+	<li>«Retry» → «Try again» en los que quedan.</li>
+	<li>Rutinas: los días de la tarjeta en una tira mono.</li>
+	<li>Entrada: sin el marcador «••••••••».</li>
+	<li>Registro: el marcador «John Doe», también en español.</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li>El contador de Ejercicios en su propio renglón.</li>
+	<li>Alinear «Send in a message» con «Open session recap».</li>
+	<li>Un <code>BackLink</code> compartido.</li>
+	<li>Actividad: el nombre de cada reacción en el teléfono.</li>
+	<li>Nuevo mensaje carga con su forma.</li>
+	<li>«Your plan» con <code>InlineError</code>.</li>
+	<li>Los vacíos de Lugares y Objetivos con <code>EmptyModule</code>.</li>
+	<li>Avisos de «no se pudo guardar» en ámbar, no carmesí.</li>
+	<li>Progreso › Plateau watch, la carga con la altura del error.</li>
+	<li><code>type-button</code> con su propia cara de reemplazo, medida sobre mayúsculas.</li>
+	<li>Landing: las etiquetas de la banda de cifras, a 11 px en el teléfono (el registro pide 12; hay que medir si entran).</li>
+	<li><b>Nueva</b>: Landing, Rangos con el alto de su panel más alto desde el principio. Hoy crece al acercarse y es el único salto que queda al subir desde un ancla (0,0249 a 390, igual en <code>main</code>).</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li>Una sesión ABORTED se ve como en curso.</li>
+	<li>Login, registro, recuperar y restablecer sin reintentos.</li>
+	<li><b>Nueva</b>: «How to install» del menú lleva a la pregunta pero no la abre (también en <code>main</code>).</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>La hoja del sitio, +2,8 KB (+0,4 KB con gzip): las reservas, las áreas y la regla de las visitas que empiezan abajo. El script en línea, 418 caracteres en la página. El JavaScript que carga la página, +1,7 KB (+0,1 KB con gzip; 23 archivos en las dos). Sin dependencias ni componentes nuevos.</td></tr>
+	<tr><td>Código</td><td>19 archivos de la app, +510 −88 líneas: la hoja (164), el script de movimiento (100), los renglones del título con su test (38 + 56), el hero (43), el pie (21), la barra (19), la banda (14) y once cambios chicos. Además, la sonda (<code>e2e/ui-pass/landing.mjs</code>, 1.045 líneas), §33 y el registro.</td></tr>
+	<tr><td>Riesgo</td><td>Medio-bajo, y solo en el sitio público. Lo delicado es <code>content-visibility</code>: una reserva corta o una sección calculada tarde se verían al hacer scroll. Las capturas a cinco anchos, el teclado, las anclas, los saltos y «atrás» no lo muestran. Se deshace con un revert, y cada arreglo fuera del plan, con el suyo.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo que pedía el plan (Lighthouse 10 veces en el teléfono y 5 en escritorio, la primera pantalla y la red) y lo anoto en el registro.</li>
+	<li>Con esto termina la lista de lotes de la auditoría. Lo que sigue lo elegís vos: las propuestas que esperan tu OK, o lo de «Para después», donde está el arranque de JavaScript de la landing (lo que le falta al teléfono para 95).</li>
+</ol>
+<p class="muted">Assets para Nano Banana Pro: ninguno nuevo; la imagen de Entrada sigue en «Para después».</p>
+
+</body>
+</html>

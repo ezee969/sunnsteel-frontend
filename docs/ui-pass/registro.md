@@ -642,6 +642,53 @@ que contradice una regla documentada se propone como enmienda.
   LCP que Lighthouse 13 da en otro lugar y una expresión de la fuente
   tardía) los corregí antes de usar los números.
 
+### 2026-12-10 — sesión 19 (lote 9 en la rama)
+
+- Construido en `ui-pass-1`, sin push. El plan, en `4437217e`: 9.1
+  (`content-visibility` por sección con una reserva por layout, y los
+  renglones de cada título numerados cuando llega), 9.2 (el póster es el
+  LCP: el del hero 1 px más bajo que el hero y el video 2, y decodificado con su
+  frame), 9.3 (la barra y
+  las cifras quietas), 9.4 (`touchTarget` en los 11 controles chicos del
+  teléfono; EN y ES separados), 9.5 y 3 (prefetch solo hacia páginas del
+  sitio), 1a (la acción compacta en los dos idiomas), 2b (el título: la
+  función de renglones con su test, y §33.3 enmendada), 4 (la barra dice
+  «Start free» / «Empezá gratis»; sale la clave `start`, que quedó sin uso)
+  y la sonda (`e2e/ui-pass/landing.mjs`). Sin textos nuevos, datos, API,
+  rutas ni analítica.
+- Dos arreglos fuera del plan, en commits propios para sacarlos con un
+  revert:
+  - `74500dfc`, que la página no salte al volver a subir. Con 9.1, una
+    visita que empieza abajo pasa cada sección de su reserva a su alto real
+    mientras sube (0,28–0,31 a 390 desde Preguntas; 0,20–0,33 después de un
+    salto). Ahora calcula todo antes de dibujar si empieza en un lugar (una
+    dirección con un lugar, una recarga, el historial, un enlace a una
+    sección), y en su primer movimiento más largo que la pantalla si no;
+    el script en línea cuenta desde 0, sin leer el scroll al parsear.
+    Queda 0,0249 a 390 y 0,0122 a 1440, lo de `main` (Rangos). El salto
+    cuesta 326–492 ms de bloqueo a CPU ×4, solo en las visitas que saltan
+    (Decisiones).
+  - `f04101b2`, el logo del menú abierto con `touchTarget` (153×31): el menú
+    abierto se midió por primera vez en este lote.
+- Cinco builds de la rama contra la misma de `main`: la segunda mostró el
+  costo de `:has(:target)` y la tercera lo cambió por el script en línea;
+  la tercera mostró el salto después de saltar (0,33 a 390), que arregla la
+  cuarta; la cuarta midió 85 en Lighthouse del teléfono (la tercera, 92),
+  porque el póster a veces llegaba un frame después del título y porque el
+  script leía el scroll al parsear, que arregla la quinta (Decisiones). Los
+  números son de la quinta, salvo lo que los dos últimos cambios no tocan
+  (capturas, desbordes, áreas, contraste, teclado, sin JavaScript, red y el
+  layout público), que es de la tercera.
+- Corregí dos sondas antes de usar sus números (Encontrado al medir).
+- `verify` sobre la rama final: lock:check, lint, typecheck, 1.417 tests y
+  `next build` en verde. La primera corrida falló en lint por los scripts de
+  medición que había copiado a `capturas/` (git la ignora, ESLint no):
+  quedan en `capturas/lote9-scripts.tgz`.
+- Barridos `layout site @` y `layout members @`: 28/28 en inglés y 28/28
+  en español, sobre la quinta build.
+- PDF `docs/ui-pass/lote9-ui-pass-1.pdf` (229 KB, 3 figuras), enviado. **Esperando
+  OK.**
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1873,6 +1920,24 @@ del layout público, en inglés y en español. Tests, typecheck, lint y build.
 | 2026-12-10 | La tarjeta de Fuerza a 1440 cambia de alto entre cargas: no es la fuente | `content-visibility: auto` con `contain-intrinsic-size: auto 9rem`: una fila fuera de pantalla guarda el último alto que se dibujó. Tres cargas iguales dieron hasta 177 px de diferencia |
 | 2026-12-10 | Inicio a 390 se compara el mismo día | El entrenamiento del día cambia la tarjeta. El 10, la etiqueta va en su propio renglón con cualquier cara (real 197 px, la del lote 196, la del plan 216), y el CLS de Inicio no se compara con el del 9. El salto y su arreglo se midieron el 9, tres corridas por variante |
 | 2026-12-10 | Historial con scroll a 390 no es del lote | 0,0589 en una corrida de la primera build y 0 en la repetición, en `main` y en la build final: el «Load more» que ya se anotó a 1440 (0,048) |
+| 2026-12-10 | Las bandas Night (el hero con la banda de cifras, el interludio y el cierre) quedan sin `content-visibility` | Así se midió la prueba del plan (bloqueo 1,2–1,3 s). El hero es la primera pantalla; el interludio y el cierre llevan video y póster |
+| 2026-12-10 | Una reserva por sección y por layout: debajo de 768, desde 768 y desde 1024, con el alto medido a 390, 768 y 1440 (1000 px si una sección no la tiene) | `contain-intrinsic-size: auto` guarda el alto que la sección tuvo al dibujarse; la reserva cuenta solo hasta entonces |
+| 2026-12-10 | Cada sección pinta hasta 120 px debajo de su contenido, y su margen devuelve ese espacio | `content-visibility` contiene la pintura: el teléfono de Rangos se sale 56 px de su sección y su luz 112, y las entradas arrancan 24 px más abajo. Sin esto se cortaban |
+| 2026-12-10 | Una visita que empieza abajo calcula todas las secciones a su alto: una dirección que nombra un lugar (salvo `#content`, el del salto al contenido), una recarga o una vuelta por el historial (un script en línea, antes de las secciones), una llegada desde otra página del sitio y un enlace de esta a una sección (`SiteMotion`, antes del scroll de Next) | Fuera del plan, lo pide 9.1. Al volver hacia arriba, cada sección pasaba de su reserva a su alto: el scroll se ajustaba y nada se veía moverse, pero Chrome cuenta cada ajuste como un salto (0,28–0,31 a 390 subiendo desde Preguntas). Con esto, 0,0249 a 390 y 0,0122 a 1440, lo mismo que `main` (Encontrado al medir) |
+| 2026-12-10 | El salto al contenido no cuenta como ancla | Lleva al hero, en la primera pantalla; contado, pulsarlo calculaba la página entera |
+| 2026-12-10 | La dirección la lee el script en línea, no una regla `:has(:target)` | Con la regla, cada cuadro del conteo de cifras era una tarea larga a CPU ×4 (412×823): 15 tareas y 416–499 ms de bloqueo después de 1,5 s; sacándola de la hoja de la misma build, 1 tarea y 211–216 ms. En la base, agregarla no cambia nada (3 tareas con y sin ella). Encontrado al medir la segunda build |
+| 2026-12-10 | Las secciones no se calculan de a una cuando el navegador está libre: se calculan todas en el primer movimiento más largo que la pantalla (el script en línea y `SiteMotion`, que cubre la visita que empezó en otra página del sitio) | Fuera del plan, lo pide 9.1. Llegar abajo sin pasar por las secciones (un enlace a un pasaje, buscar en la página, arrastrar la barra de scroll, un `scrollTo`) y volver a subir daba 0,3282 a 390 (`main`: 0,0266). Calculadas de a una al quedar libre el navegador: 0,0255, pero cada visita del teléfono suma tareas largas después de cargar (288–296 ms de bloqueo a CPU ×4, contra 92–94). Calculadas en el salto: 0,0249, lo de Rangos, como `main`; el salto cuesta 326–492 ms de bloqueo a CPU ×4, solo en las visitas que saltan. Un movimiento más corto que la pantalla no saltea nada: cada sección pasa por ella y queda medida (Encontrado al medir) |
+| 2026-12-10 | El script en línea no lee el scroll mientras se parsea la página: cuenta desde 0 | Una visita sin lugar, sin recarga y sin historial empieza arriba. Leer `scrollY` ahí forzaba un layout a mitad del parseo (31–32 ms en las trazas de Lighthouse sin limitar; unas cuatro veces eso en su simulación del teléfono). Encontrado al medir la cuarta build |
+| 2026-12-10 | El póster del hero se decodifica con su frame (`decoding="sync"`; era `async`) | Con las secciones de abajo sin dibujar al cargar, el primer frame salía antes de que terminara una decodificación `async`: en 7 de 16 corridas de Lighthouse de la cuarta build el título se pintó solo y el póster 133–167 ms después, y Lighthouse simuló el LCP en 2,87–2,97 s (no 1,44), 4–5 puntos menos. Con `sync`, el póster entró en el primer frame en las 6 corridas de prueba. Si el póster todavía no llegó (una red lenta), el frame sale igual, sin él |
+| 2026-12-10 | `touchTarget` en la clase de los enlaces del pie, no solo en «Terms» | El área no se ve y crece solo donde el enlace mide menos de 44 (hoy, «Terms» en inglés); un enlace corto nuevo la tiene igual |
+| 2026-12-10 | El logo del menú abierto también lleva `touchTarget` | No estaba en el plan: el menú abierto se midió por primera vez en este lote, y su logo da 153×31 en las dos builds, como el de la barra. Es el mismo control |
+| 2026-12-10 | El salto al contenido va sobre el logo (`z-index: 1`) | El área táctil posiciona el logo, que va después en la barra y tapaba el salto cuando el teclado llegaba a él |
+| 2026-12-10 | «Sign in» y la acción de la barra comparten una celda de grilla, del ancho de la más ancha; la que no toca queda oculta (`visibility`) | 9.3: el grupo no se mueve al cambiar. La que llega aparece en 240 ms, como antes; la que se va, de una vez |
+| 2026-12-10 | El selector de idioma en el teléfono: 14 px entre EN, el punto y ES (`gap-3.5`) | Con 44 px de área cada uno, sus centros quedan a 45 px y no se pisan (antes, 29). Es lo único de 9.4 que cambia a la vista |
+| 2026-12-10 | El título: la marca va con la palabra anterior salvo que esa cierre una oración, y cada oración menos la última termina en un salto de renglón (`headlineRuns`, con tests) | 2b, para cualquier texto del título y en los dos idiomas, no solo para el de hoy |
+| 2026-12-10 | El video del hero, 2 px más bajo que el hero; el del cierre sigue 1 px más bajo | 9.2: el póster del hero ya es 1 px más bajo, y el video tiene que ser más bajo que el póster para no reemplazarlo como LCP. El cierre no cambia |
+| 2026-12-10 | Un enlace del pie o de una respuesta hace prefetch solo si va a una página del sitio (`isSitePath`) | 9.5 nombraba los legales y Reembolsos; la regla por destino cubre también los que se agreguen (el CLAUDE.md pide `prefetch={false}` entre las dos raíces) |
+| 2026-12-10 | Buscar en la página no se mide con un script | `window.find`, la única búsqueda que un script maneja, no busca en lo que `content-visibility` salta (la del navegador sí: es la regla de la propiedad), y en la base encontraba Preguntas antes que el pie. La del navegador no la pude probar |
 
 ## Aprobado por el owner
 
@@ -1897,6 +1962,7 @@ del layout público, en inglés y en español. Tests, typecheck, lint y build.
 | 2026-12-09 | Lote 7 (PDF `lote7-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK»). No objetó el pie que espera también la comprobación de sesión (decisión al medir) ni las demás decisiones del lote. No aprueba las propuestas nuevas (fuera de alcance 5) |
 | 2026-12-09 | Plan del lote 8 («Ok», a «¿Das el OK al plan del lote 8 con 1a, 2a y 3?»): el plan entero; Space Mono, opción (a): Consolas en Windows, Menlo en Mac y Courier New en el resto; Android, opción (a): caras sobre Roboto con sus medidas publicadas; el token `--font-mono` con `ui-monospace, monospace` al final |
 | 2026-12-10 | Lote 8 (PDF `lote8-ui-pass-1.pdf`): OK para merge, push y despliegue, con los dos arreglos fuera del plan: el subrayado de las pestañas (`95174526`) y la cara de Oswald 500 medida sobre mayúsculas (`6dad9b41`) («Doy el OK», a «¿Das el OK al lote 8, con los dos arreglos fuera del plan?»). No aprueba las propuestas nuevas (componentes 13 y 14) |
+| 2026-12-10 | Plan del lote 9 («Si», a «¿Das el OK al plan del lote 9 con 1a, 2b, 3 y 4?»): el plan entero (9.1 a 9.5); la acción del hero compacta en los dos idiomas (1a); el título con una oración por renglón y la preposición con la marca, enmendando §33.3 (2b); sin prefetch hacia la app desde el sitio (3); la barra dice «Start free» / «Empezá gratis», como el hero (4, propuesta de textos 18). Fuera de la pregunta: la propuesta de tokens 15 |
 
 ## Mediciones
 
@@ -2354,6 +2420,50 @@ el mismo día. Lighthouse 13.7.0, 3 corridas por fila, en español. Lo
 | 2026-12-10 | la barra con «Empezá gratis» / «Start free» (inyectado) | prod | ancho / desborde de 320 a 768 | 122 / 98 px (hoy 83 / 106); a 375 en español, a 16 px del logo / no |
 | 2026-12-10 | landing | `lote9-antes` | barrido `layout site`, inglés / español | 14/14 / 14/14 |
 
+Lote 9 después. Las dos builds de producción con `VERCEL_ENV=production` y
+la cookie de vista previa, el 10: `lote9-base` es `main` `6d7fd7b5`;
+`lote9-despues`, la build final de la rama (la quinta). Lighthouse 13.7.0,
+5 corridas por build y dispositivo, intercaladas, y 5 más del teléfono;
+trazas a CPU ×4 (412×823), 3 por build, intercaladas. Lo que los dos
+últimos cambios (el script cuenta desde 0, el póster se decodifica con su
+frame) no tocan es de la tercera build:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 | landing, teléfono | base → rama | Lighthouse: rendimiento (mediana de 10 y rango) / a11y / BP / SEO | 79,5 (74–85) → 90 (77–94) / 100 → 100 / 100 → 100 / 58 → 66 (el texto del enlace; las dos llevan `noindex`) |
+| 2026-12-10 | landing, teléfono | base → rama | FCP / LCP / TBT / CLS / Speed Index (medianas) / el póster en el primer frame | 1,21 s / 1,44 s / 850 ms (553–1.414) / 0,0004 / 3,14 s / 10 de 10 → 1,21 s / 1,44 s / 401 ms (270–969) / 0,0004 / 2,84 s / 10 de 10 |
+| 2026-12-10 | landing, escritorio | base → rama | Lighthouse: rendimiento (mediana de 5 y rango) / a11y / BP / SEO | 88 (81–93) → 99 (96–100) / 100 / 100 / 66, igual |
+| 2026-12-10 | landing, escritorio | base → rama | LCP / TBT (medianas) | 1,17 s (el video) / 233 ms → 0,39 s (el póster) / 23 ms |
+| 2026-12-10 | landing, traza a CPU ×4, 412×823 | base → rama | bloqueo del hilo principal / tareas largas | 2.694–2.990 ms en 8–9 tareas largas → 1.394–1.492 ms en 7–8 (estilo 1.123–1.603 → 671–736 ms, layout 1.158–1.291 → 681–838, pintura 613–721 → 248–303). La máquina cambia de una tanda a otra; dentro de cada una, la rama bloquea la mitad: con la tercera build, 1.860–2.084 → 1.133–1.164; con la cuarta, 1.824–2.215 → 935–993 |
+| 2026-12-10 | landing, primera pantalla: 6 tamaños × 2 idiomas, y 375 y 1440 con movimiento reducido (16) | base → rama | la acción sin scroll / dónde, a 375×667 | 16/16 → 16/16 / en 323–371 → 338–386, es 352–400 → 352–400 |
+| 2026-12-10 | ídem | base → rama | ancho de la acción en el teléfono | en 118, es 343–358 → en 118, es 142 |
+| 2026-12-10 | ídem | base → rama | el título en inglés a 375 y 390 | «Train with a plan. Leave / the math to Sunnsteel.» → «Train with a plan. / Leave the math / to Sunnsteel.», como desde 768 |
+| 2026-12-10 | ídem | base → rama | elemento LCP | teléfono: el póster (228–300 ms) → el póster (172–220); desde 768: el video (632–832) → el póster (200–296); 1440 con movimiento reducido: el título (268–280) → el póster (236–264) |
+| 2026-12-10 | landing, carga normal | base → rama | CLS en el teléfono / desde 768 | 0,0001–0,0002 (las cifras que cuentan) → 0 / 0,0008–0,0027 → 0,0009–0,0025 (el título cuando llega la fuente: la build local no la precarga) |
+| 2026-12-10 | landing, scroll hasta el pie | base → rama | CLS en-390 / es-390 / en-1440 / es-1440 | 0,0017 (la barra) / 0,0001 / 0,0001 / 0,0001 (las cifras) → 0 / 0 / 0 / 0 |
+| 2026-12-10 | landing, fuente 3 s tarde | base → rama | CLS en-390 / es-390 / en-1440 | 0,0004 / 0,0003 / 0,0008 → 0,0002–0,0004 / 0,0005–0,0009 (la barra, la acción del hero y palabras del título; tres corridas) / 0,0008 |
+| 2026-12-10 | la barra, 375, scroll 0 → 900 | rama | el grupo de la barra | no se mueve: en x 209, 150 px; es x 185, 174 px |
+| 2026-12-10 | landing 375/390 × 2 temas, es-390 | base → rama | objetivos < 44 px (la sonda toma la unión del control y su `::after`) | 15 (en) y 13 (es): logo de la barra 153×31, Sign in 39×44, semanas 63–64×36, How to install 80×20, logo del pie 343–358×31, Terms 38×44, EN y ES 13×16, y 4 enlaces en una frase → los 4 enlaces en una frase |
+| 2026-12-10 | ídem | base → rama | se pisan / tapados / texto < 12 px | 0 / 0 / las 4 etiquetas de la banda (11 px, propuesta 15) → igual |
+| 2026-12-10 | menú abierto, 375/390 × en/es | base → rama | objetivos < 44 px | el logo, 153×31 → ninguno |
+| 2026-12-10 | layout público (`/terminos`), 375/390 × 2 temas × en/es | base → rama | objetivos < 44 px (sin los enlaces en una frase) / tapados | el logo, 28×35 → 0 / en español a 375, dos enlaces de una frase que cortan renglón, en las dos builds (la sonda mira su rectángulo entero) |
+| 2026-12-10 | landing 375/390/768/1280/1440 × 2 temas, es-390, es-1440 | base → rama | desborde / alto de la página | 0 → 0 / igual en las 12 |
+| 2026-12-10 | landing 390 y 1440 × 2 temas, y en español | rama | contraste AA (la barra fija, contra lo que tiene debajo) | 0 de 261–273 textos |
+| 2026-12-10 | landing, 390 / 1440 | rama | teclado | 73 / 86 paradas, todas con anillo y a la vista (como la base) |
+| 2026-12-10 | landing sin JavaScript, 390 / 1440 | rama | estado final / desborde | sí; el paginador de Verbs oculto, como pide §33 / 0 |
+| 2026-12-10 | landing, 390/768/1440 × en/es | rama | algo dibujado fuera de su sección | nada |
+| 2026-12-10 | `/#questions`, `/#install`, recarga en Planes y de `/features` a `/#questions`, 390 / 1440 | base → rama | dónde queda el destino / CLS subiendo hasta arriba | igual (0 y 24 px), salvo `/#install` a 1440 en la rama: 4 px (ver Encontrado) / 0,0269–0,0282 → 0,0249 (390) y 0,0123 → 0,0122 (1440); en la rama, un solo salto: Rangos |
+| 2026-12-10 | «How to install» del menú (390) y del panel de Product (1440) | rama | destino / CLS subiendo | a 24 px, la pregunta cerrada (también en `main`) / 0,0249 y 0,0122 |
+| 2026-12-10 | saltar al final o a Planes sin pasar por las secciones (un `scrollTo`), y subir | `main` / la rama sin el arreglo / la rama | CLS | al final: 0,0266 / 0,3282 / 0,0249 (390), 0,0122 / 0,0361 / 0,0122 (1440); a Planes: 0,0266 / 0,1991 / 0,0249 y 0,0122 / 0,0221 / 0,0122. Lo que queda es Rangos |
+| 2026-12-10 | ídem, las secciones calculadas de a una al quedar libre el navegador (inyectado; la opción descartada) | rama sin el arreglo | tareas largas después de `load` a CPU ×4, 412 / CLS al subir al final | 1 → 5–6 (bloqueo 92–94 → 288–296 ms) / 0,4824 → 0,0255; a 1440, ninguna tarea larga y 0,0361 → 0,0124 |
+| 2026-12-10 | un enlace a un pasaje (`#:~:text=`), y subir | `main` / la rama sin el arreglo / la rama | CLS al subir | 0,0266 / 0,3140 / 0,0249 (390); 0,0122 / 0,0173 / 0,0122 (1440) |
+| 2026-12-10 | la tecla Fin con movimiento reducido (salta), y subir | `main` / sin el arreglo / la rama | CLS al subir | 0,0017 / 0,0249 / 0–0,0249 (390); 0 / 0 / 0,0122 (1440). Lo de la rama es Rangos |
+| 2026-12-10 | saltar al final, teléfono a CPU ×4 (3 corridas) | `main` / sin el arreglo / la rama | tareas largas en el salto | ninguna / ninguna / 333–507 y 85–93 ms (bloqueo 326–492 ms) |
+| 2026-12-10 | de Planes a otra página del sitio y «atrás» (Chromium de Playwright) | base → rama | dónde vuelve / CLS subiendo | 390: a 10.419 (salió de 10.440) en las dos, por el historial y sin la caché de atrás/adelante; la rama, calculada entera / 0,0266 → 0,0249. 1440: a 7.982 (de 8.000) / 0,0122 → 0,0122 |
+| 2026-12-10 | red al hacer scroll, 390×844 | base → rama | pedidos / KB comprimidos / páginas con prefetch | 45 → 21 / 1.412 → 318 / 11 del sitio y 5 de la app (términos, privacidad, reembolsos, baja, arrepentimiento, con el código de la app) → las 11 del sitio |
+| 2026-12-10 | rama | — | lock:check / lint / typecheck / tests / build | OK / OK / OK / 1.417/1.417 / OK |
+| 2026-12-10 | barrido `layout site @` y `layout members @`, inglés / español | rama | `ui:regression`, 2 workers | 28/28 (1,9 min) / 28/28 (0,8 min) |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -2421,7 +2531,8 @@ Textos:
     lo mismo que el hero: un texto que ya existe, una acción con un solo
     nombre. Entra en la barra del teléfono (inyectado en producción: 122 px
     en español, a 16 px del logo a 375; sin desborde de 320 a 768). §33 la
-    llama «Get started»: cambiaría también ahí. Lote 9.
+    llama «Get started»: cambiaría también ahí. Lote 9. **Aprobada (plan del
+    lote 9). Construida en el lote 9 (en la rama; espera el OK).**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -2433,6 +2544,62 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 9:
+
+- Rangos crece al acercarse, en el teléfono y en la computadora: hasta que
+  está a una pantalla dibuja solo el panel que se ve; cerca, apila los
+  demás y el más alto la estira (21 px a 390; a 1440, el encabezado pasa de
+  342 a 360 px). Al subir después de llegar abajo por un ancla o una
+  recarga suma 0,0249 a 390 y 0,0122 a 1440, lo mismo que `main`: es el
+  único salto que le queda a la rama al subir. Propuesta de tokens y
+  componentes 16.
+- Con la tecla Fin y movimiento reducido, `main` deja menos al subir
+  (0,0017 a 390, 0 a 1440) y la rama, lo de Rangos (0,0249 y 0,0122). No
+  encontré por qué; la propuesta 16 lo quitaría en las dos.
+- «How to install» del menú (390) y del panel de Product (1440) llevan a la
+  pregunta pero no la abren: la lista abre una pregunta al cargar o con
+  `hashchange`, y el enlace de Next cambia la dirección sin ese evento.
+  Igual en `main`. Propuesta de lógica 6.
+- Llegar abajo sin pasar por las secciones (un enlace a un pasaje, buscar
+  en la página, arrastrar la barra de scroll, un `scrollTo`) y volver a
+  subir daba 0,20–0,33 a 390 en la tercera build, por la misma razón que
+  las anclas: cada sección sin medir pasa de su reserva a su alto mientras
+  entra. Lo arregla la cuarta (Decisiones).
+- «Atrás» desde la app (otra raíz, una carga completa) no usa la caché de
+  atrás/adelante en ninguna build: recarga la página y el navegador
+  restaura el scroll 21 px más arriba de donde salió (18 a 1440), igual en
+  `main`. La rama la calcula entera antes de dibujar (`back_forward`), y al
+  subir queda Rangos.
+- La cuarta build midió 85 en Lighthouse del teléfono (mediana de 10; la
+  tercera, 92 en 5). En 7 de 16 corridas el primer frame salía con el
+  título y sin el póster, que llegaba 133–167 ms después: Lighthouse toma
+  entonces el trabajo de los scripts que corrió en el medio como parte del
+  LCP y lo simula en 2,87–2,97 s. `main` no lo muestra porque su primer
+  frame tarda más (dibuja la página entera) y el póster ya está listo. Lo
+  arregla la quinta (Decisiones).
+- Lighthouse varía mucho en esta máquina con la misma build (en el teléfono,
+  TBT 219–963 ms): las trazas tienen tareas de 50–280 ms sin nada adentro
+  justo después del primer frame, en las dos builds. Son del entorno
+  (Chrome sin pantalla), no de la página; por eso diez corridas del teléfono
+  y no cinco.
+- `/#install` a 1440, en la sonda de anclas: la rama deja la pregunta a 4 px
+  del borde (dos corridas) y `main` a 24; es el mismo lugar de la página,
+  con el scroll 20 px más abajo. Siguiendo la carga cuadro a cuadro, las dos
+  builds terminan a 24 px: algo de arriba se encoge 20 px justo después de
+  `load` y el navegador vuelve a alinear el destino. Sin explicar del todo.
+- La regla `:has(:target)` de la segunda build hacía de cada cuadro del
+  conteo de cifras una tarea larga (en Decisiones); la reemplazó el script
+  en línea.
+- Las sondas: el área de un control con borde (las semanas) es la unión del
+  control y su `::after` (la sonda tomaba el control solo y las daba de
+  36 px); el contraste de la barra fija se mide contra lo que tiene debajo
+  (el hero), no contra el fondo de la página (daba 1,02:1 en el tema claro).
+  Corregidas, y vueltas a correr en las dos builds.
+- El layout público en español a 375: dos enlaces de una frase que cortan
+  renglón («Botón de arrepentimiento», «Política de reembolsos») salen
+  tapados en 7 de 9 puntos, porque la sonda mira su rectángulo entero. Igual
+  en `main`; no es del lote.
 
 Encontrado al medir el lote 7:
 
@@ -2546,7 +2713,7 @@ Tokens y componentes:
    conversación a 390 (ver lo encontrado en el lote 5). Global: sweep
    completo. **Aprobada en el plan del lote 6 (opción a): va en un lote
    propio; también arregla @usuario y la fecha del perfil (0,14 a 390).**
-   **Construida en el lote 8 (en la rama; espera el OK).**
+   **Construida en el lote 8 (en `main` desde el 2026-12-10).**
 10. «Your plan» (Ajustes › Cuenta) sin estado de error: si el plan falla,
     muestra el título y «Compare plans» y no dice nada. `InlineError` con el
     título de este lote («Your plan could not be loaded» / «No se pudo
@@ -2574,6 +2741,11 @@ Tokens y componentes:
     12 puede no entrar: en español a 375×667 terminan hoy en 663 de 667, y
     la primera pantalla del teléfono incluye las cifras (§33.13). Haría
     falta medirlo. Visto en el lote 9.
+16. Landing, Rangos: que la pila tenga desde el principio el alto de su
+    panel más alto. Hoy crece cuando se acerca (21 px a 390, 18 a 1440), y
+    al subir desde abajo (un ancla, una recarga, un salto) es el único salto
+    que queda: 0,0249 a 390 y 0,0122 a 1440, igual en `main`. Visto en el
+    lote 9.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -2593,6 +2765,11 @@ Fuera de alcance (lógica; solo con OK):
    s) y el aviso llega a los 2,4 s, empujando el formulario (0,11; visto
    en el lote 7). Un `retry: false` en esas mutaciones, o que la regla
    general no repita los errores de Supabase.
+6. Landing: «How to install», en el menú y en el panel de Product, lleva a
+   la pregunta sin abrirla: la lista abre una pregunta al cargar o con
+   `hashchange`, y el enlace de Next cambia la dirección sin ese evento.
+   Que la lista siga también la navegación de Next, o que esos enlaces sean
+   anclas comunes. Igual en `main` (visto en el lote 9).
 
 ## Para después
 

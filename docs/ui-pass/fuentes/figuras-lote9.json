@@ -1,0 +1,30 @@
+{
+	"l9-hero": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote9-base/hero/en-375x667.png", "top": 0, "height": 667, "width": 375 },
+			{ "src": "lote9-despues/hero/en-375x667.png", "top": 0, "height": 667, "width": 375 },
+			{ "src": "lote9-base/hero/es-375x667.png", "top": 0, "height": 667, "width": 375 },
+			{ "src": "lote9-despues/hero/es-375x667.png", "top": 0, "height": 667, "width": 375 }
+		]
+	},
+	"l9-bar": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote9-base/bar/en-375-scrolled.png", "width": 375 },
+			{ "src": "lote9-despues/bar/en-375-scrolled.png", "width": 375 },
+			{ "src": "lote9-base/bar/es-375-scrolled.png", "width": 375 },
+			{ "src": "lote9-despues/bar/es-375-scrolled.png", "width": 375 }
+		]
+	},
+	"l9-menu": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote9-base/menu/es-375-bottom.png", "top": 330, "height": 90, "width": 375 },
+			{ "src": "lote9-despues/menu/es-375-bottom.png", "top": 330, "height": 90, "width": 375 }
+		]
+	}
+}
