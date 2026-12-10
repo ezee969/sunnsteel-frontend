@@ -601,6 +601,47 @@ que contradice una regla documentada se propone como enmienda.
   verificación responde 401 a un token malo) sobre la misma build y retomé
   desde ahí.
 
+### 2026-12-10 — sesión 18 (lote 8 en `main`; base del lote 9)
+
+- OK del owner al lote 8, con los dos arreglos fuera del plan («Doy el
+  OK»): en Aprobado.
+- Merge: fast-forward de `main`, `748a2e6c..6d7fd7b5`, con los 6 commits de
+  esta pasada (`e5407a47`, `12e751b8`, `95174526`, `6dad9b41`, `6fea7b18`,
+  `6d7fd7b5`); empujé solo `ui-pass-1:main`. CI en verde (Frontend CI
+  2m38s, End-to-end 5m11s) y Vercel `dpl_AmSJdJtVazQEXSgCvDDc3r9YaSst`
+  READY en producción.
+- Medido en `main`: Login en producción con las mismas dos hojas que la
+  build medida, 7 precargas de fuente, las 28 caras de reemplazo y 0
+  errores de consola. Las mediciones del lote 8 son las de `main`: después
+  de `6dad9b41` solo hay docs.
+- Limpieza: borré la copia de `main` del scratchpad (`main748`; primero su
+  enlace a `node_modules`) y su entrada en el `.claude/launch.json` del
+  workspace.
+- Base del lote 9 (números en Mediciones): `lote9-antes` es la build local
+  de producción de la rama (el código de `main`); `prod`, producción. La
+  primera pantalla a seis tamaños en inglés y en español, y con movimiento
+  reducido a 375 y 1440; la página entera a 375/390/768/1280/1440 en los
+  dos temas (en español, a 390 y 1440); scroll, teclado, sin JavaScript,
+  fuente 3 s tarde y candidatos a LCP; Lighthouse (3 corridas, local y
+  producción, teléfono y escritorio); trazas del hilo principal a CPU ×4,
+  con y sin los arreglos del plan inyectados en la página; la red y la
+  consola recorriendo la página en producción; las opciones de la primera
+  pantalla y el texto de la barra, inyectados en producción; barrido
+  `layout site` en inglés y en español.
+- Lo que no esperaba: al hacer scroll, la landing baja 1,1 MB de código de
+  la app, por el prefetch de los enlaces a páginas de la otra raíz. Va en el
+  plan (9.5), con OK.
+- Fuera de producción la banda muestra cifras ficticias con su etiqueta, y
+  con la fuente tardía una de esas etiquetas cambia de renglón al llegar
+  Oswald (CLS 0,039 a 390 en español). Producción muestra otras cifras y no
+  salta: no es del lote. Para medir como producción, las builds del lote 9
+  se hacen con `VERCEL_ENV=production` (solo la banda lo lee).
+- Lighthouse corrió en español: sin la cookie de idioma, la página toma el
+  idioma del navegador.
+- Tres errores de mis scripts (un nodo de texto sin `tagName`, el elemento
+  LCP que Lighthouse 13 da en otro lugar y una expresión de la fuente
+  tardía) los corregí antes de usar los números.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -1556,6 +1597,195 @@ pase, desborde, contraste, toques de 44, consola, teclado y movimiento
 reducido. Lighthouse de Login y del perfil público. Barrido completo (712)
 en inglés y en español. Tests, typecheck, lint y build.
 
+## Plan del lote 9 (Landing: la primera pantalla y su peso)
+
+El último lote: la landing (§33), con foco en la primera pantalla. Base
+medida en producción (`main` `6d7fd7b5`) y en una build local del mismo
+código (`lote9-antes`); números en Mediciones.
+
+### Hoy
+
+- **La primera pantalla cumple lo principal.** La acción se ve sin scroll
+  en los seis tamaños medidos (375×667, 390×844, 768×1024, 1024×768,
+  1280×800 y 1440×900), en los dos idiomas: a 375×667 ocupa de 323 a
+  371 px en inglés y de 352 a 400 en español. La pausa mide 44×44. Sin
+  desborde de 375 a 1440. Sin JavaScript (390 y 1440) todo queda en su
+  estado final; el paginador de Verbs, que lo necesita, no se muestra
+  (§33). Teclado: 73 paradas a 390 y 86 a 1440, todas con anillo y a la
+  vista. Consola limpia. Accesibilidad y buenas prácticas, 100.
+- **Rendimiento del teléfono: 71, 75 y 86** en producción (§33.12 pide 95;
+  este registro, 90). LCP 1,72–2,56 s; TBT 0,5–1,2 s. Pesa el hilo
+  principal: el estilo y el layout de la página entera (1.719 elementos,
+  unos 14.600 px de alto en el teléfono) mientras llega el HTML, y otra vez
+  al hidratar, cuando el script de movimiento enciende la animación en
+  `<html>` y enseguida lee el alto de la ventana: el navegador recalcula
+  ahí el estilo de toda la página (395 ms a CPU ×4). Después lee la
+  posición de cada palabra de todos los títulos. Escritorio: 73, 92 y 96.
+- **Desde 768 el póster no es el LCP** (§33.7 dice que lo sea): ocupa
+  justo el viewport, y Chrome descarta una imagen de ese tamaño como si
+  fuera un fondo. El LCP pasa al video cuando arranca (752–972 ms en
+  producción; con una red lenta, lo que tarde el clip) y, con movimiento
+  reducido, al título.
+- **Saltos.** Lighthouse: 0. En la build local, al cargar, 0,0004–0,0011
+  en el teléfono: las cifras de la banda cuentan centradas y el número se
+  corre mientras crece (en el teléfono están en la primera pantalla). Al
+  hacer scroll: la barra a 390 en inglés (0,0017), porque «Get started»
+  reemplaza a «Sign in» y el grupo se ensancha hacia la izquierda; y otra
+  vez las cifras (0,0003 a 1440). Con la fuente 3 s tarde, el título se
+  corre al llegar Archivo y Cinzel: 0,0004 en el teléfono, 0,0008–0,0011 a
+  768 y 1440.
+- **Áreas de menos de 44 en el teléfono** (sin contar el salto al
+  contenido ni los enlaces dentro de una frase): el logo de la barra
+  (153×31), «Sign in» (39×44), las cuatro semanas del mapa (63–64×36),
+  «How to install» del cierre (80×20), el logo del pie (343–358×31), EN y
+  ES del pie (13×16, con los centros a 29 px) y «Terms» del pie (38×44,
+  solo en inglés). Y el logo del layout público (28×35), que el lote 8
+  dejó para este.
+- **La acción del hero mide distinto según el idioma en el teléfono**:
+  118 px en inglés y todo el ancho en español (343–358; 288 a 320). Es una
+  regla de cuando el hero tenía dos acciones, que en español se apilaban;
+  hoy solo el cierre tiene dos.
+- **El título en inglés, a 375 y 390, parte la segunda oración**: «Train
+  with a plan. Leave / the math to SUNNSTEEL.». A 320, desde 768 y en
+  español cada oración empieza su renglón («Train with a plan. / Leave the
+  math / to SUNNSTEEL.»), salvo el español a 320, que las mezcla
+  («Entrená con / un plan. Dejá / las cuentas / a SUNNSTEEL.»).
+- **Al hacer scroll, la landing baja 1,1 MB de la app** (390×844,
+  producción; al cargar pesa 597 KB): el enlace a Reembolsos de Planes y
+  los enlaces legales del pie hacen prefetch de cinco páginas de la app
+  (`/reembolsos`, `/baja`, `/arrepentimiento`, `/terminos`, `/privacidad`),
+  con su raíz, su hoja de estilos (129 KB) y el contenido de cada una
+  (78 KB). Son de la otra raíz: tocarlos es una carga completa igual, y el
+  CLAUDE.md pide `prefetch={false}` en esos enlaces. Al cargar no pasa
+  (Lighthouse no lo ve). Lo demás llega cuando debe: lo que se pide al
+  acercarse a una sección, 112–226 px antes; el póster del interludio, al
+  cargar, porque está a 1.119 px de la primera pantalla y la carga diferida
+  del navegador llega hasta ahí; el video del hero, después de `load`.
+- **SEO del teléfono, 92**: Lighthouse marca «Empezar», la acción de la
+  barra en español, como texto de enlace genérico. Es un texto: propuesta
+  18. (Local da 58–66 porque la build local marca la página `noindex`.)
+
+### 9.1 Menos trabajo en el hilo principal
+
+- Cada sección después de la región Night, y el pie, con
+  `content-visibility: auto` y un alto de reserva
+  (`contain-intrinsic-size: auto`, con el alto medido de cada sección en el
+  teléfono y en la computadora): el navegador no calcula estilo, layout ni
+  pintura de lo que está lejos de la pantalla, y lo hace al acercarse. A la
+  vista no cambia nada; el contenido sigue en la página para buscar, para
+  el lector de pantalla y para los anclas.
+- El script de movimiento numera los renglones de cada título cuando ese
+  título va a entrar (en el observador que ya lo revela), y lee todas las
+  posiciones antes de escribir. Hoy los numera todos al hidratar, y con
+  `content-visibility` eso obligaría a calcular cada sección aunque esté
+  lejos.
+- Medido inyectando las dos cosas en la página de hoy (trazas a CPU ×4,
+  412×823): bloqueo 2,0–2,2 s → 1,2–1,3 s; pintura ~0,6 → ~0,2 s. Solo
+  `content-visibility`: 1,4–1,6 s; solo la numeración: igual que hoy. Lo
+  que queda es el arranque de JavaScript y la hidratación (unos 0,6 s a
+  ×4) y la primera pantalla: arquitectura de la página, fuera de esta
+  pasada (Para después). Si con 9.1 el teléfono no llega a 90 en
+  producción, lo digo con los números.
+- Riesgo: `content-visibility` recorta lo que se sale de su sección
+  (contiene la pintura). Reviso cada borde a 375/390/768/1280/1440 en los
+  dos temas, y dejo afuera la sección que lo necesite.
+
+### 9.2 El póster, LCP en todos los tamaños
+
+- El póster un píxel más bajo que el hero, y el video dos (hoy, uno): el
+  póster deja de ocupar justo el viewport y cuenta, y el video, más bajo,
+  no lo reemplaza. Al pie del hero queda una línea de un píxel del fondo
+  Night; la reviso en las capturas.
+- Probado inyectando el CSS en la build local: el póster es el LCP
+  (285–292 ms) a 768×1024, 1440×900 y 1440×1100, y el video ya no lo
+  reemplaza. En el teléfono ya lo es.
+
+### 9.3 CLS 0 al hacer scroll
+
+- La barra: «Sign in» y «Get started» comparten un lugar del ancho del más
+  ancho, uno encima del otro (el que no toca, oculto, sigue ocupando su
+  lugar), y el grupo no se mueve cuando cambian. Cuándo cambian sigue como
+  pide §33.
+- Las cifras que cuentan reservan el ancho del número final (una copia
+  invisible, `aria-hidden`) y cuentan alineadas a la izquierda de ese
+  ancho; al terminar quedan centradas como hoy. Mientras cuentan (1,4 s),
+  el número crece hacia la derecha en vez de hacia los dos lados.
+- El salto del título con la fuente tardía (0,0004–0,0011) no lo toco: es
+  la cara de reemplazo del lote 8 (cada renglón mide igual; cada palabra,
+  no), y en producción las fuentes se precargan.
+
+### 9.4 Áreas de 44 en el teléfono
+
+- `touchTarget` (`components/ui/touch-target.ts`) en los dos logos, «Sign
+  in», las cuatro semanas, «How to install», «Terms» y el logo del layout
+  público: un área invisible de 44, centrada; el dibujo no cambia. Reviso
+  que ninguna pise a otra (las semanas están a 4 px; «How to install»,
+  bajo las dos acciones del cierre).
+- EN y ES: con 44 cada uno, las áreas se pisarían. En el teléfono el
+  selector se separa (más aire entre EN, el punto y ES), en el pie y en el
+  menú: es lo único de este punto que cambia a la vista.
+
+### 9.5 La landing sin el código de la app (punto 3 de abajo)
+
+- `prefetch={false}` en el enlace a Reembolsos de Planes y en los enlaces
+  legales cuando los pone el pie del sitio (`LegalLinks` recibe la opción;
+  en la app quedan como hoy). Destino y texto no cambian; tocarlos sigue
+  siendo una carga completa, como hoy.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **La acción del hero en el teléfono**: (a) compacta en los dos idiomas,
+   como en inglés y en la computadora: 118 px en inglés y 142 en español
+   (hoy, 343–358). La regla que apila a todo el ancho queda para el cierre,
+   que tiene dos acciones. (b) Todo el ancho en los dos idiomas. Recomiendo
+   (a).
+2. **El título**: (a) como hoy. (b) Cada oración empieza su renglón y la
+   preposición va con la marca: «Train with a plan. / Leave the math / to
+   SUNNSTEEL.» de 320 a 1440, como ya se ve en la computadora. En español
+   no cambia de 375 para arriba; a 320 queda «Entrená / con un plan. / Dejá
+   las cuentas / a SUNNSTEEL.». Medido inyectándolo en producción: en
+   inglés a 375 y 390 el título suma un renglón y la acción baja 15 px (a
+   375×667, 338–386); la banda de cifras no se mueve (sus etiquetas siguen
+   terminando en 648, de 667). El texto no cambia; sí una línea de §33.3
+   («wrap naturally»), para el título de la portada. Recomiendo (b).
+3. **Sin prefetch hacia la app** (9.5): 1,1 MB menos para quien recorre la
+   página en el teléfono. Recomiendo que sí.
+4. **El texto de la barra** (propuesta de textos 18): que diga lo mismo que
+   el hero, «Empezá gratis» / «Start free». Entra en la barra del teléfono
+   (a 375 en español queda a 16 px del logo; sin desborde de 320 a 768) y
+   es lo único que le falta al SEO del teléfono. Recomiendo que sí; sin
+   esto, el SEO queda en 92 y §33.12 pide 95.
+
+Textos nuevos: ninguno (el 4 usa uno que ya existe). Componentes nuevos:
+ninguno.
+
+### Fuera de este lote
+
+- El arranque de JavaScript y la hidratación de la landing (9.1).
+- Las 7 precargas de fuente se piden junto con el póster en el teléfono y
+  comparten la red con él. Las pone `RootDocument`, común a la app.
+- Las etiquetas de la banda a 11 px en el teléfono: propuesta de tokens y
+  componentes 15.
+- El panel de Product se abre con el foco y suma sus enlaces a las paradas
+  antes de Pricing: decisión del owner (2026-11-23).
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después, con `VERCEL_ENV=production`
+(la banda como en producción), y los scripts de medición del scratchpad
+pasados a `e2e/ui-pass/landing.mjs`. Lighthouse del teléfono y de escritorio
+(5 corridas cada uno; en producción, después del merge). Trazas del hilo
+principal a CPU ×4. LCP (elemento y tiempo) a los seis tamaños, en los dos
+idiomas, con y sin movimiento reducido. CLS al cargar, con la fuente 3 s
+tarde y al hacer scroll, a 390 y 1440 en los dos idiomas. La acción sin
+scroll a 375×667. La red al hacer scroll, sin páginas de la app. Capturas
+de la página entera a 375/390/768/1280/1440 en los dos temas contra la base
+(lo que `content-visibility` pudiera recortar en cada borde); desborde,
+contraste, áreas de 44 sin pisarse, texto < 12 px, consola, teclado,
+movimiento reducido y sin JavaScript; los anclas y buscar en la página. El
+layout público a 390 (su logo). Barrido `layout site` y los de las páginas
+del layout público, en inglés y en español. Tests, typecheck, lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -2081,6 +2311,49 @@ inyectadas en la página:
 | 2026-12-10 | barrido completo, inglés | prod | `ui:regression`, 2 workers | 712/712 (21,9 min), sin inestables |
 | 2026-12-10 | barrido completo, español | prod | ídem | 712/712 (19,0 min), sin inestables |
 
+Base del lote 9 (la landing: `/` sin sesión, con la cookie de vista
+previa). `lote9-antes` es la build local de producción de la rama, el código
+de `main` `6d7fd7b5` (con la banda de cifras ficticias); `prod`, producción
+el mismo día. Lighthouse 13.7.0, 3 corridas por fila, en español. Lo
+«inyectado» se probó en la página, sin cambiar código:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 | landing, teléfono | prod | Lighthouse: rendimiento / accesibilidad / buenas prácticas / SEO | 71, 75, 86 / 100 / 100 / 92 (link-text: «Empezar») |
+| 2026-12-10 | landing, teléfono | prod | FCP / LCP / TBT / CLS / Speed Index | 1,45–1,58 s / 1,72–2,56 s (el póster; demora de render 708 ms en la 1.ª) / 526–1.194 ms / 0 / 2,74–4,06 s |
+| 2026-12-10 | landing, escritorio | prod | Lighthouse | 73, 92, 96 / 100 / 100 / 100 |
+| 2026-12-10 | landing, escritorio | prod | FCP / LCP / TBT | 0,42–0,50 s / 0,88–0,95 s (el video) / 110–531 ms |
+| 2026-12-10 | landing, teléfono | `lote9-antes` | Lighthouse | 70–71 / 100 / 100 / 58 (`noindex` local y link-text) |
+| 2026-12-10 | landing, teléfono | `lote9-antes` | FCP / LCP / TBT / CLS / Speed Index | 1,21–1,51 s / 1,44–1,51 s (el póster; demora de render 1.255 ms) / 1.874–2.228 ms / 0,001–0,003 / 3,95–4,12 s |
+| 2026-12-10 | landing, escritorio | `lote9-antes` | Lighthouse; LCP; TBT | 60, 68, 75 / 100 / 100 / 66; 1,23–1,31 s; 474–1.726 ms |
+| 2026-12-10 | landing, teléfono | prod | peso / elementos / CSS que bloquea | 597 KB / 1.719 / 27 + 1,5 KB |
+| 2026-12-10 | landing, primera pantalla: 375×667, 390×844, 768×1024, 1024×768, 1280×800, 1440×900, inglés y español | prod | la acción sin scroll / dónde, a 375×667 | 12/12 / 323–371 (en), 352–400 (es) |
+| 2026-12-10 | ídem | prod | ancho de la acción | teléfono: en 118, es 343–358 (288 a 320); desde 768: en 144, es 173 |
+| 2026-12-10 | ídem, y 375 y 1440 con movimiento reducido | prod | elemento LCP | teléfono: el póster (456–912 ms); desde 768: el video (752–972 ms); 1440 con movimiento reducido: el título |
+| 2026-12-10 | ídem | prod | CLS / pausa | ~0 (es-1280, 0,0011 una vez) / 44×44 |
+| 2026-12-10 | póster 1 px y video 2 px más bajos que el hero (inyectado) | `lote9-antes` | elemento LCP a 768×1024 / 1440×900 / 1440×1100 | el póster, 285–292 ms; el video no lo reemplaza |
+| 2026-12-10 | landing, carga normal, teléfono | `lote9-antes` | CLS y de dónde | 0,0004–0,0011: las cifras que cuentan (`span.type-site-numeral`) |
+| 2026-12-10 | landing, fuente 3 s tarde, movimiento reducido | `lote9-antes` | CLS en-390 / es-375 / es-390 | 0,00035 (palabras del título, la acción 126 → 118 px, las etiquetas ficticias) / 0,00042 / 0,0388 (una etiqueta ficticia cambia de renglón; producción no la tiene) |
+| 2026-12-10 | ídem | `lote9-antes` | CLS en-768 / en-1440 / es-1440 | 0,00114 (el título y «Pricing», 37 → 45 px) / 0,00109 / 0,00076 |
+| 2026-12-10 | landing, scroll hasta el pie | `lote9-antes` | CLS en-390 / es-390 / 1440 | 0,0017 (`.site-bar-actions`: Sign in ↔ Get started) / 0,0001 / 0,0003 (las cifras que cuentan) |
+| 2026-12-10 | landing, 375 y 390 | `lote9-antes` | objetivos < 44 px (sin el salto ni los enlaces en una frase) | logo de la barra 153×31, Sign in 39×44, semanas 63–64×36, How to install 80×20, logo del pie 343–358×31, Terms 38×44 (en), EN y ES 13×16 |
+| 2026-12-10 | landing, 390 | `lote9-antes` | texto < 12 px | etiquetas de la banda 11 px; «Mock figure» 10 px (solo fuera de producción) |
+| 2026-12-10 | landing, 390 / 1440 | `lote9-antes` | teclado | 73 / 86 paradas, todas con anillo y a la vista |
+| 2026-12-10 | landing, 375/390/768/1280/1440 × 2 temas, y en español 390 y 1440 | `lote9-antes` | desborde | 0 en las 12 |
+| 2026-12-10 | landing sin JavaScript, 390 / 1440 | `lote9-antes` | estado final / desborde | sí (el paginador de Verbs no se muestra, como pide §33) / 0 |
+| 2026-12-10 | landing, 390 y 1440, inglés y español, recorrida entera | prod | consola | 0 errores, 0 avisos |
+| 2026-12-10 | landing, 390×844 | prod | qué se pide al cargar | el póster del hero (235 ms), el del interludio (502 ms; `loading="lazy"`, a 1.119 px de la primera pantalla), el video del hero (695 ms) |
+| 2026-12-10 | ídem, recorrida entera | prod | qué se pide al hacer scroll | 46 recursos, 1.458 KB; de ellos, el prefetch de 5 páginas de la app: 26 archivos, 1.016 KB, más su CSS (129 KB). Los scripts de sección, 112–226 px antes de su sección |
+| 2026-12-10 | landing, traza a CPU ×4, 412×823 | `lote9-antes` | bloqueo del hilo principal / recálculo forzado al hidratar | 1.994, 2.221, 2.048 ms / 395 ms |
+| 2026-12-10 | ídem, con `content-visibility` (inyectado) | `lote9-antes` | bloqueo / pintura / recálculo forzado | 1.370, 1.604 ms / ~600 → ~200 ms / 160 ms |
+| 2026-12-10 | ídem, numeración de renglones diferida (inyectada) | `lote9-antes` | bloqueo | 2.013, 2.247 ms |
+| 2026-12-10 | ídem, las dos | `lote9-antes` | bloqueo | 1.335, 1.340, 1.160 ms |
+| 2026-12-10 | ídem, las dos y las clases antes de pintar (no se propone) | `lote9-antes` | bloqueo | 1.191, 1.137 ms |
+| 2026-12-10 | título: una oración por renglón y la preposición con la marca (inyectado) | prod | renglones / la acción a 375×667 / etiquetas de la banda | «Train with a plan. / Leave the math / to SUNNSTEEL.» de 320 a 1440; el español igual de 375 arriba, y a 320 «Entrená / con un plan. / Dejá las cuentas / a SUNNSTEEL.» / 338–386 (hoy 323–371) / hasta 648 de 667, como hoy |
+| 2026-12-10 | la acción compacta en español (inyectado) | prod | ancho a 375 y 390 | 142 px (hoy 343 y 358) |
+| 2026-12-10 | la barra con «Empezá gratis» / «Start free» (inyectado) | prod | ancho / desborde de 320 a 768 | 122 / 98 px (hoy 83 / 106); a 375 en español, a 16 px del logo / no |
+| 2026-12-10 | landing | `lote9-antes` | barrido `layout site`, inglés / español | 14/14 / 14/14 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -2141,6 +2414,14 @@ Textos:
     I18N-06). **Corregida en el lote 7: decía que el mensaje salía siempre
     en inglés.** Los títulos de Entrada en Title Case («Create Account»,
     «Reset Password», «Choose a New Password») van con la 1.
+18. Landing: la acción de la barra dice «Get started» / «Empezar» y la del
+    hero «Start free» / «Empezá gratis»; las dos llevan al registro.
+    Lighthouse marca «Empezar» como texto de enlace genérico: es lo único
+    que le falta al SEO del teléfono (92; §33.12 pide 95). Que la barra diga
+    lo mismo que el hero: un texto que ya existe, una acción con un solo
+    nombre. Entra en la barra del teléfono (inyectado en producción: 122 px
+    en español, a 16 px del logo a 375; sin desborde de 320 a 768). §33 la
+    llama «Get started»: cambiaría también ahí. Lote 9.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -2165,7 +2446,8 @@ Encontrado al medir el lote 7:
 - La propuesta de textos 17 estaba mal: corregida arriba. El error de
   Google (`signInWithGoogle`) se lanza con el texto del proveedor sin
   traducir; no verifiqué cómo lo muestra Login.
-- El logo del layout público sigue en 28×35 a 390 (lote 8).
+- El logo del layout público sigue en 28×35 a 390 (lote 8). Va en el
+  lote 9 (9.4).
 - Bienvenida a 390: 0,0004 en los tres modos (antes solo en la carga
   normal): «Skip this step» se corre con el cambio de fuente. Registro con
   fuente tardía y error a 390: 0,0001, «Terms» en la línea de
@@ -2287,6 +2569,11 @@ Tokens y componentes:
     objetivos, «Training signals» sube cuando llega el error (0,0012 con la
     API caída, también en `main`). Toca una sección: barrido de Progreso.
     Visto en el lote 8.
+15. Landing: las etiquetas de la banda de cifras bajan de 14 a 11 px en el
+    teléfono (`.site-proof-label`), bajo los 12 que este registro mide. A
+    12 puede no entrar: en español a 375×667 terminan hoy en 663 de 667, y
+    la primera pantalla del teléfono incluye las cifras (§33.13). Haría
+    falta medirlo. Visto en el lote 9.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -2327,3 +2614,10 @@ Fuera de alcance (lógica; solo con OK):
   (CLS 0,023 a 390, sesión 16). Solo lo ve quien tiene pasos pendientes.
 - **Claim en el roadmap**: la tabla In-flight de `main` está vacía; esta pasada
   no es un ítem del roadmap. Si al construir toca módulos de otro claim, parar.
+- **Arranque de JavaScript de la landing** (lote 9): unos 0,6 s a CPU ×4
+  entre evaluar el código y la hidratación, lo que queda del hilo principal
+  después de 9.1. Es arquitectura de la página (qué se hidrata y cuándo),
+  no de esta pasada.
+- **Precargas de fuente** (lote 9): las 7 de `RootDocument` se piden junto
+  con el póster del hero en el teléfono y comparten la red con él. Son
+  comunes a la app.
