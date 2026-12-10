@@ -736,6 +736,12 @@ que contradice una regla documentada se propone como enmienda.
 - Paré el backend y el servidor de la build al terminar.
 - Plan escrito abajo («Plan del lote 10»). Espera el OK.
 
+### 2026-12-10 — sesión 22 (lote 10 en la rama)
+
+- OK del owner al plan del lote 10, las ocho en (a) («OK, todas en (a)»):
+  en Aprobado, y marcadas en Propuestas pendientes. Con todo elegido no
+  queda nada para mostrar lado a lado con `?ui=b`.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -2231,6 +2237,7 @@ build.
 | 2026-12-10 | Lote 8 (PDF `lote8-ui-pass-1.pdf`): OK para merge, push y despliegue, con los dos arreglos fuera del plan: el subrayado de las pestañas (`95174526`) y la cara de Oswald 500 medida sobre mayúsculas (`6dad9b41`) («Doy el OK», a «¿Das el OK al lote 8, con los dos arreglos fuera del plan?»). No aprueba las propuestas nuevas (componentes 13 y 14) |
 | 2026-12-10 | Plan del lote 9 («Si», a «¿Das el OK al plan del lote 9 con 1a, 2b, 3 y 4?»): el plan entero (9.1 a 9.5); la acción del hero compacta en los dos idiomas (1a); el título con una oración por renglón y la preposición con la marca, enmendando §33.3 (2b); sin prefetch hacia la app desde el sitio (3); la barra dice «Start free» / «Empezá gratis», como el hero (4, propuesta de textos 18). Fuera de la pregunta: la propuesta de tokens 15 |
 | 2026-12-10 | Lote 9 (PDF `lote9-ui-pass-1.pdf`): OK para merge, push y despliegue, con los dos arreglos fuera del plan: las secciones calculadas cuando la visita empieza abajo o salta (`74500dfc`) y el área del logo del menú abierto (`f04101b2`) («Si», a «¿Das el OK para mergear el lote 9 a `main` y pushear, con los dos arreglos fuera del plan?»). No objetó la diferencia sin explicar con la tecla Fin (0,0017 en `main`, 0,0249 en la rama a 390) ni el 90 del teléfono, por debajo del 95 de §33. No aprueba las propuestas nuevas (componentes 16 y lógica 6) |
+| 2026-12-10 | Plan del lote 10 («OK, todas en (a)», a «¿Das el OK al plan del lote 10 con 1a 2a 3a 4a 5a 6a 7a 8a?»): el plan entero (10.1 a 10.5); Rangos con los seis paneles desde el principio (1a); la banda a 12 px con 4 px arriba (2a); los textos 7, 9, 11, 15 y 16 (3a); el número de Exercises en su renglón (4a); el nombre de las reacciones a la vista en el teléfono (5a); `InlineError` en «Your plan», con su costo cuando la lectura falla (6a); «How to install» abre su pregunta también con la navegación de Next (7a, lógica 6); Entrada sin reintentos (8a, lógica 5) |
 
 ## Mediciones
 
@@ -2799,18 +2806,21 @@ Textos:
    el entrenamiento. Lo intentamos de nuevo cada 15 s»). **Aprobada; la
    reemplazó la 10.**
 7. Perfil propio vacío: enlace «Completar en Ajustes».
+   **Aprobada en el plan del lote 10 (OK 3a).**
 8. Una etiqueta para la carga de Perfil y perfil público (hoy sin
    `role=status` ni nombre: el lector de pantalla no la anuncia).
    **Aplicada (lote 6) con «Profile», que ya existía (`shell.titles`).**
 9. Entrenar: la descripción repite el subtítulo («No tienes un
    entrenamiento en curso…» bajo «Sin entrenamiento en curso»); dejar solo
    «Elige una rutina para empezar a entrenar, o revisa tu historial.».
+   **Aprobada en el plan del lote 10 (OK 3a).**
 10. Vivo: si el aviso pasa a la cabecera fija, un texto corto nuevo (p. ej.
     «Sin actualizar · Reintentar») en lugar de la línea de cifras.
     **Aprobada y aplicada (lote 1); en inglés «Not updated · Try again».**
 11. Progreso › Cuerpo vacío: hoy una línea suelta («Log your weight or a
     measurement to start your history.»); `EmptyModule` (§28.6) pide un
     título corto nuevo (p. ej. «Sin medidas todavía») con esa línea debajo.
+    **Aprobada en el plan del lote 10 (OK 3a).**
 12. «Retry» → «Try again» en los cuatro que quedan en inglés: los errores de
     ruta de Rutinas y Entrenar (`routines.listing.retry`,
     `workout.errors.retry`), el menú de notificaciones
@@ -2828,8 +2838,10 @@ Textos:
 15. Entrada: el marcador «••••••••» de las contraseñas (Login, registro y
     restablecer) parece un campo ya lleno. Sin marcador; la etiqueta ya dice
     «Password».
+    **Aprobada en el plan del lote 10 (OK 3a).**
 16. Registro: el nombre tiene el marcador «John Doe», en inglés también en
     español. Sin marcador, o uno traducido.
+    **Aprobada en el plan del lote 10 (OK 3a).**
 17. Registro, recuperar y restablecer que fallan con un mensaje del
     proveedor que la app no conoce: lo muestran (limpio) con la guía
     traducida. Los conocidos ya se traducen (`getFullErrorMessage`): en
@@ -3036,16 +3048,20 @@ Tokens y componentes:
 4. Ejercicios: el contador («80 exercises») en su propio renglón bajo
    «Catalog», como los totales del Calendario; el 0,004 que queda pasa a 0.
    Cuesta un renglón.
+   **Aprobada en el plan del lote 10 (OK 4a).**
 5. Línea de tiempo de Progreso: alinear «Send in a message» con «Open session
    recap» cuando se parten (una clase en el componente).
+   **Aprobada con el plan del lote 10.**
 6. Un `BackLink` compartido: hoy hay tres copias del mismo enlace de volver
    (detalle de ejercicio, conversación, nuevo mensaje). Uno solo, con el
    área de 44, en `components/layout/`.
 7. Actividad: el nombre de cada reacción visible en el teléfono (hoy solo el
    ícono, y el tooltip no se abre con el toque).
+   **Aprobada en el plan del lote 10 (OK 5a).**
 8. Nuevo mensaje: la carga con su forma, como la conversación (volver real y
    la cabecera como bloques). Hoy son dos bloques sueltos y volver aparece al
    llegar el miembro.
+   **Aprobada con el plan del lote 10.**
 9. Fuentes: que el cambio de la fuente de reemplazo a la definitiva no
    cambie el renglón de un texto (precargar Source Sans 3 en las pantallas
    de la app o ajustar la fuente de reemplazo). Es lo que mueve la
@@ -3057,8 +3073,10 @@ Tokens y componentes:
     muestra el título y «Compare plans» y no dice nada. `InlineError` con el
     título de este lote («Your plan could not be loaded» / «No se pudo
     cargar tu plan»), en el renglón que ya se reserva.
+    **Aprobada en el plan del lote 10 (OK 6a).**
 11. Los vacíos de Lugares y Objetivos (Ajustes › Entrenamiento) son cajas
     punteadas propias, no `EmptyModule` (§28.6). Pasarlos al componente.
+    **Aprobada con el plan del lote 10.**
 12. Avisos de «no se pudo guardar» en carmesí: 68 llamadas usan la
     variante `destructive` del aviso (Bienvenida también), y §4.3 regla 5
     reserva el carmesí para destruir datos. El aviso ya tiene `warning`.
@@ -3075,16 +3093,19 @@ Tokens y componentes:
     objetivos, «Training signals» sube cuando llega el error (0,0012 con la
     API caída, también en `main`). Toca una sección: barrido de Progreso.
     Visto en el lote 8.
+    **Aprobada con el plan del lote 10.**
 15. Landing: las etiquetas de la banda de cifras bajan de 14 a 11 px en el
     teléfono (`.site-proof-label`), bajo los 12 que este registro mide. A
     12 puede no entrar: en español a 375×667 terminan hoy en 663 de 667, y
     la primera pantalla del teléfono incluye las cifras (§33.13). Haría
     falta medirlo. Visto en el lote 9.
+    **Aprobada en el plan del lote 10 (OK 2a).**
 16. Landing, Rangos: que la pila tenga desde el principio el alto de su
     panel más alto. Hoy crece cuando se acerca (21 px a 390, 18 a 1440), y
     al subir desde abajo (un ancla, una recarga, un salto) es el único salto
     que queda: 0,0249 a 390 y 0,0122 a 1440, igual en `main`. Visto en el
     lote 9.
+    **Aprobada en el plan del lote 10 (OK 1a).**
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -3104,11 +3125,13 @@ Fuera de alcance (lógica; solo con OK):
    s) y el aviso llega a los 2,4 s, empujando el formulario (0,11; visto
    en el lote 7). Un `retry: false` en esas mutaciones, o que la regla
    general no repita los errores de Supabase.
+   **Aprobada en el plan del lote 10 (OK 8a).**
 6. Landing: «How to install», en el menú y en el panel de Product, lleva a
    la pregunta sin abrirla: la lista abre una pregunta al cargar o con
    `hashchange`, y el enlace de Next cambia la dirección sin ese evento.
    Que la lista siga también la navegación de Next, o que esos enlaces sean
    anclas comunes. Igual en `main` (visto en el lote 9).
+   **Aprobada en el plan del lote 10 (OK 7a).**
 
 ## Para después
 
