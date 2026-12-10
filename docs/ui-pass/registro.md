@@ -2507,7 +2507,7 @@ Lighthouse con la misma cookie y el mismo idioma (español) que la base:
 | 2026-12-10 | ídem | prod | elemento LCP | el póster en el teléfono, el video desde 768 y el título a 1440 con movimiento reducido → el póster en las 32 cargas: 396–956 ms en la primera tanda, salvo su primera carga (en-375×667, la primera después del despliegue: 3.704 ms), y 428–552 ms en la segunda |
 | 2026-12-10 | ídem | prod | CLS / pausa / desborde / errores de consola | ~0 → 0 en las 32 / 44×44 / 0 / 0 |
 | 2026-12-10 | landing, 390 y 1440 × en/es | prod | CLS al cargar / al hacer scroll / con la fuente 3 s tarde | 0 / 0 / en-390 0,0004, es-390 0,0007, en-1440 0,0008, es-1440 0,0008 (la barra, la acción del hero y palabras del título, como en la build local) |
-| 2026-12-10 | landing, 390×844 | prod | red al cargar / al recorrerla | 1 pedido / 46 recursos y 1.458 KB, con 5 páginas de la app → 20 pedidos y 320 KB comprimidos, prefetch solo de páginas del sitio |
+| 2026-12-10 | landing, 390×844, recorrida entera | prod | red al hacer scroll | 46 recursos y 1.458 KB, con el prefetch de 5 páginas de la app → 20 pedidos y 320 KB comprimidos, con el prefetch de las 11 del sitio y ninguna de la app |
 | 2026-12-10 | `/#questions`, `/#install`, recarga en Planes y de `/features` a `/#questions`, 390 / 1440 | prod | dónde queda el destino / CLS subiendo hasta arriba | 0 y 24 px, `/#install` a 1440 a 4 px (como la build local), y `/#install` abre su pregunta al llegar / 0,0249 (390) y 0,0122 (1440), un solo salto: Rangos |
 
 ## Propuestas pendientes (textos, tokens, componentes)
