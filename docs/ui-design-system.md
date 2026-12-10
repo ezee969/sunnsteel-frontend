@@ -311,6 +311,13 @@ Asking for an absent weight synthesises or falls back silently. Every value belo
 uses a loaded weight. Adding one is a font-payload decision, deliberately taken
 once already (CL-07), and is **not** taken here.
 
+**Every loaded weight has a fallback face of its own** (ui-pass lote 8): until a
+font arrives, its text is drawn in the local face of that weight, sized to that
+weight's width, so the text moves as little as it can when the font comes. The
+faces are generated
+into `app/styles/font-fallbacks.css` by `scripts/generate-font-fallbacks.mjs`;
+a weight added here needs its faces, and a test holds the two together.
+
 ### 5.2 Scale
 
 | Rank | Face / weight | Mobile | Desktop | Line | Tracking | Case |
