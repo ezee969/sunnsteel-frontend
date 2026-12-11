@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { ReactNode, Suspense, useEffect, useState } from 'react'
 
+import { MAIN_CONTENT_ID } from '@/components/layout/main-content'
+import { SkipLink } from '@/components/layout/skip-link'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TopProgressBar } from '@/components/ui/top-progress-bar'
@@ -168,6 +170,12 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 	// not a scroll container that `scrollIntoView` could shift.
 	const layoutContent = (
 		<div className="relative min-h-screen overflow-clip">
+			{/* WCAG 2.4.1 (ui-pass lote 11): the first stop, before the sidebar's
+			    links and the topbar's controls. Inert with the rest of the page
+			    behind the open mobile drawer (TD-36). */}
+			<div inert={isMobile && isMobileMenuOpen}>
+				<SkipLink />
+			</div>
 			<StaleSessionRecoveryDialog session={activeSession} />
 			<LocaleSync />
 			<RealtimeSync />
@@ -265,7 +273,10 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 					    (every `sr-only` heading) took the shell's outer div as its
 					    containing block, escaped this scroll box and stretched the
 					    document, so the page had a second scroll beside this one. */}
-					<main className="shell-main relative flex-1 overflow-auto">
+					<main
+						id={MAIN_CONTENT_ID}
+						className="shell-main relative flex-1 overflow-auto outline-none"
+					>
 						<Suspense
 							fallback={
 								<div className="w-full max-w-lg space-y-3 p-6">

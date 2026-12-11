@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server'
 
 import { SunnsteelLockup } from '@/components/brand/sunnsteel-lockup'
 import { LegalLinks } from '@/components/layout/legal-links'
+import { MAIN_CONTENT_ID } from '@/components/layout/main-content'
+import { SkipLink } from '@/components/layout/skip-link'
 import { ModeToggle } from '@/components/mode-toggle'
 import { Button } from '@/components/ui/button'
 import { touchTarget } from '@/components/ui/touch-target'
@@ -23,6 +25,8 @@ export default async function PublicLayout({
 	return (
 		<AppMessages locale={locale as Locale}>
 			<div className="min-h-screen bg-background">
+				{/* WCAG 2.4.1 (ui-pass lote 11): the first stop, before the header. */}
+				<SkipLink />
 				<header className="sticky top-0 z-30 border-b border-rule bg-background">
 					{/* TD-35: at 320 this row needed 353px. Below `sm` the gaps and button
 				    padding tighten and the theme toggle keeps its 44px target (a11y
@@ -58,7 +62,10 @@ export default async function PublicLayout({
 						</div>
 					</div>
 				</header>
-				<main className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-10">
+				<main
+					id={MAIN_CONTENT_ID}
+					className="mx-auto w-full max-w-6xl px-3 py-6 outline-none sm:px-6 sm:py-10"
+				>
 					{children}
 				</main>
 				<footer className="border-t border-rule">
