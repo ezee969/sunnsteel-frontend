@@ -6,7 +6,6 @@ import type {
 	SendMessageRequest,
 } from '@sunsteel/contracts'
 import {
-	ArrowLeft,
 	Ban,
 	ClipboardList,
 	Dumbbell,
@@ -26,6 +25,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { BackLink } from '@/components/layout/back-link'
 import { LoadingRows } from '@/components/layout/loading-rows'
 import { RouteError } from '@/components/layout/RouteError'
 import {
@@ -47,7 +47,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
-import { touchTarget } from '@/components/ui/touch-target'
 import { ReportDialog } from '@/features/profile/report-dialog'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
@@ -187,7 +186,7 @@ export function ConversationThread({
 		// (lote 0).
 		return (
 			<div className="flex flex-col gap-4">
-				<BackLink label={t('back')} />
+				<BackLink href="/messages">{t('back')}</BackLink>
 				<div aria-hidden className="rule-heading flex items-center gap-3 pb-3">
 					<Skeleton className="size-10 shrink-0 rounded-full" />
 					<div className="min-w-0 flex-1 space-y-1">
@@ -207,7 +206,7 @@ export function ConversationThread({
 		// 16px down: CLS 0.0032 at 390).
 		return (
 			<div className="flex flex-col gap-4">
-				<BackLink label={t('back')} />
+				<BackLink href="/messages">{t('back')}</BackLink>
 				{/* §27.6: the page failed, so it is RouteError; still announced. */}
 				<div role="alert">
 					<RouteError
@@ -255,7 +254,7 @@ export function ConversationThread({
 
 	return (
 		<div className="flex flex-col gap-4">
-			<BackLink label={t('back')} />
+			<BackLink href="/messages">{t('back')}</BackLink>
 
 			<header className="rule-heading flex items-center gap-3 pb-3">
 				<MemberAvatar member={counterpart} />
@@ -438,19 +437,6 @@ function NewSinceAware({
 			</li>
 			{children}
 		</>
-	)
-}
-
-function BackLink({ label }: { label: string }) {
-	// ui-pass lote 5 (§22.3): a loose link of 21px, so it takes the 44px area.
-	return (
-		<Link
-			href="/messages"
-			className={`type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline ${touchTarget}`}
-		>
-			<ArrowLeft className="size-4" aria-hidden />
-			{label}
-		</Link>
 	)
 }
 

@@ -1,15 +1,13 @@
 'use client'
 
-import { ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Suspense, useEffect } from 'react'
 
+import { BackLink } from '@/components/layout/back-link'
 import HeroSection from '@/components/layout/HeroSection'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
-import { touchTarget } from '@/components/ui/touch-target'
 import { MemberAvatar } from '@/features/messages/member-avatar'
 import { MessageComposer } from '@/features/messages/message-composer'
 import {
@@ -144,18 +142,10 @@ function NewMessage() {
 	)
 }
 
-/** ui-pass lote 5 (§22.3): the conversation's way back, with its 44px area. */
+/** The conversation's way back, in its words (§11.10, ui-pass lote 11). */
 function BackToMessages() {
 	const t = useTranslations('messaging.thread')
-	return (
-		<Link
-			href="/messages"
-			className={`type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline ${touchTarget}`}
-		>
-			<ArrowLeft className="size-4" aria-hidden />
-			{t('back')}
-		</Link>
-	)
+	return <BackLink href="/messages">{t('back')}</BackLink>
 }
 
 /**

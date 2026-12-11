@@ -782,6 +782,12 @@ terminal action.
 - Topbar 56 mobile / 64 desktop, ground-coloured, 1px `--rule` below, the
   sidebar collapse chevron at its leading edge on desktop (§18.3), page
   inscription with its gold corner brackets, search as a 2px well.
+- **The way back** from a page to the page it hangs from (an exercise to
+  Exercises, a conversation to All messages) is `BackLink`
+  (`components/layout/back-link.tsx`, ui-pass lote 11): an arrow and that
+  page's name, `type-body-sm` in `ink-2`, underlined on hover, with the 44px
+  area below `md` (§22.3). A way back that is a control of a header (an
+  icon, a button in a toolbar) stays that control.
 
 The active-nav marker is the one place `--honour-strong` marks something not
 earned. It is grandfathered deliberately: it is a single persistent mark in the

@@ -1,11 +1,11 @@
 'use client'
 
 import type { ProgressTimelineEventType } from '@sunsteel/contracts'
-import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useMemo, useState } from 'react'
 
+import { BackLink } from '@/components/layout/back-link'
 import { EmptyModule } from '@/components/layout/empty-module'
 import HeroSection from '@/components/layout/HeroSection'
 import { InlineError } from '@/components/layout/inline-error'
@@ -95,22 +95,6 @@ function RetryAlert({
 	onRetry: () => void
 }) {
 	return <InlineError title={title} message={description} onRetry={onRetry} />
-}
-
-function BackLink() {
-	const t = useTranslations('catalog.exercisesUi')
-	return (
-		<Link
-			href="/exercises"
-			className={cn(
-				'type-body-sm inline-flex w-fit items-center gap-1 text-ink-3 underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground hover:underline',
-				touchTarget,
-			)}
-		>
-			<ArrowLeft className="size-4" aria-hidden />
-			{t('back')}
-		</Link>
-	)
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -476,7 +460,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 		return (
 			<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
 				<div className="flex min-h-9 flex-wrap items-center justify-between gap-3 large-controls:min-h-11">
-					<BackLink />
+					<BackLink href="/exercises">{t('back')}</BackLink>
 				</div>
 				<div aria-hidden className="rule-heading space-y-2 pb-4">
 					<Skeleton className="h-8 w-1/3" />
@@ -490,7 +474,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 	if (catalog.isError) {
 		return (
 			<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
-				<BackLink />
+				<BackLink href="/exercises">{t('back')}</BackLink>
 				<HeroSection title={<>{t('exerciseTitle')}</>} />
 				<RetryAlert
 					title={t('catalogUnavailable')}
@@ -504,7 +488,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 	if (!exercise) {
 		return (
 			<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
-				<BackLink />
+				<BackLink href="/exercises">{t('back')}</BackLink>
 				<HeroSection title={<>{t('notFoundTitle')}</>} />
 				<EmptyModule
 					title={t('notAvailableTitle')}
@@ -534,7 +518,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 	return (
 		<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<BackLink />
+				<BackLink href="/exercises">{t('back')}</BackLink>
 				<StarToggle
 					exerciseId={exercise.id}
 					exerciseName={exerciseLabel(exercise.name, tExercises)}

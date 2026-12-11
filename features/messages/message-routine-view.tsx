@@ -1,9 +1,9 @@
 'use client'
 
-import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
+import { BackLink } from '@/components/layout/back-link'
 import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -37,13 +37,9 @@ export function MessageRoutineView({
 	const { user } = useUser()
 
 	const back = (
-		<Link
-			href={`/messages/${encodeURIComponent(conversationId)}`}
-			className="type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline"
-		>
-			<ArrowLeft className="size-4" aria-hidden />
+		<BackLink href={`/messages/${encodeURIComponent(conversationId)}`}>
 			{t('back')}
-		</Link>
+		</BackLink>
 	)
 
 	if (isLoading) {
