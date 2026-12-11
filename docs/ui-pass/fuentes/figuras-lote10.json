@@ -1,0 +1,96 @@
+{
+	"l10-band": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-base/hero/en-375x667.png", "top": 470, "height": 197, "width": 375 },
+			{ "src": "lote10-despues/hero/en-375x667.png", "top": 470, "height": 197, "width": 375 },
+			{ "src": "lote10-base/hero/es-375x667.png", "top": 470, "height": 197, "width": 375 },
+			{ "src": "lote10-despues/hero/es-375x667.png", "top": 470, "height": 197, "width": 375 }
+		]
+	},
+	"l10-login": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/login/full-390-dark-fold.png", "top": 215, "height": 195, "width": 390 },
+			{ "src": "lote10-despues/login/full-390-dark-fold.png", "top": 215, "height": 195, "width": 390 }
+		]
+	},
+	"l10-profile": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/profile/empty-390-dark-page.png", "top": 530, "height": 450, "width": 390 },
+			{ "src": "lote10-despues/profile/empty-390-dark-page.png", "top": 530, "height": 450, "width": 390 }
+		]
+	},
+	"l10-plan": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/app10/plan-error-390.png", "width": 358 },
+			{ "src": "lote10-despues/app10/plan-error-390.png", "width": 358 }
+		]
+	},
+	"l10-training": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/settings-training/empty-390-dark-fold.png", "top": 130, "height": 714, "width": 390 },
+			{ "src": "lote10-despues/settings-training/empty-390-dark-fold.png", "top": 130, "height": 714, "width": 390 }
+		]
+	},
+	"l10-body": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/progress-body/empty-390-dark-fold.png", "top": 200, "height": 330, "width": 390 },
+			{ "src": "lote10-despues/progress-body/empty-390-dark-fold.png", "top": 200, "height": 330, "width": 390 }
+		]
+	},
+	"l10-plateau": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/app10/plateau-loading-390.png", "width": 358 },
+			{ "src": "lote10-despues/app10/plateau-loading-390.png", "width": 358 }
+		]
+	},
+	"l10-timeline": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-base/app10/timeline-item-es-320.png", "width": 288 },
+			{ "src": "lote10-despues/app10/timeline-item-es-320.png", "width": 288 }
+		]
+	},
+	"l10-exercises": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-antes/app10/exercises-390.png", "top": 240, "height": 130, "width": 390 },
+			{ "src": "lote10-despues/app10/exercises-today-390.png", "top": 240, "height": 130, "width": 390 }
+		]
+	},
+	"l10-reactions": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-base/app10/reactions-entry-en-390.png", "width": 358 },
+			{ "src": "lote10-despues/app10/reactions-entry-en-390.png", "width": 358 },
+			{ "src": "lote10-base/app10/reactions-entry-es-320.png", "width": 288 },
+			{ "src": "lote10-despues/app10/reactions-entry-es-320.png", "width": 288 }
+		]
+	},
+	"l10-newmsg": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote10-base/app10/newmsg-member-loading-390.png", "top": 56, "height": 400, "width": 390 },
+			{ "src": "lote10-despues/app10/newmsg-member-loading-390.png", "top": 56, "height": 400, "width": 390 },
+			{ "src": "lote10-base/app10/newmsg-member-arrived-390.png", "top": 56, "height": 400, "width": 390 },
+			{ "src": "lote10-despues/app10/newmsg-member-arrived-390.png", "top": 56, "height": 400, "width": 390 }
+		]
+	}
+}

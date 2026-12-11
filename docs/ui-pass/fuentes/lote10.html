@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 10</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 10 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 10: Lo que toca una sola pantalla</h1>
+		<p style="margin-top:12px;font-size:12px">Las propuestas abiertas que tocan una sola pantalla: las dos de la landing, cinco textos, siete componentes y dos de lógica. Es el plan que aprobaste con «OK, todas en (a)», más dos ajustes que decidí al medir: la carga de Lugares con dos renglones y la línea de cifrado real en la carga de Nuevo mensaje. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 10 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 67aa1361</code> (el lote 9) · commits <code>b124b998</code> (la landing), <code>e03f3ec7</code> (Entrada) y <code>6a90fa5e</code> (la app) · sin push.</p>
+		<p><b>Qué toca</b> La landing (Rangos, la banda de cifras y la lista de preguntas), Entrada (Login, registro y restablecer), Perfil, Ajustes › Cuenta y › Entrenamiento, Entrenar, Progreso (Cuerpo, Strength y Plateau watch), Ejercicios, Actividad y Nuevo mensaje: 23 archivos, +273 −145 líneas. Textos: dos nuevos («Complete in Settings» y «No measurements yet», con su español), uno más corto (la descripción de Entrenar) y dos marcadores quitados. Entrada deja de reintentar y la lista de preguntas sigue la navegación de Next: las dos de lógica, con tu OK. Ningún componente nuevo, ni cambios de datos, llamadas a la API, rutas o analítica.</p>
+		<p><b>Cómo se midió</b> Builds de producción limpias de <code>main</code> y de la rama (<code>VERCEL_ENV=production</code>). Landing: Lighthouse intercalado, 10 veces en el teléfono y 5 en escritorio; la pila de Rangos antes y después de acercarse, 7 anchos × 2 idiomas; CLS al subir desde abajo (tecla Fin, un salto, cuatro anclas); la banda en 5 tamaños de teléfono; «How to install» desde sus cuatro enlaces y desde <code>/features</code>; la primera pantalla en 16 casos, teclado y sin JavaScript. App: la auditoría de lo tocado (lleno, vacío, error y carga) a 320/375/390/768/1280/1440, en los dos temas y en español; CLS normal, con la fuente tarde, con error y con scroll a 390 y 1440 (88 casos); teclado; una sonda por cambio. Los errores, la carga y el login rechazado se respondieron en el navegador: nada salió a Supabase. Barridos de las pantallas tocadas, en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,0249 → 0</div>
+	<p>El salto al volver a subir por la landing desde un ancla, una recarga o la tecla Fin, a 390 en inglés (en español, 0,0498 → 0; a 1440, 0,0122–0,0244 → 0). Era Rangos, que crecía al acercarse. Lighthouse del teléfono no baja: 92,5 → 93, mediana de 10.</p>
+</div>
+<ol>
+	<li><b>Rangos con su alto desde la carga (1a).</b> La pila ya no crece: antes 16–21 px en inglés y 31–95 en español. Cuesta 297 elementos y 27 KB de HTML (1,2–1,4 KB con gzip).</li>
+	<li><b>La banda a 12 px, con 4 arriba (2a).</b> A 375×667 el español termina en 659 de 667. La landing queda sin texto de menos de 12 px.</li>
+	<li><b>«How to install» abre su pregunta (7a)</b> desde sus cuatro enlaces y desde <code>/features</code>.</li>
+	<li><b>Entrada (3a, 8a)</b>: sin «••••••••» ni «John Doe». Un login rechazado se dice a los 80–122 ms (antes, tres pedidos y 2,45 s) y no salta: CLS 0,0675 → 0 a 390.</li>
+	<li><b>Perfil propio vacío (3a)</b>: «Complete in Settings» en About, Training Identity y Body Metrics.</li>
+	<li><b>«Your plan» (6a)</b>: si la lectura falla, <code>InlineError</code> con «Try again». Cuesta lo previsto, solo en ese caso: 0,0467 a 390 y 0,0205 a 1440.</li>
+	<li><b>Vacíos con <code>EmptyModule</code></b>: Lugares y Objetivos (11) y Progreso › Cuerpo (3a). Lugares carga ahora con dos renglones (decisión al medir): con error, 0,0202 → 0,0067 a 390.</li>
+	<li><b>Entrenar (3a)</b>: la descripción ya no repite el subtítulo.</li>
+	<li><b>Ejercicios (4a)</b>: el número en su renglón; CLS 0,0022 → 0 a 390.</li>
+	<li><b>Plateau watch (14)</b>: la carga con <code>LoadingRows</code>, 122 px (antes 140).</li>
+	<li><b>Línea de tiempo (5)</b>: «Enviar en un mensaje» alineado con el resumen cuando se parten.</li>
+	<li><b>Reacciones (5a)</b>: el nombre a la vista en el teléfono, en dos columnas.</li>
+	<li><b>Nuevo mensaje (8)</b>: carga con la forma de lo que llega.</li>
+</ol>
+<p><b>Lo demás</b>: en 182 capturas de lo tocado, ningún desborde, área de menos de 44 en el teléfono, problema de contraste, texto chico ni error de consola fuera de los estados de error. De las 76 que tienen base (65 en inglés y 11 en español), 75 dan lo mismo; la otra es Perfil vacío a 1440, con tres áreas más de 36 px: los enlaces nuevos (en el teléfono miden 44). CLS: 78 de los 88 casos, por debajo de 0,0005 en las dos builds; los otros diez, en sus secciones. Barridos: 297/297 en inglés y 297/297 en español, y Nuevo mensaje con la build final, 14/14 y 14/14. Lint, typecheck, tests y build: lock, lint, typecheck, 1417/1417 tests (170 archivos) y build, sin errores.</p>
+
+<h2>1 · La landing</h2>
+<figure><img data-src="capturas/_pdf/l10-band.png"><figcaption>375×667, el pie de la primera pantalla: inglés arriba, español abajo; <code>main</code> a la izquierda, la rama a la derecha. Las etiquetas pasan de 11 a 12 px y se acercan 4 px a su cifra. En español, «Ejercicios en el catálogo» ocupa dos renglones y la banda sigue entrando: termina en 659 de 667.</figcaption></figure>
+<table>
+	<tr><th>La banda: dónde terminan las etiquetas (alto de la pantalla)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>375×667: inglés · español</td><td class="n">648 · 663 (667)</td><td class="n">648 · 659</td></tr>
+	<tr><td>360×640, inglés</td><td class="n">622 (640)</td><td class="n">632</td></tr>
+	<tr><td>390×844 · 412×915</td><td class="n">825 · 896</td><td class="n">igual</td></tr>
+	<tr><td>Renglones: 375×667 español · 360×640 inglés</td><td class="n">1/1/1/2 · 1/1/1/1</td><td class="n">1/1/2/2 · 1/1/2/2</td></tr>
+	<tr><td>Texto de menos de 12 px en la landing</td><td class="n">las 4 etiquetas</td><td class="n">ninguno</td></tr>
+	<tr><td>La acción del hero a 375×667: inglés · español</td><td class="n">338–386 · 352–400</td><td class="n">341–389 · 352–400</td></tr>
+</table>
+<p>El español a 360×640 y los dos idiomas a 320×568 ya quedaban debajo de la primera pantalla, y siguen así. La acción del hero baja 2–3 px en inglés y a 390 en español; se ve sin scroll en los 16 casos, como antes.</p>
+<table>
+	<tr><th>Rangos</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Cuánto crece la pila al acercarse, inglés: 320 · 375–390 · 768 y 1440 · 1024 y 1280</td><td class="n w">0 · 21 · 17,6 · 15,5 px</td><td class="n">0</td></tr>
+	<tr><td>Ídem, español</td><td class="n w">95 · 42 · 35,3 · 31,1 px</td><td class="n">0</td></tr>
+	<tr><td>CLS al subir con la tecla Fin o tras un salto, 390: inglés · español</td><td class="n">0,0249 · 0,0498</td><td class="n">0 · 0</td></tr>
+	<tr><td>Ídem, 1440: inglés · español</td><td class="n">0–0,0122 · 0,0244</td><td class="n">0 · 0</td></tr>
+	<tr><td>Desde <code>/#questions</code>, <code>/#install</code>, una recarga en Planes o <code>/features</code>: 390 · 1440</td><td class="n">0,0249 · 0,0122</td><td class="n">0 · 0</td></tr>
+	<tr><td>Elementos de la sección al cargar (inglés; español, +4)</td><td class="n">196</td><td class="n">493</td></tr>
+	<tr><td>HTML de la landing: inglés · español (con gzip)</td><td class="n w">374 · 387 KB (63,6 · 68,6)</td><td class="n w">401 · 414 KB (64,8 · 70,0)</td></tr>
+	<tr><td>Lighthouse, teléfono: mediana de 10 (rango) · TBT</td><td class="n">92,5 (81–95) · 312 ms</td><td class="n">93 (89–96) · 301 ms</td></tr>
+	<tr><td>Lighthouse, escritorio: mediana de 5 (rango) · TBT</td><td class="n">97 (87–100) · 142 ms</td><td class="n">99 (94–100) · 59 ms</td></tr>
+</table>
+<p>Los seis paneles se dibujan desde la carga; su decoración sigue llegando cuando la sección está a una pantalla, como antes. La regla del plan era volver atrás si bajaba la mediana del teléfono: no bajó. FCP y LCP no cambian (1,21 y 1,44 s).</p>
+<p><b>«How to install».</b> La lista abre también la pregunta que nombra un enlace de la misma página. Los nueve casos medidos (el menú a 390, el panel de Product a 1440, el cierre y el pie a 390 y 1440, un ancla común y la llegada desde <code>/features</code>) terminan con la pregunta abierta, a 24 px del borde. Antes, los cuatro enlaces de la landing la dejaban cerrada. Los enlaces no cambian.</p>
+<p class="muted">La landing, además: CLS 0 al cargar y al hacer scroll a 390, 0,0009–0,0011 a 1440 (el título cuando llega la fuente) y 0,0004–0,0009 con la fuente 3 s tarde, como en el lote 9; teclado, 73 y 86 paradas, todas con anillo y a la vista; sin JavaScript llega a su estado final; la página entera a 375/390/768/1280/1440 en los dos temas, sin desbordes.</p>
+
+<h2>2 · Entrada</h2>
+<figure><img data-src="capturas/_pdf/l10-login.png"><figcaption>Login a 390; <code>main</code> a la izquierda, la rama a la derecha. La contraseña queda vacía hasta que se escribe: con «••••••••» parecía un campo ya lleno. El nombre del registro pierde «John Doe» (la etiqueta ya dice «Full Name»), y restablecer, su marcador.</figcaption></figure>
+<table>
+	<tr><th>Login rechazado (la respuesta dada en el navegador)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Pedidos</td><td class="n">3: a 0, 1 y 2 s</td><td class="n">1</td></tr>
+	<tr><td>El aviso aparece</td><td class="n">a los 2,45 s</td><td class="n">a los 80–122 ms</td></tr>
+	<tr><td>CLS: inglés 390 · español 390 · inglés 1440</td><td class="n">0,0675 · 0,0642 · 0,0146</td><td class="n">0 · 0 · 0</td></tr>
+</table>
+<p>El aviso llega antes de medio segundo del clic, así que no cuenta como salto. Registro, recuperar y restablecer llevan la misma opción (<code>retry: false</code>); en el navegador medí solo Login.</p>
+
+<h2>3 · Perfil y Ajustes</h2>
+<figure><img data-src="capturas/_pdf/l10-profile.png"><figcaption>El perfil propio vacío a 390; antes a la izquierda. About, Training Identity y Body Metrics terminan en «Complete in Settings» («Completar en Ajustes»), que lleva a Ajustes › Perfil, donde se editan; About lo muestra mientras falte la bio o el lugar. En el perfil de otro miembro no aparece.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l10-plan.png"><figcaption>«Your plan» con la lectura del plan en 500, a 390. Antes: el título, un renglón vacío y «Compare plans». Ahora el aviso de Planes, «Your plan could not be loaded», con «Try again».</figcaption></figure>
+<table>
+	<tr><th>«Your plan» cuando la lectura falla</th><th class="n">Plan</th><th class="n">Medido</th></tr>
+	<tr><td>CLS: 390 · 768 · 1024 · 1440</td><td class="n w">0,04–0,06 a 390; 0,02 a 1440</td><td class="n w">0,0467 · 0,0282 · 0,0285 · 0,0205</td></tr>
+	<tr><td>La carga buena (390 y 1440)</td><td class="n">sin cambio</td><td class="n">menos de 0,0005, igual</td></tr>
+</table>
+<p>El aviso llega después de los reintentos y empuja las tarjetas de abajo: es el costo que aceptaste en 6a. Pasa solo cuando la lectura del plan falla.</p>
+<figure><img data-src="capturas/_pdf/l10-training.png"><figcaption>Ajustes › Entrenamiento vacío, 390; antes a la izquierda. Lugares y Objetivos dejan sus cajas punteadas centradas por <code>EmptyModule</code> (§28.6), con el título y el texto que ya tenían.</figcaption></figure>
+<table>
+	<tr><th>Ajustes › Entrenamiento, CLS a 390 · 1440</th><th class="n">Antes</th><th class="n">Tres renglones</th><th class="n">Dos (la rama)</th></tr>
+	<tr><td>Carga normal</td><td class="n">0,0014 · 0,0046</td><td class="n">0,0058 · 0,0088</td><td class="n">0,0043 · 0,0006</td></tr>
+	<tr><td>Con la fuente tarde</td><td class="n">0,0019 · 0,0048</td><td class="n">0,0058 · 0,0089</td><td class="n">0,0043 · 0,0007</td></tr>
+	<tr><td>Con la API en error</td><td class="n">0,0202 · 0,0159</td><td class="n">0,0202 · 0,0158</td><td class="n">0,0067 · 0,0044</td></tr>
+	<tr><td>Con scroll</td><td class="n">0 · 0</td><td class="n">0 · 0</td><td class="n">0 · 0</td></tr>
+</table>
+<p><b>Decisión al medir.</b> <code>EmptyModule</code> es más bajo que la caja punteada, y con la carga de tres renglones (183 px, la del lote 6) la tarjeta de Objetivos subía 37 px a 390 y 57 a 1440 al llegar el vacío. Con dos (122 px) baja 24 px a 390 y 4 a 1440. A 390 queda en 0,0043, por encima de los 0,0014 de antes, que venían de una caja casi del alto de la carga; a 1440 y con error, mejor que antes. Ninguna cantidad de renglones da los dos anchos: <code>LoadingRows</code> no tiene un alto propio (propuesta nueva).</p>
+
+<h2>4 · Entrenar, Progreso y Ejercicios</h2>
+<p><b>Entrenar.</b> Bajo «No active workout», la descripción queda en «Pick a routine to start training, or review your history.» («Elige una rutina para empezar a entrenar, o revisa tu historial.»).</p>
+<figure><img data-src="capturas/_pdf/l10-body.png"><figcaption>Progreso › Cuerpo sin medidas, 390; antes a la izquierda. El título nuevo, «No measurements yet» («Todavía no hay medidas»), con la línea de siempre debajo: el vacío de §28.6.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l10-plateau.png"><figcaption>Plateau watch cargando, 390; antes a la izquierda: dos bloques sueltos (140 px). Ahora <code>LoadingRows</code> con dos renglones (122 px), como las demás secciones.</figcaption></figure>
+<p>Cuando llega el error, la sección se alarga 16 px a 390 y se acorta 5 a 1440 (antes −2 y −23), en los dos casos debajo de la primera pantalla. El CLS no cambia: 0 a 390 y 0,0002 a 1440, las pestañas.</p>
+<figure><img data-src="capturas/_pdf/l10-timeline.png"><figcaption>Un renglón de la línea de tiempo de Strength, español a 320; antes a la izquierda. Cuando las dos acciones se parten, «Enviar en un mensaje» empieza donde «Abrir resumen de la sesión» (antes, 16 px más adentro: el relleno que heredaba el botón). En un renglón quedan donde estaban, a 32 px. La sesión de la captura es un dato de prueba de la cuenta local.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l10-exercises.png"><figcaption>Ejercicios a 390; antes a la izquierda. El número va en su renglón bajo «Catalog», reservado mientras carga, como los totales del Calendario: al llegar no mueve nada. Cuesta un renglón: la lista empieza 25 px más abajo.</figcaption></figure>
+<table>
+	<tr><th>Ejercicios, CLS</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>390: normal · con la fuente tarde</td><td class="n">0,0022 · 0,0031</td><td class="n">0 · 0,0005</td></tr>
+	<tr><td>1440: normal · con la fuente tarde</td><td class="n">0,0003 · 0,0004</td><td class="n">0 · 0</td></tr>
+</table>
+
+<h2>5 · Comunidad</h2>
+<figure><img data-src="capturas/_pdf/l10-reactions.png"><figcaption>Una entrada de Actividad: inglés a 390 arriba, español a 320 abajo; antes a la izquierda. En el teléfono cada reacción lleva su nombre, en dos columnas, y se reconoce antes de tocarla (con el toque no se abre el tooltip: se reacciona). Desde 768, como antes.</figcaption></figure>
+<p>Cada entrada crece 44 px en el teléfono (las reacciones, de 36 a 80), en los dos idiomas de 320 a 390, con las áreas de 44 sin pisarse.</p>
+<figure><img data-src="capturas/_pdf/l10-newmsg.png"><figcaption>Nuevo mensaje a 390, arriba mientras carga el miembro y abajo cuando llega; antes a la izquierda. La carga tenía dos bloques sueltos y «All messages» aparecía al final. Ahora volver está desde el principio, y la cabecera, la línea de cifrado y el compositor quedan donde llegan.</figcaption></figure>
+<p>Mientras carga, a 390: volver en y 149 desde el principio, la cabecera en y 180, la línea de cifrado en y 251 y el bloque del compositor en y 309. Cuando llega el miembro, la línea queda en y 252 y el compositor en y 310; a 1440, el bloque está en y 322 y el compositor llega en y 323. Ese píxel es la cabecera: el nombre y el usuario miden 41 px, y sus dos bloques, 40. Antes, la carga tenía un bloque de 224×40 en y 143 y otro de 358×96 en y 195, 115 px más arriba que el compositor. El CLS es 0 en las dos builds: la carga se reemplaza, no se mueve.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 10. «Antes» es <code>main @ 67aa1361</code>: la landing, en una build de la base; la app, en la build de la rama antes del lote (<code>main</code> más el registro). Las capturas de la app con la base se tomaron con su build en el puerto 3000: en otro puerto el backend no le contesta.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Auditoría de lo tocado (lleno, vacío, error y carga) a 320/375/390/768/1280/1440, 2 temas y español: desbordes · áreas de menos de 44 en el teléfono · contraste · texto chico · errores de consola fuera de los estados de error</td><td class="n">0 en todo</td><td class="n w">0 en todo, 182 capturas</td></tr>
+	<tr><td>Las 76 capturas con base (65 en inglés, 11 en español)</td><td class="n">—</td><td class="n w">75 iguales; Perfil vacío a 1440, +3 áreas de 36 px</td></tr>
+	<tr><td>CLS: 11 pantallas × normal, fuente tarde, error y scroll × 390 y 1440 (88 casos), por debajo de 0,0005</td><td class="n">78</td><td class="n">79</td></tr>
+	<tr><td>Strength con la API caída: 390 · 1440 (fuera del lote)</td><td class="n">0,1578 · 0,0456</td><td class="n">igual</td></tr>
+	<tr><td>Teclado, 11 pantallas a 390 y 1440: paradas sin anillo o fuera de la vista</td><td class="n">—</td><td class="n w">ninguna, sin contar el documento al dar la vuelta; una tapada al volver hacia arriba (Encontrado)</td></tr>
+	<tr><td>Landing: la primera pantalla, la acción sin scroll; el LCP</td><td class="n w">16/16; el póster</td><td class="n w">16/16; el póster</td></tr>
+	<tr><td>Landing: página entera a cinco anchos y dos temas, y en español: desbordes; áreas de menos de 44 sin los enlaces de una frase</td><td class="n">0; 0</td><td class="n">0; 0</td></tr>
+	<tr><td>Movimiento reducido: la primera pantalla a 375 y 1440, en los dos idiomas</td><td class="n w">la acción a la vista, el video quieto</td><td class="n">igual</td></tr>
+	<tr><td>Barridos de lo tocado más las interacciones (297 casos): inglés · español</td><td class="n">—</td><td class="n w">297/297 · 297/297; Nuevo mensaje con la build final, 14/14 · 14/14</td></tr>
+	<tr><td>Lint, typecheck, tests, build</td><td class="n">—</td><td class="n w">lock, lint, typecheck, 1417/1417 tests (170 archivos) y build, sin errores</td></tr>
+</table>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>La landing</b>: Rangos se ve igual (sus seis paneles ya están al cargar). La banda, a 12 px: en español a 375 y en inglés a 360, dos etiquetas en dos renglones. «How to install» abre su pregunta.</li>
+	<li><b>Entrada</b>: los campos de contraseña y el nombre del registro, sin marcador. Un login rechazado se dice enseguida.</li>
+	<li><b>Perfil propio vacío</b>: «Complete in Settings» bajo About, Training Identity y Body Metrics.</li>
+	<li><b>Ajustes</b>: «Your plan» con aviso y «Try again» cuando falla; Lugares y Objetivos vacíos alineados a la izquierda, sin la caja punteada; Lugares carga con dos renglones.</li>
+	<li><b>Entrenar</b>: la descripción sin la frase que repetía el subtítulo.</li>
+	<li><b>Progreso</b>: Cuerpo vacío con título; Plateau watch carga como las demás secciones; «Enviar en un mensaje» alineado.</li>
+	<li><b>Ejercicios</b>: el número bajo «Catalog»; la lista, 25 px más abajo en el teléfono.</li>
+	<li><b>Actividad</b>: las reacciones con su nombre en el teléfono, en dos columnas: cada entrada, 44 px más alta.</li>
+	<li><b>Nuevo mensaje</b>: mientras carga, volver, la cabecera, la línea de cifrado y el compositor en su lugar.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Volver hacia arriba con el teclado en Ajustes › Entrenamiento</b>, debajo de <code>sm</code>: con Shift+Tab, o con Tab después de dar la vuelta, el control enfocado puede quedar debajo del selector de sección fijo (a 320, 375 y 390, según dónde quedó el scroll). Igual en <code>main</code>. Propuesta nueva.</li>
+	<li><b>La animación de entrada oculta saltos.</b> Mientras corre (debajo de 1024, una vez por sesión), Chrome no informó ningún salto: la primera sonda de «Your plan» con error dio 0 a 390, y la real es 0,0467. Las sondas de CLS la dan por vista (<code>cls.spec.ts</code> ya lo hacía).</li>
+	<li><b>Lugares</b>: la decisión al medir de la sección 3. Queda 0,0043 a 390 en la carga normal (antes 0,0014).</li>
+	<li><b>Nuevo mensaje</b>: con la línea de cifrado como un bloque de un renglón, el bloque del compositor quedaba 27 px más arriba que el compositor a 390, donde la línea ocupa dos. Ahora es la línea real, que es igual para todos (decisión al medir).</li>
+	<li><b>La banda en inglés a 360×640</b>: dos etiquetas pasan a dos renglones; la banda sigue entrando (632 de 640).</li>
+	<li><b>Ejercicios con la fuente tarde a 390</b> deja 0,0005 (antes 0,0031); no busqué qué se mueve.</li>
+	<li><b>La base en otro puerto</b>: el backend solo contesta a <code>localhost:3000</code>, así que las capturas de la app con la base se repitieron con su build en ese puerto.</li>
+	<li><b>Strength con la API caída</b>: 0,158 a 390 y 0,046 a 1440, igual que en los lotes 3 y 8; fuera de este lote.</li>
+</ol>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro. Salen de la lista las dieciséis de este lote.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Títulos en minúscula de oración (§5.2), con los de Entrada («Create Account», «Reset Password»).</li>
+	<li>«Retry» → «Try again» en los tres que quedan.</li>
+	<li>Rutinas: los días de la tarjeta en una tira mono.</li>
+	<li>Registro, recuperar y restablecer: los mensajes del proveedor que la app no conoce, en el idioma de la persona.</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>«Saltar al contenido» en el shell.</li>
+	<li>Masthead real durante la carga junto a <code>LoadingRows</code>.</li>
+	<li>Un <code>BackLink</code> compartido.</li>
+	<li>Avisos de «no se pudo guardar» en ámbar, no carmesí.</li>
+	<li><code>type-button</code> con su propia cara de reemplazo, medida sobre mayúsculas.</li>
+	<li><b>Nueva</b>: al volver hacia arriba con el teclado, que el control enfocado no quede bajo la fila fija (un margen de scroll en <code>main</code> del alto de esa fila). Medido en Ajustes › Entrenamiento; las páginas con fila fija son más: barrido completo.</li>
+	<li><b>Nueva</b>: <code>LoadingRows</code> con un alto mínimo, para que la carga de Lugares mida lo que su vacío (146 px a 390, 126 a 1440).</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li>Una sesión ABORTED se ve como en curso.</li>
+	<li>Las sesiones de prueba «PLAT-04 dry run (delete me)» de la cuenta local.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>La landing: 27 KB más de HTML (1,2 KB con gzip en inglés y 1,4 en español) y 297 elementos más al cargar, los cinco paneles de Rangos; Lighthouse no baja. La hoja del sitio, +257 B (+47 con gzip). La app, sin dependencias ni componentes nuevos.</td></tr>
+	<tr><td>Código</td><td>23 archivos, +273 −145 líneas, en tres commits: la landing (3 archivos, +97 −70; casi todo, Rangos montando sus paneles desde la carga), Entrada (4, +12 −5) y la app (16, +164 −70, con tres textos, dos nuevos y uno más corto, en inglés y en español). Sin componentes ni dependencias nuevas.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Lo más delicado: Entrada ya no reintenta, así que un corte de red durante el login se dice en el momento y la persona vuelve a tocar; la lista de preguntas escucha los clics de la página para abrir la suya. La landing, Entrada y las pantallas de la app van en tres commits, y cada uno se deshace con su revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo de la landing (Lighthouse 10 veces en el teléfono y 5 en escritorio, Rangos, las anclas, la banda y «How to install») y lo anoto en el registro.</li>
+	<li>Lo que sigue lo elegís vos: el lote de lo que toca toda la app (textos 1 y 2, componentes 1 a 5 de esta lista), las propuestas nuevas, o lo de «Para después», donde está el arranque de JavaScript de la landing.</li>
+</ol>
+
+</body>
+</html>
