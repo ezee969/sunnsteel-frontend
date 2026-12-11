@@ -653,9 +653,11 @@
   .site-proof-cell:nth-child(-n + 2) {
     border-bottom: 1px solid var(--rule-faint);
   }
+  /* 12px, not 11 (ui-pass lote 10); 4px above instead of 8 keeps the
+     Spanish labels inside a 375x667 first screen (659 of 667). */
   .site-proof-label {
-    margin-top: 8px;
-    font-size: 11px;
+    margin-top: 4px;
+    font-size: 12px;
   }
   .site-proof-mock {
     position: static;
