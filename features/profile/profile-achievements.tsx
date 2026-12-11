@@ -138,7 +138,7 @@ export function ProfileAchievements({
 		<section
 			id="achievements"
 			aria-labelledby="profile-achievements"
-			className="scroll-mt-24 space-y-5"
+			className="scroll-mt-6 space-y-5"
 		>
 			<h2
 				id="profile-achievements"

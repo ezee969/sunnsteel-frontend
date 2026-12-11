@@ -43,7 +43,7 @@ export function TrainingPartnersCard() {
 	const active = items.filter(item => item.status === 'ACTIVE')
 
 	return (
-		<Card id="training-partners" className="scroll-mt-24">
+		<Card id="training-partners" className="scroll-mt-6">
 			<CardHeader>
 				<div className="flex items-center gap-2">
 					<Handshake className="size-5 text-ink-3" aria-hidden />

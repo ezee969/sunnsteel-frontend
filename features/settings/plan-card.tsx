@@ -87,7 +87,7 @@ export function PlanCard() {
 	const readFailed = !billing.data && billing.isError
 
 	return (
-		<Card id="plan" className="scroll-mt-24">
+		<Card id="plan" className="scroll-mt-6">
 			<CardHeader>
 				<div className="flex items-center gap-2">
 					<Crown className="h-5 w-5 text-ink-2" aria-hidden />

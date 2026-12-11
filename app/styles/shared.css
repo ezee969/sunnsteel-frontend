@@ -773,6 +773,11 @@
     scrollbar-gutter: stable;
   }
   @media (min-width: 640px) {
+    /* WCAG 2.4.11 / C43 (ui-pass lote 11): what is scrolled into view lands
+       below the page's pinned row, whose height `usePinClearance` measures
+       into the variable. Pages without one, the workout and the routine
+       wizard, which clear their own, leave it unset. */
+    scroll-padding-top: var(--shell-pin-clearance, 0px);
     .shell-main {
       --shell-gutter: 1.5rem;
     }

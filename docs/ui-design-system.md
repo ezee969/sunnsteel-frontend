@@ -1383,6 +1383,12 @@ pinned at the top of `<main>` while it does.
   with no shadow (§8), so the rows pass under it. One row means one: below
   the width where the controls fit, they collapse, for example into a
   `NativeSelect` (`TD-54`), rather than wrap.
+- **Nothing lands under the pinned row** (WCAG 2.4.11, ui-pass lote 11).
+  The row calls `usePinClearance`, which keeps its measured height as
+  `<main>`'s `scroll-padding-top`, so a control the keyboard reaches going
+  back up, a field code focuses and a `#section` link all land below it; an
+  anchor adds `scroll-mt-6`. The workout and the routine wizard clear their
+  own.
 
 ### 20.3 Explanation on demand
 

@@ -26,6 +26,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
 import { touchTarget } from '@/components/ui/touch-target'
+import { usePinClearance } from '@/hooks/use-pin-clearance'
 import { exerciseLabel } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
 import { dateFormatter } from '@/i18n/date-locale'
@@ -276,6 +277,7 @@ export function ExerciseCatalog() {
 	const tEquipment = useTranslations('routines.equipment')
 	const tExercises = useTranslations('catalog.exercises')
 	const [creating, setCreating] = useState(false)
+	const pinned = usePinClearance<HTMLDivElement>()
 	const catalog = useExercises()
 	const trained = useTrainedExercises()
 	const locations = useTrainingLocations()
@@ -440,6 +442,7 @@ export function ExerciseCatalog() {
 			    parent. The other filters open under it; from `lg` everything
 			    shows, as before. */}
 			<div
+				ref={pinned}
 				role="search"
 				aria-label={t('searchRegion')}
 				className="shell-pin shell-bleed z-10 -mb-3 flex items-end gap-2 bg-background py-2 sm:-mb-5 lg:static lg:m-0 lg:p-0"

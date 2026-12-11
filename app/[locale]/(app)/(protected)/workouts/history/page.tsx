@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useWorkoutHistoryFilters } from '@/features/workout/use-workout-history-filters'
 import { WorkoutHistoryFilters } from '@/features/workout/workout-history-filters'
 import { WorkoutHistoryList } from '@/features/workout/workout-history-list'
+import { usePinClearance } from '@/hooks/use-pin-clearance'
 import { useRoutines } from '@/lib/api/hooks/useRoutines'
 import { useSessions } from '@/lib/api/hooks/useWorkoutSession'
 import type {
@@ -44,6 +45,7 @@ function WorkoutHistoryContent() {
 	} = useWorkoutHistoryFilters()
 
 	const sentinelRef = useRef<HTMLDivElement | null>(null)
+	const pinned = usePinClearance<HTMLDivElement>()
 
 	const { data: routines } = useRoutines()
 	const {
@@ -153,7 +155,10 @@ function WorkoutHistoryContent() {
 				    `shell-pin` cancels <main>'s gutter; below `sm` `shell-bleed`
 				    reaches its edges, and from `sm` `-mx-4` cancels this page's
 				    own padding, so rows pass under an opaque edge (§26.3). */}
-				<div className="rule-heading shell-pin shell-bleed z-10 flex items-center justify-end gap-3 bg-background pb-2 pt-2">
+				<div
+					ref={pinned}
+					className="rule-heading shell-pin shell-bleed z-10 flex items-center justify-end gap-3 bg-background pb-2 pt-2"
+				>
 					<h2 id="workout-history-heading" className="sr-only">
 						{t('heading')}
 					</h2>

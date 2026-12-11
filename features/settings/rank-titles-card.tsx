@@ -45,7 +45,7 @@ export function RankTitlesCard({ profile }: { profile: UserProfile }) {
 		})
 
 	return (
-		<Card id="rank-titles" className="scroll-mt-24">
+		<Card id="rank-titles" className="scroll-mt-6">
 			<CardHeader>
 				<div className="flex items-center gap-2">
 					<Medal className="h-5 w-5 text-primary" aria-hidden />

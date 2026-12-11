@@ -752,7 +752,7 @@ export function ProfileView(props: ProfileViewProps) {
 					    hover-boxed rows. One honour mark for the section - records are
 					    exactly what gold means, but at most two per viewport (§4.3
 					    rule 3), matching the dashboard and the session recap. */}
-					<section id="personal-records" className="scroll-mt-24">
+					<section id="personal-records" className="scroll-mt-6">
 						<h2 className="type-section rule-heading flex items-center gap-2 pb-2 text-foreground">
 							<Trophy className="h-4 w-4 text-honour" aria-hidden />{' '}
 							{t('personalRecords')}
@@ -807,7 +807,7 @@ export function ProfileView(props: ProfileViewProps) {
 					</section>
 
 					{props.bodyProgress !== undefined ? (
-						<section id="body-progress" className="scroll-mt-24">
+						<section id="body-progress" className="scroll-mt-6">
 							<h2 className="type-section rule-heading flex items-center gap-2 pb-2 text-foreground">
 								<Scale className="h-4 w-4 text-ink-3" aria-hidden />{' '}
 								{t('bodyProgress')}

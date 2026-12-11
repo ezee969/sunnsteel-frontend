@@ -92,7 +92,7 @@ export function ActivitySharingCard() {
 	}
 
 	return (
-		<Card id="activity-sharing" className="scroll-mt-24">
+		<Card id="activity-sharing" className="scroll-mt-6">
 			<CardHeader>
 				<div className="flex items-center gap-2">
 					<Rss className="h-5 w-5 text-primary" aria-hidden />

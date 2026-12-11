@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { NativeSelect } from '@/components/ui/native-select'
+import { usePinClearance } from '@/hooks/use-pin-clearance'
 import { cn } from '@/lib/utils'
 import { activeTabHref, type PageTab } from '@/lib/utils/page-tabs'
 
@@ -47,6 +48,7 @@ export function PageTabs({
 	const router = useRouter()
 	const selectId = useId()
 	const current = activeTabHref(tabs, pathname, search)
+	const navRef = usePinClearance<HTMLElement>(sticky)
 
 	// Back to the top after a tab change, not on the first render: a deep
 	// link to `#…` must keep the position `useScrollToHash` gives it.
@@ -86,6 +88,7 @@ export function PageTabs({
 
 	return (
 		<nav
+			ref={navRef}
 			aria-label={label}
 			className={cn(
 				'border-b border-rule bg-background',

@@ -711,7 +711,7 @@ export function BodyProgressSection({
 		<section
 			id="body-progress"
 			aria-labelledby="body-progress-heading"
-			className="scroll-mt-24 space-y-4"
+			className="scroll-mt-6 space-y-4"
 		>
 			<div className="rule-row flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-2">
 				<div className="flex items-start gap-2">

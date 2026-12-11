@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import HeroSection from '@/components/layout/HeroSection'
 import { Button } from '@/components/ui/button'
+import { usePinClearance } from '@/hooks/use-pin-clearance'
 import { useRoutines } from '@/lib/api/hooks/useRoutines'
 
 import WorkoutFilters from './components/WorkoutFilters'
@@ -17,6 +18,7 @@ import { WorkoutFilter } from './types'
 export default function RoutinesPage() {
 	const t = useTranslations('routines.listing')
 	const router = useRouter()
+	const pinned = usePinClearance<HTMLDivElement>()
 	const [activeFilter, setActiveFilter] = useState<WorkoutFilter>('all')
 
 	const listFilters = useMemo(() => {
@@ -43,7 +45,10 @@ export default function RoutinesPage() {
 			    page is the one scroll. Create Routine matches the select's
 			    height (44px until `md`) so the two line up. */}
 			<div className="flex flex-col gap-4">
-				<div className="shell-pin shell-bleed z-10 -my-2 flex items-center gap-2 bg-background py-2">
+				<div
+					ref={pinned}
+					className="shell-pin shell-bleed z-10 -my-2 flex items-center gap-2 bg-background py-2"
+				>
 					<WorkoutFilters
 						activeFilter={activeFilter}
 						onFilterChange={setActiveFilter}

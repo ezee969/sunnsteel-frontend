@@ -95,7 +95,7 @@ export function TimeCalendarCard({ profile }: { profile: UserProfile }) {
 	}
 
 	return (
-		<Card id="time-calendar" className="scroll-mt-24">
+		<Card id="time-calendar" className="scroll-mt-6">
 			<CardHeader>
 				<div className="flex items-center gap-2">
 					<CalendarClock className="h-5 w-5 text-primary" aria-hidden />
