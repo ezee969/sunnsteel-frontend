@@ -41,8 +41,12 @@ const ToastContext = createContext<ToastContextValue | null>(null)
  *
  * `info` and `default` take no mark colour on purpose. The palette has no role
  * for "neutral information" — inventing one would be a sixth accent — so they
- * keep `.mark`'s transparent rule and are distinguished by their glyph, which
- * §4.3 rule 8 already requires of every state.
+ * keep the card's 1px rule on that side too and are distinguished by their
+ * glyph, which §4.3 rule 8 already requires of every state.
+ *
+ * The card's rule runs on three sides and leaves the left to `.mark`: the
+ * `border` utility on all four drew over it, so until ui-pass lote 11 no
+ * success or warning toast showed its mark.
  *
  * Something that could not be done is a `warning`: the warning mark and the
  * triangle, as `InlineError` says it in a page. There is no crimson toast
@@ -55,7 +59,7 @@ const variantStyles: Record<
 	{ mark: string; icon: React.ReactNode }
 > = {
 	default: {
-		mark: '',
+		mark: 'border-l border-l-rule',
 		icon: <Info className="h-5 w-5 text-ink-3" aria-hidden />,
 	},
 	success: {
@@ -67,7 +71,7 @@ const variantStyles: Record<
 		icon: <TriangleAlert className="h-5 w-5 text-warning-strong" aria-hidden />,
 	},
 	info: {
-		mark: '',
+		mark: 'border-l border-l-rule',
 		icon: <Info className="h-5 w-5 text-ink-3" aria-hidden />,
 	},
 }
@@ -120,7 +124,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 								exit={{ opacity: 0, transition: { duration: 0.14 } }}
 								transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
 								className={cn(
-									'group mark relative overflow-hidden rounded-md border border-rule bg-popover p-4 pl-4 text-popover-foreground shadow-overlay dark:shadow-none',
+									'group mark relative overflow-hidden rounded-md border-y border-r border-y-rule border-r-rule bg-popover p-4 pl-4 text-popover-foreground shadow-overlay dark:shadow-none',
 									variantStyles[t.variant || 'default'].mark,
 								)}
 							>
