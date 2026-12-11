@@ -174,7 +174,6 @@ export function SupabaseSignupForm() {
 												aria-hidden
 											/>
 											<Input
-												placeholder="John Doe"
 												type="text"
 												autoCapitalize="words"
 												autoComplete="name"
@@ -233,7 +232,6 @@ export function SupabaseSignupForm() {
 											/>
 											<Input
 												type={showPassword ? 'text' : 'password'}
-												placeholder="••••••••"
 												className="pl-10 pr-11"
 												disabled={isPending || isGooglePending}
 												{...field}
@@ -293,7 +291,6 @@ export function SupabaseSignupForm() {
 											/>
 											<Input
 												type={showConfirmPassword ? 'text' : 'password'}
-												placeholder="••••••••"
 												className="pl-10 pr-11"
 												disabled={isPending || isGooglePending}
 												{...field}

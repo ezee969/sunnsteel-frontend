@@ -135,7 +135,6 @@ export default function ResetPasswordPage() {
 													<FormControl>
 														<Input
 															type={showPassword ? 'text' : 'password'}
-															placeholder="••••••••"
 															autoComplete={autoComplete}
 															className="pl-10 pr-11"
 															disabled={isPending}

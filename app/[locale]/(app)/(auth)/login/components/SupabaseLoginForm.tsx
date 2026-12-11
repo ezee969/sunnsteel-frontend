@@ -162,7 +162,6 @@ export function SupabaseLoginForm() {
 										<FormControl>
 											<Input
 												type={showPassword ? 'text' : 'password'}
-												placeholder="••••••••"
 												autoComplete="current-password"
 												className="pl-10 pr-11"
 												disabled={isPending || isGooglePending}

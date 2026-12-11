@@ -6,10 +6,19 @@ import { supabaseAuthService } from '@/lib/api/services/supabaseAuthService'
 import { sanitizeInternalRedirect } from '@/lib/utils/internal-redirect'
 import { logger } from '@/lib/utils/logger'
 
+/**
+ * Entrada's four mutations (sign in, sign up, ask for a reset link, set a new
+ * password) are never retried (ui-pass lote 10): Supabase's refusals carry no
+ * HTTP status, so the app's rule for mutations sent each one three times and
+ * a wrong password was said 2.4s late, pushing the form down as it arrived.
+ */
+const SAY_AT_ONCE = { retry: false } as const
+
 /** Email a password-reset link (FIX-11). */
 export const useRequestPasswordReset = () => {
 	const t = useTranslations('core.errorMessages')
 	return useMutation({
+		...SAY_AT_ONCE,
 		mutationFn: ({ email }: { email: string }) =>
 			supabaseAuthService.requestPasswordReset(email, t),
 	})
@@ -19,6 +28,7 @@ export const useRequestPasswordReset = () => {
 export const useUpdatePassword = () => {
 	const t = useTranslations('core.errorMessages')
 	return useMutation({
+		...SAY_AT_ONCE,
 		mutationFn: ({ password }: { password: string }) =>
 			supabaseAuthService.updatePassword(password, t),
 	})
@@ -33,6 +43,7 @@ export const useSupabaseSignUp = () => {
 	const t = useTranslations('core.errorMessages')
 
 	return useMutation({
+		...SAY_AT_ONCE,
 		mutationFn: async ({
 			email,
 			password,
@@ -70,6 +81,7 @@ export const useSupabaseSignIn = () => {
 	const t = useTranslations('core.errorMessages')
 
 	return useMutation({
+		...SAY_AT_ONCE,
 		mutationFn: async ({
 			email,
 			password,
