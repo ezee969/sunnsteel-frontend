@@ -178,8 +178,10 @@ export const TrainingLocationPreferencesCard = ({
 					// next. Two rows were 122px against its 126-146 (lote 10), and no
 					// one height fits every width and language, so the empty state
 					// itself, out of sight and out of the accessibility tree, holds
-					// the space under the rows.
-					<div className="grid">
+					// the space under the rows. One column the card's width
+					// (`grid-cols-1`): an auto column grew to the rows' 288px bars,
+					// so at 320 they ran 56px past the card.
+					<div className="grid grid-cols-1">
 						<div
 							aria-hidden
 							className="invisible col-start-1 row-start-1 space-y-4"
