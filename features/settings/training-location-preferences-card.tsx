@@ -173,9 +173,33 @@ export const TrainingLocationPreferencesCard = ({
 					<PlanLimitNote>{tBilling('TRAINING_LOCATIONS')}</PlanLimitNote>
 				) : null}
 				{isLoading ? (
-					// Two rows, near the empty state's height (ui-pass lote 10: with
-					// EmptyModule, three made the goals card climb 37-57px on arrival).
-					<LoadingRows rows={2} label={t('loading')} />
+					// ui-pass lote 11 (component 18): the loading takes the height of
+					// the empty state, which is what a member with no locations sees
+					// next. Two rows were 122px against its 126-146 (lote 10), and no
+					// one height fits every width and language, so the empty state
+					// itself, out of sight and out of the accessibility tree, holds
+					// the space under the rows.
+					<div className="grid">
+						<div
+							aria-hidden
+							className="invisible col-start-1 row-start-1 space-y-4"
+						>
+							<EmptyModule
+								title={t('emptyTitle')}
+								description={t('emptyBody')}
+							/>
+							<div className="flex justify-end">
+								<Button asChild className="min-w-40">
+									<span>{t('save')}</span>
+								</Button>
+							</div>
+						</div>
+						<LoadingRows
+							rows={2}
+							label={t('loading')}
+							className="col-start-1 row-start-1 self-start"
+						/>
+					</div>
 				) : error ? (
 					<InlineError
 						title={t('loadFailed')}

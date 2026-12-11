@@ -128,6 +128,7 @@ export function ConversationThread({
 	const t = useTranslations('messaging.thread')
 	const tCommon = useTranslations('messaging.common')
 	const tComposer = useTranslations('messaging.composer')
+	const tTitles = useTranslations('shell.titles')
 	const locale = useLocale() as Locale
 	const errorText = useApiErrorMessage()
 	const { push } = useToast()
@@ -182,10 +183,12 @@ export function ConversationThread({
 	if (thread.isPending) {
 		// ui-pass lote 5 (§28.6): the conversation's anatomy while it loads --
 		// the real way back, the header (avatar, name, options) over its double
-		// rule and the messages as ruled rows. No h1: the name is what loads
-		// (lote 0).
+		// rule and the messages as ruled rows. The visible title is the name,
+		// which is what loads (lote 0), so the page's h1 is the section's name,
+		// for screen readers only (lote 11).
 		return (
 			<div className="flex flex-col gap-4">
+				<h1 className="sr-only">{tTitles('messages')}</h1>
 				<BackLink href="/messages">{t('back')}</BackLink>
 				<div aria-hidden className="rule-heading flex items-center gap-3 pb-3">
 					<Skeleton className="size-10 shrink-0 rounded-full" />

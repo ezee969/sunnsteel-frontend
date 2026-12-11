@@ -51,6 +51,7 @@ export default function RoutineDetailsPage() {
 	const tListing = useTranslations('routines.listing')
 	const tBuilder = useTranslations('routines.builder')
 	const tSharing = useTranslations('routines.sharing')
+	const tTitles = useTranslations('shell.titles')
 
 	// ROUT-04: the account rule caps each routine's own visibility.
 	const { user } = useUser()
@@ -104,23 +105,30 @@ export default function RoutineDetailsPage() {
 
 	// The history detail page's grid (TD-38): `.ledger-page`, not `container`,
 	// so the two detail pages share a measure and gutters.
+	// The visible title is the routine's name, which is what loads, so the
+	// page's h1 is the section's name, for screen readers only; the status
+	// is busy (§28.6, ui-pass lote 11).
 	if (isLoading) {
 		return (
-			<div
-				className="ledger-page space-y-8 py-6 md:py-8"
-				role="status"
-				aria-label={tListing('loadingRoutine')}
-			>
-				<div className="rule-heading space-y-2 pb-4">
-					<Skeleton className="h-8 w-1/3" />
-					<Skeleton className="h-4 w-2/3" />
-				</div>
-				<div className="divide-y divide-rule-faint border-y border-rule">
-					{[1, 2, 3].map(i => (
-						<div key={i} className="py-4">
-							<Skeleton className="h-6 w-40" />
-						</div>
-					))}
+			<div className="ledger-page py-6 md:py-8">
+				<h1 className="sr-only">{tTitles('routines')}</h1>
+				<div
+					className="space-y-8"
+					role="status"
+					aria-busy="true"
+					aria-label={tListing('loadingRoutine')}
+				>
+					<div className="rule-heading space-y-2 pb-4">
+						<Skeleton className="h-8 w-1/3" />
+						<Skeleton className="h-4 w-2/3" />
+					</div>
+					<div className="divide-y divide-rule-faint border-y border-rule">
+						{[1, 2, 3].map(i => (
+							<div key={i} className="py-4">
+								<Skeleton className="h-6 w-40" />
+							</div>
+						))}
+					</div>
 				</div>
 			</div>
 		)

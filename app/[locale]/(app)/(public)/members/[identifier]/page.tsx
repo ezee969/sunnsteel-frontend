@@ -42,8 +42,12 @@ export default function SharedProfilePage() {
 	}, [])
 
 	if (isLoading) {
+		// The visible title is the member's name, which is what loads, so the
+		// page's h1 is the section's name, for screen readers only (ui-pass
+		// lote 11).
 		return (
 			<div className={HOLDS_FIRST_SCREEN}>
+				<h1 className="sr-only">{tTitles('profile')}</h1>
 				<LoadingRows label={tTitles('profile')} />
 			</div>
 		)

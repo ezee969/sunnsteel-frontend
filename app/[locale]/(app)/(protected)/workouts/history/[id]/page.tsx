@@ -37,6 +37,7 @@ export default function WorkoutDetailPage() {
 	const tPrescription = useTranslations('workout.prescription')
 	const tSession = useTranslations('workout.sessionPage')
 	const tListing = useTranslations('routines.listing')
+	const tTitles = useTranslations('shell.titles')
 	const params = useParams()
 	const router = useRouter()
 	const id = params.id as string
@@ -70,8 +71,11 @@ export default function WorkoutDetailPage() {
 
 	if (isLoading) {
 		return (
-			// §28.6: the ruled rows the page becomes, announced once.
+			// §28.6: the ruled rows the page becomes, announced once. The visible
+			// title is the workout's, which is what loads, so the page's h1 is the
+			// section's name, for screen readers only (ui-pass lote 11).
 			<div className="ledger-page py-6 md:py-8">
+				<h1 className="sr-only">{tTitles('workoutHistory')}</h1>
 				<LoadingRows label={t('loadingDetails')} />
 			</div>
 		)

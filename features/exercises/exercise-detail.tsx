@@ -447,6 +447,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 	const tMusclesPage = useTranslations('routines.muscles')
 	const t = useTranslations('catalog.exercisesUi')
 	const tExercises = useTranslations('catalog.exercises')
+	const tTitles = useTranslations('shell.titles')
 	const catalog = useExercises()
 	const trained = useTrainedExercises()
 	const exercise = catalog.data?.find(item => item.id === exerciseId)
@@ -456,9 +457,11 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
 		// ui-pass lote 4 (§28.6): the page's anatomy while the catalog loads --
 		// the real way back, in a row as tall as the star beside it once
 		// loaded, the masthead over its double rule and the overview's ruled
-		// rows. No h1: the title is what loads (lote 0).
+		// rows. The visible title is what loads (lote 0), so the page's h1 is
+		// the section's name, for screen readers only (lote 11).
 		return (
 			<div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
+				<h1 className="sr-only">{tTitles('exercises')}</h1>
 				<div className="flex min-h-9 flex-wrap items-center justify-between gap-3 large-controls:min-h-11">
 					<BackLink href="/exercises">{t('back')}</BackLink>
 				</div>

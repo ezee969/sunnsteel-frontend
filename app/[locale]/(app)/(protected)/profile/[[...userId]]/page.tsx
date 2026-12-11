@@ -83,7 +83,15 @@ export default function ProfilePage() {
 	}
 
 	if (isViewerLoading || isPublicLoading) {
-		return <LoadingRows label={tTitles('profile')} />
+		// The visible title is the member's name, which is what loads, so the
+		// page's h1 is the section's name, for screen readers only (ui-pass
+		// lote 11).
+		return (
+			<>
+				<h1 className="sr-only">{tTitles('profile')}</h1>
+				<LoadingRows label={tTitles('profile')} />
+			</>
+		)
 	}
 
 	if (!viewer) {
