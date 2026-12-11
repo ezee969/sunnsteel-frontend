@@ -807,6 +807,36 @@ que contradice una regla documentada se propone como enmienda.
   workspace.
 - Este registro queda en la rama, sin push, hasta el próximo OK.
 
+### 2026-12-11 — sesión 24 (plan del lote 11)
+
+- Elección del owner: el lote de lo que toca toda la app («Lote de toda la
+  app», a «¿Sigo con el lote de lo que toca toda la app, con la carga de
+  JavaScript de la landing, o cierro la pasada y subo solo el registro?»).
+  La carga de JavaScript de la landing queda en Para después.
+- La tabla In-flight del roadmap en `origin/main` sigue vacía: ningún claim
+  se cruza con el lote.
+- Base: una build de producción local de la rama (`lote11-antes`, con
+  `VERCEL_ENV=production`; build sin errores), que es `main` `3766c293` más
+  este registro, con el backend local y la cuenta de prueba. Auditoría de
+  todas las pantallas (lleno, vacío y carga a 390 y 1440, 220 casos; lleno
+  en español, 80), `cls.spec.ts` (288 casos y 8 que no aplican) y sondas
+  del scratchpad (`base11.mjs`: paradas antes de `<main>`, la fila fija con
+  y sin la reserva inyectada, las anclas, volver, el ancho de las fuentes,
+  los avisos, las cargas sin `h1`, qué se mueve con la fuente tarde y qué
+  cambia de alto al cargar; `case11*.cjs`, `retry11.cjs` y `toasts11b.cjs`
+  para los textos y los avisos). Las cargas, los errores y el aviso de un
+  guardado fallido se hicieron respondiendo en el navegador: nada se
+  escribió en la cuenta.
+- La auditoría ahora anota los títulos visibles con su rango y su caja, y
+  los bloques de carga, vacío y error con su alto (`audit.spec.ts`,
+  `headings` y `blocks`); `UI_PASS_DARK_ONLY=1` saltea la captura en claro
+  del estado lleno.
+- Lo nuevo de la base, en «Encontrado al medir la base del lote 11»: tres
+  propuestas de componentes (19 a 21), una de textos (19) y una de lógica
+  (7).
+- Plan escrito abajo («Plan del lote 11»): ocho decisiones, con la
+  recomendada en (a) en todas. Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -2171,6 +2201,284 @@ respuesta dada en el navegador, si entra el 8. Barridos de las pantallas
 tocadas y `layout site`, en inglés y en español. Tests, typecheck, lint y
 build.
 
+## Plan del lote 11 (lo que toca toda la app)
+
+Las propuestas abiertas que tocan toda la app, las que el lote 10 dejó para
+un lote aparte: los textos 1 (sentence case) y 12 (los «Retry» que quedan) y
+los tokens y componentes 1 (saltar al contenido), 3 (masthead en la carga),
+6 (un `BackLink`), 12 (avisos en carmesí), 13 (la cara de reemplazo de
+`type-button`), 17 (el teclado bajo la fila fija) y 18 (el alto de
+`LoadingRows`). Base: una build de producción local de la rama
+(`lote11-antes`), que es `main` (`3766c293`) más este registro, con el
+backend local y la cuenta de prueba; números en Mediciones.
+
+### Hoy
+
+- **Títulos en Title Case** (texto 1). En inglés, 58 títulos: los que la
+  auditoría ve dibujados (lleno, vacío y carga a 390 y 1440: «Welcome
+  Back», «This Week», «Personal Records», «Build Your Training Days»,
+  «Workout History»…) y los que el código pone en un título que la
+  auditoría no abre (diálogos como «Plate Calculator» o «Swap Exercise»).
+  Además, cinco títulos que salen solo cuando algo falla o se guarda («Edit
+  Routine Error», «Workout Session Error», «Session Not Found», «Day Not
+  Found», «Avatar Updated»), el del aviso de una sección que todavía no
+  existe («{label} - Coming Soon») y una opción del filtro de Historial («In
+  Progress», junto a «All», «Completed» y «Aborted»). El español ya va en
+  sentence case en todo: 0 en la auditoría en español (80 casos). Los
+  nombres conservan sus mayúsculas (plantillas, ejercicios, logros,
+  miembros, rutinas), y los botones y las pestañas se dibujan en mayúsculas
+  por su rango (`type-button`): su texto no se ve en Title Case.
+- **«Retry»** (texto 12). Lo dicen tres botones: los errores de ruta de
+  Rutinas y de Entrenar (`routines.listing.retry`, `workout.errors.retry`)
+  y las secciones compartidas de un compañero (`social.partnerShared.retry`);
+  en español ya dicen «Reintentar». Los errores de ruta de editar una rutina
+  y de la sesión dicen «Retry edit» / «Reintentar la edición» y «Retry
+  session» / «Reintentar sesión». El resto de la app dice «Try again» /
+  «Reintentar» (`InlineError`, §28.6). Hay 23 claves «Retry» que ningún
+  componente lee.
+- **Saltar al contenido** (componente 1). Antes de `<main>` hay 5 paradas de
+  Tab en el teléfono en todas las páginas del shell (menú, búsqueda,
+  notificaciones, tema y cuenta) y 19 a 1440 (los 14 enlaces de la barra
+  lateral, plegarla, búsqueda, notificaciones, tema y cuenta); en el layout
+  público (el perfil de un miembro), 4. La conversación pone el foco en el
+  compositor. El sitio ya tiene el suyo («Skip to content» / «Saltar al
+  contenido», `.site-skip`); la app, no.
+- **Sin `h1` mientras cargan** (componente 3): siete páginas cuyo título es
+  un dato (detalle de ejercicio, de rutina y de una sesión del historial, la
+  sesión en curso, la conversación, el perfil propio y el de un miembro).
+  Muestran un bloque donde irá el nombre y se anuncian con su etiqueta
+  («Loading exercise», «Profile»…); el detalle de rutina y la sesión tienen
+  la etiqueta pero no `aria-busy` (§28.6 pide los dos). Al llegar no saltan
+  (menos de 0,0005); la conversación a 390 salta 0,0070 cuando llega
+  Source Sans, no los datos (componente 21).
+- **Volver** (componente 6). El mismo enlace de texto (flecha y 14 px)
+  copiado en cinco archivos: el detalle de ejercicio («Exercises», en
+  `ink-3`), la conversación y Nuevo mensaje («All messages», `ink-2`) y las
+  vistas de una rutina y de un entrenamiento enviados en un mensaje (`ink-2`
+  y sin el área de 44 del teléfono). La conversación ya tiene su propia
+  función `BackLink`. Aparte hay botones con texto (la lista de seguidores,
+  la rutina de un miembro, el asistente) e íconos (detalle de rutina,
+  detalle del historial, sesión). El diseño no tiene una regla para volver.
+- **Avisos de «no se pudo»** (componente 12). 68 llamadas en 46 archivos
+  usan la variante `destructive` del aviso, todas para decir que algo no se
+  pudo hacer (guardar, cargar, enviar; también Bienvenida) y ninguna para
+  una destrucción: regla y cruz en carmesí. §4.3 regla 5 reserva el carmesí
+  para destruir datos, y por eso la línea de error de las secciones
+  (`InlineError`, §27.6) lleva la marca de advertencia y el triángulo. La
+  variante `warning` del aviso existe y nadie la usa; lleva un círculo, no
+  el triángulo de §4.3 regla 8. La línea de conexión del shell (§28.8) dice
+  en carmesí cuántos cambios no se guardaron: el diseño la pide así.
+  Contraste de la marca (no es texto: pide 3:1): carmesí 5,41:1 en oscuro y
+  6,24:1 en claro; advertencia 8,06:1 y 4,54:1.
+- **Botones más anchos hasta que llega Oswald** (componente 13). Con la cara
+  de reemplazo, el texto de `type-button` sale un 10 % más ancho que con
+  Oswald (mediana 1,10 a 390 y 1440; de 1,05 a 1,12), porque la cara de
+  Oswald 600 se midió con minúsculas y la comparten `type-action` (0,95 a
+  0,98) y `type-panel` (1,01). Una cara medida sobre mayúsculas
+  (`size-adjust` 76 %, inyectada) deja la mediana en 1,01 (p90 1,02).
+  Al llegar Oswald, las pestañas se corren: de 0,0001 a 0,0004 en todas
+  las de Progreso y de Ajustes a 1440, también en una carga normal, y
+  «Next» del asistente a 390 (0,0001). Con esa cara inyectada, 0 en las
+  cuatro páginas probadas con la fuente tarde. Ningún botón cambia de
+  renglón.
+- **El teclado bajo la fila fija** (componente 17). Volviendo hacia arriba
+  con Shift+Tab, el control enfocado queda debajo de la fila fija en 481 de
+  2.685 pasos, en 47 de los 75 recorridos (15 páginas × 5 anchos): Actividad
+  (26 a 35 por recorrido en el teléfono), Ejercicios (41 a 54), Ajustes (9 a
+  14), Privacidad, Historial, Progreso y otras. Con Tab hacia abajo, ninguno
+  (4 con el centro tapado). La fila mide 60 a 78 px en el teléfono y 40 a 74
+  desde 768. La sesión y el asistente ya despejan las suyas con márgenes de
+  scroll propios (`scroll-mt-*`, WCAG 2.4.11), y las anclas de Ajustes y
+  Progreso, con `scroll-mt-24`. Reservando ese alto en `<main>`
+  (`scroll-padding`, inyectado en la base), quedan 4 de 2.685, y en
+  parte: la bio de Ajustes y un campo de Notificaciones, a 320.
+- **El alto de las cargas** (componente 18). Con una carga normal, cuatro
+  páginas todavía saltan: Ajustes › Entrenamiento, porque la carga de
+  Lugares mide 122 px y su vacío 145 a 390 y 126 a 1440 (0,0043 a 390 y
+  0,0006 a 1440); Progreso › Carga, porque la carga de Distribución
+  muscular mide 476 px y el mapa de 1.450 a 1.820 según el ancho, y la
+  sección de abajo, que asoma al pie de la pantalla, se va (0,0497 a 768 y
+  0,0090 a 1440); Progreso › Workouts a 390, porque la línea del mes de
+  Constancia pasa de uno a dos renglones (0,0035); y el asistente de
+  editar a 1440, porque la descripción del paso 4 cambia de renglón cuando
+  llega Source Sans (0,0031: es la fuente, no la carga). El resto, menos de
+  0,0005 (Actividad › Tuyas a 390, 0,0006).
+
+### 11.1 Textos
+
+- Los títulos (OK 1) y «Retry» (OK 2), solo en los mensajes. Las pruebas
+  que leen esos textos (dos tests de Inicio y un selector de las capturas
+  del portfolio) cambian con ellos.
+
+### 11.2 Teclado
+
+- Saltar al contenido: OK 3. La fila fija: OK 6.
+
+### 11.3 Cargas
+
+- Sin `h1` mientras cargan: un `h1` solo para el lector de pantalla con el
+  nombre de la sección, de los que ya existen en `shell.titles`
+  («Exercises», «Routines», «Workout history», «Active session»,
+  «Messages», «Profile»), y `aria-busy` en las dos cargas que no lo tienen
+  (§28.6). A la vista no cambia nada: el nombre del ejercicio, la rutina o
+  el miembro llega con los datos, y mostrar otro antes sería cambiar el
+  título al llegar, con salto.
+- El alto de las cargas: OK 8.
+
+### 11.4 Componentes
+
+- `BackLink`: OK 4. Los avisos: OK 5. La cara de los botones: OK 7.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Sentence case** (texto 1): (a) los 65 textos de abajo, solo en inglés;
+   (b) como hoy. Recomiendo (a).
+2. **«Retry»** (texto 12): (a) los cinco dicen «Try again» / «Reintentar»
+   (los dos de error de ruta, también en español: el título ya dice qué
+   falló). (b) Solo «Retry» → «Try again» en los tres botones; «Retry
+   edit» y «Retry session» quedan. (c) Como hoy. Recomiendo (a): una
+   acción, un nombre.
+3. **Saltar al contenido** (componente 1): (a) un `SkipLink` en
+   `components/layout/`, como el del sitio (oculto hasta tener el foco, la
+   primera parada de la página, lleva el foco a `<main>`), en el shell y en
+   el layout público: una parada y Enter en lugar de 5 en el teléfono, de
+   19 a 1440 y de 4 en el perfil de un miembro (quien no lo usa suma una
+   parada). Texto nuevo en el área de la app, con las palabras del sitio:
+   «Skip to content» / «Saltar al contenido». (b) Solo en el shell. (c)
+   Como hoy. Recomiendo (a).
+4. **Volver** (componente 6): (a) un `BackLink` en `components/layout/`
+   (flecha, 14 px, `ink-2`, área de 44 en el teléfono) para los cinco
+   enlaces de texto: el del detalle de ejercicio pasa de `ink-3` a `ink-2`,
+   las dos vistas de mensajes ganan el área de 44 y la función de la
+   conversación se va. Los botones y los íconos quedan. Una línea en §11.10
+   del diseño. (b) Además, los botones con texto pasan a `BackLink` (de
+   Oswald en mayúsculas a Source Sans, de 36 px de alto a 21). (c) Como
+   hoy. Recomiendo (a).
+5. **Avisos** (componente 12): (a) los 68 pasan a `warning`, la marca de
+   advertencia con el triángulo (como `InlineError`; el aviso cambia el
+   círculo por el triángulo, §4.3 regla 8), la variante `destructive` sale
+   del aviso para que no vuelva, y la línea de conexión, cuando un cambio
+   no se guardó, también: una enmienda de §28.8 para que cumpla §4.3 regla
+   5. (b) Lo mismo sin la línea de conexión, que sigue en carmesí como
+   pide §28.8. (c) Como hoy, con una enmienda de §4.3 regla 5: el carmesí
+   también para «no se pudo». Recomiendo (a).
+6. **La fila fija** (componente 17): (a) `<main>` reserva el alto de la
+   fila fija cada vez que algo se desplaza hasta un control
+   (`scroll-padding`, medido de la fila misma, así sigue su alto en cada
+   ancho y en español), en las páginas cuya fila no lo hace hoy: las de
+   pestañas (Actividad, Mensajes, Progreso, Ajustes, Búsqueda y
+   seguidores), Rutinas, Historial y Ejercicios. Sus anclas
+   (`scroll-mt-24`, 13 lugares) bajan a `scroll-mt-6` para no sumar las
+   dos: caen 24 px bajo la fila en todos los anchos (hoy, 35 en el
+   teléfono y 56 a 1440; con la reserva y sin bajarlas, 96). La sesión y
+   el asistente ya despejan las suyas y no cambian. Es la técnica C43 de
+   WCAG. (b) La misma reserva solo mientras se usa el teclado
+   (`:has(:focus-visible)`): las anclas no cambian. (c) Como hoy.
+   Recomiendo (a): también cubre el foco que mueve el código (un campo con
+   error) y no depende de cuándo el navegador evalúa `:has()`. Inyectadas
+   en la base: (a) 481 → 4, (b) 481 → 5.
+7. **La cara de los botones** (componente 13): (a) `type-button` con su
+   propia cara de reemplazo, medida sobre mayúsculas (una más en el
+   generador de `font-fallbacks.css`, de Arial local: nada que descargar),
+   con Oswald primero. Hasta que llega Oswald, botones y pestañas salen un
+   1 % más anchos en vez de un 10 %, y las pestañas dejan de correrse.
+   `type-action` y `type-panel` siguen con la de hoy, que les va. (b) Como
+   hoy. Recomiendo (a).
+8. **El alto de las cargas** (componente 18): (a) la carga de Lugares toma
+   el alto de su vacío, lo que ve quien no cargó lugares (un alto mínimo en
+   esa llamada, por el `className` de `LoadingRows`: sin variante nueva).
+   (b) Como hoy. Recomiendo (a). Distribución muscular, la línea del mes y
+   la fuente de cuerpo quedan como propuestas aparte (componentes 19 a
+   21): una carga del alto del mapa haría saltar al revés a quien todavía
+   no tiene series, cuyo vacío es mucho más bajo, y eso pide decidir qué
+   ve una cuenta nueva.
+
+Textos nuevos: uno (saltar al contenido). Cambiados: 65 títulos en inglés
+(1) y hasta cinco botones (2). Componentes nuevos: `SkipLink` y `BackLink`,
+en `components/layout/`.
+
+Los 65 textos del OK 1, como quedarían (inglés; el español no cambia):
+
+- `core` (5): login.welcomeTitle «Welcome back», signup.createAccountTitle
+  «Create account», forgotPassword.title «Reset password», resetPassword.title
+  «Choose a new password», imageCropper.title «Crop profile picture».
+- `planning` (8): dashboardLayout.sections.this-week «This week»,
+  dashboardLayout.sections.recent-activity «Recent activity»,
+  dashboardLayout.sections.personal-records «Personal records»,
+  dashboardLayout.sections.training-insights «Training insights»,
+  dashboardLayout.sections.upcoming-milestones «Upcoming milestones»,
+  dashboardLayout.sections.following «From members you follow»,
+  dashboardLayout.sections.goals «Your goals», dashboardPrimary.startTitle
+  «Today’s workouts».
+- `routines` (12): discovery.title «Discover routines», quality.heading
+  «Quality summary», dayCard.selectedDaysTitle «Selected training days
+  ({count})», detail.routineDays «Routine days», builder.buildYourDays «Build
+  your training days», builder.stepBasicInfoTitle «Basic info»,
+  builder.stepTrainingDaysTitle «Training days», builder.stepBuildDaysTitle
+  «Build days», builder.stepReviewCreateTitle «Review & create»,
+  builder.stepReviewUpdateTitle «Review & update», builder.editRoutine «Edit
+  routine», listing.editErrorTitle «Edit routine error».
+- `settings` (16): accountExport.title «Download your data»,
+  privacyOverview.title «Privacy overview», profileDiscovery.title «Account
+  discovery», profilePrivacy.title «Profile privacy», activitySharing.title
+  «Activity sharing», blockedMembers.title «Blocked members»,
+  trainingPartners.title «Training partners», trainingPartners.activePartners
+  «Active partners», trainingLocations.title «Training locations»,
+  deleteAccount.title «Delete account», measurableGoals.title «Measurable
+  goals», trainingIdentity.title «Training identity», featuredItems.title
+  «Featured accomplishments», profilePage.pictureTitle «Profile picture»,
+  profilePage.personalTitle «Personal information»,
+  profilePage.avatarUpdatedTitle «Avatar updated».
+- `shell` (5): titles.activeSession «Active session», titles.workoutHistory
+  «Workout history», titles.newRoutine «New routine», titles.editRoutine «Edit
+  routine», nav.comingSoonTitle «{label} - coming soon».
+- `social` (7): partnerShared.schedule «Shared schedule»,
+  partnerShared.routines «Shared routines», profile.trainingIdentity «Training
+  identity», profile.bodyMetrics «Body metrics», profile.personalRecords
+  «Personal records», profile.bodyProgress «Body progress», profile.featured
+  «Featured accomplishments».
+- `workout` (12): sessionResolution.finish.title «Finish session»,
+  sessionResolution.discard.title «Discard session», plateCalculator.title
+  «Plate calculator», exerciseSwap.dialogTitle «Swap exercise»,
+  historySessionHeader.defaultTitle «Workout session», historyPage.heading
+  «Workout history», sessionPage.errorTitle «Error loading session»,
+  sessionPage.workoutNoteHeading «Workout note», errors.sessionErrorTitle
+  «Workout session error», sessionPage.sessionNotFoundTitle «Session not
+  found», sessionPage.dayNotFoundTitle «Day not found»,
+  historyFilters.statusInProgress «In progress».
+
+### Fuera de este lote
+
+- Las 23 claves «Retry» que ningún componente lee: no se ven.
+- Los tres avisos de Ajustes › Perfil titulados «Error»: piden títulos
+  propios (textos nuevos). Propuesta 19 de textos.
+- Los textos 14 (los días de Rutinas: lógica) y 17 (los mensajes del
+  proveedor en el idioma de la persona).
+- Lógica 1 (una sesión ABORTED que se ve en curso), 3 (las sesiones de
+  prueba de la cuenta local, que siguen en las capturas) y 7 (nueva: el
+  perfil de un miembro muestra «Sign in» y «Join» con la sesión iniciada).
+- Los saltos de Strength, Load y Workouts con la API caída (los tres de
+  Progreso; el lote 3 dejó el de Strength fuera).
+- Los componentes 19 a 21 (nuevos): la carga de Distribución muscular, la
+  línea del mes de Constancia y la cara de reemplazo de Source Sans.
+- La carga de JavaScript de la landing (Para después).
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`); las
+opciones con más de una salida, lado a lado con `?ui=b`. La auditoría
+(lleno, vacío, error y carga) de todas las pantallas a 320/390/768/1440, en
+los dos temas y en español; CLS normal, con la fuente tarde, con error y con
+scroll a 390 y 1440 (`cls.spec.ts`, 296 casos); las sondas de esta base
+contra la build nueva: paradas antes de `<main>`, la fila fija con Shift+Tab
+y Tab, dónde caen las anclas, el ancho de las fuentes de reemplazo, los
+avisos en los dos temas (contraste), las cargas sin `h1` y las áreas de
+volver; teclado; áreas de 44 sin pisarse; consola; movimiento reducido.
+Lighthouse de la landing (10 corridas del teléfono) contra la base, porque
+`RootDocument` y las hojas comunes cambian. Barrido completo (712 casos), en
+inglés y en español: toca `components/ui`, `shared.css` y el shell. Tests,
+typecheck, lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -2926,6 +3234,36 @@ idioma (español) que el lote 9:
 | 2026-12-10 | «How to install»: el menú (390), el panel de Product (1440), el cierre y el pie (390 y 1440), un ancla común y de `/features` a Product | prod | la pregunta | abierta en los 9, a 24 px |
 | 2026-12-10 | landing recorrida entera, 390 y 1440 × en/es | prod | errores o avisos de consola | 0 en los 4 |
 
+Base del lote 11. Una build de producción local de la rama, que es `main`
+`3766c293` más este registro (`lote11-antes`, con `VERCEL_ENV=production`),
+con el backend local y la cuenta de prueba. Las cargas, los errores y el
+guardado fallido, respondidos en el navegador:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-11 | auditoría de todas las pantallas: lleno, vacío y carga a 390 y 1440 (tema oscuro) / lleno en español a 390 y 1440 | build local | casos | 220 (más 6 que no aplican) / 80 |
+| 2026-12-11 | ídem, títulos dibujados en Title Case, inglés / español | build local | títulos | 44 (con el código, 62 claves y 53 textos: 58 de títulos y 4 de botones) / 0 |
+| 2026-12-11 | código, claves «Retry» en inglés | — | las que lee un componente / sin leer | «Retry» en 3, «Retry edit» y «Retry session» / 23 (achievements 1, planning 6, progress 10, routines 3, settings 1, social 2) |
+| 2026-12-11 | 19 páginas del shell / el perfil de un miembro / la conversación, 390 · 1440 | build local | paradas de Tab antes de `<main>` | 5 · 19 / 4 · 4 / 0 · 0 (el foco va al compositor) |
+| 2026-12-11 | detalle de ejercicio, de rutina y del historial, sesión, conversación, perfil propio y de un miembro, cargando (la API sin responder), 390 · 1440 | build local | `h1` / anunciada | ninguno en las 7 / 5 con etiqueta y `aria-busy`; rutina y sesión, con etiqueta y sin `aria-busy` |
+| 2026-12-11 | ídem, al llegar | build local | CLS | menos de 0,0005, salvo la conversación a 390: 0,0070 (la lista y el compositor; el mismo salto que con la fuente tarde) |
+| 2026-12-11 | volver, 390 · 1440 | build local | caja / área | «Exercises» (detalle de ejercicio, `ink-3`) 73×21 / 74×44 · 74×22; «All messages» (conversación y Nuevo mensaje, `ink-2`) 95×21 / 96×44 · 96×22; las vistas de una rutina y de un entrenamiento enviados, sin `touchTarget` en el código (la cuenta no tiene adjuntos para medirlas); botones con texto: «Profile» (seguidores) 81×36 y «Back to routines» (asistente) 138×36, con el área de 44 en el teléfono; íconos (rutina, historial, sesión) 44×44 en el teléfono y 36×36 desde 768 |
+| 2026-12-11 | Ajustes › Cuenta, el aviso de la semana que no se guardó (la respuesta en 500), 390 y 1440 × dos temas | build local | la marca / su contraste (advertencia, para comparar) / el del título | regla y cruz en carmesí / oscuro 5,41:1 (8,06:1), claro 6,24:1 (4,54:1) / 15,11:1 y 15,56:1 |
+| 2026-12-11 | código, avisos | — | `destructive` / `warning` | 68 llamadas en 46 archivos, todas de «no se pudo» / 0 |
+| 2026-12-11 | todas las pantallas, cada texto de los rangos de Oswald con la cara de reemplazo / con Oswald, 390 · 1440 | build local | ancho, mediana (rango) | `type-button` 1,10 (1,05–1,12) · 1,098; `type-action` 0,984 · 0,949; `type-label` 1,014; `type-panel` 1,011 · 1,008; ningún botón cambia de renglón |
+| 2026-12-11 | ídem, `type-button` con una cara medida sobre mayúsculas (`size-adjust` 76 %, inyectada) | build local | ancho, mediana / p90 / cajas más anchas que con Oswald | 1,008 · 1,006 / 1,02 / 4 de 10 · 9 de 32 (hoy 7 de 10 · 31 de 32) |
+| 2026-12-11 | Progreso, Strength, Ajustes y Privacidad a 1440, con la fuente 3 s tarde, hoy → con esa cara inyectada (Oswald primero) | build local | CLS | 0,0004 · 0,0002 · 0,0001 · 0,0001 → 0 en las cuatro (las pestañas, y «Add goal» / «Not now» en Progreso); la conversación, Historial, Actividad › Tuyas y Ejercicios a 390, iguales con y sin ella (0,0070, 0,0023, 0,0016 y 0,0005: texto de Source Sans) |
+| 2026-12-11 | 15 páginas con fila fija × 320 / 375 / 390 / 768 / 1440 | build local | alto de la fila (px) | 60–63 (Rutinas, Historial), 78 (Ejercicios) y 61 (pestañas) en el teléfono; 56, 55, 74 y 40 a 768; a 1440 igual, sin fila en Ejercicios; el asistente, 106–119 arriba y 65 abajo |
+| 2026-12-11 | ídem, Shift+Tab desde el último control de `<main>` / Tab desde arriba | build local | pasos con el control bajo la fila | 481 de 2.685, en 47 de 75 recorridos / 0 (4 con el centro tapado) |
+| 2026-12-11 | ídem, Shift+Tab por página, 320 · 375 · 390 · 768 · 1440 | build local | bajo la fila / con el centro tapado | Actividad 35/63 · 26/56 · 26/53 · 7/11 · 22/20 (de 120); Ejercicios 54/52 · 50/40 · 41/30 · 28/24 · 0 (de 160); Ajustes 14/14 · 9/8 · 12/12 · 4/3 · 7/4 (de 51); Privacidad 8/7 · 7/5 · 6/3 · 4/3 · 7/6 (de 36); Historial 14/9 · 11/8 · 7/3 · 12/10 · 14/6; Progreso 4/2 · 9/8 · 4/2 · 1/1 · 0; Strength 5/6 · 3/3 · 1/1 · 3/3 · 2/0; Notificaciones 4/1 · 0 · 0 · 1/1 · 1/1; Cuenta 1/0 · 2/2 · 3/3 · 1/1 · 2/2; Entrenamiento 2/2 · 1/1 · 2/1 · 0 · 0; búsqueda 2/2 · 1/0 · 0 · 0 · 0; el asistente 1/1 a 320; Rutinas, Mensajes y seguidores, 0 |
+| 2026-12-11 | ídem, con `scroll-padding` del alto de la fila en `<main>` (inyectado): siempre / solo con `:has(:focus-visible)` | build local | Shift+Tab: bajo la fila / con el centro tapado; Tab: bajo la fila | 4 / 135 · 5 / 141 (hoy 481 / 494); 0 en los dos. Quedan, en parte, la bio de Ajustes y un campo de Notificaciones a 320, y con el segundo un campo de Historial a 768 |
+| 2026-12-11 | 6 anclas de Ajustes y Progreso (`#time-calendar`, `#training-partners`, `#activity-sharing`, `#volume-trends`, `#session-comparison`, `#progress-timeline`), 390 · 1440 | build local | dónde cae el destino desde arriba de `<main>` (bajo la fila) | hoy 96 · 96 (35 · 56); con la reserva siempre, 157 · 136 (96 · 96: se suman la reserva y `scroll-mt-24`); `#volume-trends` a 1440, 242 en los dos (el final de la página) |
+| 2026-12-11 | todas las pantallas (`cls.spec.ts`): normal, fuente 3 s tarde, error y scroll, 390 y 1440 | build local | casos / con menos de 0,0005 | 288 (más 8 que no aplican) / 260 |
+| 2026-12-11 | ídem, carga normal, las que saltan | build local | CLS | Progreso › Carga 0,0090 a 1440 (Distribución muscular); Ajustes › Entrenamiento 0,0043 a 390 y 0,0006 a 1440 (Lugares); Progreso › Workouts 0,0035 a 390 (la línea del mes de Constancia); el asistente de editar 0,0031 a 1440 (el paso 4, al llegar Source Sans); Actividad › Tuyas 0,0006 a 390; las pestañas de Progreso y de Ajustes, 0,0001 a 0,0002 a 1440 |
+| 2026-12-11 | ídem, solo con la fuente tarde | build local | CLS | la conversación 0,0070, Historial 0,0023, Actividad › Tuyas 0,0016 y Ejercicios 0,0005, a 390: texto de Source Sans que cambia de renglón |
+| 2026-12-11 | ídem, con error / al bajar | build local | CLS | Progreso con la API caída: Strength 0,1578 y Load 0,1045 a 390, Workouts 0,0273, Ajustes › Entrenamiento 0,0067 (como en `main`) / Historial, «Load more», 0,0484 a 1440 (lote 3) |
+| 2026-12-11 | Progreso › Carga, 390 / 768 / 1024 / 1440 | build local | carga de Distribución muscular / el mapa, con datos (px) / CLS al llegar | 476 en los cuatro / 1.817 · 1.601 · 1.485 · 1.452 / 0 · 0,0497 · 0 · 0,0090 (la sección de abajo, que asoma al pie de la pantalla, se va) |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -3001,6 +3339,11 @@ Textos:
     llama «Get started»: cambiaría también ahí. Lote 9. **Aprobada (plan del
     lote 9). Construida en el lote 9; en `main` desde `67aa1361` (el SEO del
     teléfono, 92 → 100 en producción).**
+19. Ajustes › Perfil: tres avisos se titulan «Error» (la foto que no se pudo
+    elegir, la altura inválida y el perfil que no se guardó). Un título que
+    diga qué falló, como los demás avisos (textos nuevos), y el de la foto
+    sin el texto del error tal como llega (`(error as Error).message`, que
+    puede estar en inglés; I18N-06). Visto en la base del lote 11.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -3012,6 +3355,44 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir la base del lote 11:
+
+- Ajustes › Perfil: tres avisos se titulan «Error» (elegir la foto, la
+  altura inválida y el perfil que no se guardó), y el de la foto muestra el
+  texto del error tal como llega (`(error as Error).message`), que puede
+  estar en inglés. Propuesta 19 de textos.
+- El perfil de un miembro (`/members/<usuario>`, el layout público) muestra
+  «Sign in» y «Join» con la sesión iniciada. Lógica 7.
+- Detalle de ejercicio, «Recent performances»: cada sesión es un acordeón
+  cuyo `h3` (el de Radix) lleva la fila entera (rutina, estado, día, fecha y
+  duración), así que la lista de títulos del lector de pantalla repite filas
+  enteras. Sin propuesta: es el patrón del acordeón.
+- Las sesiones «PLAT-04 dry run (delete me)» de la cuenta local siguen en
+  las capturas (lógica 3).
+- La regla de color de los avisos choca con §28.8: la línea de conexión
+  dice en carmesí los cambios que no se guardaron, y §4.3 regla 5 reserva el
+  carmesí para destruir datos. OK 5 del plan.
+- El aviso `warning` lleva un círculo (`AlertCircle`) y §4.3 regla 8 da a la
+  advertencia el triángulo, que ya usa `InlineError`. OK 5 del plan.
+- Al llegar Oswald, las pestañas de Progreso y de Ajustes se corren a 1440
+  (de 0,0001 a 0,0004, también con carga normal): es la cara de reemplazo
+  de `type-button`. OK 7 del plan.
+- Con la fuente tarde, los saltos que quedan son de texto de cuerpo (Source
+  Sans 3) que cambia de renglón: la conversación a 390 (0,0070: un renglón
+  de más con la lista anclada abajo), Historial (0,0023), Actividad › Tuyas
+  (0,0016) y Ejercicios (0,0005: el «Last trained» que el lote 10 no
+  buscó). El asistente de editar a 1440, también con carga normal: la
+  descripción del paso 4 («Review and save changes», en 150 px) pasa de dos
+  renglones a uno al llegar Source Sans (0,0031). Propuesta 21 de
+  componentes.
+- Progreso › Carga a 768: al llegar el mapa de Distribución muscular, la
+  sección de abajo, que asomaba 87 px al pie de la pantalla, se va (0,0497;
+  `cls.spec.ts` mide 390 y 1440, donde da 0 y 0,0090). Propuesta 19 de
+  componentes.
+- Progreso › Workouts a 390: la línea del mes de Constancia pasa de uno a
+  dos renglones al llegar el mes, y la leyenda baja 21 px (0,0035). La
+  misma vista está en Agenda. Propuesta 20 de componentes.
 
 Encontrado al medir el lote 10:
 
@@ -3281,6 +3662,25 @@ Tokens y componentes:
     su vacío: Lugares carga 122 px y su vacío mide 146 a 390 y 126 a 1440,
     y deja 0,0043 a 390 (en `main`, 0,0014). Componente compartido:
     barrido de las pantallas que lo usan. Visto en el lote 10.
+19. Progreso › Carga: la carga de Distribución muscular mide 476 px en todos
+    los anchos y el mapa, con datos, de 1.452 (1440) a 1.817 (390); al
+    llegar, la sección de abajo, que asoma al pie de la pantalla, se va
+    (0,0497 a 768, 0,0090 a 1440). Una carga del alto del mapa haría saltar
+    al revés a una cuenta sin series, cuyo vacío es mucho más bajo: decidir
+    antes qué ve una cuenta nueva (por ejemplo, el mapa sin marcas en lugar
+    del vacío). Barrido de Progreso. Visto en la base del lote 11.
+20. Constancia (Progreso › Workouts y Agenda): la línea del mes y sus
+    totales pasa a dos renglones en el teléfono cuando llega el mes, y la
+    leyenda y la grilla bajan 21 px (0,0035 a 390). Reservar dos renglones
+    debajo de `sm` deja uno vacío en los meses que caben en uno. Visto en la
+    base del lote 11.
+21. La cara de reemplazo de Source Sans 3: con la fuente tarde, los saltos
+    que quedan son de texto de cuerpo que cambia de renglón (la conversación
+    0,0070, Historial 0,0023, Actividad › Tuyas 0,0016 y Ejercicios 0,0005,
+    a 390), y el paso 4 del asistente de editar a 1440 cambia de renglón
+    también con carga normal (0,0031). Medir el ancho de Source Sans con su
+    cara de reemplazo, como se midió el de Oswald (lote 8). Token y CSS
+    global: barrido completo. Visto en la base del lote 11.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -3307,6 +3707,10 @@ Fuera de alcance (lógica; solo con OK):
    Que la lista siga también la navegación de Next, o que esos enlaces sean
    anclas comunes. Igual en `main` (visto en el lote 9).
    **Aprobada en el plan del lote 10 (OK 7a); construida en el lote 10; en `main` desde `3766c293`.**
+7. El perfil de un miembro (`/members/<usuario>`) muestra «Sign in» y «Join»
+   con la sesión iniciada: la barra del layout público es estática y no
+   mira la sesión. Decidir qué ve un miembro con sesión (su menú, o nada).
+   Visto en la base del lote 11.
 
 ## Para después
 

@@ -156,6 +156,8 @@ const ONLY_WIDTHS = process.env.UI_PASS_WIDTHS?.split(',').map(Number)
 const WIDTHS = ONLY_WIDTHS ?? [390, 768, 1440]
 /** UI_PASS_REDUCED_MOTION=1 captures as a member who reduces motion. */
 const REDUCED = process.env.UI_PASS_REDUCED_MOTION === '1'
+/** UI_PASS_DARK_ONLY=1 skips the light capture of the full state. */
+const DARK_ONLY = process.env.UI_PASS_DARK_ONLY === '1'
 
 const LONG_SUFFIX =
 	' con un nombre larguísimo para ver cómo se parte en varias líneas'
@@ -262,6 +264,17 @@ type Measure = {
 	tinyText: { count: number; examples: string[] }
 	firstScreen: { height: number; primaryVisible: string[] }
 	mainScrollHeight: number
+	/** Lote 11: every visible heading, with its rank and case, as shown. */
+	headings: { tag: string; rank: string; text: string; transform: string }[]
+	/** Lote 11: each loading, empty and failed block, under its heading. */
+	blocks: {
+		kind: 'loading' | 'empty' | 'error'
+		heading: string
+		text: string
+		top: number
+		height: number
+		rows: number
+	}[]
 }
 
 async function measure(page: Page): Promise<Measure> {
@@ -478,6 +491,64 @@ async function measure(page: Page): Promise<Measure> {
 			.slice(0, 8)
 			.map(name)
 
+		// Lote 11: the headings a member reads (sentence case, §5.2), and the
+		// blocks that stand in for content (a loading block should measure
+		// what replaces it), each under the last heading before it.
+		const visibleText = (el: Element) =>
+			shown(el) && !el.closest('.sr-only, [aria-hidden="true"]')
+		const headingEls = [
+			...document.querySelectorAll(
+				'h1, h2, h3, h4, .type-page, .type-section, .type-panel',
+			),
+		].filter(visibleText)
+		const headings = headingEls.map(el => ({
+			tag: el.tagName.toLowerCase(),
+			rank:
+				(el.getAttribute('class') ?? '').match(
+					/type-(page|section|panel)/,
+				)?.[0] ?? '',
+			text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 80),
+			transform: getComputedStyle(el).textTransform,
+		}))
+		const mainTop = main ? main.getBoundingClientRect().top : 0
+		const mainScroll = main ? main.scrollTop : doc.scrollTop
+		const headingBefore = (block: Element) => {
+			let found = ''
+			for (const h of headingEls) {
+				if (block.contains(h)) break
+				if (
+					h.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING
+				) {
+					found = (h.textContent ?? '').trim().replace(/\s+/g, ' ')
+				}
+			}
+			return found.slice(0, 60)
+		}
+		const blockOf = (kind: 'loading' | 'empty' | 'error', el: Element) => {
+			const r = el.getBoundingClientRect()
+			return {
+				kind,
+				heading: headingBefore(el),
+				text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
+				top: Math.round((r.top - mainTop + mainScroll) * 10) / 10,
+				height: Math.round(r.height * 10) / 10,
+				rows: el.querySelectorAll(':scope > .rule-row').length,
+			}
+		}
+		const blocks = [
+			...[
+				...document.querySelectorAll('main [role="status"][aria-busy="true"]'),
+			]
+				.filter(shown)
+				.map(el => blockOf('loading', el)),
+			...[...document.querySelectorAll('main .max-w-\\[68ch\\].py-3')]
+				.filter(shown)
+				.map(el => blockOf('empty', el)),
+			...[...document.querySelectorAll('main [role="alert"]')]
+				.filter(shown)
+				.map(el => blockOf('error', el)),
+		].sort((a, b) => a.top - b.top)
+
 		return {
 			url: location.pathname + location.search,
 			title: document.title,
@@ -507,6 +578,8 @@ async function measure(page: Page): Promise<Measure> {
 			tinyText: { count: tinyText.length, examples: tinyText.slice(0, 8) },
 			firstScreen: { height: innerHeight, primaryVisible: primary },
 			mainScrollHeight: main?.scrollHeight ?? doc.scrollHeight,
+			headings,
+			blocks,
 		}
 	})
 }
@@ -613,7 +686,8 @@ for (const route of ROUTES) {
 		if (ONLY_STATES && !ONLY_STATES.includes(state)) continue
 		for (const width of WIDTHS) {
 			CASES.push({ route, state, width, theme: 'dark' })
-			if (state === 'full') CASES.push({ route, state, width, theme: 'light' })
+			if (state === 'full' && !DARK_ONLY)
+				CASES.push({ route, state, width, theme: 'light' })
 		}
 	}
 }
