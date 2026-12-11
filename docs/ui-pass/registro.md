@@ -916,6 +916,25 @@ que contradice una regla documentada se propone como enmienda.
   workspace.
 - Este registro queda en la rama, sin push, hasta el próximo OK.
 
+### 2026-12-11 — sesión 27 (plan del lote 12)
+
+- Releí el registro. El owner eligió las propuestas que quedan
+  («Propuestas pendientes», a «¿Planeo el lote 12 con las propuestas que
+  quedan, con la carga de JavaScript de la landing, o cierro la pasada y
+  subo solo el registro?»).
+- Base: la build de producción local de la rama (`6e4e7aae`: `main`
+  `d1a2181e` más este registro), con el backend local y la cuenta de
+  prueba (`lote12-antes`); números en Mediciones, «Base del lote 12», y lo
+  nuevo en «Encontrado al medir la base del lote 12».
+- Las sondas a 320 emulan el teléfono desde ahora: Chromium de escritorio
+  dibuja una barra de desplazamiento de 15 px que un teléfono no tiene, y
+  de ahí salían los 41–42 px de los campos de la serie (componente 24).
+- Una sesión de prueba (Bench Press, una serie guardada y otra con el
+  guardado en 500) quedó descartada como ABORTED. Una primera corrida de la
+  sonda de errores guardó de verdad el perfil de la cuenta local, sin
+  cambios (el simulacro esperaba PUT y el guardado es PATCH; corregido).
+- El plan, abajo («Plan del lote 12»): diez decisiones. Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -2558,6 +2577,248 @@ Lighthouse de la landing (10 corridas del teléfono) contra la base, porque
 inglés y en español: toca `components/ui`, `shared.css` y el shell. Tests,
 typecheck, lint y build.
 
+## Plan del lote 12 (las propuestas que quedan)
+
+Las propuestas abiertas que el lote 11 dejó fuera: los textos 19 a 21 y los
+tokens y componentes 19 a 25, con lo que la base encontró del mismo tipo (una
+serie que no se guardó y cuatro errores de lectura en carmesí). Base: una
+build de producción local de la rama (`lote12-antes`), que es `main`
+(`d1a2181e`) más este registro, con el backend local y la cuenta de prueba;
+números en Mediciones. Las medidas a 320 emulan el teléfono: Chromium de
+escritorio dibuja una barra de desplazamiento de 15 px que un teléfono no
+tiene.
+
+### Hoy
+
+- **La marca de la serie en el vivo** (componente 23). En las tres filas
+  (hecha, actual y por venir), en los dos temas y a 320, 360, 375, 390, 768
+  y 1440, el borde izquierdo es `rule-faint` de 3 px: la serie actual no
+  muestra la regla de `--primary` ni la hecha la verde (§27.3, LIVE-22).
+- **Los campos de la serie** (componente 24). Con el teléfono emulado, a 320
+  reps y RPE miden 45–46 de ancho y el peso 63–65 (alto 44): pasan los 44.
+  Los 41–42 del lote 11 eran la barra de desplazamiento de escritorio, que
+  deja 305 px. No hay nada que cambiar.
+- **La semana de Inicio** (componente 24). Los siete días miden 40–41 × 64
+  a 320 (la columna tiene 288 de 320) y 46 a 360; de borde a borde
+  (inyectado), 44,7–45,7 a 320.
+- **Una serie que no se guardó** (nuevo). «This set didn't save.» y su
+  viñeta van en carmesí, y el anillo de la casilla también, como pide §11.7
+  («`--destructive` error»). §28.8, desde el lote 11, dice que un cambio que
+  no se guardó es una advertencia y que el carmesí queda para destruir
+  datos; la serie que espera la conexión ya lleva el anillo en
+  `warning-strong` y un `WifiOff` debajo.
+- **La calculadora de discos** (componente 22). El error es un recuadro con
+  la regla y «Internal server error» en carmesí, y «Try again»; la carga, un
+  ícono que gira con «Loading equipment…»; el vacío, una caja punteada con
+  el texto centrado y «Open settings» con su ícono. Ninguno es el estado del
+  diseño (`InlineError`, `LoadingRows`, `EmptyModule`; §28.6).
+- **Cuatro errores de lectura en carmesí** (nuevo, del tipo del 22).
+  Descubrir rutinas: un recuadro con borde carmesí, el texto del servidor
+  sin título («Internal server error») y «Try again». El historial de
+  revisiones de un bloque: «Revision history could not be loaded…» en
+  carmesí, sin reintento. Editar una rutina: un ícono en un recuadro
+  carmesí, «Error loading routine», el texto del servidor, «Back to
+  routines» (el masthead ya tiene uno) y «Try again», que no vuelve a leer
+  la rutina (lógica 8, nueva). Los entrenamientos de hoy de Inicio: «Error:
+  {message}» en carmesí, cuando una lectura falla después de la primera (la
+  primera ya tiene su `InlineError`).
+- **Ajustes › Perfil** (texto 19). Tres avisos se titulan «Error»: la foto
+  que no sirve («Error — Please upload a valid image file.»), la estatura
+  inválida y el perfil que no se guardó («Error — Error saving profile:
+  Internal server error»). El de la foto muestra el texto del error tal
+  como llega, que puede no ser nuestro (I18N-06).
+- **Title Case que queda** (textos 20 y 21), solo en inglés: «Download Your
+  Data», «Profile Privacy» (dos), «Personal Records», «Active Session
+  Detected», «Delete Account…» y «Delete Account». Los dos botones se
+  dibujan en mayúsculas (`type-button`): su cambio se oye, no se ve.
+- **Progreso › Carga** (componente 19). La carga de Distribución muscular
+  mide 476 px en todos los anchos; el mapa, 1.817 (390), 1.601 (768) y
+  1.453 (1440); el vacío, 70–90. Con los datos 1,5 s tarde, una cuenta con
+  series salta 0, 0,0498 y 0,0088 (390, 768, 1440) y una cuenta nueva
+  0,149, 0,112 y 0,103: su vacío sube Volumen unos 400 px. Una carga del
+  alto del mapa (inyectada) deja la primera en 0 y lleva la nueva a
+  0,28–0,35; que Volumen espere mientras carga Distribución muscular
+  (inyectado, solo CSS) da 0 en los seis.
+- **La línea del mes de Constancia** (componente 20). Mientras carga es un
+  renglón vacío; el mes actual llega en dos en el teléfono (tres en español
+  a 320), y la leyenda y la grilla bajan 21 px (0,0035 a 390). Los meses
+  anteriores, a los que se llega con un clic, ocupan uno en inglés desde
+  375 y dos en español hasta 375 (tabla en Mediciones).
+- **La cara de reemplazo de Source Sans 3** (componente 21). En 16 páginas,
+  a 390 en inglés y en español y a 1440, con la cara de hoy y con cuatro
+  más (el `size-adjust` de hoy, 93,76 %, por 0,97, 0,985, 1,015 y 1,03): los
+  textos que cambian de renglón al llegar la fuente son 15 (6 en la primera
+  pantalla) hoy, y 17 (7), 12 (4), 34 (11) y 43 (15). Ninguna saca el de la
+  conversación a 390, el salto más grande (0,0070).
+- **La hoja de la app lee `docs/`** (componente 25). 113 clases salen solo
+  de palabras de `docs/` y nada las usa: sin ellas, la hoja pasa de 136.173
+  a 118.094 bytes (brotli, de 18.532 a 16.595).
+- **La banda de la sesión activa** (nuevo). Con un entrenamiento en curso,
+  la banda «Active workout session in progress» llega después de la página
+  y la empuja entera: 0,0626 a 390, 0,0323 a 768 y 0,0281 a 1440, en
+  Progreso › Carga; sin sesión, 0. Propuesta 26 (fuera de este lote).
+
+### 12.1 Marcas y colores
+
+- La marca de la serie: OK 1. Una serie que no se guardó: OK 2.
+
+### 12.2 Estados
+
+- La calculadora: OK 4. Los errores de lectura: OK 5.
+
+### 12.3 Textos
+
+- Los textos 19 a 21: OK 6. La prueba que lee «Download Your Data»
+  (`account-deletion.test.ts`) cambia con él.
+
+### 12.4 Saltos y áreas de toque
+
+- Distribución muscular: OK 7. La línea del mes: OK 8. La fuente de cuerpo:
+  OK 9. La semana: OK 3. Los campos de la serie, nada: ya pasan.
+
+### 12.5 La hoja
+
+- `docs/` fuera de la hoja: OK 10.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **La marca de la serie** (componente 23): (a) el renglón pinta solo su
+   borde de arriba (`border-t-rule-faint` en lugar de `border-rule-faint`):
+   la serie actual muestra la regla de `--primary` y la hecha la verde, como
+   pide §27.3 desde LIVE-22; las por venir pierden la línea tenue de la
+   izquierda (la marca sin color es transparente). (b) Como hoy, con una
+   enmienda de §27.3 que saque las marcas de la serie. Recomiendo (a).
+2. **Una serie que no se guardó** (nuevo): (a) la línea pasa a advertencia,
+   `TriangleAlert` en `warning-strong` y el texto en `ink-2`, con su «Try
+   again» de enlace como hoy (§28.8), y el anillo de la casilla pasa a
+   `warning-strong`, el de cuando guarda o espera la conexión: la línea de
+   abajo dice cuál, y el lector de pantalla lo anuncia como hoy. Una
+   enmienda de §11.7. (b) Solo la línea; el anillo sigue en carmesí, como
+   pide §11.7. (c) Como hoy. Recomiendo (a): §28.8 ya dice que un cambio
+   que no se guardó es una advertencia.
+3. **La semana de Inicio** (componente 24): (a) debajo de `sm` la tira llega
+   a los bordes de la pantalla (cancela el margen del shell,
+   `--shell-gutter`): los días pasan de 40–41 a 44,7–45,7 de ancho a 320 y
+   de 46 a 50 a 360, y las reglas de arriba y de abajo cruzan la pantalla.
+   (b) Como hoy: pasan el mínimo de WCAG 2.5.8 (24 px), no los 44 de la
+   crítica, solo debajo de 360. Recomiendo (a).
+4. **La calculadora de discos** (componente 22, con la carga y el vacío):
+   (a) el error es `InlineError`, titulado «Training locations could not be
+   loaded» / «No se pudieron cargar los lugares de entrenamiento» (el de
+   Ajustes › Entrenamiento), con el texto del servidor debajo y «Try
+   again», que vuelve a leer como hoy; la carga, `LoadingRows` («Loading
+   equipment…» pasa a ser su etiqueta); el vacío, `EmptyModule` con el mismo
+   título, la misma descripción y «Open settings» (sin el ícono). Sin textos
+   nuevos. (b) Solo el error. (c) Como hoy. Recomiendo (a).
+5. **Los errores de lectura** (nuevos): (a) los cuatro pasan a
+   `InlineError` (§28.6), con un título que dice qué falló y el texto del
+   servidor debajo, y cada uno conserva lo que hace hoy. Descubrir rutinas,
+   con su «Try again»; título nuevo, «Shared routines could not be loaded»
+   / «No se pudieron cargar las rutinas compartidas». El historial de un
+   bloque, sin reintento; título, su texto de hoy. Editar una rutina, con
+   su «Try again» de hoy y sin el segundo «Back to routines»; título,
+   «Error loading routine», el de hoy. Los entrenamientos de hoy, sin
+   reintento; título nuevo, «Today’s workouts could not be loaded» / «No se
+   pudieron cargar los entrenamientos de hoy» («Error: {message}» deja de
+   usarse). (b) Lo mismo, pero editar una rutina conserva su «Back to
+   routines». (c) Como hoy. Recomiendo (a).
+6. **Los textos** (19 a 21): (a) en Ajustes › Perfil, el aviso de la foto
+   se titula «Your photo was not changed» / «Tu foto no se cambió» (el que
+   ya sale cuando no se pudo subir) y dice el motivo con nuestras palabras
+   («Image size must be less than 2MB.», «Please upload a valid image
+   file.» o, con otro error, «Error selecting image.»), nunca el texto del
+   error tal como llega; la estatura inválida y el perfil que no se guardó
+   se titulan «Your profile was not saved» / «Tu perfil no se guardó»
+   (nuevo), con el motivo debajo: la estatura, como hoy; el servidor, sin
+   «Error saving profile:» delante. Y las siete frases en Title Case pasan a
+   sentence case, solo en inglés (abajo). (b) Solo las siete frases. (c)
+   Como hoy. Recomiendo (a).
+7. **Distribución muscular** (componente 19): (a) Volumen espera oculto
+   mientras carga Distribución muscular y aparece con ella (solo CSS: las
+   dos lecturas siguen en paralelo): 0 en los seis casos medidos, para una
+   cuenta con series y para una nueva. Si Distribución muscular tarda más,
+   Volumen aparece con ella; si falla, con su error. El ancla
+   `#volume-trends` cae donde hoy (93 a 390 y 242 a 1440, con los datos
+   1,5 s tarde; a 4 s se pierde hoy y con (a)). (b) La carga toma el alto
+   del mapa (0 para una cuenta con series) y una cuenta nueva ve el mapa sin
+   marcas en lugar del vacío: cambia lo que ve una cuenta nueva. (c) Como
+   hoy. Recomiendo (a).
+8. **La línea del mes** (componente 20): (a) mientras carga, la línea ocupa
+   dos renglones debajo de `sm` (hoy, uno): el mes actual llega sin salto en
+   inglés de 320 a 414 y en español de 360 a 414; en español a 320, que usa
+   tres, baja uno en lugar de dos. A 768 en español sigue bajando uno, como
+   hoy. Los meses anteriores se abren con un clic: ahí no hay salto que
+   cuente. La misma vista está en Agenda. (b) Dos renglones siempre debajo
+   de `sm`: uno vacío en los meses que caben en uno. (c) Como hoy (0,0035 a
+   390). Recomiendo (a).
+9. **La fuente de cuerpo** (componente 21): (a) como hoy: ninguna de las
+   cuatro caras medidas saca el salto de la conversación, y la mejor (por
+   0,985) cambia 12 textos de renglón en lugar de 15, con un cambio que
+   alcanza todas las páginas; la propuesta se cierra con esta medición. (b)
+   La cara por 0,985 (en el generador de `font-fallbacks.css`), con el
+   barrido completo. Recomiendo (a).
+10. **`docs/` fuera de la hoja** (componente 25): (a) `app/globals.css` deja
+    de leer `docs/` (`@source not '../docs'`, como ya hace con
+    `features/site`): 113 reglas menos, ninguna en uso; la hoja de la app
+    baja de 136.173 a 118.094 bytes (brotli, de 18.532 a 16.595), y lo que
+    se escribe en el registro deja de cambiar la hoja. (b) Como hoy.
+    Recomiendo (a).
+
+Textos nuevos: tres (el perfil que no se guardó, las rutinas compartidas y
+los entrenamientos de hoy), en los dos idiomas. Cambiados: siete frases en
+inglés (6). Sin uso desde este lote, como las 23 «Retry»: «Error» y «Error
+saving profile: {message}» de Ajustes, y «Error: {message}» de Inicio.
+Componentes nuevos: ninguno. Enmiendas del diseño: §11.7 (2a).
+
+Los textos de los OK 5 y 6, como quedarían:
+
+- Nuevos: `settings.profilePage.profileNotSaved` «Your profile was not
+  saved» / «Tu perfil no se guardó»; `routines.discovery.loadError`
+  «Shared routines could not be loaded» / «No se pudieron cargar las
+  rutinas compartidas»; `planning.dashboardActions.todayLoadError`
+  «Today’s workouts could not be loaded» / «No se pudieron cargar los
+  entrenamientos de hoy».
+- En inglés (el español ya coincide): `core.accountDeletion.exportFirst`
+  «…use Download your data, just above…»;
+  `settings.privacyCapNote.changeUnderProfilePrivacy` «Change it under
+  Profile privacy»; `settings.profilePage.locationHint` «…under
+  <link>Profile privacy</link>.»; `settings.featuredItems.description`
+  «…your Personal records privacy setting…»;
+  `routines.detail.activeSessionTitle` «Active session detected»;
+  `settings.deleteAccount.open` «Delete account…»;
+  `settings.deleteAccount.confirm` «Delete account».
+
+### Fuera de este lote
+
+- Los textos 14 (los días de Rutinas: lógica) y 17 (los mensajes del
+  proveedor en el idioma de la persona).
+- Lógica 1 (una sesión ABORTED que se ve en curso), 3 (las sesiones de
+  prueba de la cuenta local), 7 (el perfil de un miembro con «Sign in» y
+  «Join») y 8 (nueva: el «Try again» del error de editar una rutina no la
+  vuelve a leer).
+- La banda de la sesión activa (propuesta 26, nueva): pide decidir qué
+  muestra el shell mientras no sabe si hay un entrenamiento en curso.
+- Los saltos de Strength, Load y Workouts con la API caída.
+- Las claves sin uso («Retry» y las de este lote): no se ven.
+- La carga de JavaScript de la landing (Para después).
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`); las
+opciones con más de una salida, lado a lado con `?ui=b`. Las sondas de esta
+base contra la build nueva: las marcas y el anillo del vivo en los dos temas
+(color y contraste), la serie que no se guardó, la calculadora en sus tres
+estados, los cuatro errores y los avisos de Ajustes con la API en 500, la
+semana y los campos con el teléfono emulado de 320 a 414, Distribución
+muscular con una cuenta con series y una nueva (y su ancla), la línea del
+mes en inglés y en español, y la hoja (reglas y bytes). Capturas a
+320/375/390/768/1280/1440 en los dos temas y en español; CLS normal, con la
+fuente tarde, con error y con scroll a 390 y 1440 (`cls.spec.ts`); teclado;
+áreas de 44 sin pisarse; consola; movimiento reducido. Lighthouse de Login
+(10 corridas del teléfono) contra la base, porque cambia la hoja de la app.
+Barrido completo (712 casos), en inglés y en español: cambia la hoja de la
+app. Tests, typecheck, lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -3414,6 +3675,30 @@ cookie de vista previa para la landing.
 | 2026-12-11 | landing, Lighthouse 13.7 | prod | teléfono, 10 + 10 corridas: rendimiento, mediana (rango) · LCP · TBT / escritorio, 5 | 86 (74–95) y 84 (72–95) · 1,70 s · 528 y 593 ms (220–1.563) / 99 (70–99), LCP 0,46 s; accesibilidad, buenas prácticas y SEO 100 |
 | 2026-12-11 | ídem, contra el lote 10 en producción (01:57 UTC) | prod | scripts / hilo principal en el teléfono, medianas | 21 y 669.840 bytes en los dos, iguales uno por uno / evaluación de scripts 855 → 1.148 ms, estilo y layout 789 → 1.040, dibujo 233 → 276: todo más lento, la máquina |
 
+Base del lote 12. Una build de producción local de la rama, que es `main`
+`d1a2181e` más este registro (`lote12-antes`, con `VERCEL_ENV=production`),
+con el backend local y la cuenta de prueba. Los campos y la semana, con el
+teléfono emulado (`isMobile`: barras de desplazamiento superpuestas, como
+en un teléfono); las cargas, los errores y el guardado fallido, respondidos
+en el navegador:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-11 | entrenamiento en vivo, serie hecha / actual / por venir, dos temas, 320 · 360 · 375 · 390 · 768 · 1440 | build local | borde izquierdo | `rule-faint` de 3 px en todas; nunca `--primary` ni `--success-strong` |
+| 2026-12-11 | ídem, los campos con el teléfono emulado, 320 · 360 | build local | ancho de reps y RPE / del peso, hecha y actual (alto 44) | 46,2 y 45,0 / 64,7 y 63,0 · 57,9 y 56,8 / 81,1 y 79,5; con Chromium de escritorio a 320 (barra de 15 px), 41,8 y 40,6 / 58,5 y 56,8; «102.5» en Space Mono de 16 px, 49 |
+| 2026-12-11 | Inicio, la semana, teléfono emulado, 320 · 360 · 375 · 390 · 414 | build local | ancho de los días (alto 64) / de borde a borde (inyectado) | 40,1–41,1 · 45,8–46,9 · 48,0–49,0 · 50,1–51,1 · 53,6–54,6 / 44,7–45,7 · 50,4–51,4 · 52,6–53,6 · 54,7–55,7 · 58,1–59,1 |
+| 2026-12-11 | vivo, una serie que no se guardó (el PUT en 500), 390 en los dos temas · 1440 | build local | color de la línea y de su viñeta / del anillo | `destructive`: oklch(0,66 0,15 28) en oscuro, oklch(0,495 0,17 28) en claro / el mismo (§11.7) |
+| 2026-12-11 | calculadora de discos (Bench Press), 390 · 1440 | build local | error / carga / vacío | regla `border-l-destructive`, «Internal server error» en carmesí y «Try again» / un ícono que gira y «Loading equipment…» / caja punteada, texto centrado y «Open settings» con su ícono |
+| 2026-12-11 | Descubrir rutinas / el historial de un bloque / editar una rutina, con la API en 500, 390 · 1440 | build local | el error | recuadro con borde carmesí, «Internal server error» y «Try again» / «Revision history could not be loaded…» en carmesí, sin reintento / ícono en un recuadro carmesí, «Error loading routine», «Internal server error», «Back to routines» y «Try again», que no vuelve a leer (4 lecturas antes y después) |
+| 2026-12-11 | Ajustes › Perfil, un archivo que no es imagen / el perfil que no se guardó (el PATCH en 500), inglés · español | build local | el aviso | «Error — Please upload a valid image file.» · «Error — Sube un archivo de imagen válido.» / «Error — Error saving profile: Internal server error» · «Error — Error al guardar el perfil: Internal server error» |
+| 2026-12-11 | Progreso › Carga, Distribución muscular, 390 · 768 · 1440 | build local | alto de la carga / del mapa / del vacío (px) | 476 en los tres / 1.817 · 1.601 · 1.453 / 90 · 70 · 70 |
+| 2026-12-11 | ídem, los datos 1,5 s tarde, sin sesión, teléfono emulado a 390 | build local | CLS, cuenta con series · cuenta nueva (el vacío, simulado) | hoy 0 · 0,0498 · 0,0088 y 0,1488 · 0,1119 · 0,1028; con la carga del alto del mapa (inyectada), 0 · 0 · 0 y 0,3250 · 0,2821 · 0,3501; con Volumen oculto mientras carga Distribución muscular (inyectado), 0 en los seis |
+| 2026-12-11 | `/progress/load#volume-trends`, los datos 1,5 s / 4 s tarde, 390 · 1440 | build local | dónde queda el título desde arriba de `<main>` | hoy y con Volumen oculto, 93 · 242 (el final de la página) / hoy 1.443 · 1.219, con Volumen oculto 2.169 · 1.798: fuera de la pantalla en los dos |
+| 2026-12-11 | Progreso › Workouts, Constancia, los cuatro meses (el actual primero), inglés / español | build local | renglones de la línea del mes, 320 · 360 · 375 · 390 · 414 · 768 | 2-2-2-1 · 2-2-2-1 · 2-2-1-1 · 2-1-1-1 · 2-1-1-1 · 1-1-1-1 / 3-2-2-2 · 2-2-2-2 · 2-2-2-2 · 2-2-2-1 · 2-2-2-1 · 2-1-1-1; cargando, un renglón vacío |
+| 2026-12-11 | 16 páginas, 390 en inglés y en español y 1440, la cara de Source Sans 3 de hoy (`size-adjust` 93,76 %) / por 0,97 · 0,985 · 1,015 · 1,03 (inyectadas) | build local | textos que cambian de renglón al llegar la fuente (en la primera pantalla) | 15 (6) / 17 (7) · 12 (4) · 34 (11) · 43 (15); la conversación a 390, 1 (1) en las cinco |
+| 2026-12-11 | la hoja de la app, con y sin `docs/` | build local | clases que salen solo de `docs/` / bytes, minificada · brotli | 113, ninguna en uso / 136.173 → 118.094 · 18.532 → 16.595 |
+| 2026-12-11 | Progreso › Carga con un entrenamiento en curso, 390 · 768 · 1440 | build local | CLS de `<main>` al llegar la banda de la sesión activa | 0,0626 · 0,0323 · 0,0281; sin sesión, 0 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -3520,6 +3805,24 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir la base del lote 12:
+
+- Una serie que no se guardó va en carmesí: la línea, su viñeta y el anillo
+  de la casilla (§11.7), contra §28.8 enmendado en el lote 11. OK 2 del
+  plan.
+- Cuatro errores de lectura en carmesí, fuera de `InlineError` (§28.6):
+  Descubrir rutinas, el historial de un bloque, editar una rutina y los
+  entrenamientos de hoy de Inicio. OK 5 del plan.
+- Editar una rutina: el «Try again» del error llama `router.refresh()`, que
+  no vuelve a leer la rutina (4 lecturas antes y después del clic). Lógica
+  8.
+- La banda de la sesión activa empuja `<main>` al llegar (0,0626 a 390).
+  Propuesta 26.
+- Los 41–42 px de los campos de la serie a 320 (componente 24) eran la
+  barra de desplazamiento de Chromium de escritorio, que deja 305 px; con
+  el teléfono emulado miden 45–46. Las sondas a 320 emulan el teléfono
+  desde este lote.
 
 Encontrado al medir el lote 11:
 
@@ -3935,6 +4238,9 @@ Tokens y componentes:
     45,7 px), y que el peso no tome más que reps y RPE debajo de `sm` si
     el número más largo entra. Cambia cómo se ven Inicio y el vivo a 320:
     barrido de los dos. Visto al medir el lote 11.
+    **Medida otra vez en la base del lote 12, con el teléfono emulado: los
+    campos de la serie miden 45–46 a 320 (los 41–42 eran la barra de
+    desplazamiento de Chromium de escritorio); queda la semana, 40–41.**
 25. La hoja de la app lee también `docs/`: palabras del registro y de
     las fuentes de los PDF que parecen clases salen como reglas que nada
     usa. Con el lote 11, `.border-t-rule-faint` (del texto de la
@@ -3944,6 +4250,14 @@ Tokens y componentes:
     hace con `features/site`). Cambia solo qué reglas sobran: comparar
     la hoja antes y después, y el barrido completo. Visto en producción
     después del lote 11.
+26. La banda de la sesión activa («Active workout session in progress» y
+    «Resume») llega después de la página y la empuja entera cada vez que se
+    abre la app con un entrenamiento en curso: 0,0626 a 390, 0,0323 a 768 y
+    0,0281 a 1440 (Progreso › Carga). Reservar su alto mientras se lee la
+    sesión haría saltar al revés a quien no entrena, que es casi siempre;
+    el dispositivo ya sabe si tiene un entrenamiento en curso (LIVE-30), y
+    la banda podría salir de ahí desde el principio. Toca el shell: barrido
+    completo. Visto en la base del lote 12.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -3974,6 +4288,10 @@ Fuera de alcance (lógica; solo con OK):
    con la sesión iniciada: la barra del layout público es estática y no
    mira la sesión. Decidir qué ve un miembro con sesión (su menú, o nada).
    Visto en la base del lote 11.
+8. Editar una rutina: el «Try again» del error de carga llama
+   `router.refresh()`, que no vuelve a leer la rutina (los datos son de
+   TanStack Query, no de la página): 4 lecturas antes y después del clic.
+   Que llame al `refetch` de la lectura. Visto en la base del lote 12.
 
 ## Para después
 
