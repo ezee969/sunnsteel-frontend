@@ -881,6 +881,41 @@ que contradice una regla documentada se propone como enmienda.
 - PDF `lote11-ui-pass-1.pdf` (214 KB, 12 páginas), fuente en `fuentes/lote11.html` y
   `fuentes/figuras-lote11.json`. Sin push: espera el OK.
 
+### 2026-12-11 — sesión 26 (lote 11 en `main`)
+
+- OK del owner al lote 11 («Doy el OK», a «¿Doy el merge de la rama
+  ui-pass-1 a main y hago push, que despliega en Vercel?»): en Aprobado.
+- Merge: fast-forward de `main`, `3766c293..d1a2181e`, con los 15 commits
+  de esta pasada desde el lote 10 (el registro del lote 10 en `main`, el
+  plan, los siete de lo aprobado, los cinco arreglos y la crítica);
+  empujé solo `ui-pass-1:main`. CI en verde (Frontend CI 2m49s,
+  End-to-end 4m40s) y Vercel `dpl_GuPvmwLnFKcLFKRHCE5wHtxZtfnv` READY en
+  producción (7m38s de build).
+- Medido en producción sin iniciar sesión (Mediciones, «Lote 11 en
+  `main`»): la landing sirve las hojas de la build local de la rama, y
+  Login la de la app con una regla más que nada usa (propuesta 25). La
+  cara de mayúsculas está en las dos y el botón de Login la tiene detrás
+  de Oswald; el perfil de un miembro que no existe (el layout público)
+  empieza en «Skip to content» / «Saltar al contenido», y Enter lleva el
+  foco a `<main>` sin cambiar la dirección. Consola: 0 en Login y la
+  landing; en el miembro que no existe, el 404 esperado.
+- Lighthouse del teléfono en producción: 86 en una primera tanda de 10
+  (74–95) y 84 en una segunda (72–95); escritorio, 99 (70–99). En el
+  lote 10, 90,5 y 92,5, a la madrugada, con los mismos scripts (21,
+  669.840 bytes, iguales uno por uno): ahora todo el hilo principal sale
+  25–35 % más lento, también el estilo y el dibujo. Es la máquina; la
+  comparación intercalada de la rama dio 87 → 86.
+- La app no se mide en producción: pide iniciar sesión y las cuentas de
+  producción son reales. Sus números son los de la build local de la
+  rama.
+- La captura programada del portfolio de la madrugada (02:05 UTC, sobre
+  `3766c293`) falló por un límite del registro de imágenes («Rate
+  exceeded»), antes del lote: no tiene que ver con él.
+- Limpieza: borré la base del scratchpad (`base11w`; primero su enlace a
+  `node_modules`) y sus dos entradas en el `.claude/launch.json` del
+  workspace.
+- Este registro queda en la rama, sin push, hasta el próximo OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -2680,6 +2715,7 @@ typecheck, lint y build.
 | 2026-12-10 | Plan del lote 10 («OK, todas en (a)», a «¿Das el OK al plan del lote 10 con 1a 2a 3a 4a 5a 6a 7a 8a?»): el plan entero (10.1 a 10.5); Rangos con los seis paneles desde el principio (1a); la banda a 12 px con 4 px arriba (2a); los textos 7, 9, 11, 15 y 16 (3a); el número de Exercises en su renglón (4a); el nombre de las reacciones a la vista en el teléfono (5a); `InlineError` en «Your plan», con su costo cuando la lectura falla (6a); «How to install» abre su pregunta también con la navegación de Next (7a, lógica 6); Entrada sin reintentos (8a, lógica 5) |
 | 2026-12-10 | Lote 10 (PDF `lote10-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK», a «¿Das el OK para mergear el lote 10 a `main` y hacer push?»). No objetó las dos decisiones al medir (Lugares carga con dos renglones; la línea de cifrado real en la carga de Nuevo mensaje) ni sus costos. No aprueba las propuestas nuevas (componentes 17 y 18) |
 | 2026-12-11 | Plan del lote 11 («OK, todas en (a)», a «¿Das el OK al plan del lote 11 con las ocho decisiones en (a)?»): el plan entero (11.1 a 11.4); sentence case en los 65 títulos en inglés (1a); «Try again» / «Reintentar» en los cinco reintentos (2a); `SkipLink` en el shell y en el layout público (3a); `BackLink` en las cinco copias (4a); los avisos de un fallo pasan a `warning` con el triángulo, y la banda de conexión también (5a); `<main>` reserva el alto medido de la fila fija y las anclas pasan a `scroll-mt-6` (6a); una cara de reemplazo de mayúsculas para `type-button` (7a); la carga de Lugares con el alto de su vacío (8a) |
+| 2026-12-11 | Lote 11 (PDF `lote11-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK», a «¿Doy el merge de la rama ui-pass-1 a main y hago push, que despliega en Vercel?»). No objetó los cinco arreglos al medir ni el costo de 8a (Lugares con la API caída, 0,0067 → 0,0119 a 390). No aprueba las propuestas nuevas (textos 20 y 21; componentes 22 a 24) |
 
 ## Mediciones
 
@@ -3365,6 +3401,19 @@ guardados fallidos, respondidos en el navegador:
 | 2026-12-11 | rama | — | lock:check / lint / typecheck / tests / build | ok (812 entradas) / ok / ok / 1418/1418 (170 archivos) / ok |
 | 2026-12-11 | barrido completo (712 casos), inglés / español | rama | `ui:regression`, 2 workers | 712/712 · 712/712, sin reintentos (17,8 · 18,5 min) |
 
+Lote 11 en `main`. Producción (`https://sunnsteel-frontend.vercel.app`,
+`dpl_GuPvmwLnFKcLFKRHCE5wHtxZtfnv`, `d1a2181e`), sin iniciar sesión, con la
+cookie de vista previa para la landing.
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-11 | Login y la landing, en-390 y es-1440 | prod | hojas / precargas de fuente / `h1` / consola | la landing, las de la build local (`c5b6a8a0…` y `6b271d9f…`); Login, `6b271d9f…` y `64d4041f…`, que es la hoja de la app de la build local más `.border-t-rule-faint` (133.107 bytes contra 133.051; no cambia nada más) / 7 / 1 / 0 |
+| 2026-12-11 | Login y un miembro que no existe, en-390 y es-1440 | prod | caras de mayúsculas / fuente del botón / primer Tab / Enter | `Oswald Fallback Arial Caps` y `Oswald Fallback Roboto Caps` en las cuatro / Oswald y después esas dos / Login, la marca (su layout no tiene el salto); el miembro, «Skip to content» 122×44 y «Saltar al contenido» 142×44, en 8,8 / el foco en `<main>`, sin `#` |
+| 2026-12-11 | ídem, consola | prod | errores | Login 0; el miembro que no existe, 2: el 404 de `GET /api/profiles/<usuario>`, el del navegador y el `logger.error` del cliente HTTP |
+| 2026-12-11 | landing: `hero` a 375×667, `shifts`, `anchors` y consola | prod | el botón / CLS al cargar, con la fuente 3 s tarde y al bajar / anclas / consola | visible (341–389 en inglés, 352–400 en español, de 667) / 0, hasta 0,0009 y 0 / como en la rama / 0 en los cuatro |
+| 2026-12-11 | landing, Lighthouse 13.7 | prod | teléfono, 10 + 10 corridas: rendimiento, mediana (rango) · LCP · TBT / escritorio, 5 | 86 (74–95) y 84 (72–95) · 1,70 s · 528 y 593 ms (220–1.563) / 99 (70–99), LCP 0,46 s; accesibilidad, buenas prácticas y SEO 100 |
+| 2026-12-11 | ídem, contra el lote 10 en producción (01:57 UTC) | prod | scripts / hilo principal en el teléfono, medianas | 21 y 669.840 bytes en los dos, iguales uno por uno / evaluación de scripts 855 → 1.148 ms, estilo y layout 789 → 1.040, dibujo 233 → 276: todo más lento, la máquina |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -3524,6 +3573,10 @@ Encontrado al medir el lote 11:
 - La tabla de Distribución muscular de Progreso › Carga pasa de su caja,
   que se desplaza, a 320, 375, 390 y 768, como en la base: la página no
   se corre.
+- En producción, la hoja de la app tiene una regla más que la de la build
+  local, `.border-t-rule-faint`, que no usa nada: Tailwind lee también
+  `docs/`, y la sacó del texto de la propuesta 23, escrito después de esa
+  build. Propuesta 25 de componentes.
 
 Encontrado al medir la base del lote 11:
 
@@ -3882,6 +3935,15 @@ Tokens y componentes:
     45,7 px), y que el peso no tome más que reps y RPE debajo de `sm` si
     el número más largo entra. Cambia cómo se ven Inicio y el vivo a 320:
     barrido de los dos. Visto al medir el lote 11.
+25. La hoja de la app lee también `docs/`: palabras del registro y de
+    las fuentes de los PDF que parecen clases salen como reglas que nada
+    usa. Con el lote 11, `.border-t-rule-faint` (del texto de la
+    propuesta 23, escrito después de la build local), y por eso la hoja
+    de producción no se llama como la de esa build. Que
+    `app/globals.css` no lea `docs/` (`@source not '../docs'`, como ya
+    hace con `features/site`). Cambia solo qué reglas sobran: comparar
+    la hoja antes y después, y el barrido completo. Visto en producción
+    después del lote 11.
 
 Fuera de alcance (lógica; solo con OK):
 
