@@ -480,7 +480,7 @@
 		"heading": "Entrenar",
 		"noActiveWorkout": "Sin entrenamiento en curso",
 		"errorTitle": "No pudimos comprobar si tienes un entrenamiento en curso",
-		"description": "No tienes un entrenamiento en curso en este momento. Elige una rutina para empezar a entrenar, o revisa tu historial.",
+		"description": "Elige una rutina para empezar a entrenar, o revisa tu historial.",
 		"trainAnotherDay": "Entrenar otro día",
 		"goTo": "Ir a",
 		"goToRoutines": "Ir a rutinas",

@@ -138,8 +138,10 @@ function RecordTimelineItem({
 			{/* ui-pass lote 4 (§22.3): below `md` each control has a 44px tap
 			    area. When the two wrap (Spanish at 320, long names at 375),
 			    32px between the lines keeps Send's area off the recap link,
-			    which it used to cover; on one line nothing changes. */}
-			<div className="flex flex-wrap items-center gap-x-4 gap-y-1 max-md:gap-y-8">
+			    which it used to cover; on one line nothing changes. Lote 10:
+			    Send drops the 16px the button gives an icon, so wrapped it starts
+			    under the recap link; the 32px on one line are now the row's. */}
+			<div className="flex flex-wrap items-center gap-x-8 gap-y-1 max-md:gap-y-8">
 				<Button variant="link" className="h-auto w-fit p-0" asChild>
 					<Link href={`/workouts/sessions/${item.session.sessionId}`}>
 						{tTimeline('openRecap')}
@@ -149,7 +151,7 @@ function RecordTimelineItem({
 				<Button
 					type="button"
 					variant="link"
-					className="h-auto w-fit gap-1 p-0"
+					className="h-auto w-fit gap-1 p-0 has-[>svg]:px-0"
 					aria-label={tTimeline('sendRecordLabel', { name: lift })}
 					onClick={() => setSending(true)}
 				>

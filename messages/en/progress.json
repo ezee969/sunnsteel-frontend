@@ -176,6 +176,7 @@
 		"measurementsLegend": "Measurements ({unit}) and body fat (%)",
 		"cancel": "Cancel",
 		"save": "Save",
+		"emptyTitle": "No measurements yet",
 		"startHistory": "Log your weight or a measurement to start your history."
 	},
 	"tabs": {

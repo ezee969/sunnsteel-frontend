@@ -33,7 +33,6 @@ function NewMessage() {
 	const t = useTranslations('messaging.new')
 	const tComposer = useTranslations('messaging.composer')
 	const tCommon = useTranslations('messaging.common')
-	const tThread = useTranslations('messaging.thread')
 	const errorText = useApiErrorMessage()
 	const { push } = useToast()
 	const router = useRouter()
@@ -58,16 +57,7 @@ function NewMessage() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [existing, member.data, router, attachRef?.kind, attachRef?.id])
 
-	// ui-pass lote 5 (§22.3): the conversation's way back, with its 44px area.
-	const back = (
-		<Link
-			href="/messages"
-			className={`type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline ${touchTarget}`}
-		>
-			<ArrowLeft className="size-4" aria-hidden />
-			{tThread('back')}
-		</Link>
-	)
+	const back = <BackToMessages />
 
 	if (!to) {
 		return (
@@ -78,19 +68,7 @@ function NewMessage() {
 		)
 	}
 
-	if (member.isPending || existing) {
-		return (
-			<div
-				role="status"
-				aria-busy="true"
-				aria-label={t('loading')}
-				className="space-y-3"
-			>
-				<Skeleton className="h-10 w-56" />
-				<Skeleton className="h-24 w-full" />
-			</div>
-		)
-	}
+	if (member.isPending || existing) return <NewMessageLoading />
 
 	if (member.isError || !member.data.messaging?.canStart) {
 		return (
@@ -166,12 +144,57 @@ function NewMessage() {
 	)
 }
 
+/** ui-pass lote 5 (§22.3): the conversation's way back, with its 44px area. */
+function BackToMessages() {
+	const t = useTranslations('messaging.thread')
+	return (
+		<Link
+			href="/messages"
+			className={`type-body-sm inline-flex items-center gap-1 self-start text-ink-2 underline-offset-4 hover:text-foreground hover:underline ${touchTarget}`}
+		>
+			<ArrowLeft className="size-4" aria-hidden />
+			{t('back')}
+		</Link>
+	)
+}
+
+/**
+ * ui-pass lote 10 (component 8): the page's anatomy while the member loads,
+ * as the conversation's loading state is (lote 5): the real way back, the
+ * header (avatar, name, handle) over its double rule, the line on encryption
+ * and the composer as one block. The encryption line is the real one: it is
+ * the same for every member, and as a one-line block it left the composer's
+ * block 27px above the composer on a phone, where the line wraps. It is also
+ * the first paint, before the address is read, so the page keeps one shape
+ * until the member arrives.
+ */
+function NewMessageLoading() {
+	const t = useTranslations('messaging.new')
+	const tCommon = useTranslations('messaging.common')
+	return (
+		<div className="flex flex-col gap-4">
+			<BackToMessages />
+			<div role="status" aria-busy="true" aria-label={t('loading')}>
+				<div aria-hidden className="rule-heading flex items-center gap-3 pb-3">
+					<Skeleton className="size-10 shrink-0 rounded-full" />
+					<div className="min-w-0 flex-1 space-y-1">
+						<Skeleton className="h-5 w-40 max-w-full" />
+						<Skeleton className="h-4 w-28 max-w-full" />
+					</div>
+				</div>
+			</div>
+			<p className="type-body-sm text-ink-3">{tCommon('encryption')}</p>
+			<Skeleton aria-hidden className="h-24 w-full" />
+		</div>
+	)
+}
+
 export default function NewMessagePage() {
 	const t = useTranslations('messaging.new')
 	return (
 		<div className="mx-auto flex max-w-3xl flex-col gap-6 sm:gap-8">
 			<HeroSection title={<>{t('pageTitle')}</>} />
-			<Suspense fallback={<Skeleton className="h-40" />}>
+			<Suspense fallback={<NewMessageLoading />}>
 				<NewMessage />
 			</Suspense>
 		</div>

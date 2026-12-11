@@ -480,7 +480,7 @@
 		"heading": "Train",
 		"noActiveWorkout": "No active workout",
 		"errorTitle": "We couldn't check for a workout in progress",
-		"description": "You don’t have a workout in progress right now. Pick a routine to start training, or review your history.",
+		"description": "Pick a routine to start training, or review your history.",
 		"trainAnotherDay": "Train another day",
 		"goTo": "Go to",
 		"goToRoutines": "Go to routines",

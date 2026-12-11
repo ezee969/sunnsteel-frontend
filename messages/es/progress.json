@@ -176,6 +176,7 @@
 		"measurementsLegend": "Medidas ({unit}) y grasa corporal (%)",
 		"cancel": "Cancelar",
 		"save": "Guardar",
+		"emptyTitle": "Todavía no hay medidas",
 		"startHistory": "Registra tu peso o una medida para empezar tu historial."
 	},
 	"tabs": {

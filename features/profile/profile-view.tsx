@@ -531,6 +531,9 @@ export function ProfileView(props: ProfileViewProps) {
 									: location || t('noLocation')}
 							</span>
 						</div>
+						{isOwnProfile && (!biography || !location) ? (
+							<CompleteInSettings label={t('completeInSettings')} />
+						) : null}
 					</section>
 
 					<section className="space-y-3">
@@ -541,7 +544,12 @@ export function ProfileView(props: ProfileViewProps) {
 						{!canViewTrainingIdentity ? (
 							<p className="type-body-sm text-ink-3">{t('identityPrivate')}</p>
 						) : !hasTrainingIdentityContent || !trainingIdentity ? (
-							<p className="type-body-sm text-ink-3">{t('noIdentity')}</p>
+							<>
+								<p className="type-body-sm text-ink-3">{t('noIdentity')}</p>
+								{isOwnProfile ? (
+									<CompleteInSettings label={t('completeInSettings')} />
+								) : null}
+							</>
 						) : (
 							<dl className="type-body-sm space-y-4 text-foreground">
 								{trainingIdentity.goals.length > 0 ? (
@@ -623,7 +631,12 @@ export function ProfileView(props: ProfileViewProps) {
 								{t('bodyMetricsPrivate')}
 							</p>
 						) : !hasBodyMetrics ? (
-							<p className="type-body-sm text-ink-3">{t('noBodyMetrics')}</p>
+							<>
+								<p className="type-body-sm text-ink-3">{t('noBodyMetrics')}</p>
+								{isOwnProfile ? (
+									<CompleteInSettings label={t('completeInSettings')} />
+								) : null}
+							</>
 						) : (
 							<dl className="grid grid-cols-2 gap-x-4 gap-y-3">
 								<BodyMetric label={t('age')} value={bodyMetrics?.age} />
@@ -858,6 +871,19 @@ function ProfileCount({
 		>
 			{content}
 		</Link>
+	)
+}
+
+/**
+ * ui-pass lote 10 (text 7): a section of one's own profile that has nothing
+ * yet says where it is filled in -- bio, location, training identity and body
+ * metrics all live in Settings › Profile. A visitor's view says nothing more.
+ */
+function CompleteInSettings({ label }: { label: string }) {
+	return (
+		<Button variant="link" className="h-auto w-fit p-0" asChild>
+			<Link href="/settings">{label}</Link>
+		</Button>
 	)
 }
 

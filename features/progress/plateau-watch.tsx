@@ -12,8 +12,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { EmptyModule } from '@/components/layout/empty-module'
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { ShowMoreButton, useShowMore } from '@/components/layout/show-more'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleOption, ToggleRow } from '@/components/ui/toggle-row'
 import { exerciseLabel } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
@@ -210,15 +210,9 @@ export function PlateauWatch({
 			</div>
 
 			{isPending ? (
-				<div
-					aria-busy="true"
-					role="status"
-					aria-label={t('loading')}
-					className="space-y-3"
-				>
-					<Skeleton className="h-16" />
-					<Skeleton className="h-16" />
-				</div>
+				// ui-pass lote 10 (component 14): §28.6's ruled rows, two of them,
+				// close to the warning that can replace them (118-138px).
+				<LoadingRows label={t('loading')} rows={2} />
 			) : isError || !data ? (
 				<InlineError
 					title={t('errorTitle')}

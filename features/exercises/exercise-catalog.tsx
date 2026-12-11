@@ -579,19 +579,14 @@ export function ExerciseCatalog() {
 			</section>
 
 			<section aria-labelledby="exercise-catalog-heading">
-				<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule pb-2">
-					<h2
-						id="exercise-catalog-heading"
-						className="type-section text-foreground"
-					>
-						{t('catalogHeading')}
-					</h2>
-					<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-						<p role="status" className="type-body-sm text-ink-3">
-							{showCount
-								? formatCatalogCount(t, results.length, viewTotal)
-								: null}
-						</p>
+				<div className="space-y-1 border-b border-rule pb-2">
+					<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+						<h2
+							id="exercise-catalog-heading"
+							className="type-section text-foreground"
+						>
+							{t('catalogHeading')}
+						</h2>
 						<Button
 							type="button"
 							size="sm"
@@ -602,6 +597,15 @@ export function ExerciseCatalog() {
 							{t('newExercise')}
 						</Button>
 					</div>
+					{/* ui-pass lote 10 (component 4): the count on a line of its own,
+					    held with a no-break space while the catalog loads, as the
+					    Calendar's totals are: beside the button it grew leftwards when
+					    it arrived and moved the heading row. */}
+					<p role="status" className="type-body-sm text-ink-3">
+						{showCount
+							? formatCatalogCount(t, results.length, viewTotal)
+							: '\u00a0'}
+					</p>
 				</div>
 				{body}
 			</section>

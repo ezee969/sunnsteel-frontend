@@ -5,6 +5,7 @@ import { Loader2, MapPin, Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { EmptyModule } from '@/components/layout/empty-module'
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
@@ -172,7 +173,9 @@ export const TrainingLocationPreferencesCard = ({
 					<PlanLimitNote>{tBilling('TRAINING_LOCATIONS')}</PlanLimitNote>
 				) : null}
 				{isLoading ? (
-					<LoadingRows rows={3} label={t('loading')} />
+					// Two rows, near the empty state's height (ui-pass lote 10: with
+					// EmptyModule, three made the goals card climb 37-57px on arrival).
+					<LoadingRows rows={2} label={t('loading')} />
 				) : error ? (
 					<InlineError
 						title={t('loadFailed')}
@@ -182,10 +185,12 @@ export const TrainingLocationPreferencesCard = ({
 				) : (
 					<>
 						{drafts.length === 0 ? (
-							<div className="rounded-sm border border-dashed border-rule p-6 text-center">
-								<p className="type-panel text-foreground">{t('emptyTitle')}</p>
-								<p className="type-body-sm mt-1 text-ink-3">{t('emptyBody')}</p>
-							</div>
+							// ui-pass lote 10 (component 11): the design system's empty state
+							// (§28.6), not a dashed box of its own.
+							<EmptyModule
+								title={t('emptyTitle')}
+								description={t('emptyBody')}
+							/>
 						) : null}
 
 						{drafts.map((location, locationIndex) => (

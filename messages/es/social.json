@@ -297,6 +297,7 @@
 		"bodyMetrics": "Datos corporales",
 		"bodyMetricsPrivate": "Los datos corporales son privados.",
 		"noBodyMetrics": "Todavía no se añadieron datos corporales.",
+		"completeInSettings": "Completar en Ajustes",
 		"age": "Edad",
 		"sex": "Sexo",
 		"sexValue": "{sex, select, MALE {masculino} other {femenino}}",

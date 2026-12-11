@@ -45,6 +45,7 @@ import { currentPlan } from '@/lib/utils/plans'
  */
 export function PlanCard() {
 	const t = useTranslations('billing.settingsPlan')
+	const tPlans = useTranslations('billing.plans')
 	const locale = useLocale() as Locale
 	const billing = useBilling()
 	const cancel = useCancelSubscription()
@@ -83,6 +84,7 @@ export function PlanCard() {
 						? t('canceled', { date: day(state.until) })
 						: t('canceledNoDate')
 	const lastDay = subscription ? proUntilIfCancelled(subscription) : null
+	const readFailed = !billing.data && billing.isError
 
 	return (
 		<Card id="plan" className="scroll-mt-24">
@@ -93,14 +95,25 @@ export function PlanCard() {
 				</div>
 				{label ? (
 					<CardDescription>{label}</CardDescription>
-				) : !billing.data ? (
-					// The plan's line arrives with the answer: hold it while there is
-					// none, read failed included, so the card never changes height
-					// under the reader (CLS; ui-pass lote 6).
+				) : !billing.data && !readFailed ? (
+					// The plan's line arrives with the answer: hold it while the answer
+					// is on its way, so the card never changes height under the reader
+					// (CLS; ui-pass lote 6). A failed read says so instead, below.
 					<CardDescription aria-hidden>{'\u00a0'}</CardDescription>
 				) : null}
 			</CardHeader>
 			<CardContent className="space-y-3">
+				{readFailed ? (
+					// ui-pass lote 10 (component 10): the card said nothing when the
+					// plan could not be read. Plans' own words and Try again; the
+					// warning arrives after the read's retries and moves the cards
+					// below, the owner's choice over saying nothing.
+					<InlineError
+						title={tPlans('loadFailed')}
+						onRetry={() => void billing.refetch()}
+						retrying={billing.isFetching}
+					/>
+				) : null}
 				{subscription ? (
 					<p className="type-body-sm text-ink-2">{t('subscriptionActive')}</p>
 				) : null}

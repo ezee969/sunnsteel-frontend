@@ -87,11 +87,16 @@ export function ActivityReactions({
 		)
 	}
 
+	// ui-pass lote 10 (component 7): below `md` a tap cannot open the
+	// tooltip, and tapping an icon one does not recognise publishes a
+	// reaction the other member sees, so each control shows its name: two
+	// columns, two rows 8px apart, so the 44px tap areas meet and never
+	// overlap. From `md`, one row of icons as before.
 	return (
 		<div
 			role="group"
 			aria-label={tUi('reactions')}
-			className="mt-2 flex flex-wrap items-center gap-1"
+			className="mt-2 grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-1"
 		>
 			{ACTIVITY_REACTIONS.map(reaction => {
 				const count = summary.counts[reaction]
@@ -113,6 +118,7 @@ export function ActivityReactions({
 								aria-label={describeReactionAction(reaction, summary, t)}
 								disabled={setReaction.isPending}
 								onClick={() => choose(reaction)}
+								className="justify-self-start"
 							>
 								<ClassicalIcon
 									name={ACTIVITY_REACTION_ICONS[reaction]}
@@ -122,6 +128,9 @@ export function ActivityReactions({
 									)}
 									aria-hidden
 								/>
+								<span className="md:hidden">
+									{t(ACTIVITY_REACTION_LABELS[reaction])}
+								</span>
 								{count > 0 ? <span className="type-data">{count}</span> : null}
 							</Button>
 						</TooltipTrigger>

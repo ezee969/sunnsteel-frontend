@@ -297,6 +297,7 @@
 		"bodyMetrics": "Body Metrics",
 		"bodyMetricsPrivate": "Body metrics are private.",
 		"noBodyMetrics": "No body metrics added yet.",
+		"completeInSettings": "Complete in Settings",
 		"age": "Age",
 		"sex": "Sex",
 		"sexValue": "{sex, select, MALE {male} other {female}}",

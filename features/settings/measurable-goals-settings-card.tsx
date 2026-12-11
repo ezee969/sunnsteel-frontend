@@ -10,6 +10,7 @@ import { Loader2, Plus, Target, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { EmptyModule } from '@/components/layout/empty-module'
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
@@ -207,10 +208,12 @@ export function MeasurableGoalsSettingsCard({
 				) : (
 					<>
 						{drafts.length === 0 ? (
-							<div className="border border-dashed border-rule p-6 text-center">
-								<p className="type-panel text-foreground">{t('emptyTitle')}</p>
-								<p className="type-body-sm mt-1 text-ink-3">{t('emptyBody')}</p>
-							</div>
+							// ui-pass lote 10 (component 11): the design system's empty state
+							// (§28.6), not a dashed box of its own.
+							<EmptyModule
+								title={t('emptyTitle')}
+								description={t('emptyBody')}
+							/>
 						) : null}
 
 						<div className="rule-list">

@@ -13,6 +13,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
 
+import { EmptyModule } from '@/components/layout/empty-module'
 import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
 import { PlanLimitNote } from '@/components/layout/locked-module'
@@ -328,6 +329,7 @@ function BodyProgressBody({
 	weightUnit,
 	lengthUnit,
 	emptyCopy,
+	emptyTitle,
 }: {
 	id: string
 	query: ReturnType<typeof useBodyProgress>
@@ -335,6 +337,9 @@ function BodyProgressBody({
 	weightUnit: WeightUnit
 	lengthUnit: LengthUnit
 	emptyCopy: React.ReactNode
+	/** With a title the empty state is §28.6's module (Progress › Body; ui-pass
+	 * lote 10); without one, the line a profile shows. */
+	emptyTitle?: string
 }) {
 	const tBody = useTranslations('progress.body')
 	if (query.isPending) {
@@ -353,7 +358,12 @@ function BodyProgressBody({
 		)
 	}
 	const hasAny = query.data.summary.some(entry => entry.latest !== null)
-	if (!hasAny) return <div className="type-body-sm text-ink-3">{emptyCopy}</div>
+	if (!hasAny)
+		return emptyTitle && typeof emptyCopy === 'string' ? (
+			<EmptyModule title={emptyTitle} description={emptyCopy} />
+		) : (
+			<div className="type-body-sm text-ink-3">{emptyCopy}</div>
+		)
 	return (
 		<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
 			<BodyWeightChart
@@ -749,6 +759,7 @@ export function BodyProgressSection({
 					weightUnit={weightUnit}
 					lengthUnit={lengthUnit}
 					emptyCopy={tBody('startHistory')}
+					emptyTitle={tBody('emptyTitle')}
 				/>
 				{query.data ? (
 					<EntryList
