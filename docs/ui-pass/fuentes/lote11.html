@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 11</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 11 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 11: Lo que toca toda la app</h1>
+		<p style="margin-top:12px;font-size:12px">Las ocho decisiones que aprobaste con «OK, todas en (a)»: los títulos en sentence case, un nombre para reintentar, saltar al contenido, un solo «volver», los avisos de un fallo en ámbar, nada debajo de la fila fija, la cara de los botones y las cargas con su título y su alto. Más cinco arreglos que salieron al medir. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 11 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 3766c293</code> (el lote 10) · 12 commits, de <code>13577371</code> a <code>451ed0b5</code> · sin push.</p>
+		<p><b>Qué toca</b> El shell y el layout público, los avisos de toda la app, las páginas con fila fija, los textos en inglés y siete cargas: 91 archivos, +700 −367 líneas, con el sistema de diseño (§11.10, §20.2 y §28.8) y los archivos de agentes. Textos: 65 títulos en inglés pasan a sentence case, cinco reintentos dicen «Try again» / «Reintentar», y uno nuevo, «Skip to content» / «Saltar al contenido», con las palabras del sitio. Componentes nuevos: <code>SkipLink</code> y <code>BackLink</code>, en <code>components/layout/</code>. Ningún cambio de datos, llamadas a la API, rutas o analítica.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de la base y de la rama, con el backend local y la cuenta de prueba. La auditoría de todas las pantallas: lleno, vacío y carga a 390 y 1440; lleno a 320, 375, 768 y 1280, en los dos temas, en español y con movimiento reducido. CLS de todas: normal, con la fuente 3 s tarde, con error y con scroll. Teclado; 75 recorridos de la fila fija en las dos direcciones; las anclas; los avisos y la banda con el error dado en el navegador; una sonda por cambio. Los dos barridos completos, en inglés y en español, y Lighthouse de la landing, intercalado.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">481 → 5</div>
+	<p>Pasos del teclado con el control enfocado debajo de la fila fija: 15 páginas × 5 anchos, hacia arriba con Shift+Tab y hacia abajo con Tab (unos 5.500 pasos). Los 5 que quedan son a 320 y en parte: ninguno queda tapado entero.</p>
+</div>
+<ol>
+	<li><b>Títulos en sentence case (1a).</b> 65 textos en inglés. En las capturas, los 44 títulos de la interfaz en Title Case pasan a 0; quedan nombres (ejercicios, logros, miembros, rutinas). El español ya estaba así.</li>
+	<li><b>«Try again» / «Reintentar» (2a)</b> en los cinco reintentos.</li>
+	<li><b>Saltar al contenido (3a).</b> La primera parada de cada página del shell y del layout público: una parada y Enter en vez de 5 en el teléfono y 19 a 1440. Lleva el foco a <code>&lt;main&gt;</code> sin tocar la dirección.</li>
+	<li><b>Un solo «volver» (4a).</b> <code>BackLink</code> en los cinco enlaces; «Exercises» pasa de <code>ink-3</code> a <code>ink-2</code>, y las dos vistas de mensajes enviados ganan el área de 44.</li>
+	<li><b>Los avisos de un fallo, en ámbar (5a).</b> 68 avisos de «no se pudo» y la banda de conexión dejan el carmesí por la marca de advertencia con el triángulo (8,06:1 en oscuro, 4,54:1 en claro). Y los avisos de éxito muestran por fin su regla verde.</li>
+	<li><b>Nada debajo de la fila fija (6a).</b> El número de arriba. Las anclas caen a 32 px de la fila a 390 y a 1440 (antes, 35 y 56).</li>
+	<li><b>La cara de los botones (7a).</b> Hasta que llega Oswald, los botones salen un 1 % más anchos en vez de un 10 %; con la fuente tarde, las pestañas de Progreso y de Ajustes ya no se corren a 1440.</li>
+	<li><b>Cargas (11.3, 8a).</b> Un <code>h1</code> para el lector de pantalla en las siete cargas que no tenían, <code>aria-busy</code> en las dos que faltaban, y Lugares carga con el alto de su vacío.</li>
+</ol>
+<p><b>Lo demás</b>: los barridos completos pasan, 712/712 en inglés y en español, sin reintentos, y <code>npm run verify</code> también (1418 tests). En CLS, 264 de 288 casos quedan por debajo de 0,0005 (antes, 260): empeora uno, Lugares con la API caída (sección 5). La auditoría da 0 en contraste, texto chico, consola y páginas sin un <code>h1</code>, y el foco, 0 controles sin anillo, fuera de la vista o tapados. La landing queda igual: Lighthouse 87 → 86 en el teléfono, LCP 1,44 s, y el botón a la vista a 375×667.</p>
+
+<h2>1 · Textos</h2>
+<figure><img data-src="capturas/_pdf/l11-titles.png"><figcaption>Inicio a 390, de Recent activity a From members you follow; antes a la izquierda. Cada título queda con mayúscula solo al principio (§5.2), como ya estaba en español.</figcaption></figure>
+<table>
+	<tr><th>Títulos</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Títulos de la interfaz en Title Case en las capturas (inglés, 390 y 1440)</td><td class="n">44</td><td class="n">0</td></tr>
+	<tr><td>Ídem, en español</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>Textos cambiados: títulos en inglés · reintentos en inglés · en español</td><td class="n">—</td><td class="n">65 · 5 · 2</td></tr>
+</table>
+<p>Lo que queda en Title Case son nombres: de ejercicios, logros, miembros, rutinas y sesiones. Cambian con ellos una prueba de la sesión y los textos que esperan las capturas del portfolio; la prueba de punta a punta de CI busca botones, que no cambiaron. Cuatro frases nombran todavía sus secciones como antes («Download Your Data», «Profile Privacy», «Personal Records»), y quedan «Active Session Detected» y «Delete Account»: no estaban en los 65 y van como propuestas (textos 20 y 21).</p>
+
+<h2>2 · Teclado</h2>
+<figure><img data-src="capturas/_pdf/l11-skip.png"><figcaption>Inicio a 390, después del primer Tab; antes a la izquierda. Antes, el primer Tab iba al menú; ahora aparece «Skip to content», y Enter lleva el foco a la página. Oculto hasta tener el foco, como el del sitio.</figcaption></figure>
+<table>
+	<tr><th>Saltar al contenido</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Paradas antes de la página: shell a 390 · a 1440 · perfil de un miembro</td><td class="n">5 · 19 · 4</td><td class="n">1 · 1 · 1</td></tr>
+	<tr><td>La primera parada es el salto (21 páginas × 2 anchos)</td><td class="n">—</td><td class="n w">40 de 42; en la conversación el foco va al compositor, como antes</td></tr>
+	<tr><td>Tamaño · contraste · anillo</td><td class="n">—</td><td class="n">122×44 · 16,39:1 · sí</td></tr>
+	<tr><td>Con el menú abierto en el teléfono (40 Tabs)</td><td class="n">—</td><td class="n">no se alcanza</td></tr>
+</table>
+<figure><img data-src="capturas/_pdf/l11-pin.png"><figcaption>Actividad a 390, volviendo hacia arriba con Shift+Tab; antes a la izquierda. Antes, el borde de arriba del anillo de «Discipline» quedaba bajo la fila fija, y su tooltip, encima del selector. Ahora <code>&lt;main&gt;</code> reserva el alto de la fila, más 8 px para el anillo, y el control queda entero a la vista.</figcaption></figure>
+<table>
+	<tr><th>La fila fija: 15 páginas × 320/375/390/768/1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Shift+Tab desde abajo: pasos con el control bajo la fila (de 2.685)</td><td class="n">481</td><td class="n">4</td></tr>
+	<tr><td>Tab desde arriba: ídem (2.814 pasos)</td><td class="n">0</td><td class="n">1</td></tr>
+	<tr><td>Pasos con el centro del control tapado, las dos direcciones</td><td class="n">498</td><td class="n">161</td></tr>
+	<tr><td>Anclas de Ajustes y Progreso (6): dónde cae el destino, bajo la fila, 390 · 1440</td><td class="n">35 · 56 px</td><td class="n">32 · 32 px</td></tr>
+</table>
+<p>Los 5 que quedan son a 320: la bio de Ajustes, un campo de Notificaciones (3) y el del asistente (con Tab), en parte bajo la fila, nunca enteros (WCAG 2.4.11). De los 161 con el centro tapado, 160 son de Actividad: los tapa el tooltip de una reacción vecina, como antes. <code>#volume-trends</code> a 1440 queda donde estaba: es el final de la página.</p>
+
+<h2>3 · Avisos</h2>
+<figure><img data-src="capturas/_pdf/l11-toast.png"><figcaption>Arriba, un cambio que no se guardó (oscuro, 390); abajo, un aviso de éxito (claro); antes a la izquierda. El fallo deja el carmesí y la cruz por la marca de advertencia y el triángulo. El de éxito no cambió de diseño: su regla verde no se veía porque el borde de la tarjeta la tapaba, y ahora se ve.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l11-band.png"><figcaption>La banda de conexión cuando un cambio no se guardó al volver la red, tema claro a 390; arriba antes. La cruz carmesí pasa a ser el triángulo en ámbar (§28.8, enmendada).</figcaption></figure>
+<table>
+	<tr><th>Avisos de un fallo y la banda</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>La marca y el ícono</td><td class="n">cruz, carmesí</td><td class="n">triángulo, ámbar</td></tr>
+	<tr><td>Contraste de la marca: oscuro · claro</td><td class="n">5,41 · 6,24:1</td><td class="n">8,06 · 4,54:1</td></tr>
+	<tr><td>Contraste del título: oscuro · claro</td><td class="n">15,11 · 15,56:1</td><td class="n">igual</td></tr>
+	<tr><td>Avisos con <code>destructive</code> en el código</td><td class="n">68 (46 archivos)</td><td class="n">0: la variante ya no existe</td></tr>
+</table>
+<p>§4.3 regla 5 reserva el carmesí para destruir datos; un cambio que no se guardó es una advertencia, como ya lo decía <code>InlineError</code>. Con movimiento completo, lo mismo.</p>
+
+<h2>4 · Volver</h2>
+<figure><img data-src="capturas/_pdf/l11-back.png"><figcaption>El detalle de un ejercicio a 390; antes a la izquierda. «← Exercises» es ahora <code>BackLink</code>: en <code>ink-2</code> (antes <code>ink-3</code>), centrado con «Star» y con el área de 44 en el teléfono, como antes.</figcaption></figure>
+<table>
+	<tr><th>Los enlaces de volver, a 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>«Exercises» (detalle de ejercicio): caja · área</td><td class="n">73×21 · 74×44</td><td class="n">igual, en <code>ink-2</code></td></tr>
+	<tr><td>«All messages» (conversación y Nuevo mensaje)</td><td class="n">95×21 · 96×44</td><td class="n">igual</td></tr>
+	<tr><td>Las vistas de una rutina y un entrenamiento enviados</td><td class="n">sin área de 44</td><td class="n w">con ella en el código (sin medir: la cuenta no tiene adjuntos)</td></tr>
+	<tr><td>«Exercises» junto a «Star»: diferencia de centros</td><td class="n">0 px</td><td class="n w">igual, a 320–1440, en inglés y en español (la primera versión, 8 px)</td></tr>
+</table>
+<p>Los botones con texto («Profile» en seguidores, «Back to routines» en el asistente) y los íconos de volver siguen siendo lo que son (§11.10).</p>
+
+<h2>5 · Cargas y fuentes</h2>
+<figure><img data-src="capturas/_pdf/l11-lugares.png"><figcaption>Ajustes › Entrenamiento, la tarjeta de Lugares en español: cargando a la izquierda y vacía a la derecha, a 390 arriba y a 320 abajo. Mientras carga, el vacío, invisible y fuera del árbol de accesibilidad, sostiene el alto: al llegar no se mueve nada.</figcaption></figure>
+<table>
+	<tr><th>Lugares cargando: el cuerpo de la tarjeta (px)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Inglés: 320 · 390 · 768 · 1440</td><td class="n">122 en los cuatro</td><td class="n">146 · 146 · 126 · 126</td></tr>
+	<tr><td>Español: ídem</td><td class="n">122 en los cuatro</td><td class="n">186 · 146 · 147 · 126</td></tr>
+	<tr><td>Lo mismo que el vacío</td><td class="n">0 de 8</td><td class="n">8 de 8</td></tr>
+	<tr><td>Desborde a 320–1440, inglés y español (12 casos)</td><td class="n">—</td><td class="n">0</td></tr>
+	<tr><td>Con la API caída: cuánto sube Objetivos al aparecer el error, 390 · 1440</td><td class="n">31 · 30 px</td><td class="n">54 · 33 px</td></tr>
+</table>
+<table>
+	<tr><th>Cargas con el título de la página</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Detalle de ejercicio, de rutina y del historial, sesión, conversación, perfil propio y de un miembro: <code>h1</code> mientras cargan</td><td class="n">0 de 7</td><td class="n w">7 de 7, solo para el lector, en los dos idiomas</td></tr>
+	<tr><td>Rutina y sesión cargando: <code>aria-busy</code></td><td class="n">no</td><td class="n">sí</td></tr>
+	<tr><td>CLS al llegar, 390 · 1440</td><td class="n w">menos de 0,0005; la conversación a 390, 0,0070</td><td class="n">igual</td></tr>
+</table>
+<table>
+	<tr><th>Hasta que llega Oswald: ancho sobre el de Oswald (mediana)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td><code>type-button</code>, 390 · 1440</td><td class="n">1,10 · 1,098</td><td class="n">1,008 · 1,006</td></tr>
+	<tr><td><code>type-action</code> · <code>type-panel</code> a 390 (su cara no cambia)</td><td class="n">0,98 · 1,01</td><td class="n">igual</td></tr>
+	<tr><td>Botones que cambian de renglón</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>CLS con la fuente 3 s tarde, 1440: Progreso · Strength · Ajustes · Privacidad</td><td class="n w">0,0004 · 0,0002 · 0,0001 · 0,0001</td><td class="n">0 en las cuatro</td></tr>
+</table>
+<p>La cara nueva es Arial Bold (o Roboto Bold) del sistema al 76,01 %: la mediana de Oswald sobre ella en los 46 textos de <code>type-button</code> de la app, en los dos idiomas. No se descarga nada. Lo que queda con la fuente tarde a 390 es texto de cuerpo (Source Sans): la propuesta 21.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 11. «Antes» es la rama antes del lote: <code>main @ 3766c293</code> más el registro (<code>lote11-antes</code>), con su build en el puerto 3000 para la app. La build final de la rama tiene los cinco arreglos al medir; la auditoría de 220 + 80 casos se tomó con la anterior a los dos últimos (<code>BackLink</code> y Lugares), y esas dos pantallas se volvieron a auditar con la final. Lo demás (anchos, temas, movimiento, CLS, foco, barridos y Lighthouse), con la final.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Barridos completos (712), inglés · español, sin reintentos</td><td class="n">—</td><td class="n">712 · 712</td></tr>
+	<tr><td>Tests de <code>npm run verify</code> (uno nuevo: la cara de los botones)</td><td class="n">1417</td><td class="n">1418</td></tr>
+	<tr><td>CLS: casos por debajo de 0,0005, de 288</td><td class="n">260</td><td class="n">264</td></tr>
+	<tr><td>Ajustes › Entrenamiento, normal · con la API caída, a 390</td><td class="n">0,0043 · 0,0067</td><td class="n">0 · 0,0119</td></tr>
+	<tr><td>Auditoría (220 + 80): sin un <code>h1</code> · contraste · texto chico · consola</td><td class="n">14 · 0 · 0 · 0</td><td class="n">0 · 0 · 0 · 0</td></tr>
+	<tr><td>Foco, 1.972 paradas: sin anillo · fuera de la vista · tapadas</td><td class="n">—</td><td class="n">0 · 0 · 0</td></tr>
+	<tr><td>Landing, teléfono (10 corridas): rendimiento · LCP</td><td class="n">87 · 1,44 s</td><td class="n">86 · 1,44 s</td></tr>
+	<tr><td>Landing, escritorio (10 corridas): rendimiento</td><td class="n">96,5</td><td class="n">93,5</td></tr>
+	<tr><td>Landing: el botón a 375×667 · CLS</td><td class="n">visible · ≤ 0,0011</td><td class="n">igual</td></tr>
+	<tr><td>CSS de la app, con gzip</td><td class="n">23.255 bytes</td><td class="n">23.390</td></tr>
+</table>
+<p class="muted">En escritorio, la rama sale más lenta en las cinco corridas que van después de la base y más rápida en las cinco que van antes: es el orden de las corridas, no el código (el JS de la landing es el mismo; su chunk principal difiere en 4 bytes).</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Títulos</b>: en inglés, todos los de la interfaz con mayúscula solo al principio.</li>
+	<li><b>Reintentar</b>: «Retry edit» y «Retry session» dicen «Try again», como los otros tres; en español, «Reintentar la edición» y «Reintentar sesión» dicen «Reintentar».</li>
+	<li><b>Teclado</b>: el primer Tab muestra «Skip to content» arriba a la izquierda. Volviendo hacia arriba, la fila fija ya no tapa el control enfocado, y las anclas caen 32 px más abajo que ella.</li>
+	<li><b>Avisos</b>: los de un fallo, ámbar con el triángulo; los de éxito, con su regla verde; la banda de conexión, con el triángulo.</li>
+	<li><b>Volver</b>: «← Exercises» un poco más claro.</li>
+	<li><b>Fuentes</b>: hasta que llega Oswald, los botones y las pestañas casi del ancho final.</li>
+	<li><b>Lugares</b>: la carga, del alto del vacío.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Cinco arreglos en el lote</b> (Decisiones del registro): el borde del aviso tapaba su marca (también la verde de los de éxito, desde <code>4ad4be83</code>); con el alto de la fila solo, el control quedaba pegado a ella con el anillo tapado arriba, y se sumaron 8 px; <code>BackLink</code> quedaba 8 px más arriba que «Star»; y la grilla de Lugares pasaba 56 px de la tarjeta a 320. La primera versión de la reserva, además, había quedado fuera de toda regla y no se aplicaba (<code>f4c717e4</code>).</li>
+	<li><b>El entrenamiento en vivo</b>: la serie actual no muestra la regla de <code>--primary</code> que le da §27 (LIVE-22), por el mismo defecto que el aviso. Es la única de 28 marcas de color, en 29 páginas, que no muestra su color. Propuesta nueva.</li>
+	<li><b>La calculadora de discos</b> dice su error de carga en un recuadro propio, en carmesí. Propuesta nueva.</li>
+	<li><b>Textos</b>: cuatro frases nombran sus secciones en Title Case, y quedan «Active Session Detected» y «Delete Account». Propuestas nuevas.</li>
+	<li><b>Lugares con la API caída</b>: la carga mide ahora lo del vacío y el error es más bajo, así que al aparecer el error Objetivos sube 54 px a 390 y 33 a 1440 (en la base, 31 y 30). El CLS de ese caso pasa de 0,0067 a 0,0119 a 390 y de 0,0044 a 0,0048 a 1440, igual en cuatro corridas por build. Sin error baja a 0. No lo propongo: para igualarlo, el error también tendría que guardar el alto del vacío, con 54 px en blanco debajo del aviso.</li>
+	<li><b>A 320</b>, como en la base: los siete días de la semana de Inicio miden 38×64 (siete de 44 no entran en la columna) y los campos de reps y RPE de la serie en vivo, 41–42×44. Pasan el mínimo de WCAG (24 px); los campos, no los 44 que §22.3 pide en el vivo. Propuesta nueva.</li>
+	<li><b>Progreso › Workouts con error</b> a 1440 dio 0,0601 en la base y 0,0309 en la rama: es ruido, en cuatro corridas sale 0,031 o 0,060 en las dos.</li>
+</ol>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro. Salen de la lista las nueve de este lote.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Rutinas: los días de la tarjeta en una tira mono.</li>
+	<li>Registro, recuperar y restablecer: los mensajes del proveedor que la app no conoce, en el idioma de la persona.</li>
+	<li>Ajustes › Perfil: tres avisos titulados «Error».</li>
+	<li><b>Nueva</b>: las cuatro frases que nombran una sección, como su título («Download your data», «Profile privacy», «Personal records»).</li>
+	<li><b>Nueva</b>: «Active session detected», «Delete account…» y «Delete account».</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>Progreso › Carga: la carga de Distribución muscular.</li>
+	<li>Constancia: la línea del mes en dos renglones.</li>
+	<li>La cara de reemplazo de Source Sans 3.</li>
+	<li><b>Nueva</b>: la calculadora de discos, con <code>InlineError</code>.</li>
+	<li><b>Nueva</b>: la serie actual y las completas del vivo, con su marca (<code>border-t-rule-faint</code> en el renglón).</li>
+	<li><b>Nueva</b>: a 320, la semana de Inicio a todo el ancho y el peso de la serie sin el espacio extra, para llegar a 44.</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li>Una sesión ABORTED se ve como en curso.</li>
+	<li>Las sesiones de prueba «PLAT-04 dry run (delete me)» de la cuenta local.</li>
+	<li>El perfil de un miembro muestra «Sign in» y «Join» con la sesión iniciada.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>La hoja de la app, +1,1 KB (+135 B con gzip): las caras de mayúsculas y las clases nuevas; la del sitio, +1,0 KB (+155 B). Las caras usan fuentes del sistema: nada que descargar. JavaScript: la primera carga de cada una de las 60 rutas queda igual o 1 kB por debajo; la landing, 197 kB en las dos.</td></tr>
+	<tr><td>Código</td><td>91 archivos, +700 −367 líneas, en 12 commits: siete de lo aprobado y cinco arreglos. Dos componentes nuevos (<code>SkipLink</code>, <code>BackLink</code>) y un hook (<code>usePinClearance</code>). Textos: 65 títulos y 5 reintentos en inglés, y uno nuevo en los dos idiomas.</td></tr>
+	<tr><td>Riesgo</td><td>Medio-bajo: toca el shell, los avisos de toda la app y el CSS global, por eso los barridos completos. Lo más delicado: la reserva de <code>&lt;main&gt;</code> mueve dónde cae cualquier cosa que se desplaza hasta la vista (anclas, foco, campos con error). Cada decisión va en su commit y se deshace con su revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo que se ve sin iniciar sesión (Login, el layout público, la landing) y lo anoto en el registro.</li>
+	<li>Lo que sigue lo elegís vos: las propuestas que quedan (arriba), o lo de «Para después».</li>
+</ol>
+
+</body>
+</html>

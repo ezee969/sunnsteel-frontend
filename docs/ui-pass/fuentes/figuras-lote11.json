@@ -1,0 +1,62 @@
+{
+	"l11-titles": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote11-antes/dashboard/full-390-dark-page.png", "top": 1400, "height": 540, "width": 390 },
+			{ "src": "lote11-despues/dashboard/full-390-dark-page.png", "top": 1400, "height": 540, "width": 390 }
+		]
+	},
+	"l11-skip": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote11-antes/shots/skipfocus-dashboard-390-dark.png", "width": 390 },
+			{ "src": "lote11-despues/shots/skipfocus-dashboard-390-dark.png", "width": 390 }
+		]
+	},
+	"l11-pin": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote11-antes/shots/pinback-activity-390.png", "top": 0, "height": 420, "width": 390 },
+			{ "src": "lote11-despues/shots/pinback-activity-390.png", "top": 0, "height": 420, "width": 390 }
+		]
+	},
+	"l11-toast": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote11-antes/base11/toast-dark-390.png", "width": 352 },
+			{ "src": "lote11-despues/base11/toast-dark-390.png", "width": 352 },
+			{ "src": "lote11-antes/shots/toastok-light-390.png", "width": 352 },
+			{ "src": "lote11-despues/shots/toastok-light-390.png", "width": 352 }
+		]
+	},
+	"l11-band": {
+		"gap": 8,
+		"columns": 1,
+		"tiles": [
+			{ "src": "lote11-antes/base11/band-light-390.png", "width": 390 },
+			{ "src": "lote11-despues/base11/band-light-390.png", "width": 390 }
+		]
+	},
+	"l11-back": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote11-antes/shots/backlink-exercise-390.png", "top": 140, "height": 300, "width": 390 },
+			{ "src": "lote11-despues/shots/backlink-exercise-390.png", "top": 140, "height": 300, "width": 390 }
+		]
+	},
+	"l11-lugares": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote11-despues/base11/lugares-card-loading-390-es.png", "width": 343 },
+			{ "src": "lote11-despues/base11/lugares-card-empty-390-es.png", "width": 343 },
+			{ "src": "lote11-despues/base11/lugares-card-loading-320-es.png", "width": 273 },
+			{ "src": "lote11-despues/base11/lugares-card-empty-320-es.png", "width": 273 }
+		]
+	}
+}
