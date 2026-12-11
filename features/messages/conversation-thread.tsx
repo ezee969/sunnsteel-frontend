@@ -248,7 +248,7 @@ export function ConversationThread({
 				push({
 					title: tComposer('sendFailed'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 				throw error
 			})
@@ -397,7 +397,7 @@ export function ConversationThread({
 										push({
 											title: t('deleteConversationFailed'),
 											description: errorText(error),
-											variant: 'destructive',
+											variant: 'warning',
 										}),
 								})
 							}
@@ -577,7 +577,7 @@ function MessageRow({
 										push({
 											title: t('deleteMessageFailed'),
 											description: errorText(error),
-											variant: 'destructive',
+											variant: 'warning',
 										}),
 								})
 							}

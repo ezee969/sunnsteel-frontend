@@ -312,7 +312,7 @@ export function SessionCorrectionEditor({
 					push({
 						title: t('couldNotCorrectTitle'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					})
 				},
 			},

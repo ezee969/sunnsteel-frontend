@@ -52,7 +52,7 @@ export function CloneSharedRoutine({
 				push({
 					title: tSharing('couldNotClone'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 			},
 		})

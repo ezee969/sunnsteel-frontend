@@ -315,5 +315,5 @@ function ActivePartnerRow({
 type ToastPush = ReturnType<typeof useToast>['push']
 
 function showError(push: ToastPush, title: string, description: string) {
-	push({ title, description, variant: 'destructive' })
+	push({ title, description, variant: 'warning' })
 }

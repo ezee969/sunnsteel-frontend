@@ -69,7 +69,7 @@ export function RoutineSharing({
 			push({
 				title: t('couldNotCopy'),
 				description: t('couldNotCopyDetail'),
-				variant: 'destructive',
+				variant: 'warning',
 			})
 		}
 	}

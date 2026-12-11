@@ -231,7 +231,7 @@ export default function SettingsProfilePage() {
 			push({
 				title: t('errorTitle'),
 				description: (error as Error).message || t('selectFallback'),
-				variant: 'destructive',
+				variant: 'warning',
 			})
 		}
 	}
@@ -251,7 +251,7 @@ export default function SettingsProfilePage() {
 				push({
 					title: t('photoNotChanged'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 			},
 		})
@@ -267,7 +267,7 @@ export default function SettingsProfilePage() {
 			push({
 				title: t('chooseUsername'),
 				description: usernameError,
-				variant: 'destructive',
+				variant: 'warning',
 			})
 			return
 		}
@@ -285,7 +285,7 @@ export default function SettingsProfilePage() {
 			push({
 				title: t('errorTitle'),
 				description: t('heightInvalid'),
-				variant: 'destructive',
+				variant: 'warning',
 			})
 			return
 		}
@@ -318,7 +318,7 @@ export default function SettingsProfilePage() {
 					push({
 						title: t('errorTitle'),
 						description: t('saveError', { message: errorText(err) }),
-						variant: 'destructive',
+						variant: 'warning',
 					})
 				},
 			},

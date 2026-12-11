@@ -142,7 +142,7 @@ export default function SchedulePage() {
 			push({
 				title: t('skipFailed'),
 				description: error instanceof Error ? errorText(error) : undefined,
-				variant: 'destructive',
+				variant: 'warning',
 			})
 		} finally {
 			setSkippingKey(null)
@@ -179,7 +179,7 @@ export default function SchedulePage() {
 			push({
 				title: t('undoFailed'),
 				description: error instanceof Error ? errorText(error) : undefined,
-				variant: 'destructive',
+				variant: 'warning',
 			})
 		} finally {
 			setUndoingId(null)

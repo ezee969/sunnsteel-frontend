@@ -193,7 +193,7 @@ export function ExerciseSwapDialog({
 					push({
 						title: t('couldNotSwapTitle'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)
@@ -215,7 +215,7 @@ export function ExerciseSwapDialog({
 				push({
 					title: t('couldNotSwitchBackTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

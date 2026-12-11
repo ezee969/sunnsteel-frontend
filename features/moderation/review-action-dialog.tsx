@@ -166,7 +166,7 @@ export function ReviewActionDialog({
 					push({
 						title: t('failed'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)

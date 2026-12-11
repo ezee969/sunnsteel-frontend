@@ -288,7 +288,7 @@ export function ProfileView(props: ProfileViewProps) {
 			push({
 				title: t('copyFailed'),
 				description: t('copyFailedBody'),
-				variant: 'destructive',
+				variant: 'warning',
 			})
 		}
 	}

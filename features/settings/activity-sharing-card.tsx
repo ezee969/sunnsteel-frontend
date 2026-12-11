@@ -85,7 +85,7 @@ export function ActivitySharingCard() {
 					push({
 						title: t('failedTitle'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)

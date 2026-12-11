@@ -97,7 +97,7 @@ export function TrainingPartnerAction({
 													push({
 														title: t('encouragementFailed'),
 														description: errorText(error),
-														variant: 'destructive',
+														variant: 'warning',
 													}),
 											},
 										)
@@ -135,7 +135,7 @@ export function TrainingPartnerAction({
 				push({
 					title: t('updateFailed'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

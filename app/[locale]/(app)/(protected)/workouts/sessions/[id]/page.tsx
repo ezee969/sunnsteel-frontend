@@ -315,7 +315,7 @@ export default function ActiveSessionPage() {
 							title: t('couldNotRemoveSetTitle'),
 							description:
 								error instanceof Error ? errorText(error) : t('tryAgain'),
-							variant: 'destructive',
+							variant: 'warning',
 						}),
 				},
 			)
@@ -559,7 +559,7 @@ export default function ActiveSessionPage() {
 				push({
 					title: t('moveFailedTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 
@@ -1080,7 +1080,7 @@ export default function ActiveSessionPage() {
 											push({
 												title: t('removeFailedTitle'),
 												description: errorText(error),
-												variant: 'destructive',
+												variant: 'warning',
 											})
 										},
 									},
@@ -1159,7 +1159,7 @@ export default function ActiveSessionPage() {
 										push({
 											title: t('removeExerciseFailedTitle'),
 											description: errorText(error),
-											variant: 'destructive',
+											variant: 'warning',
 										})
 									},
 								})

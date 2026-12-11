@@ -145,7 +145,7 @@ function TrainingBlockDialog({
 				push({
 					title: block ? t('toastNotRevised') : t('toastNotAdded'),
 					description: errorText(error),
-					variant: 'destructive' as const,
+					variant: 'warning' as const,
 				}),
 		}
 		if (block) update.mutate({ blockId: block.id, data }, options)
@@ -398,7 +398,7 @@ export function RoutineTrainingBlocks({
 				push({
 					title: t('toastNotDeleted'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 

@@ -185,7 +185,7 @@ export function NotificationMenu() {
 											push({
 												title: t('markFailed'),
 												description: errorText(error),
-												variant: 'destructive',
+												variant: 'warning',
 											}),
 									},
 								)

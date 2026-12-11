@@ -176,7 +176,7 @@ export function AddSessionExerciseDialog({
 				push({
 					title: t('failedTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

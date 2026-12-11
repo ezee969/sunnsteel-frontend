@@ -93,7 +93,7 @@ function SaveVersionDialog({
 				push({
 					title: t('toastSaveFailedTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 
@@ -207,7 +207,7 @@ function CompareVersionDialog({
 				push({
 					title: t('toastRestoreFailedTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 
@@ -287,7 +287,7 @@ export function RoutineVersions({
 				push({
 					title: t('toastDeleteFailedTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 

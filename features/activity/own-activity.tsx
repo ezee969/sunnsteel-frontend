@@ -100,7 +100,7 @@ function OwnActivityRow({
 					push({
 						title: t('sharingFailed'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)

@@ -134,7 +134,7 @@ function NewMessage() {
 							push({
 								title: tComposer('sendFailed'),
 								description: errorText(error),
-								variant: 'destructive',
+								variant: 'warning',
 							})
 							throw error
 						})

@@ -296,7 +296,7 @@ export function FeaturedRecordsSettingsCard({
 				push({
 					title: t('failedTitle'),
 					description: errorText(mutationError),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 			},
 		})

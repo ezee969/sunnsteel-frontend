@@ -126,7 +126,7 @@ function UserDropdown() {
 				push({
 					title: t('signOutFailedTitle'),
 					description: t('signOutFailedBody'),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 			},
 		})

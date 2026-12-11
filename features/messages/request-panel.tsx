@@ -61,7 +61,7 @@ export function RequestPanel({
 		push({
 			title: t('decisionFailed'),
 			description: errorText(error),
-			variant: 'destructive',
+			variant: 'warning',
 		})
 
 	return (

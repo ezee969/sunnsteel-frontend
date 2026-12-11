@@ -73,7 +73,7 @@ export function SessionShareButton({ sessionId }: { sessionId: string }) {
 			push({
 				title: t('couldNotCopyTitle'),
 				description: t('couldNotCopyDescription'),
-				variant: 'destructive',
+				variant: 'warning',
 			})
 		}
 	}
@@ -85,7 +85,7 @@ export function SessionShareButton({ sessionId }: { sessionId: string }) {
 				push({
 					title: t('couldNotCreateTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}
@@ -102,7 +102,7 @@ export function SessionShareButton({ sessionId }: { sessionId: string }) {
 				push({
 					title: t('couldNotRevokeTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

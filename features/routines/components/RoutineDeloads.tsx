@@ -201,7 +201,7 @@ function DeloadDialog({
 					push({
 						title: t('toastNotSaved'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)
@@ -467,7 +467,7 @@ export function RoutineDeloads({ routine, weightUnit }: RoutineDeloadsProps) {
 				push({
 					title: action === 'END' ? t('toastNotEnded') : t('toastNotCancelled'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

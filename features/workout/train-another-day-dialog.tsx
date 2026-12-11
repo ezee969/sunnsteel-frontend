@@ -72,7 +72,7 @@ export function TrainAnotherDayDialog({
 						// The hook types its error as unknown, as the others here do.
 						description:
 							error instanceof Error ? errorText(error) : String(error),
-						variant: 'destructive',
+						variant: 'warning',
 					})
 				},
 			},

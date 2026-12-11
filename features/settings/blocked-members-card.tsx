@@ -95,7 +95,7 @@ export function BlockedMembersCard() {
 												push({
 													title: t('unblockFailedTitle'),
 													description: errorText(error),
-													variant: 'destructive',
+													variant: 'warning',
 												}),
 										})
 									}

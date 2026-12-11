@@ -97,7 +97,7 @@ export function ReportQueue() {
 					push({
 						title: t('openFailedTitle'),
 						description: t('openFailedBody', { message: errorText(error) }),
-						variant: 'destructive',
+						variant: 'warning',
 					})
 				},
 			},
@@ -125,7 +125,7 @@ export function ReportQueue() {
 					push({
 						title: t('openFailedTitle'),
 						description: t('openFailedBody', { message: errorText(error) }),
-						variant: 'destructive',
+						variant: 'warning',
 					})
 				},
 			},

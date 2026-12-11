@@ -2619,8 +2619,11 @@ disagree.
   says so, and how many changes wait; back online after something waited it
   says they are being saved (`CloudUpload`, `ink-2`), then that they were
   (`Check`, `success-strong`) for four seconds, or how many did not
-  (`X`, `destructive`) with a Dismiss link until the next drop. Online with
-  nothing to report it is absent: a band that is always there is chatter.
+  (`TriangleAlert`, `warning-strong`) with a Dismiss link until the next
+  drop. Online with nothing to report it is absent: a band that is always
+  there is chatter. (ui-pass lote 11: the failed line was `X` in
+  `destructive`; a change that did not save is a warning, as its toast is,
+  and crimson stays for destroying data, §4.3 rule 5.)
 - **Leaving with a change waiting asks first** (`beforeunload`), because
   closing the page drops it.
 - **A set waiting for the connection says so**: the §11.7 save ring stays

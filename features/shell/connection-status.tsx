@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, CloudUpload, WifiOff, X } from 'lucide-react'
+import { Check, CloudUpload, TriangleAlert, WifiOff } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
@@ -21,14 +21,16 @@ const GLYPHS: Record<ConnectionNotice['kind'], typeof Check> = {
 	offline: WifiOff,
 	sending: CloudUpload,
 	sent: Check,
-	failed: X,
+	// ui-pass lote 11: changes that could not be saved are a warning, as a
+	// failed save's toast is -- crimson is for destroying data (§4.3 rule 5).
+	failed: TriangleAlert,
 }
 
 const GLYPH_TONES: Record<ConnectionNotice['kind'], string> = {
 	offline: 'text-warning-strong',
 	sending: 'text-ink-2',
 	sent: 'text-success-strong',
-	failed: 'text-destructive',
+	failed: 'text-warning-strong',
 }
 
 /**

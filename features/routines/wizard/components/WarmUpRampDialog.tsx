@@ -207,7 +207,7 @@ function WarmUpRampPreview({
 					title: t('gymNotSavedTitle'),
 					description:
 						error instanceof Error ? errorText(error) : t('tryAgainInSettings'),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 			}
 		}

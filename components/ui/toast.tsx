@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertCircle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
+import { CheckCircle2, Info, TriangleAlert, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
 	createContext,
@@ -14,8 +14,7 @@ import {
 import { useMotionPreference } from '@/hooks/use-motion-preference'
 import { cn } from '@/lib/utils'
 
-export type ToastVariant =
-	'default' | 'success' | 'destructive' | 'warning' | 'info'
+export type ToastVariant = 'default' | 'success' | 'warning' | 'info'
 
 export type Toast = {
 	id: string
@@ -44,6 +43,12 @@ const ToastContext = createContext<ToastContextValue | null>(null)
  * for "neutral information" — inventing one would be a sixth accent — so they
  * keep `.mark`'s transparent rule and are distinguished by their glyph, which
  * §4.3 rule 8 already requires of every state.
+ *
+ * Something that could not be done is a `warning`: the warning mark and the
+ * triangle, as `InlineError` says it in a page. There is no crimson toast
+ * (ui-pass lote 11): §4.3 rule 5 keeps crimson for destroying data, and a
+ * toast only ever reports, so the `destructive` variant, which 68 failure
+ * toasts used, is gone.
  */
 const variantStyles: Record<
 	ToastVariant,
@@ -57,13 +62,9 @@ const variantStyles: Record<
 		mark: 'mark-success',
 		icon: <CheckCircle2 className="h-5 w-5 text-success" aria-hidden />,
 	},
-	destructive: {
-		mark: 'border-l-destructive',
-		icon: <XCircle className="h-5 w-5 text-destructive" aria-hidden />,
-	},
 	warning: {
 		mark: 'mark-warning',
-		icon: <AlertCircle className="h-5 w-5 text-warning-strong" aria-hidden />,
+		icon: <TriangleAlert className="h-5 w-5 text-warning-strong" aria-hidden />,
 	},
 	info: {
 		mark: '',

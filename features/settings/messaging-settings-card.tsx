@@ -45,7 +45,7 @@ export function MessagingSettingsCard({ profile }: { profile: UserProfile }) {
 				push({
 					title: t('saveFailed'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

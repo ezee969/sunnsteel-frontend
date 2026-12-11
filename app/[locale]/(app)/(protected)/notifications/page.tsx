@@ -52,7 +52,7 @@ export default function NotificationsPage() {
 									push({
 										title: t('markFailed'),
 										description: errorText(error),
-										variant: 'destructive',
+										variant: 'warning',
 									}),
 							},
 						)

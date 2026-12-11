@@ -67,7 +67,7 @@ function SuggestionRow({
 								push({
 									title: t('addFailed'),
 									description: errorText(error),
-									variant: 'destructive',
+									variant: 'warning',
 								}),
 						})
 					}
@@ -91,7 +91,7 @@ function SuggestionRow({
 								push({
 									title: t('dismissFailed'),
 									description: errorText(error),
-									variant: 'destructive',
+									variant: 'warning',
 								}),
 						})
 					}

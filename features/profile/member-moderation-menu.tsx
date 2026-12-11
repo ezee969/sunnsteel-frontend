@@ -71,7 +71,7 @@ export function MemberModerationMenu({
 				push({
 					title: isBlocked ? t('unblockFailed') : t('blockFailed'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				})
 			},
 		})

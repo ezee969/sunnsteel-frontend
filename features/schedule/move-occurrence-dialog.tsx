@@ -86,7 +86,7 @@ function MoveOccurrenceContent({
 	const moved = action.currentDate !== action.occurrenceDate
 
 	const fail = (title: string) => (error: Error) =>
-		push({ title, description: errorText(error), variant: 'destructive' })
+		push({ title, description: errorText(error), variant: 'warning' })
 
 	const moveTo = (toDate: string) =>
 		move.mutate(

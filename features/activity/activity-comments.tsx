@@ -111,7 +111,7 @@ function CommentThread({
 					push({
 						title: t('postFailed'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)
@@ -269,7 +269,7 @@ function CommentRow({ comment }: { comment: ActivityComment }) {
 										push({
 											title: t('deleteFailed'),
 											description: errorText(error),
-											variant: 'destructive',
+											variant: 'warning',
 										}),
 								})
 							}

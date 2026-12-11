@@ -81,7 +81,7 @@ export function ActivityReactions({
 					push({
 						title: tUi('reactionFailed'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)

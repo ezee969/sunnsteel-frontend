@@ -126,7 +126,7 @@ function useSaveNote(sessionId: string) {
 				push({
 					title: t('couldNotSaveTitle'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	return { run, pending: save.isPending }

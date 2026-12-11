@@ -76,7 +76,7 @@ export function TimeCalendarCard({ profile }: { profile: UserProfile }) {
 				push({
 					title: t('zoneFailed'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}
@@ -89,7 +89,7 @@ export function TimeCalendarCard({ profile }: { profile: UserProfile }) {
 				push({
 					title: t('weekFailed'),
 					description: errorText(error),
-					variant: 'destructive',
+					variant: 'warning',
 				}),
 		})
 	}

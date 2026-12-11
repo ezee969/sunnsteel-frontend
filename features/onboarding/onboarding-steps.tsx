@@ -152,7 +152,7 @@ function useSaveFailed() {
 		push({
 			title: t('saveFailed'),
 			description: errorText(error as Error),
-			variant: 'destructive',
+			variant: 'warning',
 		})
 }
 

@@ -41,7 +41,7 @@ export function RelationshipMemberRow({
 							? t('unfollowFailed', { name: member.name })
 							: t('followFailed', { name: member.name }),
 						description: t('checkConnection'),
-						variant: 'destructive',
+						variant: 'warning',
 					}),
 			},
 		)

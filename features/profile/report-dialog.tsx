@@ -74,7 +74,7 @@ export function ReportDialog({
 					push({
 						title: t('failed'),
 						description: errorText(error),
-						variant: 'destructive',
+						variant: 'warning',
 					})
 				},
 			},
