@@ -164,6 +164,26 @@
 }
 
 @font-face {
+  font-family: 'Oswald Fallback Arial Caps';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+  font-weight: 600;
+  size-adjust: 76.01%;
+  ascent-override: 156.95%;
+  descent-override: 38.02%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: 'Oswald Fallback Roboto Caps';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 600;
+  size-adjust: 80.69%;
+  ascent-override: 147.85%;
+  descent-override: 35.82%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
   font-family: 'Archivo Fallback Arial';
   src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
   font-weight: 700;

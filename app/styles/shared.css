@@ -557,7 +557,9 @@
     margin-right: -0.12em;
   }
   .type-button {
-    font-family: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
+    /* ui-pass lote 11: Oswald, then faces sized to capitals until it arrives
+       (scripts/font-fallbacks.mjs); RootDocument sets the variable. */
+    font-family: var(--font-oswald-caps, var(--font-oswald)), ui-sans-serif, system-ui, sans-serif;
     font-weight: 600;
     font-size: 0.875rem;
     line-height: 1;

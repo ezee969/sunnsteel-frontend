@@ -8,7 +8,7 @@ import {
 	Space_Mono,
 } from 'next/font/google'
 import { getTranslations } from 'next-intl/server'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { type Locale, LOCALES } from '@/i18n/config'
 import { PUBLIC_ORIGIN } from '@/lib/config/env'
@@ -41,6 +41,21 @@ const oswald = Oswald({
 	adjustFontFallback: false,
 	fallback: ["'Oswald Fallback Arial'", "'Oswald Fallback Roboto'"],
 })
+
+// ui-pass lote 11: `type-button` sets Oswald in capitals, which the faces
+// above are not sized for (they are sized for the lower case `type-panel`
+// and `type-action` set), so until Oswald arrives it is drawn in caps faces
+// of its own: `--font-oswald-caps`, Oswald and then those.
+const OSWALD_CAPS_FALLBACK = [
+	"'Oswald Fallback Arial Caps'",
+	"'Oswald Fallback Roboto Caps'",
+]
+const OSWALD_CAPS = {
+	'--font-oswald-caps': [
+		oswald.style.fontFamily.split(',')[0].trim(),
+		...OSWALD_CAPS_FALLBACK,
+	].join(', '),
+} as CSSProperties
 
 // UX-14 (design system §23): the body face. Oswald is a condensed display
 // face, and set as running text it made every paragraph read cramped; it stays
@@ -224,6 +239,7 @@ export function RootDocument({
 			</head>
 			<body
 				className={`${FONT_VARIABLES} antialiased`}
+				style={OSWALD_CAPS}
 				suppressHydrationWarning
 			>
 				{children}

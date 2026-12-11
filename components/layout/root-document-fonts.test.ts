@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
+	capsFamilies,
 	fallbackFamilies,
 	FONT_FALLBACKS,
 	fontFallbackCss,
@@ -101,9 +102,32 @@ describe('font fallbacks', () => {
 		expect(declared.size).toBe(
 			FONT_FALLBACKS.reduce(
 				(sum, font) =>
-					sum + font.weights.length * fallbackFamilies(font).length,
+					sum +
+					font.weights.length * fallbackFamilies(font).length +
+					(font.caps?.weights.length ?? 0) * capsFamilies(font).length,
 				0,
 			),
+		)
+	})
+
+	// ui-pass lote 11: `type-button` sets Oswald in capitals, drawn until it
+	// arrives in faces sized to them, which RootDocument names after Oswald.
+	it('the caps faces are declared, and RootDocument names them', () => {
+		const declared = declaredFaces()
+		const source = read('components', 'layout', 'root-document.tsx')
+		const named = [
+			...(
+				source.match(/^const OSWALD_CAPS_FALLBACK = \[([^\]]*)\]/m)?.[1] ?? ''
+			).matchAll(/"([^"]+)"/g),
+		].map(([, name]) => name)
+		const oswald = FONT_FALLBACKS.find(font => font.family === 'Oswald')!
+		expect(capsFamilies(oswald).length).toBeGreaterThan(0)
+		expect(named).toEqual(capsFamilies(oswald).map(name => `'${name}'`))
+		for (const family of capsFamilies(oswald))
+			for (const weight of oswald.caps!.weights)
+				expect(declared.has(`${family}|${weight}`), family).toBe(true)
+		expect(read('app', 'styles', 'shared.css')).toMatch(
+			/\.type-button \{[^}]*font-family: var\(--font-oswald-caps, var\(--font-oswald\)\)/,
 		)
 	})
 })
