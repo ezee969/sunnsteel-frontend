@@ -9,7 +9,7 @@
 	},
 	"sessionResolution": {
 		"finish": {
-			"title": "Finish Session",
+			"title": "Finish session",
 			"prompt": "Are you sure you want to finish your workout session for",
 			"confirmLabel": "Finish Session",
 			"pendingLabel": "Finishing...",
@@ -18,7 +18,7 @@
 			"errorTitle": "Could not finish workout"
 		},
 		"discard": {
-			"title": "Discard Session",
+			"title": "Discard session",
 			"prompt": "Are you sure you want to discard your workout session for",
 			"confirmLabel": "Discard Session",
 			"pendingLabel": "Discarding...",
@@ -198,7 +198,7 @@
 	"plateCalculator": {
 		"triggerAria": "Calculate plates for {exercise}",
 		"triggerTitle": "Plate calculator",
-		"title": "Plate Calculator",
+		"title": "Plate calculator",
 		"description": "{exercise}: load the target using the equipment saved for this location.",
 		"loadingEquipment": "Loading equipment…",
 		"tryAgain": "Try again",
@@ -239,7 +239,7 @@
 		"leaveGroup": "Take out of the {kind, select, SUPERSET {superset} other {circuit}}"
 	},
 	"exerciseSwap": {
-		"dialogTitle": "Swap Exercise",
+		"dialogTitle": "Swap exercise",
 		"dialogDescription": "{exercise}: choose what to do instead in this session.",
 		"completedSetsWarning": "Sets are already completed for {exercise}. An exercise can only be swapped before any of its sets is completed.",
 		"swappedFrom": "Swapped from {name}",
@@ -336,7 +336,7 @@
 		"loadingAria": "Loading session data"
 	},
 	"historySessionHeader": {
-		"defaultTitle": "Workout Session",
+		"defaultTitle": "Workout session",
 		"back": "Back",
 		"status": "Status",
 		"duration": "Duration",
@@ -431,7 +431,7 @@
 	},
 	"historyFilters": {
 		"statusAll": "All",
-		"statusInProgress": "In Progress",
+		"statusInProgress": "In progress",
 		"statusCompleted": "Completed",
 		"statusAborted": "Ended early",
 		"sortFinishedDesc": "Finished (newest)",
@@ -490,7 +490,7 @@
 	"historyPage": {
 		"title": "History",
 		"subtitle": "Your training archive. Browse and filter your sessions.",
-		"heading": "Workout History",
+		"heading": "Workout history",
 		"filter": "Filter",
 		"loading": "Loading workout history…"
 	},
@@ -512,15 +512,15 @@
 		"removed": "Workout removed"
 	},
 	"sessionPage": {
-		"errorTitle": "Error Loading Session",
+		"errorTitle": "Error loading session",
 		"failedToLoadSession": "Failed to load workout session",
 		"goBack": "Go back",
-		"sessionNotFoundTitle": "Session Not Found",
+		"sessionNotFoundTitle": "Session not found",
 		"sessionNotFoundBody": "The workout session you’re looking for doesn’t exist or has been deleted.",
-		"dayNotFoundTitle": "Day Not Found",
+		"dayNotFoundTitle": "Day not found",
 		"dayNotFoundBody": "The routine day associated with this session could not be found.",
 		"previousPerformanceUnavailable": "Previous performance is temporarily unavailable.",
-		"workoutNoteHeading": "Workout Note",
+		"workoutNoteHeading": "Workout note",
 		"noNoteYet": "Nothing noted for this workout yet.",
 		"noExercisesTitle": "No Exercises Found",
 		"noExercisesBody": "This workout session doesn’t have any exercises to log.",
@@ -557,11 +557,11 @@
 	},
 	"errors": {
 		"workoutsFailedTitle": "Failed to load workouts",
-		"retry": "Retry",
+		"retry": "Try again",
 		"hardReload": "Hard reload",
-		"sessionErrorTitle": "Workout Session Error",
+		"sessionErrorTitle": "Workout session error",
 		"sessionErrorDescription": "Something went wrong with your workout session. Your progress should be saved.",
-		"retrySession": "Retry session",
+		"retrySession": "Try again",
 		"backToWorkouts": "Back to workouts"
 	},
 	"setKinds": {

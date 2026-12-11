@@ -15,7 +15,7 @@
 		"moderation": "Moderation",
 		"settings": "Settings",
 		"closeNavigation": "Close navigation",
-		"comingSoonTitle": "{label} - Coming Soon",
+		"comingSoonTitle": "{label} - coming soon",
 		"comingSoonBody": "We are working hard on bringing this feature to Sunnsteel. Stay tuned!",
 		"soon": "Soon",
 		"groups": {
@@ -46,11 +46,11 @@
 		"signOutFailedBody": "Check your connection and try again."
 	},
 	"titles": {
-		"activeSession": "Active Session",
-		"workoutHistory": "Workout History",
+		"activeSession": "Active session",
+		"workoutHistory": "Workout history",
 		"workouts": "Workouts",
-		"newRoutine": "New Routine",
-		"editRoutine": "Edit Routine",
+		"newRoutine": "New routine",
+		"editRoutine": "Edit routine",
 		"routines": "Routines",
 		"exercises": "Exercises",
 		"messages": "Messages",

@@ -91,7 +91,7 @@ export function resolveRoute(
 }
 
 async function openBuildDaysStep(page: Page) {
-	const step = page.getByRole('button', { name: /^Step 3 of 4: Build Days/ })
+	const step = page.getByRole('button', { name: /^Step 3 of 4: Build days/ })
 	await step.click()
 	await expect(step).toHaveAttribute('aria-current', 'step')
 	await page.waitForLoadState('networkidle')
@@ -456,7 +456,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		route: '/routines/edit/:routine',
 		features: ['ROUT-01', 'ROUT-02', 'ROUT-11'],
 		setup: openBuildDaysStep,
-		ready: ['Build Your Training Days', 'Exercises', 'Sets', 'Days Ready'],
+		ready: ['Build your training days', 'Exercises', 'Sets', 'Days Ready'],
 		caption:
 			'The routine builder on its days step: exercises, sets, reps, load and rest per day.',
 	},
@@ -488,7 +488,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 			// Nothing is inserted: the frame is the preview, closed by the run.
 		},
 		// The dialog is portalled outside <main>; setup waits for it.
-		ready: ['Build Your Training Days', 'Sets'],
+		ready: ['Build your training days', 'Sets'],
 		caption:
 			'Warm-up ramps: generated from the working load, the bar and your plates, previewed with what goes on each side, and able to follow the working weight as it progresses.',
 	},
@@ -523,7 +523,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 			await summary.scrollIntoViewIfNeeded()
 			// Nothing is saved: the frame is the builder's preview of the block.
 		},
-		ready: ['Build Your Training Days', 'Sets'],
+		ready: ['Build your training days', 'Sets'],
 		caption:
 			'An 8-week block in the builder: a reference max sets every load, the block can start at the week you are already on, each working set shows its target RIR, and warm-ups stay editable.',
 	},
@@ -536,7 +536,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 				.getByRole('region', { name: 'Training blocks' })
 				.scrollIntoViewIfNeeded()
 		},
-		ready: ['Routine Days', /\d+ exercises/, 'Autumn accumulation'],
+		ready: ['Routine days', /\d+ exercises/, 'Autumn accumulation'],
 		caption:
 			'A routine following its training block in force, with the authored block timeline and saved versions.',
 	},
@@ -839,7 +839,7 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		slug: 'settings-privacy',
 		route: '/settings/privacy',
 		features: ['PROF-06', 'PROF-09', 'UX-12'],
-		ready: ['Privacy Overview', 'Profile Privacy'],
+		ready: ['Privacy overview', 'Profile privacy'],
 		caption:
 			'Settings in five tabs; Privacy gathers who can find you and who sees each part of your profile and activity.',
 	},
@@ -849,11 +849,11 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		features: ['SOC-08'],
 		setup: async page => {
 			await page
-				.getByRole('heading', { name: 'Training Partners' })
+				.getByRole('heading', { name: 'Training partners' })
 				.scrollIntoViewIfNeeded()
 		},
 		// UX-17: the full description is behind "How this works".
-		ready: ['Training Partners', 'A request shares nothing.'],
+		ready: ['Training partners', 'A request shares nothing.'],
 		caption:
 			'Training-partner requests and independent access controls for schedule, progress, activity, routines and encouragement.',
 	},
@@ -864,10 +864,10 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		setup: async page => {
 			// A card title is not a heading.
 			await page
-				.getByText('Download Your Data', { exact: true })
+				.getByText('Download your data', { exact: true })
 				.scrollIntoViewIfNeeded()
 		},
-		ready: ['Download Your Data', 'Download my data'],
+		ready: ['Download your data', 'Download my data'],
 		caption:
 			'Download everything you own as one versioned JSON file, directly above account deletion.',
 	},
@@ -878,10 +878,10 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		setup: async page => {
 			// A card title is not a heading.
 			await page
-				.getByText('Delete Account', { exact: true })
+				.getByText('Delete account', { exact: true })
 				.scrollIntoViewIfNeeded()
 		},
-		ready: ['Delete Account', 'cannot be undone'],
+		ready: ['Delete account', 'cannot be undone'],
 		caption:
 			'Account deletion: immediate and complete, confirmed by typing the username, and refused for a moderator account.',
 	},

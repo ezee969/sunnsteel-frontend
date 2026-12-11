@@ -17,7 +17,8 @@
 		"tryAgain": "Try again",
 		"connectionErrorFallback": "Please check your connection and try again.",
 		"showFewer": "Show fewer",
-		"showMore": "Show {count} more"
+		"showMore": "Show {count} more",
+		"skipToContent": "Skip to content"
 	},
 	"metadata": {
 		"title": "Sunnsteel",
@@ -60,7 +61,7 @@
 		"emailPlaceholder": "name@example.com"
 	},
 	"login": {
-		"welcomeTitle": "Welcome Back",
+		"welcomeTitle": "Welcome back",
 		"welcomeDescription": "Enter your credentials to access your account.",
 		"checkingAuthLabel": "Checking authentication",
 		"checkingAuthText": "Checking authentication...",
@@ -74,7 +75,7 @@
 		"noAccountPrompt": "Don't have an account?"
 	},
 	"signup": {
-		"createAccountTitle": "Create Account",
+		"createAccountTitle": "Create account",
 		"createAccountDescription": "Join the elite and begin your journey.",
 		"signUpFailedTitle": "Sign up failed",
 		"genericSignupError": "An error occurred during signup",
@@ -89,7 +90,7 @@
 		"alreadyHaveAccount": "Already have an account?"
 	},
 	"forgotPassword": {
-		"title": "Reset Password",
+		"title": "Reset password",
 		"description": "Enter the email you sign in with and we'll send you a link to choose a new password.",
 		"checkEmailTitle": "Check your email",
 		"checkEmailBody": "If an account exists for {email}, a link to choose a new password is on its way. It can take a few minutes, so check your spam folder too. The link works once.",
@@ -105,7 +106,7 @@
 	"resetPassword": {
 		"checkingLinkLabel": "Checking your reset link",
 		"checkingLinkText": "Checking your reset link...",
-		"title": "Choose a New Password",
+		"title": "Choose a new password",
 		"description": "Pick the password you'll use to sign in from now on.",
 		"passwordUpdatedTitle": "Password updated",
 		"passwordUpdatedBody": "You're signed in with your new password.",
@@ -292,7 +293,7 @@
 		"stepAriaLabel": "Step {current} of {total}: {title}, {state}"
 	},
 	"imageCropper": {
-		"title": "Crop Profile Picture",
+		"title": "Crop profile picture",
 		"zoom": "Zoom",
 		"cancel": "Cancel",
 		"save": "Save"

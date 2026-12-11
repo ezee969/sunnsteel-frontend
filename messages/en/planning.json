@@ -22,14 +22,14 @@
 	"dashboardLayout": {
 		"shownCount": "{shown} of {total} sections shown",
 		"sections": {
-			"this-week": "This Week",
+			"this-week": "This week",
 			"stats": "Training Stats",
-			"recent-activity": "Recent Activity",
-			"personal-records": "Personal Records",
-			"training-insights": "Training Insights",
-			"upcoming-milestones": "Upcoming Milestones",
-			"following": "From Members You Follow",
-			"goals": "Your Goals"
+			"recent-activity": "Recent activity",
+			"personal-records": "Personal records",
+			"training-insights": "Training insights",
+			"upcoming-milestones": "Upcoming milestones",
+			"following": "From members you follow",
+			"goals": "Your goals"
 		},
 		"movedAnnouncement": "{section} moved to position {position} of {total}."
 	},
@@ -37,7 +37,7 @@
 		"resumeTitle": "Workout in progress",
 		"resumeDescription": "{workout} is still open. Pick up where you left off.",
 		"resumeDescriptionBare": "Pick up where you left off.",
-		"startTitle": "Today’s Workouts",
+		"startTitle": "Today’s workouts",
 		"startDescription": "{count, plural, one {You have 1 workout planned.} other {You have # workouts planned.}}",
 		"reviewTitle": "Today’s workout is done",
 		"reviewDescription": "{workout} is complete. Review how it went.",

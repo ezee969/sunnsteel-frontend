@@ -851,7 +851,7 @@
 		"loadFailed": "No se pudieron cargar las rutinas",
 		"retry": "Reintentar",
 		"editErrorTitle": "Error al editar la rutina",
-		"retryEdit": "Reintentar la edición",
+		"retryEdit": "Reintentar",
 		"loadingRoutine": "Cargando la rutina",
 		"backToProfile": "Volver al perfil",
 		"routineUnavailable": "Rutina no disponible",

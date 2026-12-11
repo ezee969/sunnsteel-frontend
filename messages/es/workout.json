@@ -561,7 +561,7 @@
 		"hardReload": "Recargar por completo",
 		"sessionErrorTitle": "Error en la sesión de entrenamiento",
 		"sessionErrorDescription": "Algo salió mal con tu sesión de entrenamiento. Tu progreso debería estar guardado.",
-		"retrySession": "Reintentar sesión",
+		"retrySession": "Reintentar",
 		"backToWorkouts": "Volver a entrenamientos"
 	},
 	"setKinds": {

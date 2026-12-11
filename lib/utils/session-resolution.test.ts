@@ -10,7 +10,7 @@ const es = translatorFor('es', 'workout.sessionResolution')
 describe('getSessionResolutionCopy', () => {
 	it('uses finish copy for a completed resolution', () => {
 		expect(getSessionResolutionCopy('COMPLETED', en)).toMatchObject({
-			title: 'Finish Session',
+			title: 'Finish session',
 			confirmLabel: 'Finish Session',
 			pendingLabel: 'Finishing...',
 		})
@@ -18,7 +18,7 @@ describe('getSessionResolutionCopy', () => {
 
 	it('uses destructive copy for an aborted resolution', () => {
 		expect(getSessionResolutionCopy('ABORTED', en)).toMatchObject({
-			title: 'Discard Session',
+			title: 'Discard session',
 			confirmLabel: 'Discard Session',
 			pendingLabel: 'Discarding...',
 			successTitle: 'Workout discarded',
@@ -26,7 +26,7 @@ describe('getSessionResolutionCopy', () => {
 	})
 
 	it('defaults to finish copy while the dialog is closed', () => {
-		expect(getSessionResolutionCopy(null, en).title).toBe('Finish Session')
+		expect(getSessionResolutionCopy(null, en).title).toBe('Finish session')
 	})
 
 	it('says the same in Spanish (I18N-04)', () => {

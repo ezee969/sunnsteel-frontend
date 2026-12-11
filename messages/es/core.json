@@ -17,7 +17,8 @@
 		"tryAgain": "Reintentar",
 		"connectionErrorFallback": "Revisa tu conexión e inténtalo de nuevo.",
 		"showFewer": "Mostrar menos",
-		"showMore": "Mostrar {count} más"
+		"showMore": "Mostrar {count} más",
+		"skipToContent": "Saltar al contenido"
 	},
 	"metadata": {
 		"title": "Sunnsteel",
