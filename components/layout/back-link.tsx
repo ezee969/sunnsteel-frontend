@@ -19,13 +19,17 @@ type BackLinkProps = {
  * phone (§22.3). Five pages had their own copy, in `ink-2` or `ink-3`, two of
  * them without the area. A way back that is a control of a header (an icon,
  * a button in a toolbar) stays one.
+ *
+ * It sets its own width (`w-fit`), not its alignment: in a column it sits at
+ * the start by itself, and in a row it follows the row, centred beside the
+ * star on an exercise.
  */
 export function BackLink({ href, children, className }: BackLinkProps) {
 	return (
 		<Link
 			href={href}
 			className={cn(
-				'type-body-sm inline-flex w-fit items-center gap-1 self-start text-ink-2 underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground hover:underline',
+				'type-body-sm inline-flex w-fit items-center gap-1 text-ink-2 underline-offset-4 transition-colors duration-[var(--motion-fast)] ease-standard hover:text-foreground hover:underline',
 				touchTarget,
 				className,
 			)}
