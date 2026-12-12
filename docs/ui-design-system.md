@@ -736,9 +736,15 @@ directly rather than left to inference.
 - An improvement over last time is the row's one honour mark: an arrow glyph plus
   `--honour` text. Absent when there is no improvement.
 - Save state is drawn on the checkbox as a ring — `--warning-strong` saving,
-  `--success-strong` saved, `--destructive` error — and announced to screen
+  waiting or failed, `--success-strong` saved — and announced to screen
   readers, because colour never carries it alone (§4.3 rule 8). A ring is a
   box-shadow and costs no layout width, which is why it lives there (TD-28).
+  The line under the row says which warning it is: a `WifiOff` line while
+  the set waits for the connection, a `TriangleAlert` line with Try again
+  when it failed (§28.8). (ui-pass lote 12: a failed save was a
+  `--destructive` ring and a crimson line; a change that did not save is a
+  warning, as its toast is, and crimson stays for destroying data, §4.3
+  rule 5.)
 
 ### 11.8 Progress is stated once per screen
 
@@ -2643,8 +2649,9 @@ disagree.
   member is back online. "Saving…" is never shown for a write that is not
   being sent.
 - **A set that failed to save offers Try again**, a link-style button beside
-  "This set didn't save.", which sends the row as it stands, under the same
-  rule as any other save.
+  "This set didn't save." and its `TriangleAlert` in `warning-strong` (the
+  §11.7 ring stays `warning-strong`), which sends the row as it stands, under
+  the same rule as any other save.
 - **A Settings choice made offline** reads "Waiting for connection" with the
   `WifiOff` glyph in its `SaveStatus` line instead of "Saving…".
 

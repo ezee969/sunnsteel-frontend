@@ -8,7 +8,15 @@ import {
 	type SetKind,
 	type WeightUnit,
 } from '@sunsteel/contracts'
-import { Check, ChevronDown, Plus, Trash2, WifiOff, X } from 'lucide-react'
+import {
+	Check,
+	ChevronDown,
+	Plus,
+	Trash2,
+	TriangleAlert,
+	WifiOff,
+	X,
+} from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
@@ -362,14 +370,17 @@ export const SetLogInput = ({
 	// These are genuine system states rather than earned marks, which is what
 	// `success` and `warning` are for. Completion is `--success` too (§4.3
 	// rule 2); gold is reserved for the improvement line below.
+	// §11.7: a save that failed is a warning, as its toast is (ui-pass lote 12);
+	// the line under the row says which of the three warnings it is.
 	const saveRingClass =
-		saveState === 'saving' || saveState === 'pending' || saveState === 'waiting'
+		saveState === 'saving' ||
+		saveState === 'pending' ||
+		saveState === 'waiting' ||
+		saveState === 'error'
 			? 'ring-2 ring-warning-strong'
 			: saveState === 'saved'
 				? 'ring-2 ring-success'
-				: saveState === 'error'
-					? 'ring-2 ring-destructive'
-					: ''
+				: ''
 
 	const plannedRepsText =
 		plannedMinReps && plannedMaxReps
@@ -411,7 +422,9 @@ export const SetLogInput = ({
 	const fieldTone = isCurrent ? FIELD_BOUNDED_CLASS : FIELD_QUIET_CLASS
 	// LIVE-22 (§27.3): the current set is the one well; a done set keeps the
 	// completion rule; an upcoming one keeps only the transparent rule that
-	// holds the left axis. Rows are ruled from each other, never boxed.
+	// holds the left axis. Rows are ruled from each other, never boxed, and
+	// only along the top: a rule colour for every side painted over the mark
+	// (ui-pass lote 12).
 	const rowTone = isCurrent
 		? `bg-surface-sunk ${isCompletedState ? 'mark-success' : 'mark-current'}`
 		: isCompletedState
@@ -425,7 +438,7 @@ export const SetLogInput = ({
 		<div
 			data-testid="set-log-container"
 			data-state={state}
-			className={`mark border-t border-rule-faint py-2 pl-2 pr-1 transition-colors sm:pr-2.5 duration-[var(--motion-base)] ease-standard ${rowTone}`}
+			className={`mark border-t border-t-rule-faint py-2 pl-2 pr-1 transition-colors sm:pr-2.5 duration-[var(--motion-base)] ease-standard ${rowTone}`}
 		>
 			{/* TD-35: the fixed column minimums (46 + 62 + 72 + 48px) plus the
 			    checkbox column needed 273px, and at 320 this row has 228. Below `sm`
@@ -952,14 +965,19 @@ export const SetLogInput = ({
 				</p>
 			)}
 
-			{/* Save state error footer (silent unless error), with Try again */}
+			{/* A save that failed (silent unless it did), with Try again. It is a
+			    warning, as its toast is: crimson stays for destroying data
+			    (§4.3 rule 5, §28.8; ui-pass lote 12). */}
 			{saveState === 'error' && (
 				<div
-					className="type-body-sm mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-destructive"
+					className="type-body-sm mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-ink-2"
 					role="alert"
 				>
-					<span className="flex items-center">
-						<span className="mr-2 inline-block h-1.5 w-1.5 bg-current" />
+					<span className="flex items-center gap-2">
+						<TriangleAlert
+							className="size-4 shrink-0 text-warning-strong"
+							aria-hidden
+						/>
 						<span>{t('errorSaving')}</span>
 					</span>
 					<Button
