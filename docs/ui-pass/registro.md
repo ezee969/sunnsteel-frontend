@@ -1047,6 +1047,42 @@ que contradice una regla documentada se propone como enmienda.
   teclado y Lighthouse de Login. Lo encontrado va en Decisiones y en
   Propuestas pendientes («Encontrado al medir el lote 13» y las nuevas:
   texto 22, componente 28, lógica 10).
+- Gates: los dos barridos completos, 712/712 en inglés (18,3 min) y
+  712/712 en español (20,5 min), y `npm run verify` OK (1.425/1.425 tests
+  en 172 archivos, build OK). PDF `lote13-ui-pass-1.pdf` (253 KB) y su
+  fuente, commit `51fb39f6`.
+
+### 2026-12-12 — sesión 32 (lote 13 en `main`)
+
+- OK del owner al lote 13 («Sí, mergeá», a «¿Das el OK para mergear
+  `ui-pass-1` a `main` y hacer push, que despliega en Vercel?»): en
+  Aprobado.
+- Merge: fast-forward de `main`, `7058a8d3..51fb39f6`, con los 11
+  commits desde el lote 12 (su registro en `main`, la base y el plan, su
+  OK, los siete de código y la crítica); empujé solo `ui-pass-1:main`.
+  CI en verde (Frontend CI 4m18s, End-to-end 5m38s) y Vercel
+  `dpl_5JeGaKUdEaYLmXMiartJ8jHaKasr` READY en producción (3m48s de
+  build).
+- Medido en producción sin iniciar sesión (Mediciones, «Lote 13 en
+  `main`»): Login sirve la hoja de la app con el mismo nombre que la
+  build local (`edd80efa…`, nueva por `max-lg:hidden`); la landing, sus
+  dos hojas de siempre; `h1` 1 y consola 0 en las dos. Con la sesión
+  cerrada, la barra de un miembro que no existe y la de `/baja` siguen
+  con «Sign in» y «Join», como debe ser (8a); en el miembro, los 404
+  esperados.
+- Lighthouse de Login en producción: teléfono 66,5 (61–72) y
+  escritorio 97 (97–97), CLS 0. En el lote 12 fueron 59,5 y 87, a otra
+  hora y sin intercalar: la diferencia no se le atribuye al lote. El
+  LCP en el teléfono, 5,8 s, es el de siempre (lote 7).
+- La app no se mide en producción: pide iniciar sesión y las cuentas de
+  producción son reales. Sus números son los de la build local (sesión
+  31).
+- Limpieza: borré la base del scratchpad (`base13w`; primero su enlace a
+  `node_modules`) y sus dos entradas en el `.claude/launch.json` del
+  workspace.
+- Siguen esperando OK las tres propuestas nuevas (texto 22, componente
+  28, lógica 10). Este registro queda en la rama, sin push, hasta el
+  próximo OK.
 
 ## Auditoría
 
@@ -3290,6 +3326,7 @@ lint y build.
 | 2026-12-11 | Plan del lote 12 («Si», a «¿Das el OK al plan del lote 12, con las diez decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (12.1 a 12.5); el renglón de la serie pinta solo su borde de arriba (1a); la serie que no se guardó pasa a advertencia, la línea y el anillo, con una enmienda de §11.7 (2a); la semana de Inicio de borde a borde debajo de `sm` (3a); la calculadora con `InlineError`, `LoadingRows` y `EmptyModule` (4a); los cuatro errores de lectura con `InlineError`, sin el segundo «Back to routines» (5a); los textos 19 a 21, con «Your profile was not saved» y las siete frases en sentence case (6a); Volumen espera a Distribución muscular (7a); la línea del mes con dos renglones mientras carga en el teléfono (8a); la fuente de cuerpo sin cambio, la propuesta cerrada con la medición (9a); `docs/` fuera de la hoja de la app (10a). Tres textos nuevos. Fuera: textos 14 y 17, componente 26 y lógica 1, 3, 7 y 8 |
 | 2026-12-12 | Lote 12 (PDF `lote12-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, todas en (a)», a «¿Hago el merge de la rama ui-pass-1 a main y el push, que despliega en Vercel?»). «Todas en (a)», tomado como el paso siguiente: el lote 13 con las propuestas que quedan, cada una en su (a), con su plan antes |
 | 2026-12-12 | Plan del lote 13 («Doy el OK», a «¿Das el OK al plan del lote 13 con las nueve en (a), las cuatro de lógica incluidas, para construirlo en la rama `ui-pass-1`?»): el plan entero (13.1 a 13.3); la tira de días en dos renglones debajo de `lg` (1a); los errores de Entrada que la app no conoce con el texto genérico traducido (2a); la banda de la sesión activa desde el primer cuadro con la cookie de LIVE-30 (3a); la línea del mes como está (4a); una sesión terminada pasa a Historial (5a, lógica 1); Login conserva el código del proveedor (6a, lógica 9); borrar las sesiones de prueba de la base local (7a, lógica 3); la barra pública sin «Sign in» ni «Join» para quien tiene sesión (8a, lógica 7); «Try again» de editar una rutina vuelve a leer (9a, lógica 8) |
+| 2026-12-12 | Lote 13 (PDF `lote13-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 
 ## Mediciones
 
@@ -4114,6 +4151,18 @@ debajo de 768, las sondas emulan el teléfono. «base → rama»:
 | 2026-12-12 | Barridos completos (`npm run ui:regression`, 2 workers, después de `ui:refresh`) | rama | inglés · español | 712/712 (18,3 min) · 712/712 (20,5 min) |
 | 2026-12-12 | `npm run verify`, con los servidores parados | rama | lock:check · lint · typecheck · tests · build | OK (812 entradas) · OK · OK · 1.425/1.425 (172 archivos; la base, 1.418 en 170) · OK |
 
+Lote 13 en `main` (producción, `51fb39f6`, Vercel
+`dpl_5JeGaKUdEaYLmXMiartJ8jHaKasr`), sin iniciar sesión:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Login y la landing, 390 en inglés y 1440 en español | prod | hojas | Login: `edd80efafecd9f67.css` (la de la app, nueva por `max-lg:hidden`) y `6b271d9fc345fb55.css`; la landing: `c5b6a8a097c41e78.css` y `6b271d9fc345fb55.css`; las cuatro, con el nombre de la build local |
+| 2026-12-12 | ídem | prod | `h1` / consola | 1 / 0 en las cuatro |
+| 2026-12-12 | La barra pública con la sesión cerrada: un miembro que no existe y `/baja`, 390 en inglés y 1440 en español | prod | enlaces / consola | marca, «Sign in» y «Join» / «Iniciar sesión» y «Unirme», como antes (8a) / 0 en `/baja`; en el miembro, los dos 404 esperados |
+| 2026-12-12 | Login, Lighthouse 13.7 en el teléfono (10 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / SI / CLS | 66,5 (61–72) / 1.398 / 5.808 ms (5.771–5.873) / 480 / 1.824 / 0 |
+| 2026-12-12 | Login, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 97 (97–97) / 364 / 1.277 ms / 9 / 0 |
+| 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 92 (el canonical, lote 7) / 22,8–23,0 KB |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -4168,7 +4217,7 @@ Textos:
     partirla cambia texto y lógica (visto en el lote 2).
     **Corregida en el lote 13: la función es `describeRoutineSchedule`.**
     **Aprobada en el plan del lote 13 (OK 1a); construida en el lote 13
-    (`14c33608`).**
+    (`14c33608`); en `main` desde `51fb39f6`.**
 15. Entrada: el marcador «••••••••» de las contraseñas (Login, registro y
     restablecer) parece un campo ya lleno. Sin marcador; la etiqueta ya dice
     «Password».
@@ -4187,7 +4236,7 @@ Textos:
     En la base del lote 13, recuperar con un 5xx dice «{}.»: el cliente
     de Supabase escribe así un 5xx.
     **Aprobada en el plan del lote 13 (OK 2a); construida en el lote 13
-    (`e0c6906d`).**
+    (`e0c6906d`); en `main` desde `51fb39f6`.**
 18. Landing: la acción de la barra dice «Get started» / «Empezar» y la del
     hero «Start free» / «Empezá gratis»; las dos llevan al registro.
     Lighthouse marca «Empezar» como texto de enlace genérico: es lo único
@@ -4765,7 +4814,7 @@ Tokens y componentes:
     la banda podría salir de ahí desde el principio. Toca el shell: barrido
     completo. Visto en la base del lote 12.
     **Aprobada en el plan del lote 13 (OK 3a); construida en el lote 13
-    (`45d63c67`).**
+    (`45d63c67`); en `main` desde `51fb39f6`.**
 27. Constancia (Progreso › Workouts y Agenda): con 8a, la línea del mes
     guarda dos renglones debajo de `sm` hasta que llega el mes, también
     si la lectura falla: 21 px en blanco sobre el aviso. Con dos
@@ -4794,7 +4843,8 @@ Fuera de alcance (lógica; solo con OK):
    En la base del lote 13, también una COMPLETED («Elapsed 342h 50m»), y
    llegan ahí cinco enlaces a sesiones pasadas (Inicio, Progreso, Agenda).
    **Aprobada en el plan del lote 13 (OK 5a); construida en el lote 13
-   (`d76d1971`, con `34c4d22f` y `a8704351`).**
+   (`d76d1971`, con `34c4d22f` y `a8704351`); en `main` desde
+   `51fb39f6`.**
 2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
    **Resuelto en el lote 2 con el OK del owner.**
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
@@ -4824,19 +4874,19 @@ Fuera de alcance (lógica; solo con OK):
    mira la sesión. Decidir qué ve un miembro con sesión (su menú, o nada).
    Visto en la base del lote 11.
    **Aprobada en el plan del lote 13 (OK 8a); construida en el lote 13
-   (`db111b37`).**
+   (`db111b37`); en `main` desde `51fb39f6`.**
 8. Editar una rutina: el «Try again» del error de carga llama
    `router.refresh()`, que no vuelve a leer la rutina (los datos son de
    TanStack Query, no de la página): 4 lecturas antes y después del clic.
    Que llame al `refetch` de la lectura. Visto en la base del lote 12.
    **Aprobada en el plan del lote 13 (OK 9a); construida en el lote 13
-   (`db111b37`).**
+   (`db111b37`); en `main` desde `51fb39f6`.**
 9. Login: con «Email not confirmed» o con el servidor caído dice «Revisa
    tus credenciales.»: el servicio tira el código del proveedor, y la rama
    del formulario que dice «Primero confirma tu correo…» nunca corre. Que
    el error conserve el código. Visto en la base del lote 13.
    **Aprobada en el plan del lote 13 (OK 6a); construida en el lote 13
-   (`e0c6906d`).**
+   (`e0c6906d`); en `main` desde `51fb39f6`.**
 10. Login con un 429 (demasiados intentos) dice «Revisa tus
     credenciales.»: todo lo que no es el correo sin confirmar, la falta
     de conexión o un 5xx cuenta como credenciales rechazadas
