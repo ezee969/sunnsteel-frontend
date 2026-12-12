@@ -54,6 +54,12 @@ interface UseSessionManagementReturn {
 	recap: WorkoutSessionRecap | null
 	/** Null while nothing asks for it: a discard, or no start time known. */
 	endTime: FinishEndTime | null
+	/**
+	 * ui-pass lote 13: this visit asked to end the session, so an ended session
+	 * is its own doing: the screen stays for the recap or the way out, rather
+	 * than passing to History.
+	 */
+	endedHere: boolean
 
 	// Progress data
 	progressData: SessionProgressData
@@ -92,6 +98,7 @@ export const useSessionManagement = ({
 	const [isConfirmingFinish, setIsConfirmingFinish] = useState(false)
 	const [finishStatus, setFinishStatus] = useState<SessionStatus | null>(null)
 	const [recap, setRecap] = useState<WorkoutSessionRecap | null>(null)
+	const [endedHere, setEndedHere] = useState(false)
 	// LIVE-24: the end time being chosen, and whether "now" is left untouched.
 	const [endDraft, setEndDraft] = useState<{
 		value: string
@@ -118,6 +125,8 @@ export const useSessionManagement = ({
 		(status: SessionStatus, endedAt?: string) => {
 			if (!status) return
 			const copy = getSessionResolutionCopy(status, t)
+			// Before the request: its answer ends the session in the cache first.
+			setEndedHere(true)
 
 			finishSession(endedAt ? { status, endedAt } : { status }, {
 				onSuccess: result => {
@@ -148,6 +157,7 @@ export const useSessionManagement = ({
 					// Reset confirmation state on error
 					setIsConfirmingFinish(false)
 					setFinishStatus(null)
+					setEndedHere(false)
 				},
 			})
 		},
@@ -269,6 +279,7 @@ export const useSessionManagement = ({
 		finishStatus,
 		recap,
 		endTime,
+		endedHere,
 
 		// Progress data
 		progressData,

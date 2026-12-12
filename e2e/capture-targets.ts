@@ -63,8 +63,8 @@ export const ROUTES: Target[] = [
 			'the same screen carrying real data — logged sets, previous-performance ' +
 			'rows, a full progress bar. The `session` slug shows a freshly started ' +
 			'session with nothing in it, which hides most of what this screen is. ' +
-			'Any finished session id works, since the route renders by id; set ' +
-			'UI_SESSION_FULL_ID.',
+			'A finished session passes to its History page (ui-pass lote 13), so ' +
+			'this needs a session in progress; set UI_SESSION_FULL_ID.',
 	},
 	{ slug: 'profile', path: '/profile' },
 	{ slug: 'search', path: '/search?q=press' },

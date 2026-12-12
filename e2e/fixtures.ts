@@ -1,4 +1,4 @@
-import { type BrowserContext, test as base } from '@playwright/test'
+import { type BrowserContext, type Page, test as base } from '@playwright/test'
 
 /**
  * `captureDir` selects which screenshot set a run writes to. It is a Playwright
@@ -23,6 +23,25 @@ export async function muteRealtimeStream(context: BrowserContext) {
 	await context.route('**/api/realtime/stream', route =>
 		route.fulfill({ status: 200, contentType: 'text/event-stream', body: '' }),
 	)
+}
+
+/**
+ * ui-pass lote 13: the workout screen passes a session that is no longer in
+ * progress to its History page. The sweep still shows its finished session on
+ * that screen, by answering the session's read with the session in progress:
+ * real data, and nothing is started or written.
+ */
+export async function showAsInProgress(page: Page, sessionId: string) {
+	await page.route(`**/api/workouts/sessions/${sessionId}`, async route => {
+		if (route.request().method() !== 'GET') return route.fallback()
+		const response = await route.fetch()
+		if (!response.ok()) return route.fulfill({ response })
+		const session = await response.json()
+		await route.fulfill({
+			response,
+			json: { ...session, status: 'IN_PROGRESS', endedAt: null },
+		})
+	})
 }
 
 export const test = base.extend<CaptureOptions>({

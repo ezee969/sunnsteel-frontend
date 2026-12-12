@@ -14,7 +14,7 @@ import {
 
 import { REGRESSION_WIDTHS, THEMES } from './capture-targets'
 import { discoverIds, type Ids } from './discover-ids'
-import { expect, test as base } from './fixtures'
+import { expect, showAsInProgress, test as base } from './fixtures'
 import { msg, msgPrefix, seedLocale } from './locale'
 import { BASE_URL, findActiveSessionId, STATE_PATH } from './preconditions'
 import { seedTheme } from './theme'
@@ -448,6 +448,8 @@ type SweepRoute = {
 	storage?: Record<string, string>
 	/** Cookies a signed-out visitor carries (the landing's preview switch). */
 	cookies?: Record<string, string>
+	/** The finished session, shown on the workout screen as in progress. */
+	inProgress?: boolean
 }
 
 const DISPLAY_PREFERENCES = { 'ss-contrast': 'more', 'ss-controls': 'large' }
@@ -496,11 +498,13 @@ const ROUTES: SweepRoute[] = [
 		needs: 'at least one finished session',
 	},
 	{
-		// The session screen renders any session by id; a finished one shows it
-		// with real data and without starting anything.
+		// The workout screen with real data and without starting anything: a
+		// finished session, answered as in progress, because the screen passes
+		// an ended one to History (ui-pass lote 13).
 		slug: 'session',
 		path: found => found.history && `/workouts/sessions/${found.history}`,
 		needs: 'at least one finished session',
+		inProgress: true,
 	},
 	// A11Y-02 / LIVE-18: the workout screen and the dashboard again with higher
 	// contrast and larger controls on, the densest and the most visited pages.
@@ -509,6 +513,7 @@ const ROUTES: SweepRoute[] = [
 		path: found => found.history && `/workouts/sessions/${found.history}`,
 		needs: 'at least one finished session',
 		storage: DISPLAY_PREFERENCES,
+		inProgress: true,
 	},
 	{
 		slug: 'dashboard-display',
@@ -704,6 +709,7 @@ for (const route of ROUTES) {
 							}
 						}, route.storage)
 					}
+					if (route.inProgress) await showAsInProgress(page, ids.history!)
 					await prepare(page, width, theme)
 					await load(page, path!)
 					expect(
@@ -1010,6 +1016,7 @@ for (const width of REGRESSION_WIDTHS) {
 
 	test(`dialog @ ${width}`, async ({ page }) => {
 		expect(ids.history, 'needs at least one finished session').toBeTruthy()
+		await showAsInProgress(page, ids.history!)
 		await prepare(page, width, 'light')
 		await load(page, `/workouts/sessions/${ids.history}`)
 
@@ -1172,6 +1179,7 @@ for (const width of REGRESSION_WIDTHS) {
 			.not.toBe('')
 
 		expect(ids.history, 'needs at least one finished session').toBeTruthy()
+		await showAsInProgress(page, ids.history!)
 		await load(page, `/workouts/sessions/${ids.history}`)
 		const fold = page.locator('main button[aria-expanded][id$="-toggle"]')
 		expect

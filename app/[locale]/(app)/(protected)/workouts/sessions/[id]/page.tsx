@@ -236,6 +236,7 @@ export default function ActiveSessionPage() {
 		recap,
 		completeRecap,
 		endTime,
+		endedHere,
 	} = useSessionManagement({
 		sessionId: idParam,
 		day,
@@ -243,6 +244,17 @@ export default function ActiveSessionPage() {
 		startedAt: session?.startedAt,
 		lastActivityAt: session?.lastActivityAt,
 	})
+
+	// ui-pass lote 13 (logic 1): a session no longer in progress -- opened
+	// from a link to a past one, or ended on another device while this screen
+	// was open -- has its own page in History, with its real duration. This
+	// screen counted its time on and offered Finish and Discard. A session
+	// ended in this visit stays, for its recap or the way to the dashboard.
+	const endedElsewhere =
+		!!session && session.status !== 'IN_PROGRESS' && !endedHere
+	useEffect(() => {
+		if (endedElsewhere) router.replace(`/workouts/history/${idParam}`)
+	}, [endedElsewhere, idParam, router])
 
 	// Collapsible exercises state
 	const {
@@ -489,7 +501,7 @@ export default function ActiveSessionPage() {
 			document.querySelector('main')?.scrollTo({ top: resumed.scrollTop })
 	}, [hasWorkout, fromDevice, resumed])
 
-	if (isLoading) {
+	if (isLoading || endedElsewhere) {
 		return <SessionLoadingSkeleton />
 	}
 
