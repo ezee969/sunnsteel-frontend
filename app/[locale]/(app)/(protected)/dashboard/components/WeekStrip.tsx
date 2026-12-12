@@ -33,6 +33,13 @@ import { useTodaysWorkouts } from '../hooks/useTodaysWorkouts'
 import { DashboardSection } from './DashboardSection'
 
 /**
+ * ui-pass lote 12 (§22.3): below `sm` the band cancels the shell's gutter and
+ * reaches the screen's edges, so each of the seven days is 45px wide at 320
+ * (40 inside the column), past the 44px target.
+ */
+const BAND_BLEED = 'max-sm:mx-[calc(-1*var(--shell-gutter,0px))]'
+
+/**
  * DASH-03: this week at a glance. The days are the SCHED-01 week builder's,
  * over the same reads and cache as /schedule, and today's line is the
  * dashboard's own today read -- nothing here builds a second week. Every day
@@ -128,7 +135,7 @@ export default function WeekStrip() {
 				// does (a bare 64px block grew to 107 at 390).
 				<div role="status" aria-busy="true" aria-label={t('loadingAria')}>
 					<div aria-hidden>
-						<div className="border-y border-rule">
+						<div className={cn('border-y border-rule', BAND_BLEED)}>
 							<Skeleton className="h-16 sm:h-20" />
 						</div>
 						<div className="type-body-sm mt-2 flex h-[1lh] items-center">
@@ -147,7 +154,12 @@ export default function WeekStrip() {
 					{/* DASH-06 (§25.3): a ruled band like the stat row below it --
 					    rules above and below, a hairline between days, no box
 					    around each day or at the ends. */}
-					<ol className="grid grid-cols-7 divide-x divide-rule-faint border-y border-rule">
+					<ol
+						className={cn(
+							'grid grid-cols-7 divide-x divide-rule-faint border-y border-rule',
+							BAND_BLEED,
+						)}
+					>
 						{days.map(day => {
 							const status =
 								day.state === 'EMPTY' ? null : SCHEDULE_STATUS[day.state]
