@@ -198,6 +198,7 @@
 		"invalidEmailGuidance": "Please enter a valid email address (e.g., name@example.com)",
 		"weakPassword": "Password is too weak",
 		"weakPasswordGuidance": "Password must be at least 6 characters long. Use a mix of letters, numbers, and symbols for better security.",
+		"samePassword": "Choose a password different from your current one.",
 		"rateLimit": "Too many attempts",
 		"rateLimitGuidance": "You have made too many requests. Please wait a few minutes and try again.",
 		"emailNotVerified": "Email not verified",

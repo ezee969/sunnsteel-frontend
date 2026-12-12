@@ -19,6 +19,30 @@ const unconfirmed = new AuthProviderError('…', 'email_not_confirmed', 400)
 // The provider's client: a 5xx, and no connection (status 0).
 const providerFailed = new AuthProviderError('…', undefined, 500)
 const providerUnreachable = new AuthProviderError('…', undefined, 0)
+// ui-pass lote 14: the provider's limit.
+const providerLimited = new AuthProviderError(
+	'…',
+	'over_request_rate_limit',
+	429,
+)
+
+describe('too many sign-in attempts (ui-pass lote 14)', () => {
+	it('is not a refusal', () => {
+		expect(signInFailure(providerLimited)).toBe('rateLimited')
+		expect(signInFailure(new HttpError('Too Many Requests', 429))).toBe(
+			'rateLimited',
+		)
+	})
+
+	it('says so in both languages', () => {
+		expect(signInFailureMessage(providerLimited, enLogin, enErrors)).toBe(
+			'Too many attempts. You have made too many requests. Please wait a few minutes and try again.',
+		)
+		expect(signInFailureMessage(providerLimited, esLogin, esErrors)).toBe(
+			'Demasiados intentos. Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.',
+		)
+	})
+})
 
 describe('a failed sign-in (ui-pass lote 13)', () => {
 	it('tells an unconfirmed address, no connection and a failure from a refusal', () => {

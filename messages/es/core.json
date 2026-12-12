@@ -198,6 +198,7 @@
 		"invalidEmailGuidance": "Ingresa una dirección de correo válida (por ejemplo, nombre@ejemplo.com)",
 		"weakPassword": "La contraseña es muy débil",
 		"weakPasswordGuidance": "La contraseña debe tener al menos 6 caracteres. Usa una combinación de letras, números y símbolos para mayor seguridad.",
+		"samePassword": "Elige una contraseña distinta de la actual.",
 		"rateLimit": "Demasiados intentos",
 		"rateLimitGuidance": "Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.",
 		"emailNotVerified": "Correo no verificado",

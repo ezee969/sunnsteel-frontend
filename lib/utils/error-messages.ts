@@ -15,13 +15,16 @@ type ErrorMessageKey =
 	| 'networkError'
 	| 'sessionExpired'
 	| 'authFailed'
+	| 'samePassword'
 
-type ErrorMessageGuidanceKey = `${ErrorMessageKey}Guidance`
+/** A message that already says what to do has no guidance (ui-pass lote 14). */
+type ErrorMessageGuidanceKey =
+	`${Exclude<ErrorMessageKey, 'samePassword'>}Guidance`
 
 export interface ErrorMessageMapping {
 	pattern: RegExp | string
 	messageKey: ErrorMessageKey
-	guidanceKey: ErrorMessageGuidanceKey
+	guidanceKey?: ErrorMessageGuidanceKey
 }
 
 const errorMappings: ErrorMessageMapping[] = [
@@ -44,6 +47,11 @@ const errorMappings: ErrorMessageMapping[] = [
 			/password.*too.*short|password.*at least.*6|password.*weak|password.*strength/i,
 		messageKey: 'weakPassword',
 		guidanceKey: 'weakPasswordGuidance',
+	},
+	// ui-pass lote 14: a new password equal to the current one (`same_password`)
+	{
+		pattern: /new password should be different from the old password/i,
+		messageKey: 'samePassword',
 	},
 	// Rate limit exceeded
 	{
@@ -105,7 +113,7 @@ export function getFriendlyErrorMessage(
 		if (matches) {
 			return {
 				message: t(mapping.messageKey),
-				guidance: t(mapping.guidanceKey),
+				guidance: mapping.guidanceKey && t(mapping.guidanceKey),
 			}
 		}
 	}
@@ -151,6 +159,31 @@ export function getFullErrorMessage(
 	t: Translator<'core.errorMessages'>,
 ): string {
 	return joinGuidance(getFriendlyErrorMessage(errorMessage, t))
+}
+
+/**
+ * ui-pass lote 14: a provider refusal in the member's language. A 429 is too
+ * many attempts whatever the provider's words, because it words the same limit
+ * more than one way ("Email rate limit exceeded", "For security purposes, you
+ * can only request this after 46 seconds.").
+ */
+export function getProviderErrorMessage(
+	error: { message?: string | null; status?: number },
+	t: Translator<'core.errorMessages'>,
+): string {
+	return error.status === 429
+		? getRateLimitErrorMessage(t)
+		: getFullErrorMessage(error.message, t)
+}
+
+/** ui-pass lote 14: too many attempts, said as the app already says it. */
+export function getRateLimitErrorMessage(
+	t: Translator<'core.errorMessages'>,
+): string {
+	return joinGuidance({
+		message: t('rateLimit'),
+		guidance: t('rateLimitGuidance'),
+	})
 }
 
 /**

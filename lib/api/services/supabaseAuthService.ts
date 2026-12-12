@@ -7,7 +7,7 @@ import { buildPasswordResetRedirect } from '@/lib/auth/password-reset'
 import { AuthProviderError } from '@/lib/auth/sign-in-failure'
 import { PUBLIC_ORIGIN } from '@/lib/config/env'
 import { supabase } from '@/lib/supabase/client'
-import { getFullErrorMessage } from '@/lib/utils/error-messages'
+import { getProviderErrorMessage } from '@/lib/utils/error-messages'
 import { sanitizeInternalRedirect } from '@/lib/utils/internal-redirect'
 import { logger } from '@/lib/utils/logger'
 
@@ -18,14 +18,15 @@ export type AuthResponse = SupabaseAuthResponse
 /**
  * A provider refusal in the member's language, keeping the provider's code and
  * status (ui-pass lote 13), so Login can say an unconfirmed address or a
- * failing provider rather than "Please check your credentials".
+ * failing provider rather than "Please check your credentials". A 429 says too
+ * many attempts whatever its words (ui-pass lote 14).
  */
 function providerError(
 	error: { message: string; code?: string; status?: number },
 	t: Translator<'core.errorMessages'>,
 ): AuthProviderError {
 	return new AuthProviderError(
-		getFullErrorMessage(error.message, t),
+		getProviderErrorMessage(error, t),
 		error.code,
 		error.status,
 	)

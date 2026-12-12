@@ -1,5 +1,8 @@
 import type { Translator } from '@/i18n/translator'
-import { getUnreachableErrorMessage } from '@/lib/utils/error-messages'
+import {
+	getRateLimitErrorMessage,
+	getUnreachableErrorMessage,
+} from '@/lib/utils/error-messages'
 
 /**
  * ui-pass lote 13: the provider's refusal, said in the member's language
@@ -19,18 +22,21 @@ export class AuthProviderError extends Error {
 	}
 }
 
-export type SignInFailure = 'unconfirmed' | 'offline' | 'server' | 'refused'
+export type SignInFailure =
+	'unconfirmed' | 'offline' | 'rateLimited' | 'server' | 'refused'
 
 /**
  * Why a sign-in failed: the address is not confirmed yet; the provider or the
  * API could not be reached (a `fetch` rejects with a `TypeError`, and the
- * provider's client then answers status 0); one of them failed (a 5xx); or
- * anything else, which is the credentials refused.
+ * provider's client then answers status 0); too many attempts (a 429, ui-pass
+ * lote 14: it said "Please check your credentials" before); one of them failed
+ * (a 5xx); or anything else, which is the credentials refused.
  */
 export function signInFailure(error: unknown): SignInFailure {
 	const { code, status } = detailsOf(error)
 	if (code === 'email_not_confirmed') return 'unconfirmed'
 	if (error instanceof TypeError || status === 0) return 'offline'
+	if (status === 429) return 'rateLimited'
 	if (typeof status === 'number' && status >= 500) return 'server'
 	return 'refused'
 }
@@ -46,6 +52,8 @@ export function signInFailureMessage(
 			return t('emailNotConfirmed')
 		case 'offline':
 			return getUnreachableErrorMessage(true, tErrors)
+		case 'rateLimited':
+			return getRateLimitErrorMessage(tErrors)
 		case 'server':
 			return getUnreachableErrorMessage(false, tErrors)
 		case 'refused':
