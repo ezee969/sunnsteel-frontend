@@ -20,6 +20,7 @@ import { LocaleSync } from '@/features/shell/locale-sync'
 import { ObservabilityUser } from '@/features/shell/observability-user'
 import { RealtimeSync } from '@/features/shell/realtime-sync'
 import { StaleSessionRecoveryDialog } from '@/features/workout/stale-session-recovery-dialog'
+import { useDeviceLiveWorkout } from '@/hooks/use-live-session-resume'
 import { useSidebar } from '@/hooks/use-sidebar'
 import { useActiveSession } from '@/lib/api/hooks/useWorkoutSession'
 import { cn } from '@/lib/utils'
@@ -101,6 +102,14 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 		if (activeSession?.id) rememberLiveWorkout(activeSession.id)
 		else forgetLiveWorkout()
 	}, [activeSession?.id, activeSessionAnsweredAt])
+	// ui-pass lote 13 (component 26): until the server answers, the band
+	// follows the workout the device knows of, so it is there from the shell's
+	// first frame and no page moves down when the answer arrives (0.0626 at
+	// 390 before). The answer decides: none in progress, and the band goes.
+	const deviceWorkoutId = useDeviceLiveWorkout()
+	const liveWorkoutId = activeSessionAnsweredAt
+		? activeSession?.id
+		: deviceWorkoutId
 	const [isNavActive, setIsNavActive] = useState(false)
 
 	const isOnSessionPage = pathname.startsWith('/workouts/sessions/')
@@ -238,33 +247,28 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 					<ConnectionStatus />
 					{/* DASH-06: the dashboard's Today's Workouts card already resumes
 					    the session, so the banner would be a second filled Resume. */}
-					{!isOnSessionPage &&
-						pathname !== '/dashboard' &&
-						activeSession?.id && (
-							// v1.1 §26.6: a status band under the topbar, ruled and opaque
-							// like the chrome it hangs from. It was a translucent tinted box
-							// with its own radius, inset from both edges.
-							<div className="flex items-center justify-between gap-3 border-b border-rule bg-surface px-4 py-2 sm:px-6">
-								<p className="type-body-sm flex min-w-0 items-center gap-2 text-foreground">
-									<Dumbbell
-										className="size-4 shrink-0 text-ink-2"
-										aria-hidden
-									/>
-									<span>{t('layout.activeSessionBanner')}</span>
-								</p>
-								<Button
-									asChild
-									size="sm"
-									variant="default"
-									className="h-11 shrink-0 md:h-9"
-									aria-label={t('layout.resumeLabel')}
-								>
-									<Link href={`/workouts/sessions/${activeSession.id}`}>
-										{t('layout.resume')}
-									</Link>
-								</Button>
-							</div>
-						)}
+					{!isOnSessionPage && pathname !== '/dashboard' && liveWorkoutId && (
+						// v1.1 §26.6: a status band under the topbar, ruled and opaque
+						// like the chrome it hangs from. It was a translucent tinted box
+						// with its own radius, inset from both edges.
+						<div className="flex items-center justify-between gap-3 border-b border-rule bg-surface px-4 py-2 sm:px-6">
+							<p className="type-body-sm flex min-w-0 items-center gap-2 text-foreground">
+								<Dumbbell className="size-4 shrink-0 text-ink-2" aria-hidden />
+								<span>{t('layout.activeSessionBanner')}</span>
+							</p>
+							<Button
+								asChild
+								size="sm"
+								variant="default"
+								className="h-11 shrink-0 md:h-9"
+								aria-label={t('layout.resumeLabel')}
+							>
+								<Link href={`/workouts/sessions/${liveWorkoutId}`}>
+									{t('layout.resume')}
+								</Link>
+							</Button>
+						</div>
+					)}
 
 					{/* Content. v1.1 §26.3: `shell-main` pads by --shell-gutter, the
 					    topbar's own 16px edge on a phone, so pinned rows inside can

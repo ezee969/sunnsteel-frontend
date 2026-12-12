@@ -1,7 +1,13 @@
 'use client'
 
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useSyncExternalStore,
+} from 'react'
 
 import { isSessionCached } from '@/lib/api/hooks/useWorkoutSession'
 import type {
@@ -19,7 +25,24 @@ import {
 	forgetLiveWorkout,
 	rememberLiveWorkout,
 } from '@/lib/workout/live-workout-device'
+import { liveWorkoutFromCookies } from '@/lib/workout/live-workout-launch'
 import { useSupabaseAuth } from '@/providers/supabase-auth-provider'
+
+// A cookie announces no change; the value is read again on every render.
+const noCookieEvents = () => () => {}
+
+/**
+ * The workout in progress this device knows of: LIVE-30's cookie, read in the
+ * browser only (null on the server). A hint, never authority: the server's
+ * answer decides, and the shell forgets the cookie when it says none.
+ */
+export function useDeviceLiveWorkout(): string | null {
+	return useSyncExternalStore(
+		noCookieEvents,
+		() => liveWorkoutFromCookies(document.cookie),
+		() => null,
+	)
+}
 
 export interface LiveSessionResume {
 	/** This account's copy of this workout, if the device kept one. */
