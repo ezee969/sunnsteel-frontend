@@ -972,6 +972,36 @@ que contradice una regla documentada se propone como enmienda.
 - PDF `lote12-ui-pass-1.pdf` (fuente `fuentes/lote12.html`, figuras
   `fuentes/figuras-lote12.json`), 306 KB. Espera el OK del merge.
 
+### 2026-12-12 — sesión 29 (lote 12 en `main`)
+
+- OK del owner al lote 12 («OK, todas en (a)», a «¿Hago el merge de la
+  rama ui-pass-1 a main y el push, que despliega en Vercel?»): en
+  Aprobado. «Todas en (a)» lo tomé como el paso siguiente que el PDF
+  dejaba elegir: el lote 13 con todas las propuestas que quedan, cada
+  una en su (a). Su plan, abajo, espera el OK.
+- Merge: fast-forward de `main`, `d1a2181e..7058a8d3`, con los 10
+  commits desde el lote 11 (su registro en `main`, el plan y su OK, los
+  seis de lo aprobado y la crítica); empujé solo `ui-pass-1:main`. CI en
+  verde (Frontend CI 3m28s, End-to-end 6m40s) y Vercel
+  `dpl_FPDn1maCvrtkm46SmTSwNwYKH4yK` READY en producción (3m16s de
+  build).
+- Medido en producción sin iniciar sesión (Mediciones, «Lote 12 en
+  `main`»): Login sirve la hoja de la app con el mismo nombre que la
+  build local (`3894053b…`), así que sin `docs/` el registro ya no la
+  cambia (propuesta 25); la landing, sus dos hojas de siempre. Consola
+  0 en las dos; en el miembro que no existe, los 404 esperados.
+- Lighthouse de Login en producción: teléfono 59,5 (50–69) y
+  escritorio 87 (75–95), CLS 0. No hay una medida anterior de Login en
+  producción para comparar (el lote 11 midió la landing); el LCP, 5,4 s
+  en el teléfono, es el de siempre (lote 7), y el SEO 92, el canonical
+  (lote 7).
+- La app no se mide en producción: pide iniciar sesión y las cuentas de
+  producción son reales. Sus números son los de la build local.
+- Limpieza: borré la base del scratchpad (`base12w`; primero su enlace a
+  `node_modules`) y sus dos entradas en el `.claude/launch.json` del
+  workspace.
+- Este registro queda en la rama, sin push, hasta el próximo OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3020,6 +3050,7 @@ app. Tests, typecheck, lint y build.
 | 2026-12-11 | Plan del lote 11 («OK, todas en (a)», a «¿Das el OK al plan del lote 11 con las ocho decisiones en (a)?»): el plan entero (11.1 a 11.4); sentence case en los 65 títulos en inglés (1a); «Try again» / «Reintentar» en los cinco reintentos (2a); `SkipLink` en el shell y en el layout público (3a); `BackLink` en las cinco copias (4a); los avisos de un fallo pasan a `warning` con el triángulo, y la banda de conexión también (5a); `<main>` reserva el alto medido de la fila fija y las anclas pasan a `scroll-mt-6` (6a); una cara de reemplazo de mayúsculas para `type-button` (7a); la carga de Lugares con el alto de su vacío (8a) |
 | 2026-12-11 | Lote 11 (PDF `lote11-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK», a «¿Doy el merge de la rama ui-pass-1 a main y hago push, que despliega en Vercel?»). No objetó los cinco arreglos al medir ni el costo de 8a (Lugares con la API caída, 0,0067 → 0,0119 a 390). No aprueba las propuestas nuevas (textos 20 y 21; componentes 22 a 24) |
 | 2026-12-11 | Plan del lote 12 («Si», a «¿Das el OK al plan del lote 12, con las diez decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (12.1 a 12.5); el renglón de la serie pinta solo su borde de arriba (1a); la serie que no se guardó pasa a advertencia, la línea y el anillo, con una enmienda de §11.7 (2a); la semana de Inicio de borde a borde debajo de `sm` (3a); la calculadora con `InlineError`, `LoadingRows` y `EmptyModule` (4a); los cuatro errores de lectura con `InlineError`, sin el segundo «Back to routines» (5a); los textos 19 a 21, con «Your profile was not saved» y las siete frases en sentence case (6a); Volumen espera a Distribución muscular (7a); la línea del mes con dos renglones mientras carga en el teléfono (8a); la fuente de cuerpo sin cambio, la propuesta cerrada con la medición (9a); `docs/` fuera de la hoja de la app (10a). Tres textos nuevos. Fuera: textos 14 y 17, componente 26 y lógica 1, 3, 7 y 8 |
+| 2026-12-12 | Lote 12 (PDF `lote12-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, todas en (a)», a «¿Hago el merge de la rama ui-pass-1 a main y el push, que despliega en Vercel?»). «Todas en (a)», tomado como el paso siguiente: el lote 13 con las propuestas que quedan, cada una en su (a), con su plan antes |
 
 ## Mediciones
 
@@ -3781,6 +3812,17 @@ el teléfono. «base → rama»:
 | 2026-12-11 | barrido completo, español | prod | `ui:regression`, 2 workers | 712/712 (25,7 min), sin inestables |
 | 2026-12-12 | barrido completo, inglés | prod | ídem | 712/712 (21,3 min), sin inestables; la primera vez no corrió (el backend se reinició, sesión 28) |
 
+Lote 12 en `main` (producción, `7058a8d3`, Vercel
+`dpl_FPDn1maCvrtkm46SmTSwNwYKH4yK`), sin iniciar sesión:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Login y la landing, 390 en inglés y 1440 en español | prod | hojas | Login: `3894053b65636dde.css` (la de la app) y `6b271d9fc345fb55.css`; la landing: `c5b6a8a097c41e78.css` y `6b271d9fc345fb55.css`; las cuatro, con el nombre de la build local |
+| 2026-12-12 | ídem, y el perfil de un miembro que no existe | prod | `h1` / consola | 1 / 0 en Login y la landing; el miembro que no existe, «Skip to content» primero y los 404 esperados |
+| 2026-12-12 | Login, Lighthouse 13.7 en el teléfono (10 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / SI / CLS | 59,5 (50–69) / 1.507 / 5.391 ms (5.234–6.829) / 632 / 3.730 / 0 |
+| 2026-12-12 | Login, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 87 (75–95) / 613 / 1.243 ms / 152 / 0 |
+| 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 92 (el canonical, lote 7) / 22,7–22,9 KB |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -3864,7 +3906,7 @@ Textos:
     sin el texto del error tal como llega (`(error as Error).message`, que
     puede estar en inglés; I18N-06). Visto en la base del lote 11.
     **Aprobada en el plan del lote 12 (OK 6a); construida en el lote 12
-    (`5d3b38cf`), en la rama.**
+    (`5d3b38cf`); en `main` desde `7058a8d3`.**
 20. Con los títulos en sentence case (lote 11), cuatro frases en inglés
     nombran su sección como antes: «Download Your Data» (eliminar la
     cuenta, `core`), «Profile Privacy» (el aviso de un tope de privacidad
@@ -3873,7 +3915,7 @@ Textos:
     data», «Profile privacy» y «Personal records», como sus títulos; en
     español ya coinciden. Visto al medir el lote 11.
     **Aprobada en el plan del lote 12 (OK 6a); construida en el lote 12
-    (`5d3b38cf`), en la rama.**
+    (`5d3b38cf`); en `main` desde `7058a8d3`.**
 21. Quedan en Title Case el título del diálogo que aparece al empezar con
     otro entrenamiento en curso, «Active Session Detected» (no sale en las
     capturas), y los dos botones de Ajustes › Cuenta, «Delete Account…» y
@@ -3881,7 +3923,7 @@ Textos:
     account…» y «Delete account»; en español ya van así. Visto al medir el
     lote 11.
     **Aprobada en el plan del lote 12 (OK 6a); construida en el lote 12
-    (`5d3b38cf`), en la rama.**
+    (`5d3b38cf`); en `main` desde `7058a8d3`.**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -3899,12 +3941,12 @@ Encontrado al medir la base del lote 12:
 - Una serie que no se guardó va en carmesí: la línea, su viñeta y el anillo
   de la casilla (§11.7), contra §28.8 enmendado en el lote 11. OK 2 del
   plan. **Aprobada en el plan del lote 12 (OK 2a); construida en el lote
-  12 (`03b5530b`), en la rama.**
+  12 (`03b5530b`); en `main` desde `7058a8d3`.**
 - Cuatro errores de lectura en carmesí, fuera de `InlineError` (§28.6):
   Descubrir rutinas, el historial de un bloque, editar una rutina y los
   entrenamientos de hoy de Inicio. OK 5 del plan. **Aprobada en el plan
-  del lote 12 (OK 5a); construida en el lote 12 (`5d3b38cf`), en la
-  rama.**
+  del lote 12 (OK 5a); construida en el lote 12 (`5d3b38cf`); en `main`
+  desde `7058a8d3`.**
 - Editar una rutina: el «Try again» del error llama `router.refresh()`, que
   no vuelve a leer la rutina (4 lecturas antes y después del clic). Lógica
   8.
@@ -4315,16 +4357,17 @@ Tokens y componentes:
     antes qué ve una cuenta nueva (por ejemplo, el mapa sin marcas en lugar
     del vacío). Barrido de Progreso. Visto en la base del lote 11.
     **Aprobada en el plan del lote 12 (OK 7a): Volumen espera a
-    Distribución muscular. Construida en el lote 12 (`22e46b24`), en la
-    rama.**
+    Distribución muscular. Construida en el lote 12 (`22e46b24`); en `main`
+    desde `7058a8d3`.**
 20. Constancia (Progreso › Workouts y Agenda): la línea del mes y sus
     totales pasa a dos renglones en el teléfono cuando llega el mes, y la
     leyenda y la grilla bajan 21 px (0,0035 a 390). Reservar dos renglones
     debajo de `sm` deja uno vacío en los meses que caben en uno. Visto en la
     base del lote 11.
     **Aprobada en el plan del lote 12 (OK 8a): dos renglones solo mientras
-    carga. Construida en el lote 12 (`22e46b24`), en la rama, con los dos
-    renglones también si la lectura falla (Decisiones; propuesta 27).**
+    carga. Construida en el lote 12 (`22e46b24`), con los dos renglones
+    también si la lectura falla (Decisiones; propuesta 27); en `main` desde
+    `7058a8d3`.**
 21. La cara de reemplazo de Source Sans 3: con la fuente tarde, los saltos
     que quedan son de texto de cuerpo que cambia de renglón (la conversación
     0,0070, Historial 0,0023, Actividad › Tuyas 0,0016 y Ejercicios 0,0005,
@@ -4340,7 +4383,7 @@ Tokens y componentes:
     con la marca de advertencia y «Try again»: el carmesí es para destruir
     datos (§4.3 regla 5). Visto al medir el lote 11.
     **Aprobada en el plan del lote 12 (OK 4a), con la carga y el vacío;
-    construida en el lote 12 (`5d3b38cf`), en la rama.**
+    construida en el lote 12 (`5d3b38cf`); en `main` desde `7058a8d3`.**
 23. Entrenamiento en vivo: la serie actual no muestra la regla de
     `--primary` que le da §27 (LIVE-22), ni una serie completa la verde:
     `border-rule-faint`, una utilidad, pinta los cuatro lados del renglón
@@ -4351,7 +4394,7 @@ Tokens y componentes:
     Cambia cómo se ve el vivo: barrido de la sesión. Visto al medir el
     lote 11.
     **Aprobada en el plan del lote 12 (OK 1a); construida en el lote 12
-    (`03b5530b`), en la rama.**
+    (`03b5530b`); en `main` desde `7058a8d3`.**
 24. A 320, dos áreas de toque quedan por debajo de 44 de ancho, igual que
     en la base: los siete días de la semana de Inicio (38×64,
     `WeekStrip.tsx`: siete de 44 no entran en los 288 px de la columna) y
@@ -4367,7 +4410,7 @@ Tokens y componentes:
     campos de la serie miden 45–46 a 320 (los 41–42 eran la barra de
     desplazamiento de Chromium de escritorio); queda la semana, 40–41.**
     **Aprobada en el plan del lote 12 (OK 3a): la semana; construida en el
-    lote 12 (`657e9978`), en la rama.**
+    lote 12 (`657e9978`); en `main` desde `7058a8d3`.**
 25. La hoja de la app lee también `docs/`: palabras del registro y de
     las fuentes de los PDF que parecen clases salen como reglas que nada
     usa. Con el lote 11, `.border-t-rule-faint` (del texto de la
@@ -4378,7 +4421,7 @@ Tokens y componentes:
     la hoja antes y después, y el barrido completo. Visto en producción
     después del lote 11.
     **Aprobada en el plan del lote 12 (OK 10a); construida en el lote 12
-    (`85c1be42`), en la rama.**
+    (`85c1be42`); en `main` desde `7058a8d3`.**
 26. La banda de la sesión activa («Active workout session in progress» y
     «Resume») llega después de la página y la empuja entera cada vez que se
     abre la app con un entrenamiento en curso: 0,0626 a 390, 0,0323 a 768 y
