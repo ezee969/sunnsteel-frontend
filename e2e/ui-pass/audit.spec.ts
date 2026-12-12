@@ -59,6 +59,18 @@ type AuditRoute = {
 
 const STATIC: readonly State[] = ['full', 'long']
 
+/** Lote 15: ids the discovery does not find, as JSON (UI_PASS_EXTRA_IDS). */
+const EXTRA: Partial<
+	Record<
+		| 'sessionShare'
+		| 'routineShare'
+		| 'messageRoutine'
+		| 'messageWorkout'
+		| 'member',
+		string
+	>
+> = JSON.parse(process.env.UI_PASS_EXTRA_IDS ?? '{}')
+
 const ROUTES: AuditRoute[] = [
 	{ slug: 'login', path: () => '/login', signedOut: true, states: STATIC },
 	{ slug: 'signup', path: () => '/signup', signedOut: true, states: STATIC },
@@ -147,6 +159,71 @@ const ROUTES: AuditRoute[] = [
 	{ slug: 'settings-account', path: () => '/settings/account' },
 	{ slug: 'welcome', path: () => '/welcome' },
 	{ slug: 'moderation', path: () => '/moderation' },
+	// Lote 15 (the whole app): what the audit had not reached. The public
+	// pages, the 404, a member's page signed in, a new message, Moderation's
+	// other views, and the shares and a message's routine and workout, whose
+	// ids come in UI_PASS_EXTRA_IDS (the discovery does not find them).
+	{
+		slug: 'terminos',
+		path: () => '/terminos',
+		signedOut: true,
+		states: STATIC,
+	},
+	{
+		slug: 'privacidad',
+		path: () => '/privacidad',
+		signedOut: true,
+		states: STATIC,
+	},
+	{
+		slug: 'reembolsos',
+		path: () => '/reembolsos',
+		signedOut: true,
+		states: STATIC,
+	},
+	{
+		slug: 'arrepentimiento',
+		path: () => '/arrepentimiento',
+		signedOut: true,
+		states: STATIC,
+	},
+	{ slug: 'baja', path: () => '/baja', signedOut: true, states: STATIC },
+	{ slug: 'baja-member', path: () => '/baja', states: STATIC },
+	{ slug: 'offline', path: () => '/offline', signedOut: true, states: STATIC },
+	{ slug: 'not-found', path: () => '/zz-no-such-page', states: STATIC },
+	{ slug: 'members-in', path: f => f.username && `/members/${f.username}` },
+	{ slug: 'messages-new', path: () => '/messages/new' },
+	{ slug: 'moderation-requests', path: () => '/moderation?view=requests' },
+	{ slug: 'moderation-charges', path: () => '/moderation?view=charges' },
+	{
+		slug: 'shared-session',
+		path: () => EXTRA.sessionShare && `/shared/sessions/${EXTRA.sessionShare}`,
+		signedOut: true,
+	},
+	{
+		slug: 'shared-routine',
+		path: () => EXTRA.routineShare && `/shared/routines/${EXTRA.routineShare}`,
+		signedOut: true,
+	},
+	{
+		slug: 'message-routine',
+		path: f =>
+			f.conversation &&
+			EXTRA.messageRoutine &&
+			`/messages/${f.conversation}/routines/${EXTRA.messageRoutine}`,
+	},
+	{
+		slug: 'message-workout',
+		path: f =>
+			f.conversation &&
+			EXTRA.messageWorkout &&
+			`/messages/${f.conversation}/workouts/${EXTRA.messageWorkout}`,
+	},
+	// Another member's page inside the app (the conversation's counterpart).
+	{
+		slug: 'profile-member',
+		path: () => EXTRA.member && `/profile/${EXTRA.member}`,
+	},
 ]
 
 const ONLY = process.env.UI_PASS_ONLY?.split(',').map(s => s.trim())

@@ -16,6 +16,17 @@ import { seedTheme } from '../theme'
 const RUN = process.env.UI_PASS_RUN ?? 'audit'
 const OUT = path.join('docs', 'ui-pass', 'capturas', RUN, '_focus')
 const STOPS = 28
+/** Lote 15: ids the discovery does not find, as JSON (UI_PASS_EXTRA_IDS). */
+const EXTRA: Partial<
+	Record<
+		| 'sessionShare'
+		| 'routineShare'
+		| 'messageRoutine'
+		| 'messageWorkout'
+		| 'member',
+		string
+	>
+> = JSON.parse(process.env.UI_PASS_EXTRA_IDS ?? '{}')
 
 const ROUTES: Array<{
 	slug: string
@@ -89,6 +100,52 @@ const ROUTES: Array<{
 	{ slug: 'settings-privacy', path: () => '/settings/privacy' },
 	{ slug: 'settings-notifications', path: () => '/settings/notifications' },
 	{ slug: 'settings-account', path: () => '/settings/account' },
+	// Lote 15 (the whole app): every page the audit reaches.
+	{ slug: 'routines-discover', path: () => '/routines/discover' },
+	{ slug: 'achievements', path: () => '/achievements' },
+	{ slug: 'search', path: () => '/search?q=press' },
+	{ slug: 'moderation', path: () => '/moderation' },
+	{ slug: 'moderation-requests', path: () => '/moderation?view=requests' },
+	{ slug: 'moderation-charges', path: () => '/moderation?view=charges' },
+	{ slug: 'members-in', path: f => f.username && `/members/${f.username}` },
+	{ slug: 'messages-new', path: () => '/messages/new' },
+	{ slug: 'terminos', path: () => '/terminos', signedOut: true },
+	{ slug: 'privacidad', path: () => '/privacidad', signedOut: true },
+	{ slug: 'reembolsos', path: () => '/reembolsos', signedOut: true },
+	{ slug: 'arrepentimiento', path: () => '/arrepentimiento', signedOut: true },
+	{ slug: 'baja', path: () => '/baja', signedOut: true },
+	{ slug: 'baja-member', path: () => '/baja' },
+	{ slug: 'offline', path: () => '/offline', signedOut: true },
+	{ slug: 'not-found', path: () => '/zz-no-such-page' },
+	{
+		slug: 'shared-session',
+		path: () => EXTRA.sessionShare && `/shared/sessions/${EXTRA.sessionShare}`,
+		signedOut: true,
+	},
+	{
+		slug: 'shared-routine',
+		path: () => EXTRA.routineShare && `/shared/routines/${EXTRA.routineShare}`,
+		signedOut: true,
+	},
+	{
+		slug: 'message-routine',
+		path: f =>
+			f.conversation &&
+			EXTRA.messageRoutine &&
+			`/messages/${f.conversation}/routines/${EXTRA.messageRoutine}`,
+	},
+	{
+		slug: 'message-workout',
+		path: f =>
+			f.conversation &&
+			EXTRA.messageWorkout &&
+			`/messages/${f.conversation}/workouts/${EXTRA.messageWorkout}`,
+	},
+	// Another member's page inside the app (the conversation's counterpart).
+	{
+		slug: 'profile-member',
+		path: () => EXTRA.member && `/profile/${EXTRA.member}`,
+	},
 ]
 
 const idsFile = path.join('docs', 'ui-pass', 'capturas', RUN, '_ids.json')
