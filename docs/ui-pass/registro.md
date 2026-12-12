@@ -1002,6 +1002,25 @@ que contradice una regla documentada se propone como enmienda.
   workspace.
 - Este registro queda en la rama, sin push, hasta el próximo OK.
 
+### 2026-12-12 — sesión 30 (base y plan del lote 13)
+
+- Base del lote 13: la build de producción local de la rama
+  (`lote13-antes`), que es `main` (`7058a8d3`) más este registro, con el
+  backend local y la cuenta de prueba. Las sondas a 320 y 390 emulan el
+  teléfono salvo donde se dice.
+- Para medir la banda de la sesión activa empecé dos entrenamientos de
+  prueba y los descarté: quedan como ABORTED, con las otras sesiones de
+  prueba (lógica 3). La primera simulación de la banda reescribía el HTML de
+  la página y la rompía; la medida es la segunda, con una hoja de estilos
+  adoptada antes del primer cuadro.
+- Encontrado en la base, del tipo de lo que queda: Login pierde el código
+  del proveedor y dice «Revisa tus credenciales.» con el correo sin
+  confirmar o con el servidor caído (lógica 9, nueva); cinco enlaces de la
+  app abren sesiones terminadas en la pantalla del vivo, también las
+  completas (va con la lógica 1); recuperar con un 5xx dice «{}.» (va con el
+  texto 17); Constancia cuenta las sesiones de prueba (va con la lógica 3).
+- Plan del lote 13 escrito, abajo, con las nueve decisiones. Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -2886,6 +2905,190 @@ fuente tarde, con error y con scroll a 390 y 1440 (`cls.spec.ts`); teclado;
 Barrido completo (712 casos), en inglés y en español: cambia la hoja de la
 app. Tests, typecheck, lint y build.
 
+## Plan del lote 13 (las propuestas que quedan)
+
+Lo que queda de las propuestas: los textos 14 y 17, los componentes 26 y 27
+y la lógica 1, 3, 7 y 8, con lo que la base encontró del mismo tipo (Login,
+que pierde el código del proveedor, y las sesiones terminadas que se abren
+en la pantalla del vivo desde cinco enlaces). Base: una build de producción
+local de la rama (`lote13-antes`), que es `main` (`7058a8d3`) más este
+registro, con el backend local y la cuenta de prueba; números en Mediciones.
+Lo de lógica entra solo con su OK.
+
+### Hoy
+
+- **La tira de días de Rutinas** (texto 14). Es una sola cadena
+  (`describeRoutineSchedule`; el registro decía `describeRoutineFrequency`):
+  los días de entrenamiento y «Rest …», unidos por « · ». En el teléfono se
+  parte donde cae: a 390 en inglés, «Sun · Thu · Fri · Sat · Rest» y debajo
+  «Mon, Tue, Wed», el descanso lejos de sus días; a 320 en español, «Dom ·
+  Jue · Vie · Sáb», «· Descanso Lun, Mar,» y «Mié». Un renglón desde 1280;
+  dos en el teléfono y a 768; tres en español a 320.
+- **Errores de Entrada que la app no conoce** (texto 17). Con el proveedor
+  simulado, sin tocar Supabase: el registro que el proveedor rechaza con un
+  mensaje propio dice «No se pudo crear la cuenta» y debajo «Signups not
+  allowed for this instance. Inténtalo de nuevo…», inglés dentro del
+  español; recuperar con un 500 dice «No se pudo enviar el enlace» y «{}.
+  Inténtalo de nuevo…» (el cliente de Supabase escribe un 5xx como «{}»).
+  Restablecer pasa por la misma traducción.
+- **Login** (nuevo, del tipo del 17). Con «Email not confirmed» y con un 500
+  dice «No se pudo iniciar sesión — Revisa tus credenciales.». El formulario
+  tiene «Primero confirma tu correo con el enlace que te enviamos.» para el
+  primero, pero el servicio tira el código del proveedor y esa rama nunca
+  corre.
+- **La banda de la sesión activa** (componente 26). Con un entrenamiento en
+  curso, en Progreso › Carga, llega a los 0,45–0,5 s y empuja la página:
+  0,0626 a 390 (escritorio a 390, como en el lote 12), 0,0323 a 768 y 0,0281
+  a 1440; con el teléfono emulado a 390, 0 (la página y la banda llegan
+  juntas). Con su alto guardado desde el primer cuadro cuando el dispositivo
+  sabe que hay un entrenamiento (la cookie de LIVE-30; simulado), 0 en los
+  cuatro. El costo: si el entrenamiento terminó en otro dispositivo, la
+  primera página después salta al revés lo mismo, una vez.
+- **La línea del mes con error** (componente 27). Como quedó en el lote 12,
+  guarda dos renglones también si la lectura falla: 21 px en blanco sobre el
+  aviso debajo de `sm`. Con un renglón (simulado), el aviso y la leyenda
+  suben al llegar el error: a 390, 0,0621 en lugar de 0,0244, en los dos
+  idiomas; a 320 en español, 0,0093 en lugar de 0; a 768, igual (0,03). Lo
+  que queda, 0,0244 y 0,03, son las secciones de abajo: la carga del mes
+  (288 px) es más alta que el aviso.
+- **Una sesión terminada en la pantalla del vivo** (lógica 1, más de lo
+  anotado). Una ABORTED de 13 min 36 s dice «Elapsed 2h 31m» y sigue
+  contando, ofrece «Finish Session» y «Discard» y deja editar 12 campos; una
+  COMPLETED dice «Elapsed 342h 50m», con los mismos botones. Las dos tienen
+  su página en Historial («Ended early» o «Completed», con la duración
+  real). El servidor rechaza cambiarlas (`SESSION_ALREADY_FINISHED`), así
+  que no se pierde nada; pero cinco enlaces llevan ahí desde sesiones
+  pasadas: la actividad reciente de Inicio, la línea de tiempo de Progreso
+  (dos), la comparación de sesiones y la semana de Agenda.
+- **Las sesiones de prueba** (lógica 3). 54 en la cuenta local: 43
+  completas, 4 de ellas «PLAT-04 dry run (delete me)» (de 14 a 18 s), y 11
+  ABORTED de barridos y sondas (dos de esta base). Se ven en Historial como
+  «Ended early» y en Constancia («9 ended early» en diciembre, antes de esta
+  base). La API borra solo un entrenamiento cargado después
+  (`LOGGED_LATER`), no los del vivo.
+- **El perfil de un miembro con sesión** (lógica 7). La barra del layout
+  público muestra «Sign in» y «Join» («Iniciar sesión», «Unirme») también
+  con la sesión iniciada. Los dos llevan a Inicio (el middleware), como la
+  marca.
+- **Editar una rutina, «Try again»** (lógica 8). Con la lectura en 500: 4
+  lecturas antes del clic y 4 después; `router.refresh()` no vuelve a leer.
+
+### 13.1 Textos
+
+- La tira de días: OK 1. Los errores de Entrada: OK 2.
+
+### 13.2 Saltos
+
+- La banda: OK 3. La línea del mes: OK 4.
+
+### 13.3 Lógica (solo con OK)
+
+- La sesión terminada: OK 5. Login: OK 6. Las sesiones de prueba: OK 7. El
+  perfil con sesión: OK 8. Editar una rutina: OK 9.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **La tira de días** (texto 14): (a) debajo de `lg`, dos renglones: los
+   días de entrenamiento y debajo «Rest Mon, Tue, Wed» (en una rotación, sus
+   días y debajo los de la semana); desde `lg`, un renglón como hoy. Las
+   mismas palabras: una función pura nueva da las dos partes (con sus tests)
+   y `describeRoutineSchedule`, que usa también el historial de versiones,
+   no cambia. A 320 en español la primera tarjeta pasa de 3 renglones a 2 y
+   la segunda (cuatro días de descanso) sigue en 3, partida en una coma; a
+   320 y a 768 en inglés, la segunda suma un renglón (20 px). (b) Dos
+   renglones en todos los anchos: a 1440 cada tarjeta con descanso suma 19
+   px. (c) Como hoy. Recomiendo (a).
+2. **Los errores de Entrada** (texto 17 y el «{}»): (a) en registro,
+   recuperar y restablecer, un mensaje del proveedor que la app no conoce
+   dice «Ocurrió un error inesperado. Inténtalo de nuevo. Si el problema
+   continúa, contacta a soporte.» / «An unexpected error occurred. Please
+   try again. If the problem persists, contact support.» (ya existen), nunca
+   el texto del proveedor; el «{}» de un 5xx sale igual. Los mensajes
+   conocidos siguen como hoy. (b) Solo en español; en inglés sigue el texto
+   del proveedor. (c) Como hoy. Recomiendo (a).
+3. **La banda** (componente 26): (a) cuando el dispositivo sabe que hay un
+   entrenamiento en curso (la cookie de LIVE-30, que la app ya mantiene al
+   día con el servidor), un script corto lo marca antes del primer cuadro,
+   como los de movimiento y pantalla, y la banda sale desde ahí con sus
+   palabras de hoy; «Resume» lleva al entrenamiento de la cookie hasta que
+   responde el servidor. La respuesta sigue decidiendo: si dice que no hay
+   ninguno, la banda se va y la cookie se borra (el salto al revés, una
+   vez). 0 en los cuatro casos medidos. Toca el shell: barrido completo en
+   los dos idiomas. (b) Como hoy. Recomiendo (a).
+4. **La línea del mes** (componente 27): (a) como está: dos renglones hasta
+   que llega el mes, también con error (21 px en blanco sobre el aviso
+   debajo de `sm`); la propuesta se cierra con esta medición. (b) Un renglón
+   con error, como decía el plan del lote 12: a 390, 0,0621 en lugar de
+   0,0244. Recomiendo (a).
+5. **Una sesión terminada** (lógica 1): (a) la pantalla del vivo abierta con
+   una sesión que ya no está en curso pasa a su página de Historial
+   (`router.replace`, sin dejar el paso en el historial del navegador) y no
+   muestra el vivo mientras tanto; nunca en la visita en que se termina, así
+   que el resumen sigue donde está. Si otro dispositivo la termina con la
+   pantalla abierta, también pasa a Historial. Los cinco enlaces no cambian
+   y llegan a Historial. (b) Los cinco enlaces apuntan a Historial; la
+   pantalla del vivo queda como hoy para lo demás (notificaciones,
+   direcciones guardadas). (c) Como hoy. Recomiendo (a).
+6. **Login** (nuevo): (a) el servicio conserva el código del proveedor en el
+   error: «Email not confirmed» dice «Primero confirma tu correo con el
+   enlace que te enviamos.» (ya existe), y un fallo que no es un rechazo (un
+   5xx, o sin conexión) dice lo que dicen registro y recuperar en ese caso
+   (ya existen) en lugar de «Revisa tus credenciales.». Un rechazo de las
+   credenciales sigue igual. (b) Solo el correo sin confirmar. (c) Como hoy.
+   Recomiendo (a).
+7. **Las sesiones de prueba** (lógica 3): (a) borrarlas de la base local
+   antes de las capturas finales, las 11 ABORTED y las 4 «PLAT-04 dry run
+   (delete me)»: un `UPDATE` en la base local las marca `LOGGED_LATER` y el
+   borrado del producto (`DELETE …/logged`) las quita con sus eventos, su
+   actividad y sus récords, y rehace el historial. Solo datos locales de
+   prueba, nada del código; los barridos y las sondas van a crear alguna
+   otra. Las capturas del detalle de Historial pasan de una sesión ABORTED a
+   una completa. (b) Dejarlas. Recomiendo (a).
+8. **El perfil de un miembro con sesión** (lógica 7): (a) con la sesión
+   iniciada, la barra pública no muestra «Sign in» ni «Join» (la marca ya
+   lleva a la app); sin sesión, como hoy desde el primer cuadro. Quien tiene
+   sesión los ve hasta que la app lo sabe, como ya lee la sesión `/baja`, y
+   el botón del tema se corre a la derecha cuando se van: mido ese salto.
+   Sin textos nuevos. (b) El menú de la app (el avatar) en su lugar: pide el
+   perfil, una lectura que esas páginas no hacen hoy. (c) Como hoy.
+   Recomiendo (a).
+9. **Editar una rutina** (lógica 8): (a) «Try again» vuelve a leer la rutina
+   (el `refetch` de su lectura) y muestra que reintenta mientras lee
+   (`retrying` de `InlineError`). (b) Como hoy. Recomiendo (a).
+
+Textos nuevos: ninguno; cambiados: ninguno (con 2a y 6a, dos textos que ya
+existen salen en más casos). Componentes nuevos: ninguno (la barra pública
+usa los mismos `Button`). Enmiendas del diseño: ninguna.
+
+### Fuera de este lote
+
+- Los saltos con la API caída: Fuerza, Carga y Entrenamientos, y la carga
+  del mes (288 px) que el error reemplaza (0,0244 a 390, también con 4a).
+  Solo con el servidor caído; reservar el alto de cada sección es otra
+  elección.
+- Inicio, el aviso de pasos nuevos, y la carga de JavaScript de la landing
+  (Para después).
+- Las claves sin uso: no se ven.
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`). Las
+sondas de esta base contra la build nueva: la tira a 320, 375, 390, 768,
+1024, 1280 y 1440 en inglés y en español, semanal y rotación; los fallos de
+Entrada simulados (registro, recuperar, y Login con el correo sin confirmar,
+con un 500 y con credenciales malas) en los dos idiomas; la banda con un
+entrenamiento de prueba a 390, 768 y 1440, y después de terminarlo; la línea
+del mes con error; las sesiones terminadas desde los cinco enlaces, y el
+resumen al terminar una (que siga en su lugar); el perfil público y `/baja`
+con y sin sesión, y el salto de la barra; el «Try again» de editar una
+rutina (lecturas). Capturas a 320/375/390/768/1280/1440 en los dos temas y
+en español; CLS normal, con la fuente tarde y con scroll (`cls.spec.ts`);
+teclado; áreas de 44; consola; movimiento reducido. Barrido completo (712
+casos) en inglés y en español: cambia el shell. Lighthouse de Login (10
+corridas del teléfono) contra la base: cambia su formulario. Tests (las dos
+partes de la tira, los errores de Entrada, el código de Login), typecheck,
+lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -3823,6 +4026,20 @@ Lote 12 en `main` (producción, `7058a8d3`, Vercel
 | 2026-12-12 | Login, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 87 (75–95) / 613 / 1.243 ms / 152 / 0 |
 | 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 92 (el canonical, lote 7) / 22,7–22,9 KB |
 
+Lote 13, base (`lote13-antes`, build local de `main` `7058a8d3` más el
+registro):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Rutinas, la tira de días de las dos rutinas (tres y cuatro días de descanso), 320 · 390 · 768 · 1440 | build local | renglones, inglés / español | 2 y 2 / 3 y 3 · 2 y 2 / 2 y 2 · 2 y 1 / 2 y 2 · 1 y 1 / 1 y 1 |
+| 2026-12-12 | ídem, en dos renglones en su columna (simulado) | build local | renglones, inglés / español; alto de la tarjeta | 2 y 3 / 2 y 3 · 2 y 2 / 2 y 2 · 2 y 2 / 2 y 2 · 2 y 2 / 2 y 2; la segunda +20 px a 320 y a 768 en inglés, la primera −20 a 320 en español, +19 por tarjeta a 1440 |
+| 2026-12-12 | Registro, recuperar y Login con el proveedor simulado, 390 en español | build local | aviso | registro (400 con mensaje propio): «No se pudo crear la cuenta» + «Signups not allowed for this instance. Inténtalo de nuevo…»; recuperar (500): «No se pudo enviar el enlace» + «{}. Inténtalo de nuevo…»; Login (correo sin confirmar, y 500): «No se pudo iniciar sesión» + «Revisa tus credenciales.»; en inglés, lo mismo |
+| 2026-12-12 | Progreso › Carga con un entrenamiento en curso, 390 · 390 teléfono · 768 · 1440 | build local | CLS (3 corridas, iguales) | hoy 0,0626 · 0 · 0,0323 · 0,0281; con su alto desde el primer cuadro (simulado) 0 · 0 · 0 · 0; terminado en otro dispositivo (2 corridas): simulado 0,0626 · 0 · 0,0323 · 0,0281, hoy 0 |
+| 2026-12-12 | Progreso › Workouts con la lectura del mes en 500, 320 es · 390 en · 390 es · 768 es | build local | CLS | como está 0 · 0,0244 · 0,0245 · 0,03; un renglón con error (simulado) 0,0093 · 0,0621 · 0,0622 · 0,03 |
+| 2026-12-12 | Una sesión terminada en `/workouts/sessions/<id>`, 390 | build local | lo que muestra | ABORTED de 13 min 36 s: «Elapsed 2h 31m» contando, «Finish Session» (dos) y «Discard», 12 campos editables; COMPLETED: «Elapsed 342h 50m», los mismos botones; en Historial, «Ended early» o «Completed» con su duración |
+| 2026-12-12 | La cuenta de prueba | API local | sesiones | 54: 43 completas (4 «PLAT-04 dry run (delete me)», de 14 a 18 s) y 11 ABORTED (2 de esta base) |
+| 2026-12-12 | El perfil propio con sesión, 390 en · 1440 es | build local | la barra | marca, tema, «Sign in», «Join» / «Iniciar sesión», «Unirme» |
+| 2026-12-12 | Editar una rutina con la lectura en 500, 390 | build local | lecturas antes / después de «Try again» | 4 / 4 |
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -3875,6 +4092,7 @@ Textos:
 14. Rutinas: los días de la tarjeta en una tira mono («Sun · Thu · Fri · Sat
     Rest Mon, Tue, Wed») son una sola cadena de `describeRoutineFrequency`;
     partirla cambia texto y lógica (visto en el lote 2).
+    **Corregida en el lote 13: la función es `describeRoutineSchedule`.**
 15. Entrada: el marcador «••••••••» de las contraseñas (Login, registro y
     restablecer) parece un campo ya lleno. Sin marcador; la etiqueta ya dice
     «Password».
@@ -3890,6 +4108,8 @@ Textos:
     I18N-06). **Corregida en el lote 7: decía que el mensaje salía siempre
     en inglés.** Los títulos de Entrada en Title Case («Create Account»,
     «Reset Password», «Choose a New Password») van con la 1.
+    En la base del lote 13, recuperar con un 5xx dice «{}.»: el cliente
+    de Supabase escribe así un 5xx.
 18. Landing: la acción de la barra dice «Get started» / «Empezar» y la del
     hero «Start free» / «Empezá gratis»; las dos llevan al registro.
     Lighthouse marca «Empezar» como texto de enlace genérico: es lo único
@@ -4442,10 +4662,14 @@ Fuera de alcance (lógica; solo con OK):
 1. Una sesión ABORTED se ve como en curso en `/workouts/sessions/<id>`.
    Visto otra vez en la sesión 5: en el dispositivo que la tenía abierta,
    Inicio también la ofrece para retomar.
+   En la base del lote 13, también una COMPLETED («Elapsed 342h 50m»), y
+   llegan ahí cinco enlaces a sesiones pasadas (Inicio, Progreso, Agenda).
 2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
    **Resuelto en el lote 2 con el OK del owner.**
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
+   En la base del lote 13: esas 4 y 11 ABORTED de barridos y sondas; la
+   API no borra las del vivo.
 4. Bienvenida, pasos de lugares y meta semanal: si la lectura falla,
    «Continue» reemplaza los lugares que hubiera con uno nuevo, o suma una
    segunda meta semanal (visto en la base del lote 7; OK 4 del plan).
@@ -4470,6 +4694,10 @@ Fuera de alcance (lógica; solo con OK):
    `router.refresh()`, que no vuelve a leer la rutina (los datos son de
    TanStack Query, no de la página): 4 lecturas antes y después del clic.
    Que llame al `refetch` de la lectura. Visto en la base del lote 12.
+9. Login: con «Email not confirmed» o con el servidor caído dice «Revisa
+   tus credenciales.»: el servicio tira el código del proveedor, y la rama
+   del formulario que dice «Primero confirma tu correo…» nunca corre. Que
+   el error conserve el código. Visto en la base del lote 13.
 
 ## Para después
 
