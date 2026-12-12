@@ -27,6 +27,7 @@ import {
 } from '@/lib/api/hooks/useWorkoutSession'
 import { HttpError } from '@/lib/api/services/http-error'
 import type { ExerciseGroup } from '@/lib/utils/exercise-groups'
+import { awaitsFirstAnswer } from '@/lib/utils/first-answer'
 import { workoutName } from '@/lib/utils/messages'
 import { isRotationDay } from '@/lib/utils/session-linear-block'
 import { noteFor } from '@/lib/utils/session-notes'
@@ -75,16 +76,13 @@ export default function WorkoutDetailPage() {
 	// appears once, with its recap and its corrections. Both reads start when
 	// the session arrives and answered 0.2–0.3 s after it, and the recap (685
 	// to 1,761 px) pushed every exercise down the page. The page waits for each
-	// read's first answer, as Exercises does (lote 4): its data, or its first
-	// failure, after which it shows without it while the read retries.
-	const awaitingRecap =
-		recapRead.isLoading && !recapRead.isFetched && recapRead.failureCount === 0
-	const awaitingCorrections =
-		correctionsRead.isLoading &&
-		!correctionsRead.isFetched &&
-		correctionsRead.failureCount === 0
-
-	if (isLoading || awaitingRecap || awaitingCorrections) {
+	// read's first answer: its data, or its first failure, after which it shows
+	// without it while the read retries.
+	if (
+		isLoading ||
+		awaitsFirstAnswer(recapRead) ||
+		awaitsFirstAnswer(correctionsRead)
+	) {
 		return (
 			// §28.6: the ruled rows the page becomes, announced once. The visible
 			// title is the workout's, which is what loads, so the page's h1 is the
