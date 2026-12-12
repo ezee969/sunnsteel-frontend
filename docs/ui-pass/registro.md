@@ -1026,6 +1026,27 @@ que contradice una regla documentada se propone como enmienda.
 - OK del owner al plan del lote 13 («Doy el OK», a «¿Das el OK al plan
   del lote 13 con las nueve en (a), las cuatro de lógica incluidas, para
   construirlo en la rama `ui-pass-1`?»): en Aprobado.
+- Construido en la rama, en siete commits sobre `850cc41a`: `14c33608`
+  (1a, la tira de días), `e0c6906d` (2a y 6a, Entrada y Login),
+  `45d63c67` (3a, la banda), `d76d1971` (5a, una sesión terminada abre
+  Historial, con el arnés del barrido y `feature-rules`), `db111b37` (8a
+  y 9a, la barra pública y Editar rutina), y dos ajustes de 5a
+  encontrados al medir: `34c4d22f` («terminada aquí» es la mutación de
+  terminar de esta pestaña, así cuenta también el «Discard» del diálogo
+  de 48 h) y `a8704351` (la banda se aparta solo en la pantalla de su
+  propio entrenamiento). 4a, sin cambio. 20 archivos, +500 −107 (142 de
+  tests). Ningún texto nuevo; ningún componente visual nuevo.
+- 7a: 20 sesiones de la cuenta de prueba borradas de la base local (las
+  11 ABORTED de antes, las 4 «PLAT-04 dry run» y 5 de las sondas de este
+  lote): un `UPDATE` las marcó `LOGGED_LATER` y `DELETE …/logged`, con
+  `api:as-test`, las quitó con sus eventos y récords. Quedan 39, todas
+  completas. Desde ahí, el detalle de Historial de la auditoría y del CLS
+  es una sesión completa (749c), con su resumen.
+- Medido en builds de producción locales (Mediciones, «Lote 13 en la
+  rama»), la base servida otra vez para comparar la auditoría, el CLS, el
+  teclado y Lighthouse de Login. Lo encontrado va en Decisiones y en
+  Propuestas pendientes («Encontrado al medir el lote 13» y las nuevas:
+  texto 22, componente 28, lógica 10).
 
 ## Auditoría
 
@@ -3228,6 +3249,14 @@ lint y build.
 | 2026-12-11 | Volumen se oculta con un selector (`section:has(#progress-muscles-body>[aria-busy=true]) ~ &`), no con estado | 7a: solo CSS, las dos lecturas siguen en paralelo. Un navegador sin `:has` ve Volumen como antes |
 | 2026-12-11 | La calculadora: `InlineError` con el título de Ajustes › Entrenamiento (`settings.trainingLocations.loadFailed`) y `retrying` mientras vuelve a leer; `LoadingRows` de dos renglones; `EmptyModule` con un enlace | 4a, sin textos nuevos |
 | 2026-12-11 | El aviso de la foto muestra el motivo solo si es uno de nuestros textos (`imageTooLarge`, `imageInvalid`); si no, «Error selecting image.» | 6a: nunca el texto del error tal como llega (I18N-06) |
+| 2026-12-12 | La tira parte en dos con `max-lg:block` y oculta « · » entre las partes debajo de `lg`; una función pura nueva (`routineScheduleParts`) da las partes y `describeRoutineSchedule` las une como antes | 1a. El historial de versiones sigue leyendo la cadena entera; las mismas palabras |
+| 2026-12-12 | Un mensaje del proveedor que la app no conoce dice el texto inesperado (`unexpectedTitle` y `unexpectedGuidance`, los de un error sin mensaje), nunca el del proveedor; lo mismo un 5xx («{}»). Login (6a) usa la misma pareja, o la de `networkError` sin conexión (`getUnreachableErrorMessage`) | 2a. Los conocidos, como antes. `core.errorMessages.genericError` («An error occurred»), que salía cuando el del proveedor venía vacío, queda sin uso: no lo borro (las claves sin uso quedan fuera del lote) |
+| 2026-12-12 | La banda sale de la cookie de LIVE-30 leída en el primer cuadro del shell (`useDeviceLiveWorkout`, con `useSyncExternalStore`), sin script en `<html>` | 3a. El shell protegido se dibuja solo en el navegador, así que su primer cuadro ya puede leer la cookie; medido: la banda está antes de que responda el servidor, CLS 0. La respuesta sigue decidiendo: si no hay ninguno, la banda se va y la cookie se borra |
+| 2026-12-12 | «Terminada aquí» es la mutación de terminar de esta pestaña (`useFinishSentHere`: `useMutationState` sobre su `mutationKey`, pendiente o hecha), no un estado de la página | Decisión al construir (5a). Con un estado en la página, el «Discard» del diálogo de 48 h, que corre en el shell, contaba como terminada en otro lado y podía saltar a Historial en lugar de Inicio. Medido: Inicio |
+| 2026-12-12 | La banda se aparta solo en la pantalla de su propio entrenamiento (`isOnLiveWorkout`), no en cualquier `/workouts/sessions/*`; la barra de abajo sigue como antes | Decisión al medir (5a). En el paso de una sesión pasada a Historial con otro entrenamiento en curso, la banda se iba y volvía: 0,0675 a 390 y 0,0281 a 1440; ahora 0 |
+| 2026-12-12 | El barrido abre en la dirección del vivo una sesión marcada en curso (`showAsInProgress` en `e2e/fixtures.ts`) para sus casos del vivo (`session`, `session-display`, los diálogos y la selección) | 5a: esas pruebas son del vivo; con la sesión de historial tal como está, ahora llegarían a Historial |
+| 2026-12-12 | La barra pública pone «Sign in» y «Join» en un componente de cliente (`PublicAccountLinks`) que lee la sesión del proveedor de auth, como `/baja` | 8a. El layout público es de servidor y estático; sin lecturas nuevas. Los mismos `Button` |
+| 2026-12-12 | Editar una rutina: «Try again» llama al `refetch` de la lectura y pasa `isFetching` a `retrying` | 9a. Una lectura sin datos que vuelve a empezar pasa a «cargando» (TanStack Query v5), así que la sección muestra su carga y no el aviso con `retrying`, como las demás secciones con `InlineError` |
 
 ## Aprobado por el owner
 
@@ -4047,6 +4076,44 @@ registro):
 | 2026-12-12 | La cuenta de prueba | API local | sesiones | 54: 43 completas (4 «PLAT-04 dry run (delete me)», de 14 a 18 s) y 11 ABORTED (2 de esta base) |
 | 2026-12-12 | El perfil propio con sesión, 390 en · 1440 es | build local | la barra | marca, tema, «Sign in», «Join» / «Iniciar sesión», «Unirme» |
 | 2026-12-12 | Editar una rutina con la lectura en 500, 390 | build local | lecturas antes / después de «Try again» | 4 / 4 |
+
+Lote 13 en la rama. La build de producción local de la rama (con
+`VERCEL_ENV=production`, después de `a8704351`) contra la de la base
+(`base13w`, `7058a8d3`), con el backend local y la cuenta de prueba;
+debajo de 768, las sondas emulan el teléfono. «base → rama»:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Rutinas, la tira semanal de las dos tarjetas (tres y cuatro días de descanso), inglés · español | base → rama | renglones (alto de la tarjeta) | 320 en: la segunda 2 → 3 (164 → 184); 320 es: la primera 3 → 2 (275 → 256), la segunda 3, partida en una coma; 768 en: la segunda 1 → 2 (+19); 375 y 390: los mismos dos, partidos entre los días y el descanso; desde 1024, uno; el texto, igual |
+| 2026-12-12 | ídem, una rotación (la primera tarjeta) | base → rama | renglones | 390: 4 → 5 (+20 px); 768: 3 → 4 (+19); 320 en, la segunda +1; 320 es, 375 y desde 1024, iguales |
+| 2026-12-12 | ídem, el color de la tira | rama | color calculado | `oklch(0.64 0.01 80)` en todas sus partes, como la base (el naranja de una captura era el suavizado) |
+| 2026-12-12 | Registro, recuperar y Login con el proveedor simulado, 390, español · inglés | base → rama | aviso | registro con un mensaje que la app no conoce (400) y con 500, recuperar con 500: «Signups not allowed…», «Database error…», «{}.» → «Ocurrió un error inesperado. Inténtalo de nuevo. Si el problema continúa, contacta a soporte.» / «An unexpected error occurred…»; Login: correo sin confirmar → «Primero confirma tu correo con el enlace que te enviamos.», 500 → el texto inesperado, sin conexión → «Error de conexión. No se pudo conectar con el servidor…» (los tres decían «Revisa tus credenciales.»); credenciales malas, igual |
+| 2026-12-12 | Progreso › Carga con un entrenamiento en curso, 390 · 390 teléfono · 768 · 1440 | base → rama | CLS (3 corridas, iguales) | 0,0626 · 0 · 0,0323 · 0,0281 → 0 · 0 · 0 · 0; la banda, antes de que responda el servidor (la lectura retenida 3 s) |
+| 2026-12-12 | ídem, el dispositivo nombra un entrenamiento terminado | base → rama | CLS (2 corridas) / la cookie después | 0 · 0 · 0 · 0 → 0,0626 · 0 · 0,0323 · 0,0281 / borrada en las dos |
+| 2026-12-12 | Una sesión pasada en `/workouts/sessions/<id>`: ABORTED y COMPLETED, 390 en · 390 es · 1440 en | base → rama | dónde queda | el vivo («Elapsed» contando, «Finish Session», «Discard», campos) → `/workouts/history/<id>` en los seis, con `replace` (el historial del navegador, 2 entradas), sin botones ni campos del vivo |
+| 2026-12-12 | ídem, con otro entrenamiento en curso, 390 · 1440 | rama | CLS del paso | primer arreglo (`d76d1971`): 0,0675 · 0,0281 (la banda se iba y volvía); con `a8704351`, 0 · 0 en la ABORTED; la COMPLETED, lo mismo que abierta directo (0,36 · 0,31, el resumen; propuesta 28) |
+| 2026-12-12 | Enlaces a sesiones pasadas: Inicio (actividad reciente), Progreso › Fuerza, Progreso › Workouts, Agenda | base → rama | adónde llevan / «atrás» | el vivo → Historial en los tres primeros, y «atrás» vuelve al origen; los dos de la Agenda eran del entrenamiento en curso y abren el vivo, en las dos |
+| 2026-12-12 | El vivo, con entrenamientos de prueba, 390 | rama | terminar / descartar / terminado en otro dispositivo / el diálogo de 48 h | el resumen sigue en su lugar a los 7 s y «Continue to dashboard» lleva a Inicio / Inicio / sigue abierto hasta que la app lo sabe (al reconectar) y pasa a Historial / «Recover your workout» y «Discard» lleva a Inicio, sin pasar por Historial |
+| 2026-12-12 | La barra pública con sesión: un perfil y `/baja`, 390 en · 1440 es · 320 es | base → rama | la barra / dónde queda el botón del tema (x) / CLS | marca, tema, «Sign in», «Join» → marca y tema / 215 → 330 · 1044 → 1232 · 88 → 260 / 0 → 0 a 390 y 320; 1440, el perfil 0 → 0,0009 y `/baja` 0,0002 → 0,0095 |
+| 2026-12-12 | ídem, sin sesión | base → rama | la barra / CLS | igual / igual (`/baja` a 1440 en español, 0,0282 en las dos: el pie) |
+| 2026-12-12 | Editar una rutina con la lectura en 500, 390 | base → rama | lecturas antes / después de «Try again» | 4 / 4 → 4 / 8; mientras vuelve a leer, la carga de la sección («Loading routine data»); el aviso, 117–118 px; sin saltos después del clic |
+| 2026-12-12 | La cuenta de prueba | base local | sesiones | 20 borradas (11 ABORTED de antes, 4 «PLAT-04 dry run», y 2 COMPLETED y 3 ABORTED de las sondas de este lote): 59 → 39, todas completas; la API borró las 20 |
+| 2026-12-12 | Restablecer con la contraseña actual (el proveedor simulado, 422 `same_password`), 390, español · inglés | base → rama | aviso | «New password should be different from the old password.. Inténtalo de nuevo…» / «….. Please try again…» → el texto inesperado en los dos idiomas (propuesta 22 de textos) |
+| 2026-12-12 | Login con 429 (`over_request_rate_limit`), ídem | base → rama | aviso | «Revisa tus credenciales.» / «Please check your credentials.» en las dos (lógica 10) |
+| 2026-12-12 | Login, teléfono (Lighthouse 13.7, 10 corridas intercaladas, base en :3001) | base → rama | rendimiento, mediana (rango) · LCP · TBT · CLS | 74,5 (65–79) → 77 (69–79) · 4.774 → 4.607 ms · 351 → 295 ms · 0 → 0; accesibilidad 100 en las dos |
+| 2026-12-12 | ídem | base → rama | CSS · JavaScript transferidos | 23.513 → 23.526 B · 428.904 → 429.744 B |
+| 2026-12-12 | La hoja de la app (`next build`) | base → rama | bytes · brotli · gzip · selectores | 116.586 → 116.682 · 16.723 → 16.729 · 20.889 → 20.903 · 1.362 → 1.363 (`max-lg:hidden`); las del sitio, iguales |
+| 2026-12-12 | JavaScript por ruta (`next build`) | base → rama | primera carga | 16 de 60 rutas iguales, las demás ±0,4 kB; primera carga igual o 1 kB menos; Login 3,52 → 3,51 kB (261 kB); el vivo 68,7 → 69,1 kB (400 kB); compartido 109 kB; middleware 100 → 99,8 kB |
+| 2026-12-12 | Auditoría de las ocho pantallas que toca el lote (`UI_PASS_ONLY`: rutinas, editar rutina, `session`, detalle de Historial, Inicio, Login, registro, recuperar), llena, error y carga: 156 en inglés (320–1440) y 52 en español (320, 390) | base → rama | casos · desborde · contraste · texto chico · consola · sin `h1` | 156 + 52 → 156 + 52 · 0 · 0 · 0 · 0 · 0 en las dos |
+| 2026-12-12 | ídem | base → rama | controles de menos de 44 px, inglés · español | 1.750 · 12 → 1.696 · 12 (−54, todos en `session`, que ahora es la página de Historial); el resto, la barra lateral (239×36) y la semana de Inicio a 320 en español (43×64), como antes |
+| 2026-12-12 | ídem | base → rama | alto de `<main>` | igual salvo `session`: el vivo → la página de Historial (966 → 2.808 a 1280, 1.019 → 3.434 a 390, 1.183 → 4.745 a 320) |
+| 2026-12-12 | ídem | base → rama | capturas píxel a píxel, inglés · español | 183 de 229 · 62 de 80 idénticas; las demás: la tira de Rutinas (en español a 320, 727 → 747 px de página), `session` y el ángulo del spinner de Editar rutina cargando |
+| 2026-12-12 | Rutinas en español a 305 px (Chromium de escritorio a 320, con la barra de desplazamiento) | base → rama | renglones de la primera tarjeta | 3 → 4 («Sáb» y «Mié» quedan solos; +20 px); en el teléfono a 320, 3 → 2 |
+| 2026-12-12 | CLS de las mismas pantallas y los perfiles (`cls.spec.ts`: normal, fuente tarde, error y scroll a 390 y 1440; 72 casos) | base → rama | casos por debajo de 0,0005 | 62 → 59: `session` 0 → 0,4080 a 390 y 0 → 0,3684 a 1440 (con la fuente tarde, 0,0441 → 0,4038 y 0 → 0,3488), que es el detalle de Historial; el detalle mismo, 0,4087 → 0,4074 a 390 y 0,3700 → 0,3698 a 1440 (propuesta 28); los demás, ±0,0003 |
+| 2026-12-12 | Teclado (`focus.spec.ts`, 16 recorridos de 28 pasos, sin las paradas en `body`) | base → rama | paradas · sin anillo · fuera de la vista · tapadas | 433 · 0 · 0 · 0 → igual, en el mismo orden |
+| 2026-12-12 | Barridos completos (`npm run ui:regression`, 2 workers, después de `ui:refresh`) | rama | inglés · español | 712/712 (18,3 min) · 712/712 (20,5 min) |
+| 2026-12-12 | `npm run verify`, con los servidores parados | rama | lock:check · lint · typecheck · tests · build | OK (812 entradas) · OK · OK · 1.425/1.425 (172 archivos; la base, 1.418 en 170) · OK |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -4100,7 +4167,8 @@ Textos:
     Rest Mon, Tue, Wed») son una sola cadena de `describeRoutineFrequency`;
     partirla cambia texto y lógica (visto en el lote 2).
     **Corregida en el lote 13: la función es `describeRoutineSchedule`.**
-    **Aprobada en el plan del lote 13 (OK 1a).**
+    **Aprobada en el plan del lote 13 (OK 1a); construida en el lote 13
+    (`14c33608`).**
 15. Entrada: el marcador «••••••••» de las contraseñas (Login, registro y
     restablecer) parece un campo ya lleno. Sin marcador; la etiqueta ya dice
     «Password».
@@ -4118,7 +4186,8 @@ Textos:
     «Reset Password», «Choose a New Password») van con la 1.
     En la base del lote 13, recuperar con un 5xx dice «{}.»: el cliente
     de Supabase escribe así un 5xx.
-    **Aprobada en el plan del lote 13 (OK 2a).**
+    **Aprobada en el plan del lote 13 (OK 2a); construida en el lote 13
+    (`e0c6906d`).**
 18. Landing: la acción de la barra dice «Get started» / «Empezar» y la del
     hero «Start free» / «Empezá gratis»; las dos llevan al registro.
     Lighthouse marca «Empezar» como texto de enlace genérico: es lo único
@@ -4153,6 +4222,17 @@ Textos:
     lote 11.
     **Aprobada en el plan del lote 12 (OK 6a); construida en el lote 12
     (`5d3b38cf`); en `main` desde `7058a8d3`.**
+22. Restablecer con una contraseña igual a la actual: el proveedor
+    responde `same_password` («New password should be different from the
+    old password.»), que la app no conoce. Desde 2a dice «No se pudo
+    actualizar tu contraseña — Ocurrió un error inesperado…»; antes, su
+    texto en inglés con la guía en español y dos puntos seguidos («New
+    password should be different from the old password.. Inténtalo de
+    nuevo…»), que al menos decía qué hacer. Un texto propio, conocido
+    como los demás: «Elige una contraseña distinta de la actual.» /
+    «Choose a password different from your current one.». Texto nuevo y
+    una entrada en la tabla de mensajes conocidos. Visto al construir el
+    lote 13 (sonda, con el proveedor simulado).
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -4164,6 +4244,31 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 13:
+
+- Restablecer con la misma contraseña pasó a decir el texto inesperado
+  (2a): propuesta 22 de textos.
+- Login con un 429 sigue diciendo «Revisa tus credenciales.»: lógica 10.
+- El detalle de Historial de una sesión completa salta 0,37–0,41 al
+  llegar el resumen; las pruebas lo muestran desde la limpieza (7a), y
+  desde 5a también la dirección del vivo: componente 28.
+- Los casos `session` de `audit.spec.ts`, `cls.spec.ts` y `focus.spec.ts`
+  abren una sesión pasada en la dirección del vivo: desde 5a miden el paso
+  a Historial y el detalle, no el vivo. El vivo se mide con `live` y una
+  sesión de prueba (`UI_PASS_ALLOW_ACTIVE`), como antes.
+- La rotación suma un renglón a 390 y a 768 (+20 y +19 px): sus días y
+  debajo los de la semana, como decía 1a; el plan no lo había medido.
+- Rutinas en español a 305 px (Chromium de escritorio a 320, con la
+  barra de desplazamiento): la primera tarjeta pasa de 3 a 4 renglones,
+  con «Sáb» y «Mié» solos; en el teléfono a 320, de 3 a 2 (1a).
+- El botón del tema de la barra pública se corre cuando se van «Sign in» y
+  «Join» (8a): 215 → 330 px a 390; CLS 0,0095 en `/baja` a 1440 con
+  sesión (antes 0,0002), 0 a 390 y 320.
+- Editar rutina, «Try again» (9a): mientras vuelve a leer se ve la carga
+  de la sección, no el aviso con «retrying» (Decisiones).
+- `core.errorMessages.genericError` («An error occurred» / «Ocurrió un
+  error») quedó sin uso con 2a; las claves sin uso quedan fuera del lote.
 
 Encontrado al medir la base del lote 12:
 
@@ -4659,7 +4764,8 @@ Tokens y componentes:
     el dispositivo ya sabe si tiene un entrenamiento en curso (LIVE-30), y
     la banda podría salir de ahí desde el principio. Toca el shell: barrido
     completo. Visto en la base del lote 12.
-    **Aprobada en el plan del lote 13 (OK 3a).**
+    **Aprobada en el plan del lote 13 (OK 3a); construida en el lote 13
+    (`45d63c67`).**
 27. Constancia (Progreso › Workouts y Agenda): con 8a, la línea del mes
     guarda dos renglones debajo de `sm` hasta que llega el mes, también
     si la lectura falla: 21 px en blanco sobre el aviso. Con dos
@@ -4668,6 +4774,17 @@ Tokens y componentes:
     medir el lote 12.
     **Cerrada en el plan del lote 13 (OK 4a): queda como está; con un
     renglón, el salto a 390 pasaría de 0,0244 a 0,0621.**
+28. El detalle de Historial de una sesión completa salta al llegar el
+    resumen: la página sale con la sesión y «Loading session recap...», y
+    el resumen (su propia lectura, unos 0,7 s después, 400–460 px) empuja
+    los ejercicios fuera de la pantalla: 0,4074 a 390 y 0,3698 a 1440
+    (`cls.spec.ts`; con la fuente tarde, 0,408 y 0,370), igual en la base
+    (0,4087 y 0,3700). Desde 5a pasa también desde la dirección del vivo
+    (0,408 y 0,368). Las capturas lo muestran desde 7a: su sesión pasó de
+    una ABORTED, sin resumen, a una completa. Dos caminos: que la página
+    espere al resumen y aparezca una vez, como el Resumen del lote 3, o
+    que la carga del resumen tenga su forma y su alto. Visto al medir el
+    lote 13.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -4676,14 +4793,16 @@ Fuera de alcance (lógica; solo con OK):
    Inicio también la ofrece para retomar.
    En la base del lote 13, también una COMPLETED («Elapsed 342h 50m»), y
    llegan ahí cinco enlaces a sesiones pasadas (Inicio, Progreso, Agenda).
-   **Aprobada en el plan del lote 13 (OK 5a).**
+   **Aprobada en el plan del lote 13 (OK 5a); construida en el lote 13
+   (`d76d1971`, con `34c4d22f` y `a8704351`).**
 2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
    **Resuelto en el lote 2 con el OK del owner.**
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
    En la base del lote 13: esas 4 y 11 ABORTED de barridos y sondas; la
    API no borra las del vivo.
-   **Aprobada en el plan del lote 13 (OK 7a).**
+   **Aprobada en el plan del lote 13 (OK 7a); hecha en el lote 13: 20
+   sesiones borradas de la base local (solo datos).**
 4. Bienvenida, pasos de lugares y meta semanal: si la lectura falla,
    «Continue» reemplaza los lugares que hubiera con uno nuevo, o suma una
    segunda meta semanal (visto en la base del lote 7; OK 4 del plan).
@@ -4704,17 +4823,29 @@ Fuera de alcance (lógica; solo con OK):
    con la sesión iniciada: la barra del layout público es estática y no
    mira la sesión. Decidir qué ve un miembro con sesión (su menú, o nada).
    Visto en la base del lote 11.
-   **Aprobada en el plan del lote 13 (OK 8a).**
+   **Aprobada en el plan del lote 13 (OK 8a); construida en el lote 13
+   (`db111b37`).**
 8. Editar una rutina: el «Try again» del error de carga llama
    `router.refresh()`, que no vuelve a leer la rutina (los datos son de
    TanStack Query, no de la página): 4 lecturas antes y después del clic.
    Que llame al `refetch` de la lectura. Visto en la base del lote 12.
-   **Aprobada en el plan del lote 13 (OK 9a).**
+   **Aprobada en el plan del lote 13 (OK 9a); construida en el lote 13
+   (`db111b37`).**
 9. Login: con «Email not confirmed» o con el servidor caído dice «Revisa
    tus credenciales.»: el servicio tira el código del proveedor, y la rama
    del formulario que dice «Primero confirma tu correo…» nunca corre. Que
    el error conserve el código. Visto en la base del lote 13.
-   **Aprobada en el plan del lote 13 (OK 6a).**
+   **Aprobada en el plan del lote 13 (OK 6a); construida en el lote 13
+   (`e0c6906d`).**
+10. Login con un 429 (demasiados intentos) dice «Revisa tus
+    credenciales.»: todo lo que no es el correo sin confirmar, la falta
+    de conexión o un 5xx cuenta como credenciales rechazadas
+    (`signInFailure`). Registro y recuperar reconocen el mensaje del
+    proveedor («Request rate limit reached», `rateLimit` en la tabla de
+    mensajes conocidos) y dicen «Demasiados intentos» y «Hiciste
+    demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.».
+    Que Login diga lo mismo: sin textos nuevos. Visto al construir el lote
+    13 (sonda, con el proveedor simulado; igual en la base).
 
 ## Para después
 

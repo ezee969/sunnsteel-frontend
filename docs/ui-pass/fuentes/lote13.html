@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 13</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 13 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 13: Las propuestas que quedan</h1>
+		<p style="margin-top:12px;font-size:12px">Las nueve decisiones que aprobaste con «Doy el OK», todas en (a), las cuatro de lógica incluidas: la tira de días de Rutinas, Entrada sin las palabras del proveedor, la banda de la sesión activa desde el primer cuadro, la línea del mes como está, una sesión terminada que se abre en Historial, Login que dice por qué falló, la cuenta de prueba sin sesiones de prueba, la barra pública sin «Sign in» ni «Join» para quien tiene sesión y el «Try again» de Editar rutina que vuelve a leer. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 12 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 7058a8d3</code> (el lote 12) · 7 commits de código, de <code>14c33608</code> a <code>a8704351</code> · sin push.</p>
+		<p><b>Qué toca</b> La tarjeta de Rutinas, Login, registro, recuperar y restablecer, el shell (la banda), la pantalla del vivo, la barra de las páginas públicas y Editar rutina: 20 archivos, +500 −107 líneas (142 de tests), con las reglas del vivo en <code>feature-rules</code> y el arnés del barrido. Textos nuevos o cambiados: ninguno; tres que ya existían salen donde antes no salían. Componentes visuales nuevos: ninguno. Llamadas a la API: una lectura más, la de la rutina cuando tocás «Try again» (9a). Rutas y analítica: sin cambios.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de la base (<code>7058a8d3</code> más el registro, la del plan) y de la rama, con el backend local y la cuenta de prueba. Una sonda por decisión, con el teléfono emulado debajo de 768, y los flujos del vivo con entrenamientos de prueba: terminar, descartar, terminado en otro dispositivo y el diálogo de 48 h. La auditoría de las ocho pantallas que tocan, llena, con error y cargando a 320, 375, 390, 768, 1280 y 1440 (llena también en claro) y a 320 y 390 en español; CLS normal, con la fuente tarde, con error y con scroll; teclado; los dos barridos completos, y Lighthouse de Login, intercalado.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,0626 → 0</div>
+	<p>La banda de la sesión activa al abrir la app con un entrenamiento en curso, a 390 en Progreso › Carga (0,0323 → 0 a 768 y 0,0281 → 0 a 1440). Ahora llega con la página: el dispositivo ya sabe que hay un entrenamiento y la banda sale desde el primer cuadro.</p>
+</div>
+<ol>
+	<li><b>La tira de días (1a).</b> Debajo de <code>lg</code>, los días en un renglón y el descanso en el suyo; desde <code>lg</code>, como antes. Las mismas palabras.</li>
+	<li><b>Entrada (2a)</b>: registro, recuperar y restablecer ya no muestran el texto del proveedor («Signups not allowed…», «{}.»): dicen «Ocurrió un error inesperado…», que ya existía.</li>
+	<li><b>La banda (3a).</b> El número de arriba. Si el entrenamiento terminó en otro dispositivo, la primera página salta al revés lo mismo, una vez, como decía el plan.</li>
+	<li><b>La línea del mes (4a)</b>, como está: se cerró con la medición del plan.</li>
+	<li><b>Una sesión terminada (5a)</b> se abre en su página de Historial, desde Inicio y Progreso o con la pantalla abierta si otro dispositivo la termina. Si la terminás vos, el resumen se queda donde está.</li>
+	<li><b>Login (6a)</b> dice por qué falló: correo sin confirmar, sin conexión o servidor caído, con textos que ya existían; credenciales malas, como antes.</li>
+	<li><b>Las sesiones de prueba (7a)</b>: 20 borradas de la base local con el borrado del producto; quedan 39 completas.</li>
+	<li><b>La barra pública (8a)</b>: con sesión, sin «Sign in» ni «Join»; sin sesión, como antes.</li>
+	<li><b>Editar rutina (9a)</b>: «Try again» vuelve a leer la rutina: 4 → 8 lecturas.</li>
+</ol>
+<p><b>Lo demás</b>: las ocho pantallas que toca, sin desbordes, contraste, texto chico, consola ni <code>h1</code> faltante, en la base y en la rama; el teclado, igual (433 paradas, todas con anillo y a la vista); Login en Lighthouse, igual (77 contra 74,5, dentro del ruido); el CLS, igual salvo la banda y la sesión pasada, que ahora abre Historial con su salto de siempre (propuesta 28); los barridos completos, 712 y 712 de 712, y <code>verify</code>, 1.425 tests.</p>
+
+<h2>1 · La tira de días</h2>
+<figure><img data-src="capturas/_pdf/l13-strip.png"><figcaption>La primera tarjeta de Rutinas a 390 en inglés y a 320 en español; antes a la izquierda. «Rest Mon, Tue, Wed» queda junto, en su renglón, y a 320 en español la tira pasa de 3 renglones a 2. «Resume» en lugar de «Start»: al capturar había un entrenamiento de prueba en curso.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l13-rot.png"><figcaption>Una rotación a 390: el orden de sus días y, en su renglón, los de la semana («Mon, Wed, Fri»). Suma un renglón (20 px), y a 768 también (19); el plan no lo había medido.</figcaption></figure>
+<p>Renglones de la tira, antes → después: a 320, la segunda tarjeta en inglés 2 → 3 (+20 px) y la primera en español 3 → 2 (−20); a 768 en inglés, la segunda 1 → 2 (+19); a 375 y 390, los mismos dos, partidos entre los días y el descanso; desde 1024, uno, como antes. Es lo que decía el plan. El color de la tira no cambia.</p>
+
+<h2>2 · Entrada</h2>
+<figure><img data-src="capturas/_pdf/l13-auth.png"><figcaption>En español a 390, antes a la izquierda: el registro rechazado con un mensaje que la app no conoce, recuperar con un 500, Login con el correo sin confirmar y Login con un 500. En inglés, lo mismo con sus textos.</figcaption></figure>
+<p>Login sin conexión dice «Error de conexión. No se pudo conectar con el servidor…» (antes, «Revisa tus credenciales.»); con las credenciales malas, igual que antes. Un registro que falla con un 500 dice lo mismo que el de arriba.</p>
+
+<h2>3 · La banda</h2>
+<table>
+	<tr><th>Progreso › Carga, CLS</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Con un entrenamiento en curso: 390 · 390 teléfono · 768 · 1440 (3 corridas, iguales)</td><td class="n w">0,0626 · 0 · 0,0323 · 0,0281</td><td class="n w">0 · 0 · 0 · 0</td></tr>
+	<tr><td>Terminado en otro dispositivo (2 corridas): la banda se va al responder el servidor</td><td class="n w">0 · 0 · 0 · 0</td><td class="n w">0,0626 · 0 · 0,0323 · 0,0281</td></tr>
+	<tr><td>Una sesión pasada abierta en la dirección del vivo, con otro entrenamiento en curso: 390 · 1440</td><td class="n w">—</td><td class="n w">0 · 0</td></tr>
+</table>
+<p>La banda está antes de que responda el servidor (la lectura retenida 3 s): sale del <code>ss-live-workout</code> de LIVE-30, que la app ya mantiene al día. Lo que cuesta, el salto al revés, pasa una vez: la cookie se borra. El plan decía «un script corto antes del primer cuadro»; no hizo falta: el shell protegido se dibuja solo en el navegador y lee la cookie en su primer cuadro, con el mismo resultado.</p>
+
+<h2>4 · Una sesión terminada</h2>
+<figure><img data-src="capturas/_pdf/l13-ended.png"><figcaption>Una sesión COMPLETED abierta en la dirección del vivo, a 390. Antes, el vivo con «Elapsed 353h 33m» contando; ahora, su página de Historial, con su resumen (la banda de arriba es la de otro entrenamiento de prueba, en curso).</figcaption></figure>
+<p>Los enlaces de Inicio (actividad reciente), Progreso › Fuerza y Progreso › Workouts llegan a Historial, y «atrás» vuelve a donde estabas: el paso no queda en el historial del navegador. Los de la Agenda, ese día, eran del entrenamiento en curso y abren el vivo, como deben.</p>
+<figure><img data-src="capturas/_pdf/l13-flows.png"><figcaption>Lo que no cambia, con entrenamientos de prueba, de izquierda a derecha: al terminar, el resumen sigue ahí a los 7 s y «Continue to dashboard» lleva a Inicio; el diálogo de 48 h sobre la pantalla del vivo, cuyo «Discard» también lleva a Inicio; Inicio después de descartar desde la pantalla.</figcaption></figure>
+<p><b>Dos ajustes al medir</b>, cada uno en su commit. (1) «Terminada aquí» es la mutación de terminar de esta pestaña (<code>useFinishSentHere</code>), no un estado de la página: así el «Discard» del diálogo de 48 h, que corre desde el shell, también cuenta, y nunca salta a Historial. (2) La banda se aparta solo en la pantalla de su propio entrenamiento: en el paso de una sesión pasada a Historial se iba y volvía (0,0675 a 390, 0,0281 a 1440); ahora, 0. Si otro dispositivo la termina con la pantalla abierta, pasa a Historial cuando la app lo sabe (al reconectar, en la sonda).</p>
+
+<h2>5 · La barra, Editar rutina y la cuenta de prueba</h2>
+<figure><img data-src="capturas/_pdf/l13-member.png"><figcaption>La barra de un perfil público con la sesión iniciada, a 390 en inglés y a 1440 en español (su lado derecho); antes a la izquierda. Sin sesión, como antes.</figcaption></figure>
+<p>El botón del tema se corre a la derecha cuando se van los enlaces (215 → 330 px a 390): CLS 0 a 390 y 320, 0,0009 en el perfil a 1440 y 0,0095 en <code>/baja</code> a 1440 (antes, 0,0002). Quien tiene sesión los ve hasta que la app lo sabe, como ya lee la sesión <code>/baja</code>. Sin lecturas nuevas.</p>
+<p><b>Editar rutina</b> con la lectura en 500: «Try again» vuelve a leer (4 → 8 lecturas, con sus reintentos). Mientras lee, la sección muestra su carga («Loading routine data»), no el «retrying» del aviso: una lectura sin datos que vuelve a empezar pasa a «cargando», como en las demás secciones.</p>
+<p><b>La cuenta de prueba</b>: 20 sesiones borradas (las 11 ABORTED de barridos y sondas, las 4 «PLAT-04 dry run» y 5 de las sondas de este lote), marcadas <code>LOGGED_LATER</code> y quitadas con el borrado del producto, que rehace el historial. Quedan 39 completas, ninguna en curso ni descartada.</p>
+
+<h2>6 · El peso</h2>
+<table>
+	<tr><th>Bytes</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>La hoja de la app</td><td class="n">116.586</td><td class="n">116.682</td></tr>
+	<tr><td>Con brotli · con gzip</td><td class="n">16.723 · 20.889</td><td class="n">16.729 · 20.903</td></tr>
+	<tr><td>Selectores (entra <code>max-lg:hidden</code>)</td><td class="n">1.362</td><td class="n">1.363</td></tr>
+	<tr><td>JavaScript de Login · del vivo (la página)</td><td class="n">3,52 · 68,7 kB</td><td class="n">3,51 · 69,1 kB</td></tr>
+	<tr><td>Primera carga, por ruta</td><td class="n">—</td><td class="n w">igual o 1 kB menos</td></tr>
+	<tr><td>Las hojas del sitio (la landing)</td><td class="n">—</td><td class="n">iguales</td></tr>
+</table>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 12. «Antes» es <code>7058a8d3</code> (<code>main</code> más el registro), la build medida en el plan; «después», la rama con los siete commits de código. Debajo de 768 las sondas emulan el teléfono. La auditoría a 320 usa Chromium de escritorio (305 px útiles).</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Barridos completos (712), inglés · español</td><td class="n">—</td><td class="n">712 · 712</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1418</td><td class="n">1425</td></tr>
+	<tr><td>CLS: casos por debajo de 0,0005, de 72</td><td class="n">62</td><td class="n">59</td></tr>
+	<tr><td>Auditoría (156 + 52): desborde · contraste · texto chico · consola · sin <code>h1</code></td><td class="n">0 · 0 · 0 · 0 · 0</td><td class="n">igual</td></tr>
+	<tr><td>Controles de menos de 44 px en las capturas, inglés · español</td><td class="n">1.750 · 12</td><td class="n">1.696 · 12</td></tr>
+	<tr><td>Capturas idénticas píxel a píxel, inglés · español</td><td class="n">—</td><td class="n">183 de 229 · 62 de 80</td></tr>
+	<tr><td>Teclado, 433 paradas en 16 recorridos: sin anillo · fuera de la vista · tapadas</td><td class="n">0 · 0 · 0</td><td class="n">igual</td></tr>
+	<tr><td>Login, teléfono (10 corridas intercaladas): rendimiento · LCP · TBT</td><td class="n">74,5 · 4,77 s · 351 ms</td><td class="n">77 · 4,61 s · 295 ms</td></tr>
+	<tr><td>Login: CSS · JavaScript transferidos · CLS · accesibilidad</td><td class="n">23.513 · 428.904 B · 0 · 100</td><td class="n">23.526 · 429.744 B · 0 · 100</td></tr>
+</table>
+<p class="muted">Los controles chicos: se van 54 de la pantalla del vivo, que en <code>session</code> ahora es la página de Historial; quedan la barra lateral (239×36) y la semana de Inicio a 320 en español (43×64), como antes. Las capturas que cambian: la tira de Rutinas, <code>session</code> y, en Editar rutina cargando, el ángulo del spinner. Lighthouse: la base servida en :3001, una corrida de cada build por turno, alternando cuál va primero; 65–79 contra 69–79.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Rutinas</b>: en el teléfono y a 768, el descanso de cada tarjeta en su propio renglón.</li>
+	<li><b>Entrada</b>: cuando el proveedor falla de un modo que la app no conoce, el texto de siempre en tu idioma; Login dice si falta confirmar el correo, si no hay conexión o si el servidor falló.</li>
+	<li><b>La banda</b>: con un entrenamiento en curso, la página abre ya con ella, sin empujón.</li>
+	<li><b>Una sesión pasada</b> se abre en Historial, nunca en el vivo.</li>
+	<li><b>Perfiles públicos y <code>/baja</code></b>: con la sesión iniciada, sin «Sign in» ni «Join».</li>
+	<li><b>Editar rutina</b>: «Try again» funciona.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Restablecer con la contraseña actual</b> dice ahora el texto inesperado (2a); antes, el del proveedor en inglés, que al menos decía qué hacer. Un texto propio: propuesta 22 de textos.</li>
+	<li><b>Login con demasiados intentos</b> (429) dice «Revisa tus credenciales.», en la base y en la rama: lógica 10.</li>
+	<li><b>El detalle de Historial de una sesión completa salta al llegar el resumen</b>: 0,41 a 390 y 0,37 a 1440, igual en la base. Las pruebas lo ven desde la limpieza (7a), y desde 5a también la dirección del vivo, que lleva ahí: propuesta 28 de componentes.</li>
+	<li><b>Rutinas en español a 305 px</b> (Chromium de escritorio a 320, con su barra de desplazamiento): la primera tarjeta pasa de 3 a 4 renglones, con «Sáb» y «Mié» solos. En el teléfono a 320, de 3 a 2.</li>
+	<li><b>Los casos <code>session</code> de las pruebas</b> abren una sesión pasada en la dirección del vivo: desde 5a miden el paso a Historial, no el vivo, que se sigue midiendo con su sesión de prueba.</li>
+	<li><b><code>genericError</code></b> («An error occurred» / «Ocurrió un error») quedó sin uso con 2a. No lo borro: las claves sin uso quedan fuera del lote.</li>
+</ol>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó; están completas en el registro. Salen de la lista las nueve de este lote y entran tres, encontradas al medirlo.</p>
+<h3>Textos</h3>
+<ol>
+	<li><b>Nueva</b>: restablecer con la contraseña actual, «Elige una contraseña distinta de la actual.» (22).</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li><b>Nueva</b>: el detalle de Historial de una sesión completa salta 0,41 al llegar el resumen; esperar al resumen o reservar su alto (28).</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li><b>Nueva</b>: Login con demasiados intentos, «Demasiados intentos», como registro y recuperar (10).</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>La hoja de la app, +96 bytes (+6 con brotli): un selector. JavaScript: cada ruta, igual o 1 kB menos en la primera carga; el vivo, +0,4 kB.</td></tr>
+	<tr><td>Código</td><td>20 archivos, +500 −107 líneas (142 de tests), en 7 commits: cinco de lo aprobado y dos ajustes de 5a encontrados al medir. Ningún componente visual nuevo (uno de comportamiento, <code>PublicAccountLinks</code>, con los mismos botones). Ningún texto nuevo. Sin enmiendas del diseño.</td></tr>
+	<tr><td>Riesgo</td><td>Medio, por el vivo: la redirección cambia adónde lleva una sesión pasada y corre en la pantalla del entrenamiento; la probé con entrenamientos de prueba (terminar, descartar, terminado en otro dispositivo, el diálogo de 48 h) y la cubren los barridos completos. La banda vive en el shell y la barra pública cambia con la sesión: medidas en sus pantallas. El resto queda en su pantalla. Cada decisión va en su commit y se deshace con su revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo que se ve sin iniciar sesión (Login) y lo anoto en el registro.</li>
+	<li>Lo que sigue lo elegís vos: las tres propuestas nuevas, o lo de «Para después».</li>
+</ol>
+
+</body>
+</html>

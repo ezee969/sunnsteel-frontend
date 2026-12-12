@@ -1,0 +1,61 @@
+{
+	"l13-strip": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote13-antes-b/routine-card-390-en.png", "width": 358 },
+			{ "src": "lote13-despues/routine-card-390-en.png", "width": 358 },
+			{ "src": "lote13-antes-b/routine-card-320-es.png", "width": 288 },
+			{ "src": "lote13-despues/routine-card-320-es.png", "width": 288 }
+		]
+	},
+	"l13-rot": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote13-antes-b/routine-rot-390-en.png", "width": 358 },
+			{ "src": "lote13-despues/routine-rot-390-en.png", "width": 358 }
+		]
+	},
+	"l13-auth": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote13-antes-b/auth-signup-unknown-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-despues/auth-signup-unknown-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-antes-b/auth-recover-500-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-despues/auth-recover-500-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-antes-b/auth-login-unconfirmed-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-despues/auth-login-unconfirmed-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-antes-b/auth-login-500-es.png", "top": 200, "height": 160, "width": 390 },
+			{ "src": "lote13-despues/auth-login-500-es.png", "top": 200, "height": 160, "width": 390 }
+		]
+	},
+	"l13-ended": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote13-antes-b/ended-completed-live-390.png", "top": 0, "height": 620, "width": 390 },
+			{ "src": "lote13-despues/ended-completed-live-390.png", "top": 0, "height": 620, "width": 390 }
+		]
+	},
+	"l13-flows": {
+		"gap": 8,
+		"columns": 3,
+		"tiles": [
+			{ "src": "lote13-despues/finish-after-390.png", "width": 390 },
+			{ "src": "lote13-despues/recovery-dialog-390.png", "width": 390 },
+			{ "src": "lote13-despues/discard-after-390.png", "width": 390 }
+		]
+	},
+	"l13-member": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote13-antes-b/member-signed-in-390-en.png", "top": 0, "height": 72, "width": 390 },
+			{ "src": "lote13-despues/member-signed-in-390-en.png", "top": 0, "height": 72, "width": 390 },
+			{ "src": "lote13-antes-b/member-signed-in-1440-es.png", "top": 0, "height": 72, "left": 840, "cropWidth": 600, "width": 390 },
+			{ "src": "lote13-despues/member-signed-in-1440-es.png", "top": 0, "height": 72, "left": 840, "cropWidth": 600, "width": 390 }
+		]
+	}
+}
