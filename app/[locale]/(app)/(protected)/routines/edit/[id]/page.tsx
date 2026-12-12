@@ -113,7 +113,13 @@ export default function EditRoutinePage() {
 		days: [],
 	})
 
-	const { data: routine, isLoading, error } = useRoutine(routineId)
+	const {
+		data: routine,
+		isLoading,
+		error,
+		refetch: rereadRoutine,
+		isFetching: rereadingRoutine,
+	} = useRoutine(routineId)
 	const updateRoutineMutation = useUpdateRoutine()
 	const createRoutineMutation = useCreateRoutine()
 
@@ -239,12 +245,14 @@ export default function EditRoutinePage() {
 		if (error) {
 			// ui-pass lote 12 (§28.6): the design system's failed state. The
 			// masthead already leads back to the routines, so the state does not
-			// repeat it; Try again does what it did (logic 8 in the registro).
+			// repeat it. Lote 13: Try again reads the routine again;
+			// `router.refresh()` re-rendered the page and never asked for it.
 			return (
 				<InlineError
 					title={t('errorLoadingRoutine')}
 					message={errorText(error) || t('errorLoadingRoutineBody')}
-					onRetry={() => router.refresh()}
+					onRetry={() => void rereadRoutine()}
+					retrying={rereadingRoutine}
 				/>
 			)
 		}
