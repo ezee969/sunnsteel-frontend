@@ -155,7 +155,16 @@ export function ScheduleMonthView({
 						</Button>
 					</div>
 				</div>
-				<p className="type-body-sm text-ink-3" aria-live="polite">
+				{/* ui-pass lote 12: below `sm` the current month's line takes two
+				    lines, so while it loads it keeps two and the legend and grid
+				    stay put when it arrives. */}
+				<p
+					className={cn(
+						'type-body-sm text-ink-3',
+						!month && 'max-sm:min-h-[2lh]',
+					)}
+					aria-live="polite"
+				>
 					{month
 						? [
 								heading ? formatMonth(month.monthStart, locale) : null,

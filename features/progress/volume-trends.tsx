@@ -121,7 +121,14 @@ export function VolumeTrends({
 	const scopeLabel = t(SCOPE_KEYS[scope]).toLocaleLowerCase(intlLocale(locale))
 
 	return (
-		<section aria-labelledby="volume-trends" className="space-y-4">
+		// ui-pass lote 12: while the muscle map above it is still loading, this
+		// section waits hidden and arrives with it, so a map taller or shorter
+		// than its skeleton never moves it (CLS 0 for an account with sets and
+		// for a new one). CSS only: both reads still run in parallel.
+		<section
+			aria-labelledby="volume-trends"
+			className="space-y-4 [section:has(#progress-muscles-body>[aria-busy=true])~&]:hidden"
+		>
 			<div className="rule-row flex flex-wrap items-end justify-between gap-3 pb-2">
 				<div className="flex items-start gap-2">
 					<BarChart3 className="mt-0.5 size-4 text-honour" aria-hidden />
