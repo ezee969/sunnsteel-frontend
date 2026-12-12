@@ -156,8 +156,8 @@ export function ScheduleMonthView({
 					</div>
 				</div>
 				{/* ui-pass lote 12: below `sm` the current month's line takes two
-				    lines, so while it loads it keeps two and the legend and grid
-				    stay put when it arrives. */}
+				    lines, so until the month arrives (loading, or a read that
+				    failed) it keeps two, and the legend and grid stay put. */}
 				<p
 					className={cn(
 						'type-body-sm text-ink-3',
