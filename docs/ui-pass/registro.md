@@ -1173,6 +1173,40 @@ que contradice una regla documentada se propone como enmienda.
 - No queda ninguna propuesta esperando OK. Este registro queda en la
   rama, sin push, hasta el próximo OK.
 
+### 2026-12-12 — sesión 36 (base y plan del lote 15)
+
+- Releí el registro. El owner eligió un lote de toda la app («Lote de toda
+  la app», a «¿Qué sigue: un lote de toda la app, el aviso de Inicio o la
+  lista de imágenes?»): auditar de nuevo `main` para ver qué queda.
+- La tabla In-flight del roadmap en `main` sigue vacía. Desde la base del
+  lote 11, los 43 commits de `main` son de los lotes 12 a 14.
+- Base del lote 15: la build de producción local de la rama
+  (`lote15-antes`, `VERCEL_ENV=production`), que es `main` (`dee7f806`)
+  más este registro, con el backend local y la cuenta de prueba.
+- Datos de prueba para las páginas nuevas, en la cuenta de prueba (local):
+  un enlace compartido de un entrenamiento y otro de la rutina, y dos
+  mensajes a Ken con una rutina y un entrenamiento adjuntos. Para el vivo,
+  un entrenamiento de prueba, descartado y borrado después como en el lote
+  13: la cuenta queda con 39 sesiones, ninguna en curso.
+- Los specs: `UI_PASS_EXTRA_IDS` (JSON) para los ids que la búsqueda de ids
+  no encuentra; 17 rutas nuevas en `audit.spec.ts` y 21 en `cls.spec.ts` y
+  `focus.spec.ts`.
+- Encontrado al medir: el inicio de sesión guardado al auditar el vivo se
+  quedó con la cookie y la copia de LIVE-30 del entrenamiento de prueba, y
+  la primera corrida de CLS lo reusó: cada página del shell saltaba 0,0626
+  a 390 y 0,0281 a 1440 al irse la banda. Es el costo conocido de 3a del
+  lote 13 (una vez por dispositivo), repetido porque cada caso arrancaba
+  con la cookie. La paré, renové el inicio de sesión y la repetí; la
+  contaminada quedó en `_cls-cookie-vieja`. En Decisiones.
+- Lo nuevo: el CLS de páginas que nunca se habían medido (Búsqueda 0,38,
+  los dos enlaces compartidos 0,17, Logros 0,16, `/baja` 0,09, el perfil
+  de otro miembro 0,06), el enlace de una rutina que llega del servidor
+  con su error, el perfil de otro miembro con los botones encima del
+  texto de 768 a 1280, el campo del mes sin anillo, siete enlaces en una
+  frase sin subrayado y lo que queda del
+  texto 4 y de Title Case. Todo en Mediciones y en el plan.
+- El plan, abajo («Plan del lote 15»): nueve decisiones. Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3361,6 +3395,267 @@ base: cambia su formulario. Tests (el 429 de Login y de registro, la
 contraseña igual, en los dos idiomas; la regla de cuándo aparece el
 detalle), typecheck, lint y build.
 
+## Plan del lote 15 (toda la app, otra vez)
+
+El owner eligió un lote de toda la app: auditar de nuevo `main` para ver
+qué queda. Base: una build de producción local de la rama
+(`lote15-antes`), que es `main` (`dee7f806`) más este registro, con el
+backend local y la cuenta de prueba; números en Mediciones. El lote 11
+auditó lleno, vacío y carga; este, toda la app en todos sus estados (lleno,
+largo en español, vacío, con error y cargando; el vivo también
+desactualizado) a 390, 768 y 1440, el modo claro y 320; CLS y teclado en
+114 pantallas; y las páginas que ninguna auditoría abría: las cinco
+legales y de consumo, `/offline`, el 404, `/baja` con sesión, el perfil de
+otro miembro con sesión, Nuevo mensaje, las vistas de Moderación, los dos
+enlaces compartidos y las dos vistas de un adjunto de mensaje; el CLS y el
+teclado, también Descubrir rutinas, Logros, Búsqueda y Moderación; y
+Lighthouse de cinco páginas públicas. Sin hallazgos: el contraste AA del
+texto contra su fondo, el texto chico y la consola fuera de lo de abajo.
+
+### Hoy
+
+- **Páginas que saltan al cargar** (CLS, medidas por primera vez). El layout
+  público pone su pie (Terms, Privacy, Refunds y los dos botones de la
+  ley) debajo de la página, y mientras la página carga el pie está en la
+  pantalla: cuando llega el contenido, baja. Los dos enlaces compartidos
+  saltan 0,17 a 390 (0,06 y 0,04 a 1440), `/baja` 0,09 (0,03), `/baja`
+  con sesión 0,03, el error del entrenamiento compartido 0,13. El perfil
+  público no salta: desde el lote 6 su carga y su error guardan la
+  primera pantalla (`HOLDS_FIRST_SCREEN`), y el error del entrenamiento
+  compartido guarda 60vh, que no alcanza. Búsqueda salta 0,38 a 390 y
+  0,24 a 1440: la vista All arma sus secciones a medida que llega cada
+  lectura (aparece Exercises en el medio y después se va Members, vacía).
+  Logros salta 0,16 a 390 (0,009 a 1440): las cuatro secciones salen de
+  una lectura, pero cada una tiene su esqueleto, y el del rango mide
+  menos que el rango. El perfil de otro miembro salta 0,064 a 390 y
+  0,061 a 1440: el botón de compañero de entrenamiento lee aparte y, al
+  llegar, pasa a dos botones («Send encouragement» y «Training
+  partner»), que bajan de renglón y empujan todo.
+- **El enlace compartido de una rutina abre con un error.** El HTML que
+  manda el servidor dice «Routine unavailable — The routine could not be
+  loaded. Try again in a moment.» con «Try again» (en español, «Rutina no
+  disponible»), y es lo que se ve hasta que la página arranca en el
+  navegador; después, la carga y la rutina. React avisa el desajuste
+  (#418) en los 18 casos de la auditoría, también a 320. En el teléfono
+  (Lighthouse, 3 corridas): rendimiento 53 (45–56) y LCP 7,4 s; buenas
+  prácticas 96, por el error en la consola. La causa: el proveedor de
+  consultas toma el estado de la conexión de `navigator.onLine` también
+  en el servidor, donde Node 22 tiene `navigator` sin `onLine`; la
+  lectura queda en pausa en vez de «cargando» y la página dibuja su rama
+  de error. El entrenamiento compartido no lo sufre: su lectura espera a
+  saber si hay sesión (`useSharedSession`).
+- **Nombres largos que salen de la columna.** En Inicio, la etiqueta del
+  día del entrenamiento de hoy («SÁB · LOWER B - HINGE FOCUS…») no se
+  corta ni baja de renglón: con el nombre alargado sale de `<main>` 264 px
+  a 390 y 150 a 768; con el nombre más largo que admite un día (40
+  caracteres), 35 px a 320 (a 375 y 390 entra). En el entrenamiento
+  compartido, «Ver el perfil de {nombre}» es un botón de una línea: con
+  nombres reales largos («María de los Ángeles Fernández», «Juan Pablo
+  Ezequiel Rodríguez Peña») la página se corre 17 y 42 px a 320; con el
+  nombre alargado, 210 a 390. Ahí mismo, el enlace del dueño (foto, nombre
+  y usuario) mide 41 px de alto: su área, 43.
+- **El perfil de otro miembro, con sesión** (ninguna auditoría lo abría).
+  Los botones (Share profile, Follow, Message, Send encouragement,
+  Training partner, …) tapan el usuario, la fecha y los seguidores a 768,
+  1024 y 1280 (la columna del texto queda en 0 px a 768 y 1024); a 1440
+  ya no. Foto, nombre y botones van lado a lado desde `sm` (640 de
+  ventana, 384 de columna en el shell), y los botones piden unos 730 px;
+  el encabezado con decoración de rango ya decide por su propio ancho
+  (860 px). Con un 500 dice «User not found — Check the username and try
+  again.» en una pila centrada (§27.6 pide `RouteError`); el perfil
+  público del mismo miembro distingue «Profile not found» (404) de «Could
+  not load this profile» con «Try again».
+- **El texto crudo del servidor** (texto 4, aprobado y aplicado en los
+  lotes 2, 3, 5 y 6). Con un 500, «Internal server error» sale debajo del
+  título en Logros, Moderación (reportes y solicitudes), Descubrir rutinas,
+  Progreso › Entrenamientos (la revisión) y Editar rutina; Búsqueda lo usa
+  de título, sin «Try again». En el código pasa lo mismo en lecturas que
+  la auditoría no hace fallar: Inicio (hoy), Entrenar, la sesión, las
+  versiones de un bloque, los comentarios de Actividad (de título, sin
+  texto propio), el historial de un miembro en Moderación y el equipo de
+  la calculadora de discos. Los cinco límites de error de ruta muestran el
+  texto del error de JavaScript.
+- **Inglés fijo en el código.** Inicio, con una rutina por rotación: «Next
+  · {día}», también en español. El diálogo de comparar bloques: «Compare
+  {bloque}».
+- **Title Case que quedó.** El lote 11 pasó los títulos a sentence case;
+  quedan 26 textos en inglés (27 claves) que se ven así: registro («Full
+  Name», «Confirm Password»), Ajustes › Perfil («First Name», «Last
+  Name», «Weight Unit», «Length Unit»), Ajustes › Entrenamiento («Location
+  Name», «Available Equipment», «Available Plate Pairs»), el asistente de
+  rutinas («Routine Name», «Reps Range», «Exercise Note», «Routine
+  Summary», «Basic Information», «Training Schedule», «Workout Details»,
+  «Double Progression», «Dynamic Double Progression», «Unknown
+  Exercise»), el detalle de rutina («Cannot Start Workout»), el vivo
+  («Finish Session», de contorno hasta completar las series; «No
+  Exercises Found»), las correcciones del Historial («Correct Workout»),
+  Inicio › Personalizar («Training Stats»), el perfil de un miembro
+  («Partner Status Unavailable») y una fecha que falta («Unknown Date»).
+  En español ya van en sentence case, y el glosario dice «Double
+  progression». Los que se dibujan en mayúsculas (botones rellenos,
+  etiquetas) no se ven así y no los cuento.
+- **Mastheads, márgenes, volver y cargas.** Las cinco páginas legales y de
+  consumo (`/terminos`, `/privacidad`, `/reembolsos`, `/arrepentimiento`,
+  `/baja`) ponen su `h1` sin corchetes y sin la doble regla; el adjunto de
+  un entrenamiento, sin corchetes. El resto de la app usa el masthead
+  (`HeroSection` o su misma clase). El layout público pone el contenido a
+  12 px del borde en el teléfono y su barra a 16 (§26.3 igualó el shell a
+  16 por esto). El entrenamiento compartido suma su propio margen: su
+  título queda 16 px más adentro y 36 más abajo que el de la rutina
+  compartida a 390 (24 y 52 a 1440). Nuevo mensaje pone «← All messages»
+  debajo del masthead; la conversación, los dos adjuntos y el detalle de
+  ejercicio, arriba. Los dos enlaces compartidos y los dos adjuntos no
+  tienen `h1` mientras cargan (el lote 11 se lo dio a siete páginas).
+- **Dos defectos de accesibilidad.** El campo del mes (Moderación ›
+  Cobros, 390 y 1440): con el teclado el foco entra y no se ve, porque
+  Chrome lo pone dentro del control, como en las fechas y las horas, que
+  `Input` ya resuelve con `:focus-within` desde el lote 6. Y siete
+  enlaces dentro de una frase se distinguen solo por el color, con poco
+  contraste contra el texto (2,81:1 en oscuro; Lighthouse: accesibilidad
+  96 en la rutina compartida): «Inicia sesión» al pie de la rutina
+  compartida, el de Ajustes en los destacados vacíos del perfil, los de
+  Búsqueda en los vacíos de Miembros bloqueados y Compañeros de
+  entrenamiento (Ajustes › Privacidad), «Try again» del historial en
+  Ejercicios, «Open schedule» en la constancia de Progreso y el nombre de
+  la rutina en la rotación del Calendario. Los demás enlaces dentro de una
+  frase van subrayados (las páginas legales, `ConsentLine`,
+  `PrivacyCapNote`, `LockedModule`, Planes), con cuatro clases
+  distintas.
+- **El mismo entrenamiento, dos dibujos.** El enlace compartido usa el
+  resumen de Historial (`SessionRecapContent`: tarjetas con íconos,
+  «Personal records», cambios de progresión); el adjunto de un mensaje
+  dibuja el suyo (tres cifras en columnas, «Records set», las series de
+  cada ejercicio), con otras palabras («Sets» y «Completed sets»).
+  Componente 29, fuera de este lote.
+
+### 15.1 Textos
+
+- Inglés fijo: OK 6. Title Case: OK 7. Títulos de error propios: OK 5.
+
+### 15.2 Componentes y estados
+
+- Saltos al cargar: OK 1. El enlace compartido de una rutina: OK 2.
+  Nombres largos: OK 3. El perfil de otro miembro: OK 4 (con su salto, en
+  1). El texto crudo: OK 5. Mastheads, márgenes, volver y cargas: OK 8.
+  El campo del mes y los enlaces dentro de una frase: OK 9.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Páginas que saltan al cargar**: (a) cada una aparece una vez: el
+   layout público guarda la primera pantalla en todas sus páginas (la
+   regla del perfil público, del lote 6, pasa al layout; el pie empieza
+   debajo de la primera pantalla); Búsqueda (All) espera la primera
+   respuesta de sus tres lecturas, Logros la de su lectura con una sola
+   carga, y el perfil de otro miembro la de su lectura de compañeros (la
+   regla del detalle de Historial, lote 14: `awaitsFirstAnswer`). Sin
+   textos ni lecturas nuevas; aparecen cuando llega lo último, unas
+   décimas más tarde. (b) Solo el layout público. (c) Como hoy.
+   Recomiendo (a).
+2. **El enlace compartido de una rutina**: (a) la página muestra su carga
+   mientras se sabe si hay sesión, como el entrenamiento compartido: el
+   servidor manda la carga, no el error, y no hay desajuste. Sin textos
+   nuevos. (b) Arreglarlo en la causa (lógica 11: tomar la conexión solo
+   en el navegador), que cambia el HTML del servidor de toda página con
+   lecturas. (c) Como hoy. Recomiendo (a).
+3. **Nombres largos**: (a) la etiqueta del día se corta con «…» en el
+   ancho de la columna, como el nombre de la rutina a su lado; el botón
+   del perfil baja de renglón (el precedente de un control con texto
+   largo: la revisión de Progreso); el enlace del dueño llega a 44 de
+   área. (b) Como hoy. Recomiendo (a).
+4. **El perfil de otro miembro**: (a) foto, nombre y botones lado a lado
+   solo cuando el encabezado los contiene, con la regla del encabezado con
+   decoración (860 px de encabezado) también sin ella; debajo, los botones
+   en su renglón. Los estados como el perfil público, con `RouteError` y
+   sus textos: «Could not load this profile» con «Try again» si la lectura
+   falla, «Profile not found» con «Check the username and try again.» si no
+   existe (hoy «User not found»). (b) Solo el encabezado. (c) Como hoy.
+   Recomiendo (a).
+5. **El texto crudo del servidor** (texto 4; texto 25 nuevo): (a) en las
+   lecturas de arriba, el título de cada sección solo, como en los lotes
+   2, 3, 5 y 6; en los límites de ruta, su descripción. Búsqueda y los
+   comentarios de Actividad, con título propio y «Try again» (texto 25:
+   «Results could not be loaded» / «No se pudieron cargar los resultados»
+   y «Comments could not be loaded» / «No se pudieron cargar los
+   comentarios»). (b) Solo las siete que dibuja la auditoría. (c) Como
+   hoy. Recomiendo (a).
+6. **Inglés fijo** (texto 23): (a) Inicio dice «Next» / «Siguiente», el
+   texto que el detalle de rutina ya usa para el mismo día
+   (`routines.card.next`), con « · » y el día; el diálogo, «Compare
+   {name}» / «Comparar {name}», nuevo. (b) Como hoy. Recomiendo (a).
+7. **Title Case** (texto 24): (a) los 26 en sentence case, como los
+   textos 1, 20 y 21; el español no cambia. (b) Como hoy. Recomiendo (a).
+8. **Mastheads, márgenes, volver y cargas**: (a) las cinco páginas legales
+   y de consumo con el masthead de la app (`HeroSection`: corchetes y
+   doble regla; la fecha, la nota de traducción y la introducción siguen
+   visibles en el teléfono) y el `h1` del adjunto con sus corchetes; el
+   layout público a 16 px en el teléfono, como su barra y el shell; el
+   entrenamiento compartido, sin su margen propio; en Nuevo mensaje, «←
+   All messages» arriba del masthead; un `h1` solo para el lector
+   mientras cargan, con el nombre que ya existe («Messages» en los
+   adjuntos, como la conversación; «Shared workout» en el entrenamiento
+   compartido; la rutina compartida no tiene uno y su carga ya se anuncia
+   «Loading shared routine»). (b) Como hoy. Recomiendo (a).
+9. **Dos defectos de accesibilidad**: (a) `Input` le da al mes el
+   anillo de las fechas y las horas (`:focus-within`), y los siete
+   enlaces van subrayados con la clase que ya usan Planes y
+   `LockedModule`, que pasa a `components/ui` como `touchTarget` y
+   esos dos también usan. Toca un primitivo: barrido completo. (b) Como
+   hoy. Recomiendo (a).
+
+Textos nuevos: tres (5a y 6a). Cambiados: 26 en inglés (7a); con 4a, el
+título del perfil que no existe pasa a «Profile not found», el del perfil
+público. Componentes nuevos: ninguno (con 9a, la clase del enlace dentro de una
+frase pasa a `components/ui`). Enmiendas del diseño: ninguna.
+
+### Fuera de este lote
+
+- **Componente 29**: el adjunto de un entrenamiento con el resumen de
+  Historial, como el enlace compartido, y las mismas palabras. Cambia qué
+  muestra el adjunto (las series de cada ejercicio no están en el
+  resumen): propuesta aparte.
+- **Lógica 11**: la conexión tomada en el servidor (la causa de 2). Con 2a
+  la rutina compartida queda bien; la causa sigue para la próxima página
+  pública que lea sin esperar la sesión.
+- **Lógica 12**: al guardar, un 5xx sin código dice «Internal server
+  error» debajo del título (Planes, los pedidos de consumo, Cobros, la
+  revisión de Progreso, los borradores, el asistente, cancelar la
+  suscripción). Un rechazo con código dice por qué y se queda.
+- El LCP en el teléfono de las páginas que leen datos (Lighthouse): la
+  rutina compartida 7,4 s, el perfil público 8,8 s y el entrenamiento
+  compartido 4,6 s; las legales, 1,4 s. Es la lectura de datos en el
+  navegador (la app es una SPA), no algo de este lote.
+- Los saltos ya registrados, otra vez iguales: Strength con la API caída
+  (0,158 a 390, lotes 3, 8 y 11), Historial al bajar (0,048 a 1440, lote
+  3), Inicio a 390 (0,006, la semana) y la conversación con la fuente
+  tarde (0,009).
+- La banda del entrenamiento en curso cuando terminó en otro dispositivo:
+  el costo conocido de 3a del lote 13, medido otra vez (0,0626 a 390 y
+  0,0281 a 1440, una vez por dispositivo). No lo propongo.
+- El 404 y `/offline` no tienen la barra pública; los dos tienen su botón
+  de salida. No lo propongo.
+- Moderación › Cobros: el mes del control nativo sale en el idioma del
+  navegador, no en el de la app. Es del navegador; no lo propongo.
+- A 320 en español, el área de «Revisar N cambios de series» (Progreso ›
+  Strength y el detalle de ejercicio) y la del enlace de abajo se pisan:
+  35 px quedan del lado del resumen. Las dos tienen su área; no lo
+  propongo.
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`).
+CLS (`cls.spec.ts`: normal, con la fuente tarde, con error y con scroll)
+de toda la app contra esta base; las páginas que saltan, también a 320,
+375, 768 y 1280. El enlace compartido de una rutina: el HTML del servidor
+(la carga, no el error) y la consola sin #418, a 320, 390 y 1440, con y
+sin sesión. Auditoría de las pantallas que cambian a 320, 375, 390, 768,
+1024, 1280 y 1440 en los dos temas y en español, en sus estados (lleno,
+largo, vacío, error y carga); teclado (`focus.spec.ts`) de toda la app;
+áreas de 44; consola; movimiento reducido. `Input` cambia: barrido
+completo con las suites de interacción, en inglés, y el de las pantallas
+que cambian en español. Lighthouse de la rutina compartida (teléfono, 10
+corridas intercaladas) contra la base. Tests (las claves nuevas en los dos
+idiomas), typecheck, lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -3505,6 +3800,7 @@ detalle), typecheck, lint y build.
 | 2026-12-12 | Restablecer con la contraseña actual: `samePassword` entra en la tabla de mensajes conocidos por el texto del proveedor («New password should be different from the old password.»), sin frase de guía; la tabla acepta un mensaje sin guía | 1a. El mensaje ya dice qué hacer: con guía, `joinGuidance` le sumaría una segunda frase |
 | 2026-12-12 | Un 429 dice «Demasiados intentos» por su código, no por sus palabras: `getProviderErrorMessage` para el proveedor (registro, recuperar, restablecer, Google) y `rateLimited` en `signInFailure` para Login, con el texto que ya existía (`getRateLimitErrorMessage`) | 3a. En Login la regla no distingue de dónde viene el error, como ya no lo hacía con los 5xx: un 429 de la API al verificar también lo dice (antes, «Revisa tus credenciales.») |
 | 2026-12-12 | El detalle de Historial espera la primera respuesta del resumen y de las correcciones con `awaitsFirstAnswer` (sus datos o su primer fallo): la regla de Ejercicios (lote 4), con nombre y test | 2a. Una lectura que ya respondió una vez, o que no se hace (una sesión terminada antes), no se espera; un fallo no se espera en sus reintentos |
+| 2026-12-12 | Después de una corrida con un entrenamiento en curso, renovar el inicio de sesión guardado (`npm run ui:sign-in`) antes de la siguiente | Se queda con la cookie y la copia de LIVE-30 del entrenamiento; una corrida que lo reusa hace saltar cada página del shell al irse la banda (sesión 36) |
 
 ## Aprobado por el owner
 
@@ -4432,6 +4728,33 @@ Lote 14 en `main` (producción, `dee7f806`, Vercel
 | 2026-12-12 | Login, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 97 (96–99) / 394 / 1.312 ms (982–1.342) / 39 / 0 |
 | 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 92 (el canonical, lote 7) / 22,8–22,9 KB |
 
+Lote 15, base (`lote15-antes`, build local de `main` `dee7f806` más el
+registro; el vivo, en `lote15-antes-live`; 320, en `lote15-antes-320`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Toda la app, 57 rutas (`audit.spec.ts`): llena, larga en español, vacía, con error y cargando a 390 · 768 · 1440, llena también en claro; el vivo, con un entrenamiento de prueba | build local | casos | 891 + 18 (el perfil de otro miembro) + 21 (el vivo): todos pasan (33,4 · 1,4 · 2,2 min, 2 workers) |
+| 2026-12-12 | ídem | build local | contraste AA / texto < 12 px | 0 / 0 |
+| 2026-12-12 | ídem | build local | desborde horizontal | Inicio, largo: 264 px @390 y 150 @768 (la etiqueta del día); el entrenamiento compartido, largo: 210 @390 («Ver el perfil de…»); nada más |
+| 2026-12-12 | ídem | build local | áreas < 44 @390 | 1: el enlace del dueño en el entrenamiento compartido (216×41; área 43) |
+| 2026-12-12 | ídem | build local | consola fuera del estado de error | la rutina compartida: React #418 en sus 18 casos; el 404: su propio 404 |
+| 2026-12-12 | ídem | build local | `h1` | uno en cada estado, salvo la carga de los dos enlaces compartidos y de los dos adjuntos (ninguno) |
+| 2026-12-12 | Errores con un 500 | build local | «Internal server error» en pantalla | Logros, Moderación (reportes y solicitudes), Descubrir rutinas, Progreso › Entrenamientos, Editar rutina (debajo del título) y Búsqueda (de título) |
+| 2026-12-12 | Inicio, la etiqueta del día con un nombre de 40 caracteres (el máximo), en español, teléfono emulado | build local | desborde | 35 px a 320; a 375 y 390 entra (borde derecho en 355) |
+| 2026-12-12 | El entrenamiento compartido, «Ver el perfil de {nombre}» con nombres reales, teléfono emulado | build local | desborde a 320 / 375 / 390 | «María de los Ángeles Fernández» 17 / 0 / 0; «Juan Pablo Ezequiel Rodríguez Peña» 42 / 0 / 0 (a 375 pasa 14 px el borde del contenido) |
+| 2026-12-12 | El perfil de otro miembro, con sesión, 768 / 1024 / 1280 / 1440 | build local | lo que tapan los botones; ancho de la columna del texto | el usuario y los seguidores / los seguidores / «Following» / nada; 0 / 0 / 96 / 159 px |
+| 2026-12-12 | El layout público, teléfono a 320 y 390 / 1440 | build local | borde izquierdo de la marca y del `h1`; `h1` debajo de la barra | marca 16; `h1` 12 (rutina compartida, Términos) y 28 (entrenamiento compartido); 53 y 89 px / marca 168; `h1` 336 y 360; 69 y 121 px |
+| 2026-12-12 | Toda la app a 320, llena y larga en español, oscuro (Chromium de escritorio: 305 px útiles) | build local | casos | 114/114 (Historial largo falló una vez en el arnés, «Fetch response has been disposed», y pasó al repetirlo) |
+| 2026-12-12 | ídem | build local | desborde / áreas < 44 / consola | Inicio largo (la etiqueta del día) y el entrenamiento compartido largo (el botón del perfil) / la semana de Inicio (43 de ancho: la barra de desplazamiento; con el teléfono emulado, 45) y «Revisar N cambios de series» en español (35: la pisa el área del enlace de abajo, también con el teléfono emulado) / la rutina compartida (#418) y el 404 |
+| 2026-12-12 | El perfil de otro miembro, 1024 y 1280, claro y oscuro (`lote15-antes-w`) | build local | casos | 4/4 |
+| 2026-12-12 | Toda la app, 114 pantallas × 390 · 1440 × normal, fuente tarde, error y scroll (`cls.spec.ts`, con el inicio de sesión renovado) | build local | casos; ≥ 0,001 | 570 + 10 saltados, con el teclado (44,2 min, 2 workers); normal 22 de 114, fuente tarde 23, error 19, scroll 2 |
+| 2026-12-12 | ídem, normal, lo que salta por primera vez medido | build local | CLS 390 · 1440 | Búsqueda 0,3824 · 0,2364 (sus secciones); la rutina compartida 0,1706 · 0,0600 y el entrenamiento compartido 0,1706 · 0,0435 (el pie); Logros 0,1618 · 0,0094 (el rango); `/baja` 0,0921 · 0,0282 (el pie); el perfil de otro miembro 0,0643 · 0,0608 (los botones); `/baja` con sesión 0,0268 · 0,0064 (el pie y la barra, lote 13); con la fuente tarde, lo mismo |
+| 2026-12-12 | ídem, con error | build local | CLS 390 · 1440 | el entrenamiento compartido 0,1271 · 0,1291 (el pie, a los 7,3 s); la rutina compartida 0,0146 · 0,0028; Strength 0,1578 · 0,0454 y Workouts 0,0234 · 0,0599 (lote 11); Ajustes › Entrenamiento 0,0119 · 0,0048 (lote 11, 8a) |
+| 2026-12-12 | ídem, lo ya registrado | build local | CLS | Inicio 0,0061 a 390 (la semana); Progreso › Workouts 0,0084 · 0,0048 (la línea del mes); el asistente de editar 0,0031 a 1440; Moderación 0,0027 y 0,0033 a 1440 (la carga de la lista); `/members` con sesión 0,0029 a 390 (lote 13, 8a); Privacidad 0,0023 a 1440; con la fuente tarde, la conversación 0,0087 y Actividad › Tuyas 0,0016 a 390; Historial al bajar 0,0484 · 0,0198 (lote 3) |
+| 2026-12-12 | ídem, teclado (`focus.spec.ts`), 114 pantallas × 390 · 1440 | build local | paradas; sin anillo / tapadas / fuera de vista | 3.192; 2 / 0 / 0: el campo del mes de Moderación › Cobros, a 390 y 1440 (los «(body)» del fin del ciclo no cuentan; los campos de hora de Notificaciones y uno de Historial tienen anillo, sin `:focus-visible`) |
+| 2026-12-12 | Páginas públicas, Lighthouse 13.7 en el teléfono (3 corridas cada una, en español) | build local | rendimiento, mediana (rango) / LCP / TBT / CLS / accesibilidad · buenas prácticas | rutina compartida 53 (45–56) / 7,4 s / 1.000 ms / 0,0001 / 96 (un enlace en una frase, 2,81:1 y sin subrayado) · 96 (la consola, #418); entrenamiento compartido 60 (58–71) / 4,6 s / 809 ms / 0,1203 (el pie) / 100 · 100; perfil público 61 (52–64) / 8,8 s (5,2–9,3) / 801 ms / 0 / 100 · 100; Términos 87 (86–91) / 1,37 s / 499 ms / 0,0007 / 100 · 100; Arrepentimiento 83 (83–92) / 1,38 s / 665 ms / 0 / 100 · 100 |
+| 2026-12-12 | ídem | build local | SEO | rutina compartida 54 (`noindex`, a propósito en las dos compartidas, y el canonical); entrenamiento compartido y perfil 90 (la descripción); Términos y Arrepentimiento 91 (el canonical) |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -4553,6 +4876,23 @@ Textos:
     lote 13 (sonda, con el proveedor simulado).
     **Aprobada en el plan del lote 14 (OK 1a); construida en el lote 14
     (`1ec0c572`); en `main` desde `dee7f806`.**
+23. Inglés fijo en el código: Inicio, con una rutina por rotación, dice
+    «Next · {día}» también en español (`TodaysWorkouts`), y el diálogo de
+    comparar bloques se titula «Compare {bloque}»
+    (`TrainingBlockComparison`). Que Inicio diga el «Next» / «Siguiente»
+    que el detalle de rutina ya usa para el mismo día
+    (`routines.card.next`), y el diálogo, «Compare {name}» / «Comparar
+    {name}», nuevo. Visto en la base del lote 15.
+24. Quedan 26 textos en inglés que se ven en Title Case: registro, Ajustes
+    › Perfil y Entrenamiento, el asistente, el detalle de rutina, el vivo,
+    las correcciones, Personalizar Inicio y el perfil de un miembro (la
+    lista, en el plan del lote 15). Que vayan en sentence case, como los
+    textos 1, 20 y 21; el español ya va así. Visto en la base del lote 15.
+25. Búsqueda y los comentarios de Actividad usan de título el texto del
+    servidor («Internal server error» con un 500), sin un título propio.
+    «Results could not be loaded» / «No se pudieron cargar los
+    resultados» y «Comments could not be loaded» / «No se pudieron cargar
+    los comentarios», con «Try again». Visto en la base del lote 15.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -4564,6 +4904,30 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir la base del lote 15:
+
+- Saltos al cargar en páginas que nunca se habían medido (Búsqueda, los
+  dos enlaces compartidos, Logros, `/baja`, el perfil de otro miembro):
+  OK 1 del plan. El campo del mes sin anillo y siete enlaces dentro de una
+  frase sin subrayado: OK 9.
+- El enlace compartido de una rutina dibuja su error en el servidor: el
+  proveedor de consultas toma la conexión de `navigator.onLine` también
+  al dibujar en el servidor. OK 2 del plan; la causa, lógica 11.
+- Inglés fijo en el código (texto 23), 26 textos en Title Case (texto 24)
+  y Búsqueda y los comentarios de Actividad con el texto del servidor de
+  título (texto 25): OK 6, 7 y 5 del plan.
+- El adjunto de un entrenamiento y el enlace compartido dibujan el mismo
+  entrenamiento de dos formas: componente 29.
+- Al guardar, un 5xx sin código dice «Internal server error» debajo del
+  título: lógica 12.
+- El 404 y `/offline` no tienen la barra pública; los dos tienen su botón
+  de salida. No lo propongo.
+- Moderación › Cobros: el mes del control nativo sale en el idioma del
+  navegador, no en el de la app (es un control del navegador). No lo
+  propongo.
+- El inicio de sesión guardado al auditar el vivo se queda con la cookie
+  de LIVE-30 del entrenamiento de prueba (Decisiones).
 
 Encontrado al medir el lote 13:
 
@@ -5111,6 +5475,14 @@ Tokens y componentes:
     saltan (0,32–0,43). Un alto fijo no alcanza.
     **Aprobada en el plan del lote 14 (OK 2a); construida en el lote 14
     (`9f2d135c` y `dbc3f1a5`); en `main` desde `dee7f806`.**
+29. El mismo entrenamiento, dos dibujos: el enlace compartido usa el
+    resumen de Historial (`SessionRecapContent`) y el adjunto de un mensaje
+    dibuja el suyo (tres cifras en columnas, «Records set», las series de
+    cada ejercicio), con otras palabras («Sets» y «Completed sets», «Records
+    set» y «Personal records»). Que el adjunto use el mismo resumen, con sus
+    datos llevados a su forma como hace el enlace compartido
+    (`sharedRecapToRecapView`). Cambia lo que muestra el adjunto: las series
+    de cada ejercicio no están en el resumen. Visto en la base del lote 15.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -5178,6 +5550,19 @@ Fuera de alcance (lógica; solo con OK):
     this after 46 seconds.», 429): dicen el error inesperado.
     **Aprobada en el plan del lote 14 (OK 3a); construida en el lote 14
     (`1ec0c572`); en `main` desde `dee7f806`.**
+11. El proveedor de consultas toma el estado de la conexión de
+    `navigator.onLine` también al dibujar en el servidor (TRUST-03), donde
+    Node 22 tiene `navigator` sin `onLine`: una lectura que no espera la
+    sesión queda en pausa, no «cargando», y la página dibuja su rama de
+    error en el HTML. Hoy lo sufre la rutina compartida (2a del lote 15 lo
+    evita en la página). Que solo el navegador lo tome. Visto en la base
+    del lote 15.
+12. Al guardar, un 5xx sin código dice «Internal server error» debajo del
+    título: Planes (empezar y confirmar el pago), los pedidos de consumo,
+    Cobros, la revisión de Progreso, los borradores de rutina, el
+    asistente y cancelar la suscripción. Que sin código se diga solo el
+    título, decidido en un lugar (`useApiErrorMessage`); un rechazo con
+    código dice por qué y se queda. Visto en la base del lote 15.
 
 ## Para después
 
