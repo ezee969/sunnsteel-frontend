@@ -1142,6 +1142,37 @@ que contradice una regla documentada se propone como enmienda.
   OK (1.433 tests, 8 nuevos). PDF `lote14-ui-pass-1.pdf` (182 KB, 8
   páginas) y su fuente.
 
+### 2026-12-12 — sesión 35 (lote 14 en `main`)
+
+- OK del owner al lote 14 («Sí, mergeá», a «¿Das el OK para mergear
+  `ui-pass-1` a `main` y hacer push, que despliega en Vercel?»): en
+  Aprobado.
+- Merge: fast-forward de `main`, `51fb39f6..dee7f806`, con los 7 commits
+  desde el lote 13 (su registro en `main`, la base y el plan, su OK, los
+  tres de código y la crítica); empujé solo `ui-pass-1:main`. CI en verde
+  (Frontend CI 2m54s, End-to-end 5m45s) y Vercel
+  `dpl_D9gnhqPMHfHakZVD9SgJxKw9PCxB` READY en producción (3m18s de
+  build).
+- Medido en producción sin iniciar sesión (Mediciones, «Lote 14 en
+  `main`»): Login, registro y recuperar responden 200 con un `h1` y
+  consola 0, en inglés y en español; Login y la landing sirven las mismas
+  hojas que la build local. Login lleva lo del lote 14: el texto nuevo en
+  la página, en su idioma, y en sus scripts el mensaje del proveedor que
+  reconoce y el caso del 429.
+- Lighthouse de Login en producción: teléfono 64 (55–70) y escritorio
+  97 (96–99), CLS 0. En el lote 13 fueron 66,5 y 97, a otra hora y sin
+  intercalar: la diferencia no se le atribuye al lote; la comparación
+  que vale es la intercalada en local (sesión 34, 70 contra 72). El LCP
+  en el teléfono, 6,1 s (5,3–6,3; 5,8 en el lote 13).
+- No se miden en producción el detalle de Historial (pide iniciar sesión,
+  y las cuentas de producción son reales) ni los avisos de Entrada
+  (verlos pide mandar un formulario, y en producción no mando ninguno):
+  sus números son los de la build local (sesión 34).
+- Limpieza: borré la base del scratchpad (`base14w`; primero su enlace a
+  `node_modules`) y su entrada en el `.claude/launch.json` del workspace.
+- No queda ninguna propuesta esperando OK. Este registro queda en la
+  rama, sin push, hasta el próximo OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3509,6 +3540,7 @@ detalle), typecheck, lint y build.
 | 2026-12-12 | Plan del lote 13 («Doy el OK», a «¿Das el OK al plan del lote 13 con las nueve en (a), las cuatro de lógica incluidas, para construirlo en la rama `ui-pass-1`?»): el plan entero (13.1 a 13.3); la tira de días en dos renglones debajo de `lg` (1a); los errores de Entrada que la app no conoce con el texto genérico traducido (2a); la banda de la sesión activa desde el primer cuadro con la cookie de LIVE-30 (3a); la línea del mes como está (4a); una sesión terminada pasa a Historial (5a, lógica 1); Login conserva el código del proveedor (6a, lógica 9); borrar las sesiones de prueba de la base local (7a, lógica 3); la barra pública sin «Sign in» ni «Join» para quien tiene sesión (8a, lógica 7); «Try again» de editar una rutina vuelve a leer (9a, lógica 8) |
 | 2026-12-12 | Lote 13 (PDF `lote13-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 | 2026-12-12 | Plan del lote 14 («OK, todas en (a)», a «¿Das el OK al plan del lote 14, con las tres decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (14.1 a 14.3); restablecer con la contraseña actual dice «Elige una contraseña distinta de la actual.» / «Choose a password different from your current one.» (1a, texto nuevo); el detalle de Historial espera la primera respuesta del resumen y de las correcciones y aparece una vez (2a); un 429 del proveedor dice «Demasiados intentos» en Login, registro y recuperar (3a, lógica 10) |
+| 2026-12-12 | Lote 14 (PDF `lote14-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 
 ## Mediciones
 
@@ -4388,6 +4420,18 @@ contra la base (`lote14-antes`):
 | 2026-12-12 | Barrido de Login, registro, recuperar, restablecer, Historial y su detalle con las suites de interacción, inglés / español, 2 workers | rama | casos | 143/143 / 143/143 (4,6 y 4,7 min) |
 | 2026-12-12 | `npm run verify` | rama | tests; build | 1.433/1.433 (173 archivos; la base, 1.425 en 172); OK, con `lock:check` (812 entradas), lint y typecheck |
 
+Lote 14 en `main` (producción, `dee7f806`, Vercel
+`dpl_D9gnhqPMHfHakZVD9SgJxKw9PCxB`), sin iniciar sesión:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Login y la landing, 390 en inglés y 1440 en español | prod | hojas; precargas de fuente | Login: `edd80efafecd9f67.css` y `6b271d9fc345fb55.css`; la landing: `c5b6a8a097c41e78.css` y `6b271d9fc345fb55.css`, las de la build local; 7 precargas en las cuatro |
+| 2026-12-12 | Login, registro y recuperar, 390 en inglés y 1440 en español | prod | estado / `h1` / consola | 200 / 1 / 0 en las seis |
+| 2026-12-12 | Login, ídem | prod | lo del lote 14 en lo servido | el texto nuevo en la página («different from your current one» / «distinta de la actual»), y en los 51 scripts el mensaje del proveedor que reconoce («different from the old password») y `rateLimited`, en las dos |
+| 2026-12-12 | Login, Lighthouse 13.7 en el teléfono (10 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / SI / CLS | 64 (55–70) / 1.406 / 6.097 ms (5.251–6.272) / 598 / 1.716 / 0 |
+| 2026-12-12 | Login, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 97 (96–99) / 394 / 1.312 ms (982–1.342) / 39 / 0 |
+| 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 92 (el canonical, lote 7) / 22,8–22,9 KB |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -4508,7 +4552,7 @@ Textos:
     una entrada en la tabla de mensajes conocidos. Visto al construir el
     lote 13 (sonda, con el proveedor simulado).
     **Aprobada en el plan del lote 14 (OK 1a); construida en el lote 14
-    (`1ec0c572`).**
+    (`1ec0c572`); en `main` desde `dee7f806`.**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -5066,7 +5110,7 @@ Tokens y componentes:
     0,7); en 12 sesiones de la cuenta, de 865 a 1.761 px a 390, y todas
     saltan (0,32–0,43). Un alto fijo no alcanza.
     **Aprobada en el plan del lote 14 (OK 2a); construida en el lote 14
-    (`9f2d135c` y `dbc3f1a5`).**
+    (`9f2d135c` y `dbc3f1a5`); en `main` desde `dee7f806`.**
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -5133,7 +5177,7 @@ Fuera de alcance (lógica; solo con OK):
     de límite del proveedor («For security purposes, you can only request
     this after 46 seconds.», 429): dicen el error inesperado.
     **Aprobada en el plan del lote 14 (OK 3a); construida en el lote 14
-    (`1ec0c572`).**
+    (`1ec0c572`); en `main` desde `dee7f806`.**
 
 ## Para después
 
