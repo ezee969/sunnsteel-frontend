@@ -137,35 +137,64 @@ export function routineDayTitle(
 	return name ? `${weekday} · ${name}` : weekday
 }
 
-/** The one-line schedule on a routine card. */
-export function describeRoutineSchedule(
-	routine: Pick<ScheduledRoutine, 'scheduleMode' | 'days'> & {
-		restDays?: readonly number[]
-		rotationWeekdays?: readonly number[]
-	},
+type ScheduleSummaryRoutine = Pick<
+	ScheduledRoutine,
+	'scheduleMode' | 'days'
+> & {
+	restDays?: readonly number[]
+	rotationWeekdays?: readonly number[]
+}
+
+/**
+ * The schedule in its parts: the days a routine trains, then its planned rest
+ * or, on a rotation, the weekdays it trains on. A narrow routine card puts each
+ * part on a line of its own (ui-pass lote 13); `describeRoutineSchedule` joins
+ * them.
+ */
+export function routineScheduleParts(
+	routine: ScheduleSummaryRoutine,
 	t: Translator<'routines.date'>,
 	tSchedule: Translator<'routines.schedule'>,
-): string {
+): string[] {
 	const days = orderedRoutineDays(routine)
 	if (isRotationRoutine(routine)) {
+		const rotation = [
+			tSchedule('rotation'),
+			...days.map(day => routineDayLabel(day)),
+		].join(' · ')
 		// SCHED-06: the weekdays a rotation trains on follow its days.
-		const weekdays = routine.rotationWeekdays?.length
-			? ` · ${routine.rotationWeekdays.map(day => weekdayName(day, 'short', t)).join(', ')}`
-			: ''
-		return (
-			[tSchedule('rotation'), ...days.map(day => routineDayLabel(day))].join(
-				' · ',
-			) + weekdays
-		)
+		return routine.rotationWeekdays?.length
+			? [
+					rotation,
+					routine.rotationWeekdays
+						.map(day => weekdayName(day, 'short', t))
+						.join(', '),
+				]
+			: [rotation]
 	}
 	const training = days
 		.map(day => weekdayName(day.dayOfWeek ?? 0, 'short', t))
 		.join(' · ')
 	// SCHED-07: planned rest follows the training days.
-	const rest = routine.restDays?.length
-		? ` · ${tSchedule('rest', { days: routine.restDays.map(day => weekdayName(day, 'short', t)).join(', ') })}`
-		: ''
-	return training + rest
+	return routine.restDays?.length
+		? [
+				training,
+				tSchedule('rest', {
+					days: routine.restDays
+						.map(day => weekdayName(day, 'short', t))
+						.join(', '),
+				}),
+			]
+		: [training]
+}
+
+/** The one-line schedule of a routine. */
+export function describeRoutineSchedule(
+	routine: ScheduleSummaryRoutine,
+	t: Translator<'routines.date'>,
+	tSchedule: Translator<'routines.schedule'>,
+): string {
+	return routineScheduleParts(routine, t, tSchedule).join(' · ')
 }
 
 /** "3 days/week" for a weekly routine, "3-day rotation" for a rotation. */

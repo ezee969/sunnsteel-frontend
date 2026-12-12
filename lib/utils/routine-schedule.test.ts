@@ -9,6 +9,7 @@ import {
 	nextRotationDay,
 	orderedRoutineDays,
 	routineDayTitle,
+	routineScheduleParts,
 	startableDayToday,
 } from './routine-schedule'
 
@@ -115,6 +116,33 @@ describe('routine schedule', () => {
 		)
 		expect(describeRoutineFrequency(rotation, perWeek, esSchedule)).toBe(
 			'Rotación de 3 días',
+		)
+	})
+
+	it('splits the schedule into its days and its rest or weekdays (ui-pass lote 13)', () => {
+		const resting = { ...weekly, restDays: [6, 0] }
+		const onWeekdays = { ...rotation, rotationWeekdays: [1, 3, 5] }
+		expect(routineScheduleParts(weekly, enDate, enSchedule)).toEqual([
+			'Mon · Wed · Fri',
+		])
+		expect(routineScheduleParts(resting, enDate, enSchedule)).toEqual([
+			'Mon · Wed · Fri',
+			'Rest Sat, Sun',
+		])
+		expect(routineScheduleParts(resting, esDate, esSchedule)).toEqual([
+			'Lun · Mié · Vie',
+			'Descanso Sáb, Dom',
+		])
+		expect(routineScheduleParts(rotation, enDate, enSchedule)).toEqual([
+			'Rotation · Push · Day B · Legs',
+		])
+		expect(routineScheduleParts(onWeekdays, esDate, esSchedule)).toEqual([
+			'Rotación · Push · Day B · Legs',
+			'Lun, Mié, Vie',
+		])
+		// The one-line schedule is the same parts, joined as before.
+		expect(describeRoutineSchedule(onWeekdays, enDate, enSchedule)).toBe(
+			'Rotation · Push · Day B · Legs · Mon, Wed, Fri',
 		)
 	})
 })

@@ -4,6 +4,7 @@ import { Heart, Loader2, MoreVertical } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { Fragment } from 'react'
 
 import { ClassicalIcon } from '@/components/icons/ClassicalIcon'
 import { Button } from '@/components/ui/button'
@@ -28,10 +29,10 @@ import { planLabel } from '@/lib/utils/routine-deloads'
 import { formatDaysPerWeek } from '@/lib/utils/routine-format'
 import {
 	describeRoutineFrequency,
-	describeRoutineSchedule,
 	nextRotationDay,
 	routineDayTitle,
 	routineOn,
+	routineScheduleParts,
 	startableDayToday,
 } from '@/lib/utils/routine-schedule'
 import { localDateKey } from '@/lib/utils/schedule-week'
@@ -125,10 +126,21 @@ export function RoutineCard({
 						</p>
 					)}
 					{/* Day-of-week schedule: read-only data, so mono on the row
-					    ground rather than a strip of outlined boxes (§11.12). */}
+					    ground rather than a strip of outlined boxes (§11.12).
+					    ui-pass lote 13: below `lg` the column is narrow and the
+					    one line broke anywhere, leaving "Rest" apart from its
+					    days; there the rest (or a rotation's weekdays) takes a
+					    line of its own. */}
 					{plan.days.length > 0 && (
 						<p className="type-data mt-1 text-ink-3">
-							{describeRoutineSchedule(plan, tDate, tSchedule)}
+							{routineScheduleParts(plan, tDate, tSchedule).map(
+								(part, index) => (
+									<Fragment key={index}>
+										{index > 0 && <span className="max-lg:hidden"> · </span>}
+										<span className="max-lg:block">{part}</span>
+									</Fragment>
+								),
+							)}
 						</p>
 					)}
 					{planText ? (
