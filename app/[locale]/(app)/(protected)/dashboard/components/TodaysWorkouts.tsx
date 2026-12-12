@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import ClassicalIcon from '@/components/icons/ClassicalIcon'
+import { InlineError } from '@/components/layout/inline-error'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -93,11 +94,11 @@ export default function TodaysWorkouts() {
 		)
 	}
 
+	// ui-pass lote 12 (§28.6): a read that fails after the first says what
+	// failed in the design system's own state, never crimson text.
 	if (error) {
 		return (
-			<p className="type-body-sm text-destructive">
-				{tA('todayError', { message: errorText(error) })}
-			</p>
+			<InlineError title={tA('todayLoadError')} message={errorText(error)} />
 		)
 	}
 

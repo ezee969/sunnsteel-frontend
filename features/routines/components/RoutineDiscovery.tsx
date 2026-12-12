@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react'
 
 import { Explanation } from '@/components/layout/explanation'
 import HeroSection from '@/components/layout/HeroSection'
+import { InlineError } from '@/components/layout/inline-error'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -225,23 +226,14 @@ export function RoutineDiscovery() {
 						<Skeleton className="h-16 w-full" />
 					</div>
 				) : query.error ? (
-					<div
-						role="alert"
-						className="border border-destructive bg-surface p-4"
-					>
-						<p className="type-body-sm text-destructive">
-							{errorText(query.error)}
-						</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => void query.refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					// ui-pass lote 12 (§28.6): a failed read is a warning that says
+					// what failed, never a crimson box (§4.3 rule 5).
+					<InlineError
+						title={t('loadError')}
+						message={errorText(query.error)}
+						onRetry={() => void query.refetch()}
+						retrying={query.isFetching}
+					/>
 				) : routines.length ? (
 					<>
 						{truncated ? (

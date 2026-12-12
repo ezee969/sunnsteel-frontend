@@ -264,6 +264,7 @@ function ReviewTrainingBlockDialog({
 	const tDate = useTranslations('routines.date')
 	const tSchedule = useTranslations('routines.schedule')
 	const tFormat = useTranslations('routines.format')
+	const errorText = useApiErrorMessage()
 	const revisions = useRoutineTrainingBlockRevisions(routine.id, block.id)
 	const [selectedId, setSelectedId] = useState(block.id)
 	const selected =
@@ -317,9 +318,12 @@ function ReviewTrainingBlockDialog({
 				</div>
 
 				{revisions.isError ? (
-					<p role="alert" className="type-body-sm text-destructive">
-						{t('historyLoadError')}
-					</p>
+					// ui-pass lote 12 (§28.6): the design system's failed state, with
+					// no retry, as before.
+					<InlineError
+						title={t('historyLoadError')}
+						message={errorText(revisions.error)}
+					/>
 				) : revisions.data && revisions.data.revisions.length > 1 ? (
 					<div className="space-y-2">
 						<p className="type-label text-ink-3">{t('revisionHistory')}</p>

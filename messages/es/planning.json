@@ -300,6 +300,7 @@
 		"seeAllActivity": "Ver toda la actividad",
 		"todayLoading": "Cargando los entrenamientos de hoy",
 		"todayError": "Error: {message}",
+		"todayLoadError": "No se pudieron cargar los entrenamientos de hoy",
 		"resume": "Reanudar entrenamiento",
 		"reviewSession": "Revisar sesión",
 		"trainAnotherDay": "Entrenar otro día",

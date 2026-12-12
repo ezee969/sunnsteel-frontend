@@ -228,9 +228,15 @@ export default function SettingsProfilePage() {
 			event.target.value = ''
 		} catch (error: unknown) {
 			logger.error('Error selecting image:', error)
+			// ui-pass lote 12 (I18N-06): the reason in our own words, never an
+			// error's text as it arrives.
+			const reason = error instanceof Error ? error.message : ''
 			push({
-				title: t('errorTitle'),
-				description: (error as Error).message || t('selectFallback'),
+				title: t('photoNotChanged'),
+				description:
+					reason === t('imageTooLarge') || reason === t('imageInvalid')
+						? reason
+						: t('selectFallback'),
 				variant: 'warning',
 			})
 		}
@@ -283,7 +289,7 @@ export default function SettingsProfilePage() {
 		)
 		if (heightCm === undefined) {
 			push({
-				title: t('errorTitle'),
+				title: t('profileNotSaved'),
 				description: t('heightInvalid'),
 				variant: 'warning',
 			})
@@ -316,8 +322,8 @@ export default function SettingsProfilePage() {
 				},
 				onError: err => {
 					push({
-						title: t('errorTitle'),
-						description: t('saveError', { message: errorText(err) }),
+						title: t('profileNotSaved'),
+						description: errorText(err),
 						variant: 'warning',
 					})
 				},

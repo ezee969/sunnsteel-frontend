@@ -1,10 +1,12 @@
 'use client'
 
-import { Calculator, Loader2, Settings } from 'lucide-react'
-import Link from 'next/link'
+import { Calculator } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
+import { EmptyModule } from '@/components/layout/empty-module'
+import { InlineError } from '@/components/layout/inline-error'
+import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import {
 	Dialog,
@@ -56,9 +58,16 @@ export const PlateCalculatorDialog = ({
 	const errorText = useApiErrorMessage()
 	const locale = useLocale() as Locale
 	const t = useTranslations('workout.plateCalculator')
+	const tLocations = useTranslations('settings.trainingLocations')
 	const weightUnit = useWeightUnit()
 	const unitLabel = getWeightUnitLabel(weightUnit)
-	const { data: locations, isLoading, error, refetch } = useTrainingLocations()
+	const {
+		data: locations,
+		isLoading,
+		isFetching,
+		error,
+		refetch,
+	} = useTrainingLocations()
 	const [ownOpen, setOwnOpen] = useState(false)
 	const controlled = open !== undefined
 	const isOpen = controlled ? open : ownOpen
@@ -120,39 +129,28 @@ export const PlateCalculatorDialog = ({
 					</DialogDescription>
 				</DialogHeader>
 
+				{/* ui-pass lote 12 (§28.6): the design system's three states. A
+				    failed read is a warning with Settings' own title, never
+				    crimson (§4.3 rule 5). */}
 				{isLoading ? (
-					<div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-						<Loader2 aria-hidden className="h-4 w-4 animate-spin" />
-						{t('loadingEquipment')}
-					</div>
+					<LoadingRows label={t('loadingEquipment')} rows={2} />
 				) : error ? (
-					<div className="type-body-sm mark border-l-destructive bg-surface-sunk p-4">
-						<p className="text-destructive">{errorText(error)}</p>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="mt-3"
-							onClick={() => refetch()}
-						>
-							{t('tryAgain')}
-						</Button>
-					</div>
+					<InlineError
+						title={tLocations('loadFailed')}
+						message={errorText(error)}
+						onRetry={() => refetch()}
+						retrying={isFetching}
+					/>
 				) : !locations?.length ? (
-					<div className="space-y-4 rounded-md border border-dashed p-5 text-center">
-						<div>
-							<p className="font-medium">{t('noEquipmentTitle')}</p>
-							<p className="mt-1 text-sm text-muted-foreground">
-								{t('noEquipmentDescription')}
-							</p>
-						</div>
-						<Button asChild variant="outline">
-							<Link href="/settings/training">
-								<Settings aria-hidden className="h-4 w-4" />
-								{t('openSettings')}
-							</Link>
-						</Button>
-					</div>
+					<EmptyModule
+						title={t('noEquipmentTitle')}
+						description={t('noEquipmentDescription')}
+						action={{
+							kind: 'link',
+							href: '/settings/training',
+							label: t('openSettings'),
+						}}
+					/>
 				) : (
 					<div className="space-y-5">
 						<div className="grid gap-4 sm:grid-cols-2">

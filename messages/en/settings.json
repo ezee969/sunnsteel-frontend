@@ -68,7 +68,7 @@
 		"noteSummary": "The only alert so far is the end of a rest period, and it shows no countdown."
 	},
 	"privacyCapNote": {
-		"changeUnderProfilePrivacy": "Change it under Profile Privacy",
+		"changeUnderProfilePrivacy": "Change it under Profile privacy",
 		"changeInSettings": "Change it in Settings"
 	},
 	"privacyOverview": {
@@ -312,12 +312,12 @@
 	"deleteAccount": {
 		"title": "Delete account",
 		"description": "Delete your account and everything in it. It happens at once and cannot be undone.",
-		"open": "Delete Account…",
+		"open": "Delete account…",
 		"dialogTitle": "Delete your account?",
 		"dialogDescription": "This deletes all of the following at once. It cannot be undone.",
 		"cancel": "Cancel",
 		"deleting": "Deleting…",
-		"confirm": "Delete Account"
+		"confirm": "Delete account"
 	},
 	"measurableGoals": {
 		"savedTitle": "Measurable goals saved",
@@ -388,7 +388,7 @@
 		"savedDescription": "Your profile now uses this accomplishment order.",
 		"failedTitle": "Could not save featured accomplishments",
 		"title": "Featured accomplishments",
-		"description": "Choose and order up to {max} current records, earned medals, shared routines, and one reached rank title. Records follow your Personal Records privacy setting; medals and rank follow Achievements; each routine follows its own sharing setting under your Routines privacy.",
+		"description": "Choose and order up to {max} current records, earned medals, shared routines, and one reached rank title. Records follow your Personal records privacy setting; medals and rank follow Achievements; each routine follows its own sharing setting under your Routines privacy.",
 		"descriptionSummary": "Pick up to {max} records, medals, routines and a rank. Your privacy settings still apply.",
 		"loading": "Loading featured accomplishments…",
 		"loadFailed": "Featured accomplishments could not be loaded",
@@ -427,6 +427,7 @@
 		"avatarUpdatedTitle": "Avatar updated",
 		"avatarUpdatedDescription": "Your new profile picture has been saved.",
 		"photoNotChanged": "Your photo was not changed",
+		"profileNotSaved": "Your profile was not saved",
 		"chooseUsername": "Choose another username",
 		"successTitle": "Success",
 		"profileSaved": "Profile saved successfully.",
@@ -443,7 +444,7 @@
 		"email": "Email",
 		"location": "Location",
 		"locationPlaceholder": "City, country",
-		"locationHint": "Optional. Control who sees it under <link>Profile Privacy</link>.",
+		"locationHint": "Optional. Control who sees it under <link>Profile privacy</link>.",
 		"biography": "Biography",
 		"bioPlaceholder": "Tell people about your training.",
 		"bioHint": "Optional. Line breaks are preserved on your profile.",

@@ -222,7 +222,7 @@
 		"removesSocial": "Your follows, training partners, activity, comments, reactions and reports",
 		"removesSignIn": "Your sign-in, so this email can only start a new, empty account",
 		"keeps": "Copies other members made of your shared routines stay theirs. They no longer name you.",
-		"exportFirst": "To keep a copy of your data, use Download Your Data, just above, before you delete.",
+		"exportFirst": "To keep a copy of your data, use Download your data, just above, before you delete.",
 		"deletedNotice": "Your account and everything in it has been deleted. You can create a new account with the same email at any time.",
 		"moderatorBlocked": "A moderator account cannot be deleted here. Its moderator access has to be removed first, because the moderation record depends on it.",
 		"confirmationPrompt": "Type {username} to confirm."

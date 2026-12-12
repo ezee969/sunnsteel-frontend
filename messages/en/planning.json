@@ -300,6 +300,7 @@
 		"seeAllActivity": "See all activity",
 		"todayLoading": "Loading today’s workouts",
 		"todayError": "Error: {message}",
+		"todayLoadError": "Today’s workouts could not be loaded",
 		"resume": "Resume workout",
 		"reviewSession": "Review session",
 		"trainAnotherDay": "Train another day",

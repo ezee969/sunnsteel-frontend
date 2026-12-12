@@ -45,7 +45,7 @@ describe('TRUST-01 account deletion copy', () => {
 	})
 
 	it('points to the export before anything is deleted', () => {
-		expect(accountDeletionExportFirst(en)).toMatch(/Download Your Data/)
+		expect(accountDeletionExportFirst(en)).toMatch(/Download your data/)
 		expect(accountDeletionExportFirst(en)).not.toMatch(/no data export/)
 		expect(accountDeletionExportFirst(es)).toMatch(/Descargar tus datos/)
 	})

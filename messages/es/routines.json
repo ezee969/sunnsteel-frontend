@@ -375,6 +375,7 @@
 		"clearFilters": "Borrar filtros",
 		"resultsLabel": "Resultados",
 		"tryAgain": "Reintentar",
+		"loadError": "No se pudieron cargar las rutinas compartidas",
 		"byAuthor": "por {author}",
 		"showMore": "Mostrar más",
 		"emptyFiltered": "Ninguna rutina compartida coincide con estos filtros todavía. Prueba a ampliar uno.",

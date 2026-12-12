@@ -427,6 +427,7 @@
 		"avatarUpdatedTitle": "Avatar actualizado",
 		"avatarUpdatedDescription": "Tu nueva foto de perfil se guardó.",
 		"photoNotChanged": "Tu foto no se cambió",
+		"profileNotSaved": "Tu perfil no se guardó",
 		"chooseUsername": "Elige otro nombre de usuario",
 		"successTitle": "Éxito",
 		"profileSaved": "Perfil guardado correctamente.",
