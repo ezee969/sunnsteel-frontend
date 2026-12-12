@@ -1021,6 +1021,12 @@ que contradice una regla documentada se propone como enmienda.
   texto 17); Constancia cuenta las sesiones de prueba (va con la lógica 3).
 - Plan del lote 13 escrito, abajo, con las nueve decisiones. Espera el OK.
 
+### 2026-12-12 — sesión 31 (lote 13 en la rama)
+
+- OK del owner al plan del lote 13 («Doy el OK», a «¿Das el OK al plan
+  del lote 13 con las nueve en (a), las cuatro de lógica incluidas, para
+  construirlo en la rama `ui-pass-1`?»): en Aprobado.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3254,6 +3260,7 @@ lint y build.
 | 2026-12-11 | Lote 11 (PDF `lote11-ui-pass-1.pdf`): OK para merge, push y despliegue («Doy el OK», a «¿Doy el merge de la rama ui-pass-1 a main y hago push, que despliega en Vercel?»). No objetó los cinco arreglos al medir ni el costo de 8a (Lugares con la API caída, 0,0067 → 0,0119 a 390). No aprueba las propuestas nuevas (textos 20 y 21; componentes 22 a 24) |
 | 2026-12-11 | Plan del lote 12 («Si», a «¿Das el OK al plan del lote 12, con las diez decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (12.1 a 12.5); el renglón de la serie pinta solo su borde de arriba (1a); la serie que no se guardó pasa a advertencia, la línea y el anillo, con una enmienda de §11.7 (2a); la semana de Inicio de borde a borde debajo de `sm` (3a); la calculadora con `InlineError`, `LoadingRows` y `EmptyModule` (4a); los cuatro errores de lectura con `InlineError`, sin el segundo «Back to routines» (5a); los textos 19 a 21, con «Your profile was not saved» y las siete frases en sentence case (6a); Volumen espera a Distribución muscular (7a); la línea del mes con dos renglones mientras carga en el teléfono (8a); la fuente de cuerpo sin cambio, la propuesta cerrada con la medición (9a); `docs/` fuera de la hoja de la app (10a). Tres textos nuevos. Fuera: textos 14 y 17, componente 26 y lógica 1, 3, 7 y 8 |
 | 2026-12-12 | Lote 12 (PDF `lote12-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, todas en (a)», a «¿Hago el merge de la rama ui-pass-1 a main y el push, que despliega en Vercel?»). «Todas en (a)», tomado como el paso siguiente: el lote 13 con las propuestas que quedan, cada una en su (a), con su plan antes |
+| 2026-12-12 | Plan del lote 13 («Doy el OK», a «¿Das el OK al plan del lote 13 con las nueve en (a), las cuatro de lógica incluidas, para construirlo en la rama `ui-pass-1`?»): el plan entero (13.1 a 13.3); la tira de días en dos renglones debajo de `lg` (1a); los errores de Entrada que la app no conoce con el texto genérico traducido (2a); la banda de la sesión activa desde el primer cuadro con la cookie de LIVE-30 (3a); la línea del mes como está (4a); una sesión terminada pasa a Historial (5a, lógica 1); Login conserva el código del proveedor (6a, lógica 9); borrar las sesiones de prueba de la base local (7a, lógica 3); la barra pública sin «Sign in» ni «Join» para quien tiene sesión (8a, lógica 7); «Try again» de editar una rutina vuelve a leer (9a, lógica 8) |
 
 ## Mediciones
 
@@ -4093,6 +4100,7 @@ Textos:
     Rest Mon, Tue, Wed») son una sola cadena de `describeRoutineFrequency`;
     partirla cambia texto y lógica (visto en el lote 2).
     **Corregida en el lote 13: la función es `describeRoutineSchedule`.**
+    **Aprobada en el plan del lote 13 (OK 1a).**
 15. Entrada: el marcador «••••••••» de las contraseñas (Login, registro y
     restablecer) parece un campo ya lleno. Sin marcador; la etiqueta ya dice
     «Password».
@@ -4110,6 +4118,7 @@ Textos:
     «Reset Password», «Choose a New Password») van con la 1.
     En la base del lote 13, recuperar con un 5xx dice «{}.»: el cliente
     de Supabase escribe así un 5xx.
+    **Aprobada en el plan del lote 13 (OK 2a).**
 18. Landing: la acción de la barra dice «Get started» / «Empezar» y la del
     hero «Start free» / «Empezá gratis»; las dos llevan al registro.
     Lighthouse marca «Empezar» como texto de enlace genérico: es lo único
@@ -4650,12 +4659,15 @@ Tokens y componentes:
     el dispositivo ya sabe si tiene un entrenamiento en curso (LIVE-30), y
     la banda podría salir de ahí desde el principio. Toca el shell: barrido
     completo. Visto en la base del lote 12.
+    **Aprobada en el plan del lote 13 (OK 3a).**
 27. Constancia (Progreso › Workouts y Agenda): con 8a, la línea del mes
     guarda dos renglones debajo de `sm` hasta que llega el mes, también
     si la lectura falla: 21 px en blanco sobre el aviso. Con dos
     renglones solo mientras carga, como decía el plan, el aviso y la
     leyenda subirían 21 px al llegar el error. Decidir cuál. Visto al
     medir el lote 12.
+    **Cerrada en el plan del lote 13 (OK 4a): queda como está; con un
+    renglón, el salto a 390 pasaría de 0,0244 a 0,0621.**
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -4664,12 +4676,14 @@ Fuera de alcance (lógica; solo con OK):
    Inicio también la ofrece para retomar.
    En la base del lote 13, también una COMPLETED («Elapsed 342h 50m»), y
    llegan ahí cinco enlaces a sesiones pasadas (Inicio, Progreso, Agenda).
+   **Aprobada en el plan del lote 13 (OK 5a).**
 2. Detalle de rutina trata un 500 como «sin datos» (Entrenar ya no, lote 1).
    **Resuelto en el lote 2 con el OK del owner.**
 3. Sesiones «PLAT-04 dry run (delete me)» en la cuenta local ensucian las
    capturas: limpiar antes de las finales.
    En la base del lote 13: esas 4 y 11 ABORTED de barridos y sondas; la
    API no borra las del vivo.
+   **Aprobada en el plan del lote 13 (OK 7a).**
 4. Bienvenida, pasos de lugares y meta semanal: si la lectura falla,
    «Continue» reemplaza los lugares que hubiera con uno nuevo, o suma una
    segunda meta semanal (visto en la base del lote 7; OK 4 del plan).
@@ -4690,14 +4704,17 @@ Fuera de alcance (lógica; solo con OK):
    con la sesión iniciada: la barra del layout público es estática y no
    mira la sesión. Decidir qué ve un miembro con sesión (su menú, o nada).
    Visto en la base del lote 11.
+   **Aprobada en el plan del lote 13 (OK 8a).**
 8. Editar una rutina: el «Try again» del error de carga llama
    `router.refresh()`, que no vuelve a leer la rutina (los datos son de
    TanStack Query, no de la página): 4 lecturas antes y después del clic.
    Que llame al `refetch` de la lectura. Visto en la base del lote 12.
+   **Aprobada en el plan del lote 13 (OK 9a).**
 9. Login: con «Email not confirmed» o con el servidor caído dice «Revisa
    tus credenciales.»: el servicio tira el código del proveedor, y la rama
    del formulario que dice «Primero confirma tu correo…» nunca corre. Que
    el error conserve el código. Visto en la base del lote 13.
+   **Aprobada en el plan del lote 13 (OK 6a).**
 
 ## Para después
 
