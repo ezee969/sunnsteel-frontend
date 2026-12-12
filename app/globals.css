@@ -1,8 +1,10 @@
 /* The app's stylesheet: every page but the public site's (SITE-01), which
    loads app/site.css from its own root layout instead. Tailwind scans the
-   whole tree for the app's utilities, all but the site's own components. */
+   whole tree for the app's utilities, all but the site's own components and
+   `docs/`, whose prose made rules nothing uses (113 at ui-pass lote 12). */
 @import 'tailwindcss';
 @import './styles/shared.css';
 @import './styles/selection.css';
 
 @source not '../features/site';
+@source not '../docs';
