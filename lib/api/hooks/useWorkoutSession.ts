@@ -23,6 +23,7 @@ import {
 	type QueryClient,
 	useInfiniteQuery,
 	useMutation,
+	useMutationState,
 	useQuery,
 	useQueryClient,
 } from '@tanstack/react-query'
@@ -172,6 +173,8 @@ const qk = {
 	recap: (id: string) => ['workout', 'session', id, 'recap'] as const,
 	corrections: (id: string) =>
 		['workout', 'session', id, 'corrections'] as const,
+	/** The finish write's mutation key, never a query's (ui-pass lote 13). */
+	finish: (id: string) => ['workout', 'session', id, 'finish'] as const,
 	sessions: (params: Omit<ListSessionsParams, 'cursor' | 'limit'>) =>
 		['workout', 'sessions', serializeSessionParams(params)] as const,
 }
@@ -696,6 +699,7 @@ export const useStartSession = () => {
 export const useFinishSession = (id: string) => {
 	const qc = useQueryClient()
 	return useMutation({
+		mutationKey: qk.finish(id),
 		mutationFn: (data: FinishWorkoutRequest) =>
 			workoutService.finishSession(id, data),
 		onSuccess: (result: FinishWorkoutResponse) => {
@@ -710,6 +714,20 @@ export const useFinishSession = (id: string) => {
 			qc.invalidateQueries({ queryKey: ['notifications'] })
 		},
 	})
+}
+
+/**
+ * ui-pass lote 13: whether this tab asked to end session `id` -- the request
+ * in flight or answered -- from the workout screen's own buttons or from the
+ * 48-hour recovery dialog. The workout screen passes a session that ended
+ * anywhere else to its History page; one ended here stays for its recap, or
+ * goes where the dialog sends it.
+ */
+export function useFinishSentHere(id: string): boolean {
+	return useMutationState({
+		filters: { mutationKey: qk.finish(id), exact: true },
+		select: mutation => mutation.state.status,
+	}).some(status => status === 'pending' || status === 'success')
 }
 
 export const useUpsertSetLog = (id: string) => {

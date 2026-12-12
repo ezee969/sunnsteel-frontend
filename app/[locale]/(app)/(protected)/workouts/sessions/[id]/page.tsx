@@ -71,6 +71,7 @@ import { usePushSubscriptions } from '@/lib/api/hooks/usePushNotifications'
 import { useRestAlert } from '@/lib/api/hooks/useRestAlert'
 import {
 	useDeleteSetLog,
+	useFinishSentHere,
 	usePreviousPerformance,
 	useRemoveSessionExercise,
 	useRemoveSessionSet,
@@ -236,7 +237,6 @@ export default function ActiveSessionPage() {
 		recap,
 		completeRecap,
 		endTime,
-		endedHere,
 	} = useSessionManagement({
 		sessionId: idParam,
 		day,
@@ -249,9 +249,12 @@ export default function ActiveSessionPage() {
 	// from a link to a past one, or ended on another device while this screen
 	// was open -- has its own page in History, with its real duration. This
 	// screen counted its time on and offered Finish and Discard. A session
-	// ended in this visit stays, for its recap or the way to the dashboard.
+	// this tab ended stays, for its recap or the way to the dashboard; the
+	// 48-hour recovery dialog, which can end it over this screen, sends the
+	// member on itself.
+	const finishSentHere = useFinishSentHere(idParam)
 	const endedElsewhere =
-		!!session && session.status !== 'IN_PROGRESS' && !endedHere
+		!!session && session.status !== 'IN_PROGRESS' && !finishSentHere
 	useEffect(() => {
 		if (endedElsewhere) router.replace(`/workouts/history/${idParam}`)
 	}, [endedElsewhere, idParam, router])
