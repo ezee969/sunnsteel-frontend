@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 12</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 12 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 12: Las propuestas que quedan</h1>
+		<p style="margin-top:12px;font-size:12px">Las diez decisiones que aprobaste con «Si», todas en (a): la marca de la serie en el vivo, la serie que no se guardó en ámbar, la semana de Inicio de borde a borde, la calculadora de discos y cuatro errores de lectura con los estados del diseño, los avisos de Ajustes › Perfil y siete frases en sentence case, Volumen que espera a Distribución muscular, la línea del mes sin salto, la fuente de cuerpo como está y <code>docs/</code> fuera de la hoja. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 12 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ d1a2181e</code> (el lote 11) · 6 commits, de <code>03b5530b</code> a <code>c3904ca4</code> · sin push.</p>
+		<p><b>Qué toca</b> El renglón de la serie en vivo, la semana de Inicio, la calculadora de discos, Descubrir rutinas, el historial de un bloque, Editar rutina, los entrenamientos de hoy, Ajustes › Perfil, Progreso › Carga, la línea del mes (Progreso › Workouts y Agenda) y la hoja de la app: 22 archivos, +161 −119 líneas, con el sistema de diseño (§11.7 y §28.8) y los archivos de agentes. Textos: tres nuevos, en los dos idiomas, y siete frases en inglés. Componentes nuevos: ninguno. Ningún cambio de datos, llamadas a la API, rutas o analítica.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de la base (<code>6e4e7aae</code>, la medida en el plan) y de la rama, con el backend local y la cuenta de prueba. La auditoría de las ocho pantallas que cambian: llena, con error y cargando a 320, 375, 390, 768, 1280 y 1440 (llena también en claro), y a 320 y 390 en español; el vivo, con una sesión de prueba. CLS (normal, con la fuente tarde y con error), teclado, y una sonda por cambio, con el teléfono emulado debajo de 768. Los dos barridos completos, en inglés y en español, y Lighthouse de Login, intercalado.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,149 → 0</div>
+	<p>El salto de Progreso › Carga cuando Distribución muscular llega 1,5 s tarde, para una cuenta nueva a 390: su vacío subía Volumen unos 400 px. Con Volumen esperando, 0 en los seis casos (cuenta nueva y con series, a 390, 768 y 1440), y 0 con la API caída (antes, 0,1045 a 390).</p>
+</div>
+<ol>
+	<li><b>La marca de la serie (1a).</b> En el vivo, la serie hecha muestra su regla verde y la actual la de <code>--primary</code>, como pide §27.3 desde LIVE-22. Antes, las tres filas mostraban la misma línea tenue (1,2–1,5:1 contra el fondo); ahora, de 4,1 a 17:1.</li>
+	<li><b>Una serie que no se guardó (2a)</b>: la línea pasa a advertencia (el triángulo en ámbar, el texto en <code>ink-2</code>) y el anillo de la casilla, a <code>warning-strong</code>. §11.7, enmendada.</li>
+	<li><b>La semana de Inicio (3a)</b>, de borde a borde debajo de <code>sm</code>: los días pasan de 40–41 a 45–46 px de ancho a 320, y de 46–47 a 50–51 a 360.</li>
+	<li><b>La calculadora de discos (4a)</b>: el error, la carga y el vacío son los del diseño (<code>InlineError</code>, <code>LoadingRows</code>, <code>EmptyModule</code>), y al pasar de la carga al vacío la caja ya no crece 66 px.</li>
+	<li><b>Cuatro errores de lectura (5a)</b> dejan el carmesí por <code>InlineError</code>, con un título que dice qué falló: Descubrir rutinas, el historial de un bloque, Editar rutina (sin el segundo «Back to routines») y los entrenamientos de hoy.</li>
+	<li><b>Los avisos de Ajustes › Perfil (6a)</b> dicen qué pasó («Your profile was not saved», «Your photo was not changed») y el motivo con nuestras palabras. Siete frases en inglés pasan a sentence case.</li>
+	<li><b>Volumen espera a Distribución muscular (7a).</b> El número de arriba. Solo CSS: las dos lecturas siguen en paralelo.</li>
+	<li><b>La línea del mes (8a)</b> guarda dos renglones en el teléfono hasta que llega el mes: 0,0035 → 0,0004 a 390.</li>
+	<li><b>La fuente de cuerpo (9a)</b>, como está: la propuesta se cierra con la medición del plan.</li>
+	<li><b>La hoja de la app (10a)</b> deja de leer <code>docs/</code>: 111 reglas que salían solo de ahí, ninguna en uso, más 5 que el lote dejó de usar; 133.107 → 116.586 bytes (con brotli, 18.670 → 16.723).</li>
+</ol>
+<p><b>Lo demás</b>: los barridos completos pasan, 712/712 en inglés y en español (el de inglés, la segunda vez: la primera no corrió, abajo), y <code>npm run verify</code> también (1418 tests). En CLS, 57 de 64 casos quedan por debajo de 0,0005 (antes, 51), y ninguno empeora. La auditoría da 0 en desborde, contraste, texto chico, consola y páginas sin un <code>h1</code>, y el teclado, las 445 paradas con su anillo, a la vista y sin tapar, como antes. Login, en el teléfono: Lighthouse 69 → 70,5 (mediana de 10), con 2,4 KB menos de CSS.</p>
+
+<h2>1 · Marcas</h2>
+<figure><img data-src="capturas/_pdf/l12-set.png"><figcaption>El vivo a 390, Bench Press con una serie hecha, la actual y dos por venir; oscuro arriba y claro abajo, antes a la izquierda. La hecha muestra su regla verde y la actual la de <code>--primary</code>; las por venir pierden la línea tenue de la izquierda. El renglón pinta ahora solo su borde de arriba, que tapaba la marca.</figcaption></figure>
+<table>
+	<tr><th>La regla izquierda del renglón (320–1440, dos temas)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Serie hecha · actual · por venir</td><td class="n w"><code>rule-faint</code> en las tres</td><td class="n w"><code>success</code> · <code>primary</code> · transparente</td></tr>
+	<tr><td>Contraste con el fondo, hecha: oscuro · claro</td><td class="n">1,30 · 1,53:1</td><td class="n">8,14 · 4,11:1</td></tr>
+	<tr><td>Ídem, actual</td><td class="n">1,47 · 1,19:1</td><td class="n">17,09 · 12,09:1</td></tr>
+	<tr><td>Ancho de la regla · borde de arriba</td><td class="n">3 px · <code>rule-faint</code></td><td class="n">igual</td></tr>
+	<tr><td>Campos a 320 (teléfono): reps · peso · RPE</td><td class="n">45–46 · 63–65 · 45–46</td><td class="n">igual</td></tr>
+</table>
+<p>Los campos ya pasaban los 44 px: los 41–42 del lote 11 eran la barra de desplazamiento de Chromium de escritorio. No cambian.</p>
+<figure><img data-src="capturas/_pdf/l12-unsaved.png"><figcaption>La serie 2 no se guardó (el guardado respondió 500); oscuro arriba, claro abajo, antes a la izquierda. La línea deja el carmesí por el triángulo en ámbar y el texto en <code>ink-2</code>; el anillo de la casilla toma el de cuando guarda o espera la conexión, y la línea dice cuál de los tres es.</figcaption></figure>
+<table>
+	<tr><th>Una serie que no se guardó (390 y 1440)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>El texto: color · contraste oscuro · claro</td><td class="n w"><code>destructive</code> · 5,41 · 6,24:1</td><td class="n w"><code>ink-2</code> · 9,28 · 8,64:1</td></tr>
+	<tr><td>La marca</td><td class="n w">viñeta carmesí, 5,41 · 6,24:1</td><td class="n w"><code>TriangleAlert</code> ámbar, 8,06 · 4,54:1</td></tr>
+	<tr><td>El anillo de la casilla (2 px)</td><td class="n"><code>destructive</code></td><td class="n"><code>warning-strong</code></td></tr>
+	<tr><td>«Try again» · el anuncio (<code>role="alert"</code>)</td><td class="n">sí · sí</td><td class="n">igual</td></tr>
+</table>
+<p>§11.7 decía «<code>--destructive</code> error» para la casilla; ahora dice advertencia, como §28.8 desde el lote 11: el carmesí queda para destruir datos (§4.3, regla 5).</p>
+
+<h2>2 · Estados</h2>
+<figure><img data-src="capturas/_pdf/l12-plate.png"><figcaption>La calculadora de discos a 390: con la API caída, cargando y sin equipo guardado; antes a la izquierda. El error es <code>InlineError</code> con el título de Ajustes › Entrenamiento; la carga, <code>LoadingRows</code>; el vacío, <code>EmptyModule</code> con sus palabras de hoy. Sin textos nuevos.</figcaption></figure>
+<table>
+	<tr><th>La calculadora, a 390</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Alto del diálogo: error · cargando · vacío</td><td class="n">237 · 236 · 302</td><td class="n">253 · 258 · 253</td></tr>
+	<tr><td>De la carga al vacío</td><td class="n">+66 px</td><td class="n">−5 px</td></tr>
+	<tr><td>Carmesí en el error</td><td class="n w">el recuadro y el texto</td><td class="n">ninguno</td></tr>
+	<tr><td>«Try again» vuelve a leer</td><td class="n">sí</td><td class="n">igual</td></tr>
+</table>
+<figure><img data-src="capturas/_pdf/l12-reads.png"><figcaption>Arriba, Descubrir rutinas con la lectura en 500; abajo, Inicio cuando falla la lectura de los entrenamientos de hoy; 390, antes a la izquierda. Los dos dicen qué falló y debajo el texto del servidor. Descubrir conserva su «Try again»; Inicio no tenía reintento y sigue sin él.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l12-history.png"><figcaption>El historial de revisiones de un bloque cuando falla su lectura, a 390; antes a la izquierda. El título es el texto de hoy, el texto del servidor va debajo, y sin reintento, como antes.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l12-edit.png"><figcaption>Editar rutina cuando falla la lectura, a 390; antes a la izquierda (la sesión activa de esa captura le suma su banda arriba, fuera del recorte). Queda un solo «Back to routines», el del masthead, y el error deja el ícono carmesí y el botón lleno.</figcaption></figure>
+<table>
+	<tr><th>Los cuatro errores de lectura</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Con carmesí</td><td class="n">4 de 4</td><td class="n">0 de 4</td></tr>
+	<tr><td>Dicen qué falló · con título</td><td class="n">2 · 1 de 4</td><td class="n">4 · 4 de 4</td></tr>
+	<tr><td>Alto: Descubrir a 320 · 375 y 390 · Editar rutina a 320</td><td class="n">—</td><td class="n">+33 · +14 · −91 px</td></tr>
+	<tr><td>Editar rutina: «Back to routines» · lecturas al reintentar</td><td class="n">2 · 4</td><td class="n">1 · 4</td></tr>
+</table>
+<p>El «Try again» de Editar rutina sigue sin volver a leer la rutina (4 lecturas antes y después del clic): es lógica, la propuesta 8, que sigue esperando.</p>
+
+<h2>3 · Textos</h2>
+<figure><img data-src="capturas/_pdf/l12-toast.png"><figcaption>Ajustes › Perfil en español, a 390: arriba el perfil que no se guardó (500), abajo una foto que no sirve; antes a la izquierda. El título dice qué pasó y el motivo va debajo, sin «Error al guardar el perfil:» delante.</figcaption></figure>
+<table>
+	<tr><th>Los avisos</th><th>Antes</th><th>Después</th></tr>
+	<tr><td>El perfil no se guardó</td><td>«Error» · «Error saving profile: {el servidor}»</td><td>«Your profile was not saved» · el servidor</td></tr>
+	<tr><td>La estatura no es válida</td><td>«Error» · el motivo</td><td>«Your profile was not saved» · el motivo</td></tr>
+	<tr><td>La foto no sirve</td><td>«Error» · el texto del error tal como llega</td><td>«Your photo was not changed» · uno de nuestros tres motivos</td></tr>
+</table>
+<table>
+	<tr><th>Las siete frases (solo inglés; el español ya estaba)</th><th>Después</th></tr>
+	<tr><td>«Download Your Data» · «Profile Privacy» (dos) · «Personal Records»</td><td>«Download your data» · «Profile privacy» · «Personal records»</td></tr>
+	<tr><td>«Active Session Detected» · «Delete Account…» · «Delete Account»</td><td>«Active session detected» · «Delete account…» · «Delete account»</td></tr>
+</table>
+<p>Nuevos, en los dos idiomas: «Your profile was not saved» / «Tu perfil no se guardó», «Shared routines could not be loaded» / «No se pudieron cargar las rutinas compartidas» y «Today’s workouts could not be loaded» / «No se pudieron cargar los entrenamientos de hoy». Quedan sin uso cuatro textos, como las 23 «Retry»: «Error» y «Error saving profile: {message}» de Ajustes, «Error: {message}» de Inicio y el «Try again» propio de la calculadora. Los dos botones se dibujan en mayúsculas: su cambio se oye, no se ve. Cambia con ellos una prueba (<code>account-deletion.test.ts</code>).</p>
+
+<h2>4 · Saltos y toques</h2>
+<figure><img data-src="capturas/_pdf/l12-muscle.png"><figcaption>Progreso › Carga mientras lee Distribución muscular, 390 oscuro; antes a la izquierda. Antes, Volumen cargaba debajo y saltaba cuando llegaba el mapa (más alto o, en una cuenta nueva, más bajo que su carga). Ahora espera oculto y aparece con él.</figcaption></figure>
+<table>
+	<tr><th>Progreso › Carga</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>CLS con el mapa 1,5 s tarde, cuenta con series: 390 · 768 · 1440</td><td class="n">0 · 0,0498 · 0,0088</td><td class="n">0 · 0 · 0</td></tr>
+	<tr><td>Ídem, cuenta nueva</td><td class="n">0,1488 · 0,1119 · 0,1028</td><td class="n">0 · 0 · 0</td></tr>
+	<tr><td>CLS con la API caída: 390 · 1440</td><td class="n">0,1045 · 0,0441</td><td class="n">0 · 0</td></tr>
+	<tr><td>CLS normal · con la fuente tarde, 1440</td><td class="n">0,0088 · 0,0089</td><td class="n">0 · 0,0001</td></tr>
+	<tr><td>Alto de la página mientras carga, 390</td><td class="n">1.346 px</td><td class="n">795 px</td></tr>
+</table>
+<p>Si el mapa tarda más, Volumen aparece con él; si falla, con su error. Un navegador sin <code>:has</code> (Chrome y Safari lo tienen desde 2022, Firefox desde fines de 2023) ve Volumen como hoy.</p>
+<table>
+	<tr><th>La línea del mes (Progreso › Workouts y Agenda)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>CLS al llegar el mes, 390: normal · con la fuente tarde</td><td class="n">0,0035 · 0,0035</td><td class="n">0,0004 · 0,0004</td></tr>
+	<tr><td>Renglones del mes cargado, de 320 a 1440, inglés y español</td><td class="n">—</td><td class="n">los mismos</td></tr>
+	<tr><td>Cargando y con error, debajo de <code>sm</code></td><td class="n">1 renglón</td><td class="n">2 (+21 px)</td></tr>
+</table>
+<figure class="narrow"><img data-src="capturas/_pdf/l12-week.png"><figcaption>La semana de Inicio a 320, teléfono emulado; arriba antes. Los días llegan a los bordes de la pantalla y las reglas la cruzan. («5 ended early» pasa a 7 por las dos sesiones de prueba de hoy: son datos.)</figcaption></figure>
+<table>
+	<tr><th>La semana, ancho de cada día (alto 64)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>320 · 360</td><td class="n">40,1–41,1 · 45,8–46,9</td><td class="n">44,7–45,7 · 50,4–51,4</td></tr>
+	<tr><td>375 · 390 · 414</td><td class="n">48,0–49,0 · 50,1–51,1 · 53,6–54,6</td><td class="n">52,6–53,6 · 54,7–55,7 · 58,1–59,1</td></tr>
+</table>
+<p><b>La fuente de cuerpo (9a)</b>: sin cambio. Ninguna de las cuatro caras medidas en el plan sacaba el salto de la conversación (0,0070 a 390), y la mejor cambiaba 12 textos de renglón en lugar de 15 en todas las páginas.</p>
+
+<h2>5 · La hoja</h2>
+<table>
+	<tr><th>La hoja de la app (Login y todo el shell)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Bytes · con brotli · con gzip</td><td class="n w">133.107 · 18.670 · 23.397</td><td class="n w">116.586 · 16.723 · 20.937</td></tr>
+	<tr><td>Selectores</td><td class="n">1.431</td><td class="n">1.318</td></tr>
+	<tr><td>Reglas que se van: las de <code>docs/</code> (ninguna en uso) · las que el lote dejó de usar · nuevas</td><td class="n">—</td><td class="n">111 · 5 · 3</td></tr>
+	<tr><td>Las ocho pantallas llenas a 390, 768 y 1440, píxel a píxel</td><td class="n">—</td><td class="n w">iguales salvo lo que cambia el lote y los datos de hoy</td></tr>
+	<tr><td>Las hojas del sitio (la landing) y la de las fuentes</td><td class="n">—</td><td class="n">iguales</td></tr>
+</table>
+<p>Lo que se escribe en el registro deja de cambiar la hoja: en el plan, con el plan ya escrito en el registro, la misma hoja medía 136.173 bytes. Las cinco que el lote dejó de usar son la viñeta y el anillo carmesí de la serie, la caja punteada de la calculadora y el relleno del error de Editar rutina; las tres nuevas, la semana, la línea del mes y Volumen.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 11. «Antes» es <code>6e4e7aae</code> (<code>main @ d1a2181e</code> más el registro), la build medida en el plan; «después», la rama con los cinco commits de código. Debajo de 768 las sondas emulan el teléfono. La auditoría a 320 usa Chromium de escritorio, cuya barra de desplazamiento deja 305 px: sus 43 px de la semana a 320 son 45 en un teléfono.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Barridos completos (712), inglés · español</td><td class="n">—</td><td class="n">712 · 712</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1418</td><td class="n">1418</td></tr>
+	<tr><td>CLS: casos por debajo de 0,0005, de 64</td><td class="n">51</td><td class="n">57</td></tr>
+	<tr><td>Auditoría (216 + 72): desborde · contraste · texto chico · consola · sin <code>h1</code></td><td class="n">0 · 0 · 0 · 0 · 0</td><td class="n">igual</td></tr>
+	<tr><td>Controles de menos de 44 px en las capturas, inglés · español</td><td class="n">4.054 · 30</td><td class="n">4.046 · 28</td></tr>
+	<tr><td>Teclado, 445 paradas en 14 recorridos: sin anillo · fuera de la vista · tapadas</td><td class="n">0 · 0 · 0</td><td class="n">igual</td></tr>
+	<tr><td>Login, teléfono (10 corridas intercaladas): rendimiento · LCP · TBT</td><td class="n">69 · 4,95 s · 535 ms</td><td class="n">70,5 · 4,89 s · 451 ms</td></tr>
+	<tr><td>Login: CSS transferido · CLS · accesibilidad</td><td class="n">25.973 B · 0 · 100</td><td class="n">23.513 B · 0 · 100</td></tr>
+	<tr><td>JavaScript con gzip, por ruta</td><td class="n">—</td><td class="n w">igual o hasta 1 KB menos</td></tr>
+</table>
+<p class="muted">Los controles chicos: se van «Back to routines» y «TRY AGAIN» de Editar rutina (136×40 y 104×40) y los de Volumen mientras carga; entra el «Try again» de <code>InlineError</code> (95×36 desde 768, como en el resto de la app). Lighthouse de Login varía mucho entre corridas (48–77): las medianas se mueven dentro del ruido.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>El vivo</b>: la serie hecha con su regla verde, la actual con la clara (la oscura en claro); la que no se guardó, en ámbar.</li>
+	<li><b>Inicio</b>: la semana de borde a borde en el teléfono; si falla la lectura de los entrenamientos de hoy, un aviso con título.</li>
+	<li><b>La calculadora de discos</b>: sus tres estados como los del resto de la app.</li>
+	<li><b>Descubrir, el historial de un bloque y Editar rutina</b>: sus errores en ámbar con título; Editar rutina, con un solo «Back to routines».</li>
+	<li><b>Ajustes</b>: los avisos del perfil y de la foto dicen qué pasó; en inglés, siete frases en sentence case.</li>
+	<li><b>Progreso › Carga</b>: Volumen aparece con Distribución muscular.</li>
+	<li><b>La línea del mes</b>: en el teléfono, dos renglones desde que empieza a cargar.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>La línea del mes guarda los dos renglones también si la lectura falla</b>, no solo mientras carga, como decía el plan: si volviera a uno, la leyenda y el aviso subirían 21 px al llegar el error. Cuesta 21 px en blanco sobre el aviso debajo de <code>sm</code>. Propuesta nueva (27), si lo preferís como el plan.</li>
+	<li><b>Las dos sesiones de prueba</b> de este lote, descartadas, cuentan como «Ended early» en la semana de Inicio y en la Agenda de la cuenta local: «5 ended early» pasa a 7 y la Agenda llena crece 57–106 px. Son datos (se suma a lógica 3).</li>
+	<li><b>El primer barrido en inglés no corrió</b>: el backend local se reinició solo (su modo watch) justo al empezar, y los dos primeros casos no lo encontraron; los otros 710 no corrieron. No encontré qué lo disparó: ningún archivo de su árbol cambió. Repetido después del español, sin tocarlo: 712/712.</li>
+	<li><b>Con dos workers</b>, la auditoría en vivo en español falló una vez al leer <code>.auth/state.json</code> mientras otro proceso lo escribía; con uno pasó 8 de 8. Es la herramienta, no la app.</li>
+	<li><b>Login</b>: LCP 4,9 s en el teléfono, en la base y en la rama. Es el de siempre: <code>AuthShell</code> dibuja la página después de hidratar (anotado en el lote 7).</li>
+	<li><b>Progreso › Workouts con error</b> a 1440 dio 0,0309 en la rama y 0,0599 en la base: el ruido conocido (0,031 o 0,060 en las dos).</li>
+</ol>
+
+<h2>Siguen esperando tu OK</h2>
+<p>Ninguna se aplicó. Están completas en el registro. Salen de la lista las diez de este lote.</p>
+<h3>Textos</h3>
+<ol>
+	<li>Rutinas: los días de la tarjeta en una tira mono (14).</li>
+	<li>Registro, recuperar y restablecer: los mensajes del proveedor que la app no conoce, en el idioma de la persona (17).</li>
+</ol>
+<h3>Componentes y diseño</h3>
+<ol>
+	<li>La banda de la sesión activa llega después de la página y la empuja entera: 0,0626 a 390 (26).</li>
+	<li><b>Nueva</b>: la línea del mes con error, en un renglón, como el plan (27).</li>
+</ol>
+<h3>Lógica</h3>
+<ol>
+	<li>Una sesión ABORTED se ve como en curso (1).</li>
+	<li>Las sesiones de prueba de la cuenta local (3).</li>
+	<li>El perfil de un miembro muestra «Sign in» y «Join» con la sesión iniciada (7).</li>
+	<li>Editar rutina: «Try again» no vuelve a leer la rutina (8).</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>La hoja de la app, −16,5 KB (−1,9 KB con brotli, −2,5 KB con gzip); la del sitio, igual. JavaScript: cada ruta, igual o hasta 1 KB menos con gzip; Login, −0,4 KB.</td></tr>
+	<tr><td>Código</td><td>22 archivos, +161 −119 líneas, en 6 commits: cinco de lo aprobado y un comentario corregido. Ningún componente nuevo. Textos: tres nuevos en los dos idiomas y siete frases en inglés. Una enmienda del diseño (§11.7).</td></tr>
+	<tr><td>Riesgo</td><td>Bajo: cada cambio queda en su pantalla, salvo la hoja (10a), que alcanza a toda la app sin ninguna clase en uso, lo que confirman las capturas píxel a píxel y los barridos completos. Cada decisión va en su commit y se deshace con su revert.</td></tr>
+</table>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo que se ve sin iniciar sesión (Login, con la hoja nueva) y lo anoto en el registro.</li>
+	<li>Lo que sigue lo elegís vos: las propuestas que quedan (arriba), o lo de «Para después».</li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+	"l12-set": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes-b/base12/live-390-dark-base.png", "top": 236, "height": 440, "width": 390 },
+			{ "src": "lote12-despues-b/base12/live-390-dark-base.png", "top": 236, "height": 440, "width": 390 },
+			{ "src": "lote12-antes-b/base12/live-390-light-base.png", "top": 236, "height": 440, "width": 390 },
+			{ "src": "lote12-despues-b/base12/live-390-light-base.png", "top": 236, "height": 440, "width": 390 }
+		]
+	},
+	"l12-unsaved": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes-b/base12/live-unsaved-390-dark.png", "top": 380, "height": 250, "width": 390 },
+			{ "src": "lote12-despues-b/base12/live-unsaved-390-dark.png", "top": 380, "height": 250, "width": 390 },
+			{ "src": "lote12-antes-b/base12/live-unsaved-390-light.png", "top": 380, "height": 250, "width": 390 },
+			{ "src": "lote12-despues-b/base12/live-unsaved-390-light.png", "top": 380, "height": 250, "width": 390 }
+		]
+	},
+	"l12-week": {
+		"gap": 8,
+		"columns": 1,
+		"tiles": [
+			{ "src": "lote12-antes/base12/week-320-base.png", "top": 118, "height": 250, "width": 320 },
+			{ "src": "lote12-despues-b/base12/week-320-base.png", "top": 118, "height": 250, "width": 320 }
+		]
+	},
+	"l12-plate": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes-b/base12/plate-error-390.png", "width": 358 },
+			{ "src": "lote12-despues-b/base12/plate-error-390.png", "width": 358 },
+			{ "src": "lote12-antes-b/base12/plate-loading-390.png", "width": 358 },
+			{ "src": "lote12-despues-b/base12/plate-loading-390.png", "width": 358 },
+			{ "src": "lote12-antes-b/base12/plate-empty-390.png", "width": 358 },
+			{ "src": "lote12-despues-b/base12/plate-empty-390.png", "width": 358 }
+		]
+	},
+	"l12-reads": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes/base12/err-discover-390.png", "top": 640, "height": 146, "width": 390 },
+			{ "src": "lote12-despues-b/base12/err-discover-390.png", "top": 640, "height": 146, "width": 390 },
+			{ "src": "lote12-antes-b/base12/err-today-390.png", "top": 270, "height": 300, "width": 390 },
+			{ "src": "lote12-despues-b/base12/err-today-390.png", "top": 270, "height": 300, "width": 390 }
+		]
+	},
+	"l12-history": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes/base12/err-block-history-390.png", "top": 220, "height": 410, "width": 390 },
+			{ "src": "lote12-despues-b/base12/err-block-history-390.png", "top": 220, "height": 410, "width": 390 }
+		]
+	},
+	"l12-edit": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes/base12/err-edit-routine-390.png", "top": 112, "height": 540, "width": 390 },
+			{ "src": "lote12-despues-b/base12/err-edit-routine-390.png", "top": 52, "height": 540, "width": 390 }
+		]
+	},
+	"l12-toast": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes/base12/toast-save-es.png", "top": 682, "height": 104, "width": 390 },
+			{ "src": "lote12-despues-b/base12/toast-save-es.png", "top": 682, "height": 104, "width": 390 },
+			{ "src": "lote12-antes/base12/toast-photo-es.png", "top": 682, "height": 104, "width": 390 },
+			{ "src": "lote12-despues-b/base12/toast-photo-es.png", "top": 682, "height": 104, "width": 390 }
+		]
+	},
+	"l12-muscle": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote12-antes/progress-load/loading-390-dark-page.png", "top": 0, "height": 1110, "width": 390 },
+			{ "src": "lote12-despues/progress-load/loading-390-dark-page.png", "top": 0, "height": 1110, "width": 390 }
+		]
+	}
+}
