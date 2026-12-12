@@ -1084,6 +1084,26 @@ que contradice una regla documentada se propone como enmienda.
   28, lógica 10). Este registro queda en la rama, sin push, hasta el
   próximo OK.
 
+### 2026-12-12 — sesión 33 (base y plan del lote 14)
+
+- Releí el registro. El owner eligió las tres propuestas nuevas («Las tres
+  propuestas», a «¿Qué sigue: un lote con las tres propuestas nuevas
+  (texto 22, componente 28, lógica 10) o algo de «Para después»?»).
+- Base del lote 14: la build de producción local de la rama
+  (`lote14-antes`), que es `main` (`51fb39f6`) más este registro, con el
+  backend local y la cuenta de prueba. Las sondas a 320, 375 y 390 emulan
+  el teléfono.
+- Los avisos de Entrada, con el proveedor respondido en el navegador: nada
+  llegó a Supabase y ninguna contraseña cambió.
+- Encontrado en la base, del tipo de lo que queda: registro y recuperar
+  con el otro aviso de límite del proveedor («For security purposes, you
+  can only request this after 46 seconds.», 429) dicen el error
+  inesperado (va con la lógica 10). Y la propuesta 28 se quedaba corta: el
+  resumen de esa sesión mide 1.187 px a 1440 y 1.602 a 390, no 400–460, y
+  llega 0,2–0,3 s después de la sesión, no 0,7 (anotado en el lote 13;
+  corregido en la propuesta).
+- El plan, abajo («Plan del lote 14»): tres decisiones. Espera el OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3152,6 +3172,126 @@ corridas del teléfono) contra la base: cambia su formulario. Tests (las dos
 partes de la tira, los errores de Entrada, el código de Login), typecheck,
 lint y build.
 
+## Plan del lote 14 (las tres propuestas nuevas)
+
+Las tres que dejó el lote 13: el texto 22, el componente 28 y la lógica
+10, con lo que la base encontró del mismo tipo (registro y recuperar con
+el otro aviso de límite del proveedor). Base: una build de producción
+local de la rama (`lote14-antes`), que es `main` (`51fb39f6`) más este
+registro, con el backend local y la cuenta de prueba; números en
+Mediciones. Lo de lógica entra solo con su OK.
+
+### Hoy
+
+- **Restablecer con la contraseña actual** (texto 22). Con el proveedor
+  simulado (`same_password`, 422): «No se pudo actualizar tu contraseña»
+  y debajo «Ocurrió un error inesperado. Inténtalo de nuevo. Si el
+  problema continúa, contacta a soporte.»; en inglés, lo mismo. Volver a
+  intentar con esa contraseña falla igual, y nada dice por qué.
+- **Login con un 429** (lógica 10). «No se pudo iniciar sesión — Revisa
+  tus credenciales.», lo mismo que con credenciales malas. Registro y
+  recuperar, con el aviso de límite que la app conoce («Email rate limit
+  exceeded»), dicen «Demasiados intentos. Hiciste demasiadas solicitudes.
+  Espera unos minutos e inténtalo de nuevo.».
+- **El otro aviso de límite** (nuevo, del tipo del 10). El proveedor
+  también corta con «For security purposes, you can only request this
+  after 46 seconds.» (429). Registro y recuperar no lo conocen y dicen el
+  error inesperado, que invita a reintentar enseguida.
+- **El detalle de Historial** (componente 28). La página sale con la
+  sesión, sus cifras en la cabecera y «Loading session recap...» (un
+  renglón). Las lecturas del resumen y de las correcciones empiezan recién
+  entonces (en local, 20–60 ms cada una) y se ven 0,2–0,3 s después. Al
+  llegar, la cabecera pierde sus cifras y entra el resumen, que en esta
+  sesión mide 1.602 px a 390 y 1.187 a 1440: los ejercicios bajan de 400
+  a 1.963 px a 390 y de 347 a 1.553 a 1440. CLS a 320 · 375 · 390 · 768 ·
+  1280 · 1440: 0,1854 · 0,2969 · 0,4275 · 0,3138 · 0,3416 · 0,3703 (en
+  español, 0,1871 y 0,4274 a 320 y 390). Desde la dirección del vivo
+  (5a), 0,44 a 390 y 0,37 a 1440. Desde la lista de Historial la métrica
+  da 0 porque el salto cae dentro del medio segundo después del clic,
+  pero se ve igual. A 1280 llegan por separado: primero las correcciones
+  (0,03) y después el resumen. El resumen mide de 865 a 1.761 px a 390 y
+  de 685 a 1.348 a 1440 según la sesión, y las 12 sesiones de la cuenta
+  que medí saltan: 0,32–0,43 a 390 y 0,16–0,39 a 1440.
+- **Si el resumen falla.** Una lectura que falla con un 5xx se intenta
+  cuatro veces: «Loading session recap...» se queda 8 s y después sale
+  «The session recap is temporarily unavailable.» (en español, «Cargando
+  resumen de la sesión...» y «El resumen de la sesión no está disponible
+  por el momento.»). Una sesión terminada antes (sin resumen) no lee ni
+  resumen ni correcciones: CLS 0.
+
+### 14.1 Textos
+
+- Restablecer con la contraseña actual: OK 1.
+
+### 14.2 Saltos
+
+- El detalle de Historial: OK 2.
+
+### 14.3 Lógica (solo con OK)
+
+- Login con un 429, y el otro aviso de límite: OK 3.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Restablecer con la contraseña actual** (texto 22): (a) un mensaje
+   conocido más: bajo el mismo título, «Elige una contraseña distinta de
+   la actual.» / «Choose a password different from your current one.».
+   Un texto nuevo, en los dos idiomas, y su entrada en la tabla de
+   mensajes conocidos (el mensaje del proveedor). (b) Como hoy.
+   Recomiendo (a).
+2. **El detalle de Historial** (componente 28): (a) la página espera la
+   primera respuesta del resumen y de las correcciones y aparece una vez,
+   con sus filas de carga hasta entonces, como el Resumen de Progreso
+   (lote 3) y Ejercicios (lote 4). Costo: las dos lecturas empiezan al
+   llegar la sesión, así que la página aparece 0,2–0,3 s más tarde en
+   local; con la API de producción, lo que tarde una lectura más. Si el
+   resumen falla, no espera sus reintentos: aparece sin él, con «Loading
+   session recap...» mientras reintenta y el aviso de hoy si no llega; si
+   llega en un reintento, salta como hoy (solo con la API fallando). Una
+   sesión terminada antes, como hoy. (b) El resumen carga en su lugar con
+   filas de carga (§28.6) de un alto fijo, y la cabecera esconde sus
+   cifras mientras tanto: como el resumen mide de 685 a 1.761 px, queda un
+   salto de la diferencia, hacia abajo o hacia arriba. (c) Como hoy.
+   Recomiendo (a).
+3. **Login con un 429** (lógica 10, y el otro aviso de límite): (a) un
+   429 del proveedor dice «Demasiados intentos. Hiciste demasiadas
+   solicitudes. Espera unos minutos e inténtalo de nuevo.» en Login, y
+   también en registro y recuperar cuando llega con su otro mensaje: lo
+   decide el código 429, no las palabras del proveedor. Sin textos
+   nuevos. (b) Solo Login. (c) Como hoy. Recomiendo (a).
+
+Textos nuevos: uno (1a). Cambiados: ninguno (con 3a, un texto que ya
+existe sale en más casos; con 2a, «Loading session recap...» sale solo
+mientras el resumen reintenta). Componentes nuevos: ninguno. Enmiendas
+del diseño: ninguna.
+
+### Fuera de este lote
+
+- Leer el resumen junto con la sesión, sin esperarla, ahorraría la espera
+  de 2a; cambia cuándo se llama a la API (y una sesión sin resumen
+  pediría uno igual). No lo propongo.
+- El aviso de límite dice «Espera unos minutos» aunque el proveedor diga
+  46 segundos: decir los segundos sería un texto nuevo con un número que
+  la app no tiene. No lo propongo.
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`).
+Las sondas de esta base contra la build nueva: los avisos de restablecer,
+Login, registro y recuperar con el proveedor simulado, en los dos
+idiomas; el detalle de Historial a 320, 375, 390, 768, 1280 y 1440 (cuándo
+aparece, CLS), desde la dirección del vivo y desde la lista, con el
+resumen en 500 y con una sesión terminada antes. Capturas a
+320/375/390/768/1280/1440 en los dos temas y en español; CLS normal, con
+la fuente tarde y con scroll (`cls.spec.ts`); teclado; áreas de 44;
+consola; movimiento reducido. Barrido de las pantallas que cambian
+(detalle de Historial, Historial, Login, registro, recuperar y
+restablecer) con las suites de interacción, en inglés y en español: no
+cambia el shell. Lighthouse de Login (10 corridas del teléfono) contra la
+base: cambia su formulario. Tests (el 429 de Login y de registro, la
+contraseña igual, en los dos idiomas; la regla de cuándo aparece el
+detalle), typecheck, lint y build.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -4163,6 +4303,24 @@ Lote 13 en `main` (producción, `51fb39f6`, Vercel
 | 2026-12-12 | Login, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 97 (97–97) / 364 / 1.277 ms / 9 / 0 |
 | 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 92 (el canonical, lote 7) / 22,8–23,0 KB |
 
+Lote 14, base (`lote14-antes`, build local de `main` `51fb39f6` más el
+registro):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Restablecer con la contraseña actual (`same_password`, 422, simulado), 390 | build local | aviso, español / inglés | «No se pudo actualizar tu contraseña» + «Ocurrió un error inesperado. Inténtalo de nuevo. Si el problema continúa, contacta a soporte.» / «Unable to update your password» + «An unexpected error occurred. Please try again. If the problem persists, contact support.» |
+| 2026-12-12 | Login con un 429 (`over_request_rate_limit`, simulado), 390 | build local | aviso, español / inglés | «No se pudo iniciar sesión» + «Revisa tus credenciales.» / «Unable to sign in» + «Please check your credentials.»: lo mismo que con credenciales malas |
+| 2026-12-12 | Registro y recuperar con un 429 (simulado), 390 | build local | aviso con «Email rate limit exceeded» / con «For security purposes, you can only request this after 46 seconds.» | «Demasiados intentos. Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.» / el error inesperado; en inglés, igual |
+| 2026-12-12 | Detalle de Historial de una sesión completa (`749c…`), directo, 320 · 375 · 390 · 768 · 1280 · 1440 en inglés; 320 · 390 en español | build local | CLS | 0,1854 · 0,2969 · 0,4275 · 0,3138 · 0,3416 · 0,3703; 0,1871 · 0,4274 |
+| 2026-12-12 | ídem | build local | la sesión en pantalla / el resumen, desde la navegación; lecturas | 580–808 ms / 0,18–0,33 s después; resumen y correcciones empiezan cuando llega la sesión y tardan 20–60 ms cada una |
+| 2026-12-12 | ídem, 390 · 768 · 1440 | build local | cifras de la cabecera / alto del resumen / los ejercicios, antes → después | 97 · 64 · 43 px (se van) / 1.602 · 1.340 · 1.187 px / 400 → 1.963 · 405 → 1.743 · 347 → 1.553 |
+| 2026-12-12 | ídem, desde la dirección del vivo (5a) / desde la lista de Historial, 390 · 1440 | build local | CLS | 0,4405 · 0,3703 / 0 · 0 (el salto cae dentro de los 500 ms del clic: la métrica no lo cuenta) |
+| 2026-12-12 | ídem, con el resumen en 500 / la sesión leída como ABORTED (simulado), 390 · 1440 | build local | CLS; lo que muestra | 0,0479 · 0,0299 (llegan las correcciones) y «Loading session recap...» durante los reintentos (unos 7 s) / 0 · 0, sin leer resumen ni correcciones |
+| 2026-12-12 | Detalle de Historial de 12 sesiones de la cuenta, 390 · 1440 | build local | alto del resumen / CLS | 865–1.761 · 685–1.348 px / 0,32–0,43 · 0,16–0,39 |
+| 2026-12-12 | Auditoría del detalle de Historial, Login, registro, recuperar y restablecer: llena, con error y cargando a 320 · 375 · 390 · 768 · 1280 · 1440 / en español a 320 y 390 | build local | casos; desborde, contraste, texto chico, `h1` | 72/72 / 24/24; 0 en todos; consola: solo los 500 del estado de error |
+| 2026-12-12 | Las mismas cinco (`cls.spec.ts`: normal, fuente tarde, error y scroll, 390 y 1440) | build local | casos por debajo de 0,0005 | 36 de 40: los otros cuatro, el detalle de Historial normal y con la fuente tarde (0,4085 · 0,3703 y 0,4085 · 0,3696) |
+| 2026-12-12 | `focus.spec.ts`: detalle de Historial, Login y restablecer, 390 y 1440 | build local | paradas sin anillo / fuera de la vista / tapadas | 161 paradas: 0 / 0 / 0 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -4834,6 +4992,10 @@ Tokens y componentes:
     espere al resumen y aparezca una vez, como el Resumen del lote 3, o
     que la carga del resumen tenga su forma y su alto. Visto al medir el
     lote 13.
+    En la base del lote 14: el resumen de esa sesión mide 1.602 px a 390 y
+    1.187 a 1440 (no 400–460) y llega 0,2–0,3 s después de la sesión (no
+    0,7); en 12 sesiones de la cuenta, de 865 a 1.761 px a 390, y todas
+    saltan (0,32–0,43). Un alto fijo no alcanza.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -4896,6 +5058,9 @@ Fuera de alcance (lógica; solo con OK):
     demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.».
     Que Login diga lo mismo: sin textos nuevos. Visto al construir el lote
     13 (sonda, con el proveedor simulado; igual en la base).
+    En la base del lote 14, también registro y recuperar con el otro aviso
+    de límite del proveedor («For security purposes, you can only request
+    this after 46 seconds.», 429): dicen el error inesperado.
 
 ## Para después
 
