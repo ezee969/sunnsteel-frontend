@@ -52,24 +52,39 @@ export default function WorkoutDetailPage() {
 		refetch,
 		isFetching,
 	} = useWorkoutSessionData(id)
+	const recapRead = useSessionRecap(id, session?.status === 'COMPLETED')
 	const {
 		data: recap,
 		isLoading: isRecapLoading,
 		isError: isRecapError,
-	} = useSessionRecap(id, session?.status === 'COMPLETED')
+	} = recapRead
 
 	// LIVE-17: whether it can still be corrected, and what was corrected.
-	const { data: corrections } = useSessionCorrections(
+	const correctionsRead = useSessionCorrections(
 		id,
 		session?.status === 'COMPLETED',
 	)
+	const { data: corrections } = correctionsRead
 	const weightUnit = useWeightUnit()
 	const [correcting, setCorrecting] = useState(false)
 
 	// UI state: collapsed exercises
 	const { toggle, isCollapsed } = useCollapseMap<string>()
 
-	if (isLoading) {
+	// ui-pass lote 14 (owner's OK, 2a; CLS 0.19–0.43): a completed workout
+	// appears once, with its recap and its corrections. Both reads start when
+	// the session arrives and answered 0.2–0.3 s after it, and the recap (685
+	// to 1,761 px) pushed every exercise down the page. The page waits for each
+	// read's first answer, as Exercises does (lote 4): its data, or its first
+	// failure, after which it shows without it while the read retries.
+	const awaitingRecap =
+		recapRead.isLoading && !recapRead.isFetched && recapRead.failureCount === 0
+	const awaitingCorrections =
+		correctionsRead.isLoading &&
+		!correctionsRead.isFetched &&
+		correctionsRead.failureCount === 0
+
+	if (isLoading || awaitingRecap || awaitingCorrections) {
 		return (
 			// §28.6: the ruled rows the page becomes, announced once. The visible
 			// title is the workout's, which is what loads, so the page's h1 is the
