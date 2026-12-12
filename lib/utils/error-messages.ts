@@ -93,12 +93,7 @@ export function getFriendlyErrorMessage(
 	errorMessage: string | undefined | null,
 	t: Translator<'core.errorMessages'>,
 ): { message: string; guidance?: string } {
-	if (!errorMessage) {
-		return {
-			message: t('unexpectedTitle'),
-			guidance: t('unexpectedGuidance'),
-		}
-	}
+	if (!errorMessage) return unexpectedError(t)
 
 	// Check each mapping for a match
 	for (const mapping of errorMappings) {
@@ -115,21 +110,27 @@ export function getFriendlyErrorMessage(
 		}
 	}
 
-	// If no mapping found, return a sanitized version of the original message
-	// Remove technical details like stack traces, UUIDs, etc.
-	const sanitized = errorMessage
-		.replace(
-			/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
-			'',
-		) // Remove UUIDs
-		.replace(/at\s+[\w.<>]+\s*\([^)]+\)/g, '') // Remove stack traces
-		.replace(/\s{2,}/g, ' ') // Remove extra spaces
-		.trim()
+	// ui-pass lote 13: a message the app does not know is never shown. It is the
+	// provider's English inside a Spanish page, or "{}" when the provider
+	// failed (its client words a 5xx as the JSON of an empty object).
+	return unexpectedError(t)
+}
 
-	return {
-		message: sanitized || t('genericError'),
-		guidance: t('unexpectedGuidance'),
-	}
+function unexpectedError(t: Translator<'core.errorMessages'>): {
+	message: string
+	guidance: string
+} {
+	return { message: t('unexpectedTitle'), guidance: t('unexpectedGuidance') }
+}
+
+function joinGuidance({
+	message,
+	guidance,
+}: {
+	message: string
+	guidance?: string
+}): string {
+	return guidance ? `${message}. ${guidance}` : message
 }
 
 /**
@@ -149,6 +150,20 @@ export function getFullErrorMessage(
 	errorMessage: string | undefined | null,
 	t: Translator<'core.errorMessages'>,
 ): string {
-	const { message, guidance } = getFriendlyErrorMessage(errorMessage, t)
-	return guidance ? `${message}. ${guidance}` : message
+	return joinGuidance(getFriendlyErrorMessage(errorMessage, t))
+}
+
+/**
+ * ui-pass lote 13: a failure that was not a refusal, worded as sign-up and the
+ * reset link word it: no connection, or the provider or the server failing.
+ */
+export function getUnreachableErrorMessage(
+	offline: boolean,
+	t: Translator<'core.errorMessages'>,
+): string {
+	return joinGuidance(
+		offline
+			? { message: t('networkError'), guidance: t('networkErrorGuidance') }
+			: unexpectedError(t),
+	)
 }

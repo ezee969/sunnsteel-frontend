@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import type { Translator } from '@/i18n/translator'
 import { AuthVerificationCancelledError } from '@/lib/auth/auth-verification-error'
 import { buildPasswordResetRedirect } from '@/lib/auth/password-reset'
+import { AuthProviderError } from '@/lib/auth/sign-in-failure'
 import { PUBLIC_ORIGIN } from '@/lib/config/env'
 import { supabase } from '@/lib/supabase/client'
 import { getFullErrorMessage } from '@/lib/utils/error-messages'
@@ -13,6 +14,22 @@ import { logger } from '@/lib/utils/logger'
 import { httpClient } from './httpClient'
 
 export type AuthResponse = SupabaseAuthResponse
+
+/**
+ * A provider refusal in the member's language, keeping the provider's code and
+ * status (ui-pass lote 13), so Login can say an unconfirmed address or a
+ * failing provider rather than "Please check your credentials".
+ */
+function providerError(
+	error: { message: string; code?: string; status?: number },
+	t: Translator<'core.errorMessages'>,
+): AuthProviderError {
+	return new AuthProviderError(
+		getFullErrorMessage(error.message, t),
+		error.code,
+		error.status,
+	)
+}
 
 export class SupabaseAuthService {
 	private verificationVersion = 0
@@ -92,8 +109,7 @@ export class SupabaseAuthService {
 
 		if (error) {
 			logger.warn('[auth-service] signUp rejected', error)
-			const friendlyMessage = getFullErrorMessage(error.message, t)
-			throw new Error(friendlyMessage)
+			throw providerError(error, t)
 		}
 
 		if (!data.user) {
@@ -137,8 +153,7 @@ export class SupabaseAuthService {
 
 		if (error) {
 			logger.warn('[auth-service] signIn rejected', error)
-			const friendlyMessage = getFullErrorMessage(error.message, t)
-			throw new Error(friendlyMessage)
+			throw providerError(error, t)
 		}
 
 		if (!data.session) {
@@ -198,7 +213,7 @@ export class SupabaseAuthService {
 		})
 		if (error) {
 			logger.warn('[auth-service] password reset request rejected', error)
-			throw new Error(getFullErrorMessage(error.message, t))
+			throw providerError(error, t)
 		}
 	}
 
@@ -213,7 +228,7 @@ export class SupabaseAuthService {
 		const { error } = await supabase.auth.updateUser({ password })
 		if (error) {
 			logger.warn('[auth-service] password update rejected', error)
-			throw new Error(getFullErrorMessage(error.message, t))
+			throw providerError(error, t)
 		}
 	}
 

@@ -25,6 +25,7 @@ import {
 	useSupabaseGoogleSignIn,
 	useSupabaseSignIn,
 } from '@/lib/api/hooks/useSupabaseAuth'
+import { signInFailureMessage } from '@/lib/auth/sign-in-failure'
 import { cn } from '@/lib/utils'
 import { sanitizeInternalRedirect } from '@/lib/utils/internal-redirect'
 import { LoginFormValues, loginSchema } from '@/schema/login-schema'
@@ -41,6 +42,7 @@ import { AuthNotice } from '../../components/AuthPageParts'
 export function SupabaseLoginForm() {
 	const t = useTranslations('core.login')
 	const tCommon = useTranslations('core.authCommon')
+	const tErrors = useTranslations('core.errorMessages')
 	const { mutate: signIn, isPending, isError, error } = useSupabaseSignIn()
 	const { mutate: googleSignIn, isPending: isGooglePending } =
 		useSupabaseGoogleSignIn()
@@ -90,12 +92,12 @@ export function SupabaseLoginForm() {
 			{/* UX-25: a failed sign-in destroys nothing, so it is AuthNotice's
 			    warning rather than crimson (§4.3 rules 4 and 5), and it says
 			    the failure in the member's language rather than the provider's
-			    English message. */}
+			    English message. ui-pass lote 13: an unconfirmed address, no
+			    connection and a failing server each say so, rather than
+			    "Please check your credentials". */}
 			{isError && (
 				<AuthNotice tone="warning" role="alert" title={t('unableToSignIn')}>
-					{(error as { code?: string } | null)?.code === 'email_not_confirmed'
-						? t('emailNotConfirmed')
-						: t('checkCredentials')}
+					{signInFailureMessage(error, t, tErrors)}
 				</AuthNotice>
 			)}
 
