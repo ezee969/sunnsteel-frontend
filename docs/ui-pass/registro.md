@@ -1104,6 +1104,12 @@ que contradice una regla documentada se propone como enmienda.
   corregido en la propuesta).
 - El plan, abajo («Plan del lote 14»): tres decisiones. Espera el OK.
 
+### 2026-12-12 — sesión 34 (lote 14 en la rama)
+
+- OK del owner al plan del lote 14 («OK, todas en (a)», a
+  «¿Das el OK al plan del lote 14, con las tres decisiones en (a), para
+  construirlo en la rama `ui-pass-1`?»): en Aprobado.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3467,6 +3473,7 @@ detalle), typecheck, lint y build.
 | 2026-12-12 | Lote 12 (PDF `lote12-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, todas en (a)», a «¿Hago el merge de la rama ui-pass-1 a main y el push, que despliega en Vercel?»). «Todas en (a)», tomado como el paso siguiente: el lote 13 con las propuestas que quedan, cada una en su (a), con su plan antes |
 | 2026-12-12 | Plan del lote 13 («Doy el OK», a «¿Das el OK al plan del lote 13 con las nueve en (a), las cuatro de lógica incluidas, para construirlo en la rama `ui-pass-1`?»): el plan entero (13.1 a 13.3); la tira de días en dos renglones debajo de `lg` (1a); los errores de Entrada que la app no conoce con el texto genérico traducido (2a); la banda de la sesión activa desde el primer cuadro con la cookie de LIVE-30 (3a); la línea del mes como está (4a); una sesión terminada pasa a Historial (5a, lógica 1); Login conserva el código del proveedor (6a, lógica 9); borrar las sesiones de prueba de la base local (7a, lógica 3); la barra pública sin «Sign in» ni «Join» para quien tiene sesión (8a, lógica 7); «Try again» de editar una rutina vuelve a leer (9a, lógica 8) |
 | 2026-12-12 | Lote 13 (PDF `lote13-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
+| 2026-12-12 | Plan del lote 14 («OK, todas en (a)», a «¿Das el OK al plan del lote 14, con las tres decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (14.1 a 14.3); restablecer con la contraseña actual dice «Elige una contraseña distinta de la actual.» / «Choose a password different from your current one.» (1a, texto nuevo); el detalle de Historial espera la primera respuesta del resumen y de las correcciones y aparece una vez (2a); un 429 del proveedor dice «Demasiados intentos» en Login, registro y recuperar (3a, lógica 10) |
 
 ## Mediciones
 
@@ -4440,6 +4447,7 @@ Textos:
     «Choose a password different from your current one.». Texto nuevo y
     una entrada en la tabla de mensajes conocidos. Visto al construir el
     lote 13 (sonda, con el proveedor simulado).
+    **Aprobada en el plan del lote 14 (OK 1a).**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -4996,6 +5004,7 @@ Tokens y componentes:
     1.187 a 1440 (no 400–460) y llega 0,2–0,3 s después de la sesión (no
     0,7); en 12 sesiones de la cuenta, de 865 a 1.761 px a 390, y todas
     saltan (0,32–0,43). Un alto fijo no alcanza.
+    **Aprobada en el plan del lote 14 (OK 2a).**
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -5061,6 +5070,7 @@ Fuera de alcance (lógica; solo con OK):
     En la base del lote 14, también registro y recuperar con el otro aviso
     de límite del proveedor («For security purposes, you can only request
     this after 46 seconds.», 429): dicen el error inesperado.
+    **Aprobada en el plan del lote 14 (OK 3a).**
 
 ## Para después
 
