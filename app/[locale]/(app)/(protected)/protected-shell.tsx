@@ -113,6 +113,11 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 	const [isNavActive, setIsNavActive] = useState(false)
 
 	const isOnSessionPage = pathname.startsWith('/workouts/sessions/')
+	// ui-pass lote 13: the band steps aside on its own workout's screen only.
+	// A past session opened at the live address passes to History (logic 1),
+	// and the band stays across that step rather than leaving and coming back.
+	const isOnLiveWorkout =
+		!!liveWorkoutId && pathname === `/workouts/sessions/${liveWorkoutId}`
 
 	// Client-side protection for all routes under (protected).
 	// The Supabase session alone decides whether we stay: it is what authorizes
@@ -247,7 +252,7 @@ export function ProtectedShell({ children }: DashboardLayoutProps) {
 					<ConnectionStatus />
 					{/* DASH-06: the dashboard's Today's Workouts card already resumes
 					    the session, so the banner would be a second filled Resume. */}
-					{!isOnSessionPage && pathname !== '/dashboard' && liveWorkoutId && (
+					{!isOnLiveWorkout && pathname !== '/dashboard' && liveWorkoutId && (
 						// v1.1 §26.6: a status band under the topbar, ruled and opaque
 						// like the chrome it hangs from. It was a translucent tinted box
 						// with its own radius, inset from both edges.
