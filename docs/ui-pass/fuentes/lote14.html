@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 14</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 14 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 14: Las tres propuestas</h1>
+		<p style="margin-top:12px;font-size:12px">Las tres decisiones que aprobaste con «OK, todas en (a)»: restablecer con la contraseña actual dice qué hacer, cada 429 de Entrada dice «Demasiados intentos» y el detalle de Historial de una sesión completa aparece una vez, sin el salto del resumen. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 12 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 51fb39f6</code> (el lote 13) · 3 commits de código, de <code>1ec0c572</code> a <code>dbc3f1a5</code> · sin push.</p>
+		<p><b>Qué toca</b> Los avisos de Login, registro, recuperar y restablecer, y el detalle de Historial: 10 archivos, +198 −13 líneas (106 de tests). Un texto nuevo, en los dos idiomas: «Elige una contraseña distinta de la actual.» / «Choose a password different from your current one.»; uno que ya existía, «Demasiados intentos…», sale donde antes no salía. Componentes visuales nuevos: ninguno. Llamadas a la API, rutas y analítica: sin cambios.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de la base (<code>main</code> más el registro, la del plan) y de la rama, con el backend local y la cuenta de prueba. Los avisos de Entrada con el proveedor respondido en el navegador: nada llegó a Supabase. El detalle de Historial a 320, 375, 390, 768, 1280 y 1440, en español, desde el vivo y desde la lista, con el resumen en 500, con una sesión terminada antes, con el resumen retenido y en las 12 sesiones de la cuenta. La auditoría de las cinco pantallas, CLS, teclado, movimiento reducido, Lighthouse de Login intercalado y el barrido de las seis pantallas con las suites de interacción, en los dos idiomas.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,43 → 0</div>
+	<p>El salto del detalle de Historial de una sesión completa a 390, al llegar el resumen (0,19–0,37 en los otros anchos y 0,16–0,43 en las 12 sesiones de la cuenta). Ahora la página espera al resumen y a las correcciones y aparece una vez.</p>
+</div>
+<ol>
+	<li><b>Restablecer con la contraseña actual (1a)</b> dice «Elige una contraseña distinta de la actual.»; antes, el error inesperado.</li>
+	<li><b>El detalle de Historial (2a)</b>: el número de arriba, en los seis anchos, en español, desde el vivo y desde la lista. Completo llega antes que antes; lo primero que se ve, 0,06–0,19 s más tarde que la sesión sola de antes. Si el resumen falla, la página no espera sus reintentos.</li>
+	<li><b>Cada 429 de Entrada (3a)</b> dice «Demasiados intentos. Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.»: Login decía «Revisa tus credenciales.», y registro y recuperar, con el otro aviso del proveedor, el error inesperado.</li>
+</ol>
+<p><b>Lo demás</b>: las cinco pantallas sin desbordes, contraste, texto chico, consola ni <code>h1</code> faltante, igual que la base; el teclado, igual (161 paradas, en el mismo orden); el CLS, 40 de 40 casos bajo 0,0005 (36 antes); Login en Lighthouse, igual (72 contra 70, dentro del ruido); el peso, igual salvo +0,1 kB en el detalle; el barrido, 143 de 143 en inglés y en español, y <code>verify</code>, 1.433 tests.</p>
+
+<h2>1 · Entrada</h2>
+<figure><img data-src="capturas/_pdf/l14-auth.png"><figcaption>En español a 390, antes a la izquierda: restablecer con la contraseña actual, Login con un 429 y registro y recuperar con el otro aviso de límite del proveedor («For security purposes, you can only request this after 46 seconds.»). En inglés, lo mismo con sus textos.</figcaption></figure>
+<p>Con credenciales malas y con «Email rate limit exceeded», igual que antes. Cada caso hizo una llamada al proveedor, antes y después. Un 429 de la API al verificar el inicio de sesión también dice «Demasiados intentos» (antes, «Revisa tus credenciales.»): la regla mira el código, como ya hacía con los errores del servidor.</p>
+
+<h2>2 · El detalle de Historial</h2>
+<figure><img data-src="capturas/_pdf/l14-history-390.png"><figcaption>A 390, arriba antes y abajo después, con el resumen retenido 2,5 s para poder verlo. Antes: la sesión con «Loading session recap...», y al llegar el resumen los ejercicios bajan de 400 a 1.963 px. Después: las filas de carga y la página completa.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l14-history-1440.png"><figcaption>A 1440, lo mismo: los ejercicios bajaban de 347 a 1.553 px.</figcaption></figure>
+<table>
+	<tr><th>CLS</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Directo: 320 · 375 · 390 · 768 · 1280 · 1440</td><td class="n w">0,19 · 0,30 · 0,43 · 0,31 · 0,34 · 0,37</td><td class="n w">0 en los seis</td></tr>
+	<tr><td>En español: 320 · 390</td><td class="n w">0,19 · 0,43</td><td class="n w">0 · 0</td></tr>
+	<tr><td>Desde la dirección del vivo: 390 · 1440</td><td class="n w">0,44 · 0,37</td><td class="n w">0 · 0</td></tr>
+	<tr><td>Desde la lista de Historial: 390 · 1440 (antes, el salto caía dentro del medio segundo del clic y no contaba)</td><td class="n w">0 · 0</td><td class="n w">0 · 0, sin ningún desplazamiento</td></tr>
+	<tr><td>Con el resumen en 500: 390 · 1440</td><td class="n w">0,048 · 0,030</td><td class="n w">0 · 0</td></tr>
+	<tr><td>Las 12 sesiones de la cuenta: 390 · 1440</td><td class="n w">0,32–0,43 · 0,16–0,39</td><td class="n w">0 en las 24</td></tr>
+</table>
+<p><b>Cuándo aparece</b>, contado desde que responde la sesión: antes, la sesión sola a +0,01–0,14 s y completa a +0,25–0,40 s; ahora, completa y de una vez a +0,16–0,20 s (una corrida por ancho, en local). <b>Si el resumen falla</b>, la página aparece sin él y dice «Loading session recap...» mientras reintenta y el aviso de siempre a los 8 s, como antes. <b>Una sesión terminada antes</b>, como antes: no lee ni resumen ni correcciones.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 12. «Antes» es <code>main</code> más el registro, la build medida en el plan; «después», la rama. Debajo de 768 las sondas emulan el teléfono.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Barrido de las seis pantallas con las suites de interacción (143), inglés · español</td><td class="n">—</td><td class="n">143 · 143</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1.425</td><td class="n">1.433</td></tr>
+	<tr><td>CLS: casos por debajo de 0,0005, de 40</td><td class="n">36</td><td class="n">40</td></tr>
+	<tr><td>Auditoría (72 + 24): desborde · contraste · texto chico · consola · sin <code>h1</code></td><td class="n">0 · 0 · 0 · 0 · 0</td><td class="n">igual</td></tr>
+	<tr><td>Movimiento reducido: las cinco llenas a 390 y 1440, y el detalle cargando</td><td class="n">—</td><td class="n w">22 de 22, sin desbordes, contraste, texto chico ni consola</td></tr>
+	<tr><td>Teclado, 161 paradas en 6 recorridos: sin anillo · fuera de la vista · tapadas</td><td class="n">0 · 0 · 0</td><td class="n">igual, mismo orden</td></tr>
+	<tr><td>Login, teléfono (10 corridas intercaladas): rendimiento · LCP · TBT</td><td class="n">70 · 5,06 s · 391 ms</td><td class="n">72 · 4,85 s · 390 ms</td></tr>
+	<tr><td>Login: CSS transferido · CLS · accesibilidad</td><td class="n">23.526 B · 0 · 100</td><td class="n">23.526 B · 0 · 100</td></tr>
+	<tr><td>JavaScript de la página: recuperar · Login · restablecer · registro · detalle de Historial</td><td class="n w">2,67 · 3,51 · 6,32 · 5,36 · 16,9 kB</td><td class="n w">2,67 · 3,51 · 6,32 · 5,36 · 17 kB</td></tr>
+</table>
+<p class="muted">Lighthouse: la base servida en :3001, una corrida de cada build por turno, alternando cuál va primero; 61–75 contra 59–75. El peso, con las dos builds en la misma carpeta; la primera carga del detalle, 331 kB en las dos, y las hojas, las mismas.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Restablecer</b>: si repetís la contraseña actual, te pide otra.</li>
+	<li><b>Entrada</b>: con demasiados intentos, Login, registro y recuperar lo dicen y piden esperar unos minutos.</li>
+	<li><b>El detalle de Historial</b> de una sesión completa aparece entero, sin saltar, tras un instante más con sus filas de carga. «Loading session recap...» se ve solo si el resumen falla y se reintenta.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Con una lectura lenta</b> (el resumen retenido 2,5 s), la página espera con sus filas de carga y aparece a los 3,0 s con todo. En local las dos lecturas tardan 20–60 ms; en producción, lo que tarde una lectura más de la API.</li>
+	<li><b>La espera costó menos que en el plan</b> (0,2–0,3 s): lo primero se ve 0,06–0,19 s más tarde que la sesión sola de antes, y la página completa llega 0,04–0,24 s antes que la completa de antes. Una corrida por ancho, en local: no le busqué la causa.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Las páginas de Entrada, iguales; el detalle de Historial, +0,1 kB; las hojas, las mismas.</td></tr>
+	<tr><td>Código</td><td>10 archivos, +198 −13 líneas (106 de tests), en 3 commits: los dos de lo aprobado y uno que nombra y prueba la regla de 2a, como decía el plan. Un texto nuevo, en los dos idiomas. Ningún componente visual nuevo. Sin enmiendas del diseño.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Entrada solo cambia qué texto sale ante un 429 o una contraseña igual: probado con el proveedor simulado y con tests en los dos idiomas. El detalle de Historial espera dos lecturas que ya hacía, y no espera una que falla. Entrada va en un commit (1a y 3a) y el detalle en dos (2a y su regla con nombre): cada uno se deshace con su revert.</td></tr>
+</table>
+<h3>Siguen esperando tu OK</h3>
+<p>Ninguna propuesta: salen las tres de este lote y no entra ninguna nueva. Queda la lista «Para después».</p>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo que se ve sin iniciar sesión (Login) y lo anoto en el registro. El detalle de Historial pide una cuenta: en producción no inicio sesión.</li>
+	<li>Lo que sigue lo elegís vos, de «Para después».</li>
+</ol>
+
+</body>
+</html>

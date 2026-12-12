@@ -1,0 +1,36 @@
+{
+	"l14-auth": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote14-antes/_probe/auth-reset-same-password-es.png", "top": 228, "height": 140, "width": 390 },
+			{ "src": "lote14-despues/_probe/auth-reset-same-password-es.png", "top": 228, "height": 140, "width": 390 },
+			{ "src": "lote14-antes/_probe/auth-login-429-es.png", "top": 208, "height": 140, "width": 390 },
+			{ "src": "lote14-despues/_probe/auth-login-429-es.png", "top": 208, "height": 140, "width": 390 },
+			{ "src": "lote14-antes/_probe/auth-signup-429-security-es.png", "top": 208, "height": 140, "width": 390 },
+			{ "src": "lote14-despues/_probe/auth-signup-429-security-es.png", "top": 208, "height": 140, "width": 390 },
+			{ "src": "lote14-antes/_probe/auth-recover-429-security-es.png", "top": 208, "height": 140, "width": 390 },
+			{ "src": "lote14-despues/_probe/auth-recover-429-security-es.png", "top": 208, "height": 140, "width": 390 }
+		]
+	},
+	"l14-history-390": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote14-antes/_probe/history-recap-loading-390-en.png", "width": 390, "top": 0, "height": 620 },
+			{ "src": "lote14-antes/_probe/history-recap-arrived-390-en.png", "width": 390, "top": 0, "height": 620 },
+			{ "src": "lote14-despues/_probe/history-wait-390-en.png", "width": 390, "top": 0, "height": 620 },
+			{ "src": "lote14-despues/_probe/history-recap-arrived-390-en.png", "width": 390, "top": 0, "height": 620 }
+		]
+	},
+	"l14-history-1440": {
+		"gap": 8,
+		"columns": 2,
+		"tiles": [
+			{ "src": "lote14-antes/_probe/history-recap-loading-1440-en.png", "left": 256, "cropWidth": 1184, "width": 590 },
+			{ "src": "lote14-antes/_probe/history-recap-arrived-1440-en.png", "left": 256, "cropWidth": 1184, "width": 590 },
+			{ "src": "lote14-despues/_probe/history-wait-1440-en.png", "left": 256, "cropWidth": 1184, "width": 590 },
+			{ "src": "lote14-despues/_probe/history-recap-arrived-1440-en.png", "left": 256, "cropWidth": 1184, "width": 590 }
+		]
+	}
+}

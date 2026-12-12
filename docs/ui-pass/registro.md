@@ -1109,6 +1109,38 @@ que contradice una regla documentada se propone como enmienda.
 - OK del owner al plan del lote 14 («OK, todas en (a)», a
   «¿Das el OK al plan del lote 14, con las tres decisiones en (a), para
   construirlo en la rama `ui-pass-1`?»): en Aprobado.
+- Construido en la rama en tres commits:
+  `1ec0c572` (1a y 3a: restablecer con la contraseña actual y cada 429 de
+  Entrada), `9f2d135c` (2a: el detalle de Historial aparece una vez) y
+  `dbc3f1a5` (la regla de cuándo aparece, con nombre y su test, como decía
+  el plan; el mismo comportamiento).
+- Decisiones al construir, dentro de lo aprobado:
+  - 1a: el mensaje nuevo va sin la frase de guía que llevan los demás de
+    la tabla, porque ya dice qué hacer; la tabla acepta un mensaje sin
+    guía.
+  - 3a: lo decide el código 429, como decía el plan. En Login la regla no
+    distingue de dónde viene el error, como ya no lo hacía con los 5xx:
+    un 429 de la API al verificar también dice «Demasiados intentos»
+    (antes, «Revisa tus credenciales.»). En registro, recuperar,
+    restablecer y Google, el 429 del proveedor.
+  - 2a: la regla de Ejercicios (lote 4), ahora con nombre
+    (`awaitsFirstAnswer`): espera la primera respuesta de cada lectura,
+    sus datos o su primer fallo. Una lectura que ya respondió una vez, o
+    que no se hace (una sesión terminada antes), no se espera.
+- Medido contra la base (`lote14-antes`) en la build de la rama
+  (`lote14-despues`, `9f2d135c`; el CLS del detalle, el movimiento
+  reducido, Lighthouse y los barridos, en `dbc3f1a5`): en Mediciones.
+- Encontrado al medir: con el resumen retenido 2,5 s, la página espera
+  con sus filas de carga y aparece a los 3,0 s con todo. Es el costo de
+  2a con una lectura lenta; en local las dos lecturas tardan 20–60 ms.
+- No verificado: el proveedor real (sus 429 y `same_password` van
+  simulados en el navegador: nada llegó a Supabase); un 429 real de la
+  API al verificar (solo el test); cuánto espera el detalle con la API de
+  producción, que pide una cuenta, y en producción no inicio sesión.
+- Gates: el barrido de las seis pantallas con las suites de interacción,
+  143/143 en inglés y 143/143 en español a 2 workers, y `npm run verify`
+  OK (1.433 tests, 8 nuevos). PDF `lote14-ui-pass-1.pdf` (182 KB, 8
+  páginas) y su fuente.
 
 ## Auditoría
 
@@ -3439,6 +3471,9 @@ detalle), typecheck, lint y build.
 | 2026-12-12 | El barrido abre en la dirección del vivo una sesión marcada en curso (`showAsInProgress` en `e2e/fixtures.ts`) para sus casos del vivo (`session`, `session-display`, los diálogos y la selección) | 5a: esas pruebas son del vivo; con la sesión de historial tal como está, ahora llegarían a Historial |
 | 2026-12-12 | La barra pública pone «Sign in» y «Join» en un componente de cliente (`PublicAccountLinks`) que lee la sesión del proveedor de auth, como `/baja` | 8a. El layout público es de servidor y estático; sin lecturas nuevas. Los mismos `Button` |
 | 2026-12-12 | Editar una rutina: «Try again» llama al `refetch` de la lectura y pasa `isFetching` a `retrying` | 9a. Una lectura sin datos que vuelve a empezar pasa a «cargando» (TanStack Query v5), así que la sección muestra su carga y no el aviso con `retrying`, como las demás secciones con `InlineError` |
+| 2026-12-12 | Restablecer con la contraseña actual: `samePassword` entra en la tabla de mensajes conocidos por el texto del proveedor («New password should be different from the old password.»), sin frase de guía; la tabla acepta un mensaje sin guía | 1a. El mensaje ya dice qué hacer: con guía, `joinGuidance` le sumaría una segunda frase |
+| 2026-12-12 | Un 429 dice «Demasiados intentos» por su código, no por sus palabras: `getProviderErrorMessage` para el proveedor (registro, recuperar, restablecer, Google) y `rateLimited` en `signInFailure` para Login, con el texto que ya existía (`getRateLimitErrorMessage`) | 3a. En Login la regla no distingue de dónde viene el error, como ya no lo hacía con los 5xx: un 429 de la API al verificar también lo dice (antes, «Revisa tus credenciales.») |
+| 2026-12-12 | El detalle de Historial espera la primera respuesta del resumen y de las correcciones con `awaitsFirstAnswer` (sus datos o su primer fallo): la regla de Ejercicios (lote 4), con nombre y test | 2a. Una lectura que ya respondió una vez, o que no se hace (una sesión terminada antes), no se espera; un fallo no se espera en sus reintentos |
 
 ## Aprobado por el owner
 
@@ -4328,6 +4363,31 @@ registro):
 | 2026-12-12 | Las mismas cinco (`cls.spec.ts`: normal, fuente tarde, error y scroll, 390 y 1440) | build local | casos por debajo de 0,0005 | 36 de 40: los otros cuatro, el detalle de Historial normal y con la fuente tarde (0,4085 · 0,3703 y 0,4085 · 0,3696) |
 | 2026-12-12 | `focus.spec.ts`: detalle de Historial, Login y restablecer, 390 y 1440 | build local | paradas sin anillo / fuera de la vista / tapadas | 161 paradas: 0 / 0 / 0 |
 
+Lote 14, rama (`lote14-despues`, build local de `9f2d135c`; el CLS del
+detalle, el movimiento reducido, Lighthouse y los barridos en `dbc3f1a5`),
+contra la base (`lote14-antes`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Restablecer con la contraseña actual (`same_password`, 422, simulado), 390 | base → rama | aviso, español / inglés | el error inesperado → «No se pudo actualizar tu contraseña» + «Elige una contraseña distinta de la actual.» / «Unable to update your password» + «Choose a password different from your current one.»; una llamada al proveedor en las dos |
+| 2026-12-12 | Login con un 429 (`over_request_rate_limit`, simulado), 390 | base → rama | aviso, español / inglés | «Revisa tus credenciales.» → «Demasiados intentos. Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.» / «Please check your credentials.» → «Too many attempts. You have made too many requests. Please wait a few minutes and try again.»; con credenciales malas, igual |
+| 2026-12-12 | Registro y recuperar con un 429 con «For security purposes, you can only request this after 46 seconds.» / con «Email rate limit exceeded» (simulado), 390 | base → rama | aviso | el error inesperado → «Demasiados intentos…» / «Demasiados intentos…», igual; en inglés, lo mismo |
+| 2026-12-12 | Detalle de Historial (`749c…`), directo, 320 · 375 · 390 · 768 · 1280 · 1440 en inglés; 320 · 390 en español | base → rama | CLS | 0,1854 · 0,2969 · 0,4275 · 0,3138 · 0,3416 · 0,3703; 0,1871 · 0,4274 → 0 en los ocho |
+| 2026-12-12 | ídem | base → rama | cuándo aparece, desde que llega la sesión (una corrida por ancho) | la sesión sola a +13–135 ms y completa a +247–400 ms → completa, de una vez, a +158–204 ms: lo primero llega 62–191 ms más tarde y lo completo 43–242 ms antes |
+| 2026-12-12 | ídem, desde la dirección del vivo / desde la lista de Historial, 390 · 1440 | base → rama | CLS | 0,4405 · 0,3703 → 0 · 0 / 0 · 0 (el salto caía dentro de los 500 ms del clic) → 0 · 0, sin ningún desplazamiento registrado |
+| 2026-12-12 | ídem, con el resumen en 500 (simulado), 390 · 1440 | base → rama | CLS; lo que muestra | 0,0479 · 0,0299 → 0 · 0 (las correcciones llegan con la página); «Loading session recap...» de 0,9 s a 8,1 s y el aviso → de 0,75–0,88 s a 7,9–8,0 s y el aviso, en los dos idiomas |
+| 2026-12-12 | ídem, la sesión leída como ABORTED (simulado), 390 · 1440 | base → rama | CLS; lecturas | 0 · 0 → 0 · 0; ni resumen ni correcciones, como antes |
+| 2026-12-12 | ídem, con el resumen retenido 2,5 s, 390 · 1440 · 390 en español | base → rama | CLS; cuándo aparece | 0,4408 · 0,3506 · 0,451 → 0 · 0 · 0; la página espera con sus filas de carga y aparece a los 3,0 s con todo |
+| 2026-12-12 | Detalle de Historial de 12 sesiones de la cuenta, 390 · 1440 | base → rama | CLS | 0,32–0,43 · 0,16–0,39 → 0 en las 24 |
+| 2026-12-12 | Auditoría del detalle de Historial, Login, registro, recuperar y restablecer: llena, con error y cargando a 320 · 375 · 390 · 768 · 1280 · 1440 / en español a 320 y 390 | base → rama | casos; desborde, contraste, texto chico, `h1`, consola | 72/72 y 24/24 → 72/72 y 24/24; el resumen, idéntico en los dos idiomas |
+| 2026-12-12 | Las mismas cinco (`cls.spec.ts`: normal, fuente tarde, error y scroll, 390 y 1440) | base → rama | casos por debajo de 0,0005 | 36 → 40 de 40: los cuatro del detalle, de 0,3696–0,4085 a 0–0,0001; ninguno empeora. En `dbc3f1a5`: 0–0,0001 en los ocho |
+| 2026-12-12 | `focus.spec.ts`: detalle de Historial, Login y restablecer, 390 y 1440 | base → rama | paradas; sin anillo / fuera de la vista / tapadas | 161; 0 / 0 / 0 → igual, en el mismo orden |
+| 2026-12-12 | Movimiento reducido (`UI_PASS_REDUCED_MOTION=1`): las cinco, 390 y 1440 | rama | casos; desborde, contraste, texto chico, `h1`, consola | 22/22 (las cinco llenas en los dos temas; el detalle, también cargando): sin desbordes, contraste, texto chico ni consola; un `h1` en cada una |
+| 2026-12-12 | Peso (las dos builds en la misma carpeta) | base → rama | JavaScript de la página; primera carga; hojas | recuperar, Login, restablecer y registro 2,67 · 3,51 · 6,32 · 5,36 kB, iguales; detalle de Historial 16,9 → 17 kB; primera carga igual (331 kB); las hojas, las mismas |
+| 2026-12-12 | Login, teléfono (Lighthouse 13.7, 10 corridas intercaladas, base en :3001) | base → rama | rendimiento, mediana (rango) · LCP · TBT · CLS · accesibilidad | 70 (61–75) · 5,06 s · 391 ms · 0 · 100 → 72 (59–75) · 4,85 s · 390 ms · 0 · 100; CSS transferido, 23.526 B en las dos |
+| 2026-12-12 | Barrido de Login, registro, recuperar, restablecer, Historial y su detalle con las suites de interacción, inglés / español, 2 workers | rama | casos | 143/143 / 143/143 (4,6 y 4,7 min) |
+| 2026-12-12 | `npm run verify` | rama | tests; build | 1.433/1.433 (173 archivos; la base, 1.425 en 172); OK, con `lock:check` (812 entradas), lint y typecheck |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -4447,7 +4507,8 @@ Textos:
     «Choose a password different from your current one.». Texto nuevo y
     una entrada en la tabla de mensajes conocidos. Visto al construir el
     lote 13 (sonda, con el proveedor simulado).
-    **Aprobada en el plan del lote 14 (OK 1a).**
+    **Aprobada en el plan del lote 14 (OK 1a); construida en el lote 14
+    (`1ec0c572`).**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -5004,7 +5065,8 @@ Tokens y componentes:
     1.187 a 1440 (no 400–460) y llega 0,2–0,3 s después de la sesión (no
     0,7); en 12 sesiones de la cuenta, de 865 a 1.761 px a 390, y todas
     saltan (0,32–0,43). Un alto fijo no alcanza.
-    **Aprobada en el plan del lote 14 (OK 2a).**
+    **Aprobada en el plan del lote 14 (OK 2a); construida en el lote 14
+    (`9f2d135c` y `dbc3f1a5`).**
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -5070,7 +5132,8 @@ Fuera de alcance (lógica; solo con OK):
     En la base del lote 14, también registro y recuperar con el otro aviso
     de límite del proveedor («For security purposes, you can only request
     this after 46 seconds.», 429): dicen el error inesperado.
-    **Aprobada en el plan del lote 14 (OK 3a).**
+    **Aprobada en el plan del lote 14 (OK 3a); construida en el lote 14
+    (`1ec0c572`).**
 
 ## Para después
 
