@@ -169,16 +169,16 @@ without a capture session:
   `refresh: all`, every sound frame is updated. A target that fails writes no
   frame, so its committed one stays; the run summary lists the failures and
   every decision.
-- **Publishing.** The updated frames are one commit on
-  `portfolio-capture/<date>-<run>`. The job starts `e2e.yml` on it (`main`
-  requires the `e2e` check on the commit it receives), pushes that commit to
-  `main` once it passes, deletes the branch, then sends the portfolio
-  `sunnsteel-shipped` so its sync copies the frames and rewrites their alt
-  text. There is no PR on the way: GitHub holds the workflows of a PR opened
-  with `GITHUB_TOKEN` for approval, and while they wait the PR cannot merge,
-  whatever `e2e` said on its commit (PR 31, 2026-12-13, which stayed open).
-  If `e2e` fails, or `main` moved on and does not take the commit, the job
-  opens a PR from the branch and the frames wait there for the owner. **Only a run on `main` publishes**: started by
+- **Publishing.** The updated frames go up as a PR from
+  `portfolio-capture/<date>-<run>`, opened as the owner with
+  `PORTFOLIO_PR_TOKEN`. The job waits for the PR's own `e2e`, which `main`
+  requires, squash-merges, then sends the portfolio `sunnsteel-shipped` so
+  its sync copies the frames and rewrites their alt text. It has to be the
+  owner's token: GitHub holds the workflows of a PR opened with
+  `GITHUB_TOKEN` for approval, and an `e2e` the job starts itself on the
+  branch does not count for `main`, on a merge or on a push of that commit
+  (PRs 31 and 32, 2026-12-13). Without the token, or when `e2e` fails, the
+  PR stays open for the owner, and no run captures while one is open. **Only a run on `main` publishes**: started by
   hand on another branch (to try a change to the workflow), the run stops after
   the review, since a PR from there would carry that branch's commits into
   `main`. A branch run may also name a backend branch (`backend_ref`, to try
@@ -201,8 +201,12 @@ without a capture session:
   setup-token`; without it nothing runs). Secret `PORTFOLIO_DISPATCH_TOKEN`
   (optional): a fine-grained token on `ezee969/personal-portfolio` with
   "Contents: read and write"; without it the portfolio's weekly run picks the
-  frames up. And "Allow GitHub Actions to create and approve pull requests"
-  under Settings → Actions → General.
+  frames up. Secret `PORTFOLIO_PR_TOKEN`: a fine-grained token on this
+  repository with "Contents" and "Pull requests" read and write, which opens
+  and merges the frames' PR; it expires, and renewing it is a new token in
+  the same secret. And "Allow GitHub Actions to create and approve pull
+  requests" under Settings → Actions → General, for the PR a run without the
+  token leaves.
 
 What it cannot photograph: targets that need a live model call or a real
 payment provider (the job has no Anthropic key and no Mercado Pago token) fail
