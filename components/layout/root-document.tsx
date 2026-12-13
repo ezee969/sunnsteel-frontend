@@ -33,11 +33,18 @@ import { MOTION_PREFERENCE_SCRIPT } from '@/lib/utils/motion-preference'
 // sized for the regular weight, so it is off (`adjustFontFallback: false`)
 // and `fallback` names ours; root-document-fonts.test.ts holds the two
 // together. next/font needs these options as literals.
+//
+// ui-pass lote 16 (componente 30): `display: 'optional'`, not `swap`. A font
+// that is not there within about 0.1 s of the first paint is not used for
+// that visit, so nothing on the page moves when it lands (CLS 0 with a late
+// font too); the faces above draw the visit, and the next load has the font
+// from the cache. All seven files are preloaded, and in production they
+// arrived before the first paint in 88 of the 91 loads measured.
 const oswald = Oswald({
 	variable: '--font-oswald',
 	subsets: ['latin'],
 	weight: ['400', '500', '600', '700'],
-	display: 'swap',
+	display: 'optional',
 	adjustFontFallback: false,
 	fallback: ["'Oswald Fallback Arial'", "'Oswald Fallback Roboto'"],
 })
@@ -64,7 +71,7 @@ const OSWALD_CAPS = {
 const sourceSans = Source_Sans_3({
 	variable: '--font-source-sans',
 	subsets: ['latin'],
-	display: 'swap',
+	display: 'optional',
 	adjustFontFallback: false,
 	fallback: [
 		"'Source Sans 3 Fallback Arial'",
@@ -76,7 +83,7 @@ const spaceMono = Space_Mono({
 	variable: '--font-space-mono',
 	subsets: ['latin'],
 	weight: ['400', '700'],
-	display: 'swap',
+	display: 'optional',
 	adjustFontFallback: false,
 	fallback: [
 		"'Space Mono Fallback Consolas'",
@@ -89,7 +96,7 @@ const bebasNeue = Bebas_Neue({
 	variable: '--font-bebas-neue',
 	subsets: ['latin'],
 	weight: ['400'],
-	display: 'swap',
+	display: 'optional',
 	adjustFontFallback: false,
 	fallback: ["'Bebas Neue Fallback Arial'"],
 })
@@ -103,7 +110,7 @@ const cinzel = Cinzel({
 	variable: '--font-cinzel',
 	subsets: ['latin'],
 	weight: ['600'],
-	display: 'swap',
+	display: 'optional',
 	adjustFontFallback: false,
 	fallback: ["'Cinzel Fallback Times'"],
 })
@@ -114,7 +121,7 @@ const archivo = Archivo({
 	variable: '--font-archivo',
 	subsets: ['latin'],
 	weight: ['700', '800'],
-	display: 'swap',
+	display: 'optional',
 	adjustFontFallback: false,
 	fallback: ["'Archivo Fallback Arial'", "'Archivo Fallback Roboto'"],
 })

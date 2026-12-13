@@ -36,6 +36,7 @@ function loadedFonts() {
 					.match(/\d+/g)
 					?.map(Number) ?? null,
 			adjustFontFallback: options.match(/adjustFontFallback: (\w+)/)?.[1],
+			display: options.match(/\bdisplay: '(\w+)'/)?.[1],
 			fallback: [
 				...(options.match(/\bfallback: \[([^\]]*)\]/)?.[1] ?? '').matchAll(
 					/"([^"]+)"/g,
@@ -82,6 +83,14 @@ describe('font fallbacks', () => {
 				fallbackFamilies(fallbacks).map(name => `'${name}'`),
 			)
 		}
+	})
+
+	// ui-pass lote 16 (componente 30): a font that comes late is not used for
+	// that visit, rather than moving the page when it lands.
+	it('every font RootDocument loads is optional', () => {
+		const fonts = loadedFonts()
+		expect(fonts.length).toBeGreaterThan(0)
+		for (const font of fonts) expect(font.display, font.family).toBe('optional')
 	})
 
 	it('every loaded weight has a face in each fallback, and no other weight', () => {
