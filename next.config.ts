@@ -41,6 +41,14 @@ const nextConfig: NextConfig = {
 			static: 180,
 		},
 	},
+	// ui-pass lote 16 (lógica 13): the metadata of a page drawn per request
+	// (the shared session and routine, a public profile) goes in the <head>
+	// for everyone. Next streams it into the body for any user agent this
+	// does not match, and by default matches only the bots it knows, so a
+	// browser or another reader of the HTML got the title, the canonical and
+	// the shares' `noindex` in the body. The metadata reads only messages,
+	// so waiting for it costs the first byte nothing (measured).
+	htmlLimitedBots: /.*/,
 	async headers() {
 		return [
 			{
