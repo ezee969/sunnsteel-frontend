@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
+import { AppLink } from '@/components/layout/app-link'
 import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 
@@ -16,7 +16,7 @@ export default async function NotFound() {
 			</p>
 			<RouteError title={t('title')} description={t('description')}>
 				<Button asChild>
-					<Link href="/">{t('goHome')}</Link>
+					<AppLink href="/">{t('goHome')}</AppLink>
 				</Button>
 			</RouteError>
 		</main>

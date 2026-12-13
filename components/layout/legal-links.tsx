@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
+import { AppLink } from '@/components/layout/app-link'
 import { touchTarget } from '@/components/ui/touch-target'
 import { LEGAL_PATHS } from '@/lib/legal/legal-facts'
 import { cn } from '@/lib/utils'
@@ -33,29 +33,37 @@ export function LegalLinks({ className }: { className?: string }) {
 				className,
 			)}
 		>
-			<Link href={LEGAL_PATHS.terms} prefetch={false} className={linkClass}>
+			<AppLink href={LEGAL_PATHS.terms} prefetch={false} className={linkClass}>
 				{t('terms')}
-			</Link>
-			<Link href={LEGAL_PATHS.privacy} prefetch={false} className={linkClass}>
+			</AppLink>
+			<AppLink
+				href={LEGAL_PATHS.privacy}
+				prefetch={false}
+				className={linkClass}
+			>
 				{t('privacy')}
-			</Link>
-			<Link href={LEGAL_PATHS.refunds} prefetch={false} className={linkClass}>
+			</AppLink>
+			<AppLink
+				href={LEGAL_PATHS.refunds}
+				prefetch={false}
+				className={linkClass}
+			>
 				{t('refunds')}
-			</Link>
-			<Link
+			</AppLink>
+			<AppLink
 				href={CONSUMER_REQUEST_PATHS.REVOCATION}
 				prefetch={false}
 				className={linkClass}
 			>
 				{t('revocation')}
-			</Link>
-			<Link
+			</AppLink>
+			<AppLink
 				href={CONSUMER_REQUEST_PATHS.CANCELLATION}
 				prefetch={false}
 				className={linkClass}
 			>
 				{t('cancellation')}
-			</Link>
+			</AppLink>
 		</nav>
 	)
 }

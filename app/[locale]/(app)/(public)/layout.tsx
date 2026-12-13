@@ -1,6 +1,5 @@
-import Link from 'next/link'
-
 import { SunnsteelLockup } from '@/components/brand/sunnsteel-lockup'
+import { AppLink } from '@/components/layout/app-link'
 import { LegalLinks } from '@/components/layout/legal-links'
 import { MAIN_CONTENT_ID } from '@/components/layout/main-content'
 import { PublicAccountLinks } from '@/components/layout/public-account-links'
@@ -37,7 +36,7 @@ export default async function PublicLayout({
 						    visitor, another root, so a click is a full load and a
 						    prefetch only downloads the landing (69 KB on every public
 						    page); the entry layout's brand never prefetched either. */}
-						<Link
+						<AppLink
 							href="/"
 							prefetch={false}
 							aria-label="Sunnsteel"
@@ -48,7 +47,7 @@ export default async function PublicLayout({
 								markClassName="size-7 sm:size-6"
 								wordmarkClassName="hidden sm:inline"
 							/>
-						</Link>
+						</AppLink>
 						<div className="flex items-center gap-1 sm:gap-2">
 							<ModeToggle />
 							<PublicAccountLinks />
