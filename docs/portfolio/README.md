@@ -177,11 +177,20 @@ without a capture session:
   PR stays open for the owner. **Only a run on `main` publishes**: started by
   hand on another branch (to try a change to the workflow), the run stops after
   the review, since a PR from there would carry that branch's commits into
+  `main`. A branch run may also name a backend branch (`backend_ref`, to try
+  a seed change before it ships); a run on `main` always uses the backend's
   `main`.
 - **What every run keeps.** The frames that came out different, old and new,
   with the review list and the decisions, as the run's `portfolio-frames`
   artifact for seven days: the way to check a run that published nothing, and
-  the frames a run kept back.
+  the frames a run kept back. For a target that never became ready it also
+  holds `failures/<slug>.png` (the whole page) and `<slug>.txt` (its text):
+  the error names only the text that was missing.
+- **The CI account.** Created by the run, so the workflow dates it back eight
+  months: its profile read "Joined 4 minutes ago" over three months of
+  history. A toast is never photographed: the capture waits for the toast
+  region to empty before every shot (a fresh account's first heavy set is a
+  "New weight record").
 - **Setup the owner does once.** Secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude
   setup-token`; without it nothing runs). Secret `PORTFOLIO_DISPATCH_TOKEN`
   (optional): a fine-grained token on `ezee969/personal-portfolio` with
