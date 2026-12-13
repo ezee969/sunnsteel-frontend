@@ -1358,6 +1358,55 @@ que contradice una regla documentada se propone como enmienda.
   lógicas 11 a 16. Este registro queda en la rama, sin push, hasta el
   próximo OK.
 
+### 2026-12-13 — sesión 39 (base y plan del lote 16)
+
+- El owner pidió el lote de las nueve propuestas sin OK (el texto 26, los
+  componentes 29 y 30 y las lógicas 11 a 16), y el arreglo del workflow
+  Portfolio capture en otra sesión, que lo lleva aparte (solo toca
+  `.github/workflows/portfolio-capture.yml`).
+- La tabla de trabajo en curso del roadmap (en `origin/main`) está vacía:
+  nada se superpone.
+- Base: build de producción local de la rama (`lote16-antes`, `43ee4c74`:
+  `main` `55284696` más este registro, `VERCEL_ENV=production`), con el
+  backend local y la cuenta de prueba; y producción sin iniciar sesión, solo
+  lecturas. Números en Mediciones, «Base del lote 16».
+- Lo que más pesa salió de la lógica 16: el mapa de módulos de cliente de
+  Next junta los de todas las entradas del nivel de `[locale]` y gana la
+  última, que cambia de una build a otra. En producción las páginas de la
+  app bajan el JavaScript de la landing; en esta build local, al revés: la
+  landing baja 76,3 KB con el cliente de Supabase, lo que SITE-01 sacó el
+  24/11. Va primero en el plan.
+- La primera medición de la lógica 15 (rechazar los pedidos de precarga) no
+  medía `prefetch={false}`: Next carga la página entera cuando una precarga
+  falla, y rechazar pedidos apaga la caché, así que el clic bajaba 887 KB y
+  tardaba de 0,5 a 5 s. La descarté y medí con el observador de enlaces de
+  Next inerte y el clic sin pasar por encima, que es lo que hace
+  `prefetch={false}`: la navegación sigue siendo suave y cuesta de 0,2 s
+  (sin limitar la red) a 0,8 s (la red lenta) por clic.
+- Encontrado al medir la lógica 14: Precios precarga tres páginas de la app
+  al llegar al pie y baja 457 KB de la app, con el cliente de Supabase. Lo
+  sumé a la 14 (la misma regla).
+- Para la lógica 12 conté los lugares que dicen el texto de un pedido
+  fallido (86) y cómo lo muestra cada uno; seis lo dicen como único texto, y
+  los errores que escribe la propia app (metas, lugares de entrenamiento)
+  llegan por el mismo camino y tienen que conservar sus palabras.
+- Las primeras capturas en inglés salieron con el backend reiniciándose
+  (volvió a arrancar a las 00:47 por una causa que no encontré: su árbol
+  está limpio y el log no dice por qué): el adjunto quedó sin capturar y
+  cinco del enlace compartido con «Could not load this workout». Las repetí
+  con el backend respondiendo.
+- La sesión del workflow Portfolio capture dejó su arreglo en `main`
+  (`55284696..506b1a8c`, solo el workflow y `docs/portfolio/README.md`): lo
+  verifiqué (Frontend CI y End-to-end en verde sobre `506b1a8c`, Vercel en
+  `success`, la corrida 49061440593 en verde sin publicar). `ui-pass-1`
+  tiene que traer esos dos commits antes del próximo push a `main`.
+- El owner aprobó que esa sesión dispare la corrida en `main` y la siga
+  hasta el merge («Sí, que la dispare», a «¿Le digo a la sesión del
+  portfolio que dispare ya la corrida en `main` y la siga hasta el merge?»);
+  se lo pasé.
+- Escribí el plan del lote 16 («Plan del lote 16»), con nueve preguntas.
+  Nada se construye antes del OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3807,6 +3856,258 @@ que cambian en español. Lighthouse de la rutina compartida (teléfono, 10
 corridas intercaladas) contra la base. Tests (las claves nuevas en los dos
 idiomas), typecheck, lint y build.
 
+## Plan del lote 16 (las nueve propuestas)
+
+Las nueve que quedaban sin OK: el texto 26, los componentes 29 y 30 y las
+lógicas 11 a 16. Base: una build de producción local de la rama
+(`lote16-antes`), que es `main` (`55284696`) más este registro, con el
+backend local y la cuenta de prueba, y producción sin iniciar sesión;
+números en Mediciones. Lo de lógica entra solo con su OK.
+
+### Hoy
+
+- **El JavaScript cruzado** (lógica 16, la que más pesa). Next arma el mapa
+  de módulos de cliente de cada página juntando el de cada entrada de su
+  nivel, una vez quitados los grupos de rutas; si dos entradas tienen el
+  mismo módulo, gana la última (`Object.assign`), y el orden de las entradas
+  cambia de una build a otra. `next/link` es un módulo de cliente de
+  entradas del sitio (su layout, la landing, su 404) y de la app (el layout
+  público, por su marca y `LegalLinks`, y su 404), todas al nivel de
+  `[locale]`. En producción (lote 15) ganó la landing: las páginas de la app
+  sin sesión bajan su JavaScript, 6 trozos y 41 KB en Términos. En esta
+  build local ganó el layout público: la landing baja 6 trozos que solo pide
+  esa fila, 76,3 KB transferidos (264 KB sin comprimir), con el cliente de
+  Supabase (sesión, datos y tiempo real): lo que el sitio dejó de bajar el
+  24/11 (SITE-01). `next/link` en sí está en un trozo que la landing ya
+  pide. La prueba que separa las dos raíces (`site-roots.test.ts`) no lo ve:
+  no cuenta los paquetes (`next/link`) ni la página de la landing, que
+  también es de ese nivel.
+- **Las precargas a la app** (lógica 15). Producción, teléfono, sin sesión:
+  después de cargar (3 cargas por caso, iguales), Términos baja 1.133 KB con
+  sus precargas (cuatro: Login, registro, Privacidad y la landing) y 784 sin
+  ellas; Login, 1.488 y 887 (siete: registro, recuperar la contraseña y las
+  cinco legales de `LegalLinks`: Términos, Privacidad, Reembolsos,
+  Arrepentimiento y Baja); registro, 1.329 y 806 (seis: Login y las cinco
+  legales). Las cinco legales son 437 KB de Login y de registro. Del clic al
+  título de la página nueva (5 por caso), con la precarga y sin ella (sin
+  precarga por vista ni al pasar por encima, como haría `prefetch={false}`):
+  Términos → Login, 40 ms con la precarga y 223 sin ella sin limitar la red,
+  40 y 335 en 4G, 413 y 1.239 en la red lenta; Login → registro, 28 y 184,
+  27 y 211, 588 y 1.308; Login → Términos, 59 y 217, 39 y 229, 1.101 y 1.719
+  (medianas de 5). Sin la precarga la navegación sigue siendo suave: no
+  recarga la página.
+- **Los enlaces que cruzan de raíz** (lógica 14). Ir de la app al sitio, o
+  del sitio a la app, es una carga completa (son raíces distintas): lo
+  precargado solo le dice a Next que tiene que cargar la página entera, y la
+  regla de los enlaces entre las dos raíces pide `prefetch={false}`. Dos
+  lugares no lo llevan. La marca del layout público enlaza `/`: cada página
+  pública precarga la landing, 69 KB (su RSC, su hoja y su JavaScript; la
+  marca del layout de entrada ya lo lleva). Y Precios, el único lugar del
+  sitio: siete enlaces a la app (tres en la línea del pie y cuatro en sus
+  preguntas); quien llega al final de la página baja 457 KB de la app, con
+  el cliente de Supabase (707 KB después de cargar, contra 250 sin esas
+  precargas). Las otras once páginas del sitio no precargan nada de la app.
+- **Un 5xx sin código** (lógica 12). Con un 500 sin código, el formulario de
+  Arrepentimiento dice «The request could not be sent» / «No se pudo enviar
+  el pedido» y debajo «Internal server error», también en español; un aviso
+  de Ajustes, «Could not update discovery» / «No se pudo actualizar el
+  descubrimiento» y el mismo «Internal server error». El texto de la
+  respuesta llega igual a 86 lugares: 64 avisos y 10 `InlineError` bajo su
+  título, 6 donde es el único texto, 2 dentro de una frase (Moderación:
+  «Internal server error Opening reported content is recorded, so it was not
+  opened.») y 4 con su texto de reemplazo. Un pedido que no llega al
+  servidor dice el texto del navegador, en inglés («Failed to fetch» en
+  Chrome). Por el mismo camino llegan los errores que escribe la app misma,
+  traducidos: las metas, los lugares de entrenamiento, las notificaciones y
+  el inicio de sesión.
+- **Los metadatos** (lógica 13). En las tres páginas que el servidor dibuja
+  por pedido (las dos compartidas y el perfil público), para un navegador,
+  el título, el `noindex` de las compartidas y el canonical llegan en el
+  cuerpo; para un bot que Next conoce (probé WhatsApp), en el `<head>`.
+  Primer byte en local, mediana de 7: 60–84 ms con el navegador, 58–77 con
+  el bot. Armar los metadatos no cuesta: solo leen los mensajes.
+- **La conexión en el servidor** (lógica 11). El proveedor de consultas toma
+  `navigator.onLine` también al dibujar en el servidor, donde Node 22 tiene
+  `navigator` sin `onLine`: TanStack queda «sin conexión» para todo el
+  proceso y una lectura dibujada ahí queda en pausa, no «cargando». Hoy no
+  se ve: las tres páginas por pedido salen del servidor con su estado de
+  carga (el layout público y la 2a del lote 15 lo sostienen; medido en el
+  HTML). La próxima página cuya lectura no espere la sesión dibujaría su
+  error en el HTML, y React avisaría del desajuste (#418), como la rutina
+  compartida antes del lote 15.
+- **Las fuentes** (componente 30). Producción precarga las 7 y terminan
+  antes del primer pintado: en 30 cargas (Login y Términos; sin limitar la
+  red, en 4G y en la red del teléfono de Lighthouse; 5 cada una) la última
+  termina entre 38 y 255 ms antes (medianas), sin ninguna después. En las 60
+  corridas de Lighthouse de los lotes 13 a 15, 8 terminan después del primer
+  pintado y 2 más de 0,1 s después (escritorio, 0,16 s); y la primera carga
+  en frío de esta sesión, 0,145 s después. Con la fuente 3 s tarde (la build
+  local, que no precarga), saltan la rutina compartida (0,0141 a 390), la
+  conversación de Mensajes (0,0087), Moderación (0,0028 a 1440), Búsqueda
+  (0,0013 a 375), Actividad › Yours (0,0010) y Reembolsos (0,0024).
+- **El adjunto de entrenamiento** (componente 29). El adjunto (Mensajes ›
+  una conversación › el entrenamiento que alguien mandó) arma su propio
+  resumen: tres cifras en columnas, sin iconos y con rótulos en mayúsculas
+  (Duration, Sets, Volume, el volumen sin decimales), «Records set» con un
+  trofeo gris, y debajo los ejercicios con sus series. El mismo
+  entrenamiento compartido por enlace se ve con el resumen de Historial
+  (`SessionRecapContent`): las cifras en filas con su icono, «Completed
+  sets», «Personal records» con el trofeo de honor y los récords en un
+  panel. Lo que recibe (`SharedWorkout`) son los campos de un enlace
+  compartido con duración, volumen, series y récords, más los ejercicios.
+- **La página de error del sitio** (texto 26). Cuando una página del sitio
+  falla (lo probé con un error en los efectos de la landing), dice
+  «Something went wrong» / «Ocurrió un error» y, debajo, el texto del error
+  tal cual, en un recuadro de letra de código y en inglés también en español
+  («IntersectionObserver is not available», el de la prueba), con Reintentar
+  e Ir al inicio. Los errores de la app, desde el lote 15 (5a), dicen su
+  descripción y nunca el texto del error.
+
+### 16.1 Textos
+
+- La página de error del sitio: OK 1.
+
+### 16.2 Componentes
+
+- El adjunto de entrenamiento: OK 2.
+- Las fuentes: OK 3.
+
+### 16.3 Lógica (solo con OK)
+
+- La conexión en el servidor: OK 4.
+- Un 5xx sin código: OK 5.
+- Los metadatos: OK 6.
+- Los enlaces que cruzan de raíz: OK 7.
+- Las precargas a la app: OK 8.
+- El JavaScript cruzado: OK 9.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **La página de error del sitio** (texto 26): (a) dice su descripción, «An
+   unexpected error occurred.» / «Ocurrió un error inesperado.»
+   (`core.appError.fallbackMessage`), como los cinco de la app desde el lote
+   15 (5a), nunca el texto del error. Sin textos nuevos. (b) Como hoy.
+   Recomiendo (a).
+2. **El adjunto de entrenamiento** (componente 29): (a) sus cifras y sus
+   récords son el resumen de Historial (`SessionRecapContent`), con sus
+   datos llevados a la forma del enlace compartido
+   (`sharedRecapToRecapView`, con duración, volumen, series y récords), y
+   debajo siguen los ejercicios con sus series, como hoy. Dice «Completed
+   sets» y «Personal records», y «No new personal records in this session.»
+   cuando no hubo, textos que ya existen; el volumen con un decimal, como el
+   resumen; los pesos en la unidad de quien lee, como hoy; y un `h2` oculto
+   sobre el resumen, como el enlace compartido. Sin cambios en la API. (b)
+   Lo mismo sin los ejercicios: queda igual al enlace compartido, pero el
+   adjunto deja de mostrar las series de cada ejercicio, que MSG-10 promete.
+   (c) Como hoy. Recomiendo (a).
+3. **Las fuentes** (componente 30): (a) `font-display: optional` en las
+   fuentes de las dos raíces: una fuente que llega más de 0,1 s después del
+   primer pintado no se usa en esa visita, y nada salta. En producción pasó
+   en 3 de las 91 cargas medidas (dos corridas de escritorio y una primera
+   carga en frío): esas visitas siguen con la cara de reemplazo del lote 8,
+   la de las medidas de la real, hasta la próxima carga. A cambio, Chrome
+   puede demorar el primer pintado hasta 0,1 s esperando una fuente
+   precargada con `optional`, justo en esas cargas: lo mido en la crítica.
+   (b) Como hoy (`swap`): en esas visitas la página salta cuando llega la
+   fuente, hasta 0,0141 en lo medido. Es una decisión de diseño. Recomiendo
+   (a): tu regla es CLS 0 también con la fuente tarde, y en producción casi
+   nunca llega tarde.
+4. **La conexión en el servidor** (lógica 11): (a) solo el navegador toma
+   `navigator.onLine`; en el servidor TanStack queda «con conexión», y una
+   lectura dibujada ahí está «cargando». Hoy no cambia ninguna pantalla (las
+   tres ya dibujan su carga); evita que la próxima dibuje su error. Una
+   línea del proveedor. (b) Como hoy. Recomiendo (a).
+5. **Un 5xx sin código** (lógica 12): (a) un pedido que falla sin un código
+   que la app conozca (un 5xx, un 4xx sin código, o un pedido que no llegó
+   al servidor) dice solo su título; un rechazo con código sigue diciendo
+   por qué, y un error que escribe la app, sus palabras. Se decide en un
+   lugar (`apiErrorMessage`). Los seis lugares donde el mensaje era el único
+   texto (borrar la cuenta, el próximo bloque, registrar un entrenamiento
+   pasado, las metas, los lugares de entrenamiento y quitar un entrenamiento
+   registrado) dicen «An unexpected error occurred.» / «Ocurrió un error
+   inesperado.»; los cinco que ya tenían su frase para lo que no es un error
+   («Check your connection», «Try again»...) la dicen también para estos;
+   Moderación dice su frase sin «Internal server error» delante. Sin textos
+   nuevos. (b) Solo los 5xx y el pedido que no llegó: un 4xx sin código
+   sigue diciendo el texto del servidor, en inglés. (c) Como hoy. Recomiendo
+   (a).
+6. **Los metadatos** (lógica 13): (a) `htmlLimitedBots` para todos en
+   `next.config`: título, descripción, `noindex` y canonical en el `<head>`
+   de las tres páginas por pedido, para cualquiera que las pida. Medido: el
+   primer byte no cambia (si un día los metadatos leyeran datos, demorarían
+   la respuesta). (b) Como hoy: en el `<head>` para los bots que Next conoce
+   y en el cuerpo para el resto (según Next, Google los lee igual).
+   Recomiendo (a).
+7. **Los enlaces que cruzan de raíz** (lógica 14): (a) llevan
+   `prefetch={false}`, como pide la regla: la marca del layout público
+   (69 KB menos en cada página pública) y los siete de Precios a la app,
+   como ya los tienen el pie y las preguntas de la landing (llegar al final
+   de Precios deja de bajar 457 KB). El clic ya era una carga completa. (b)
+   Solo la marca. (c) Como hoy. Recomiendo (a).
+8. **Las precargas a la app** (lógica 15): (a) ningún enlace de una página
+   sin sesión a la app precarga: Login baja 601 KB menos, registro 523 y
+   Términos 280, y abrir cualquiera de esas páginas tarda 0,2 s más sin
+   limitar la red, de 0,2 a 0,3 s más en 4G y de 0,6 a 0,8 s más en la red
+   lenta. (b) Solo los enlaces a las cinco páginas legales dejan de
+   precargar, estén donde estén (`LegalLinks` al pie de las páginas públicas
+   y de entrada, la línea de consentimiento del registro y de Planes, los
+   enlaces de los textos legales y las preguntas de Planes): Login y
+   registro bajan 437 KB menos cada uno y Términos 79 (Privacidad, que
+   enlaza en su texto); iniciar sesión, crear la cuenta y recuperar la
+   contraseña siguen abriendo al instante, y una página legal tarda lo de
+   (a). (c) Cada grupo de la app lleva solo sus mensajes: cada precarga
+   bajaría de sus 86 KB sin perder la velocidad, pero es arquitectura (qué
+   mensajes lee cada página), no de este lote. (d) Como hoy. Recomiendo (b).
+9. **El JavaScript cruzado** (lógica 16): (a) los tres archivos del servidor
+   de la app que dibujan un enlace a ese nivel (el layout público,
+   `LegalLinks` y la página de «no encontrado») lo dibujan con un componente
+   de cliente propio, `AppLink` (el `Link` de Next, sin cambios):
+   `next/link` queda como módulo de cliente solo de las entradas del sitio
+   (que lo dibujan desde diez archivos), y ninguna raíz puede recibir los
+   trozos de la otra, gane la entrada que gane. La prueba de las dos raíces
+   pasa a contar los paquetes, la página de la landing y el `[...rest]` de
+   la app (con la base falla, por `next/link`), y el e2e de CI, que corre
+   una build de producción, revisa que la landing no pida trozos de la app
+   ni las páginas de la app los del sitio. Un componente nuevo, sin nada
+   visible. (b) Solo la prueba y el control, sin el arreglo: fallarían con
+   builds como esta base y la de producción. (c) Como hoy. Recomiendo (a).
+
+Textos nuevos: ninguno. Cambiados: ninguno (con 1a, 2a y 5a salen textos que
+ya existen en lugares nuevos, y dejan de salir el texto del error del sitio
+y «Internal server error»). Componentes nuevos: uno (9a, `AppLink`).
+Enmiendas del diseño: ninguna (3a es una decisión de diseño; queda en
+Decisiones).
+
+### Fuera de este lote
+
+- 8c, los mensajes por grupo: a «Para después» si elegís (b).
+- Dentro de la app, `next/link` toma los trozos de la entrada de la app que
+  gane: hoy, en Login, los del layout público, sin bajar nada de más (son
+  trozos que Login ya pide). 9a no lo cambia.
+- El canonical de las páginas de la app apunta a la portada (lote 7, en
+  «Para después»): con 6a sigue igual, en el `<head>`.
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`). Las
+sondas de esta base contra la build nueva: qué trozos pide cada página (la
+landing, ninguno de la app; Login, Términos, un perfil y `/offline`, ninguno
+del sitio); la página de error del sitio a 320, 390 y 1440, en los dos
+idiomas y temas; el adjunto y el enlace compartido a
+320/375/390/768/1280/1440, en los dos temas y en español, con teclado y
+orden de títulos; el formulario de Arrepentimiento y Ajustes › Privacidad
+con un 500, en los dos idiomas; el HTML de las tres páginas por pedido con
+un navegador y con un bot (estado, metadatos, primer byte); las precargas de
+Términos, Privacidad, Login y registro, y Precios recorrida hasta el final
+(nada de la app); con 8, los clics sin precarga en las tres redes. CLS
+normal, con la fuente tarde y con scroll (`cls.spec.ts`), en las pantallas
+del 30. Lighthouse de la landing, Términos y Login (10 corridas del
+teléfono) contra la base. Barrido completo con las suites de interacción, en
+inglés y en español: 3a toca todas las páginas. Tests (la regla de los
+errores en los dos idiomas, la prueba de las dos raíces), typecheck, lint y
+build. Ya en `main`: los trozos de cada raíz, las precargas y las fuentes
+contra el primer pintado, en producción.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -4974,6 +5275,26 @@ Lote 15 en `main` (producción, `55284696`, Vercel
 | 2026-12-12 | ídem, las 15 | prod | lo que baja al cargar sin usarlo | `(site)/page`, el JavaScript de la landing (15,3 KB, pedido a los 380 ms) y otros 5 trozos: los 6 solo los pide la fila de `next/link` en el HTML (la fila lista 14 trozos, con `(site)/page`); 41 KB (mediana de las 15) |
 | 2026-12-12 | HTML sin sesión: Login, registro, recuperar contraseña, las cinco legales y de consumo, un perfil y una rutina compartida (enlaces que no existen), `/offline` | prod | pide `(site)/page` | todas, salvo `/offline` |
 | 2026-12-12 | Login, Lighthouse de los lotes 12, 13 y 14 (producción, ya en sus carpetas) | prod | `(site)/page` al cargar; lo que precarga | 12 y 14 sí, 13 no; siete páginas de la app, 85,5–86,3 KB cada una: 601 KB de 1.544 (lote 13) y 603 de 1.581 (lote 14), medianas de 15 |
+
+Base del lote 16 (build local `lote16-antes`, `43ee4c74`, y producción
+`55284696` sin iniciar sesión):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-13 | Manifiestos de cliente (`page_client-reference-manifest.js`) de la landing, Términos, Login, un perfil, Inicio, `/offline` y Precios | base | a qué trozos lleva `next/link` | los 9 de la entrada `(app)/(public)/layout` en las cinco del nivel de `[locale]` (la landing incluida); `/offline` y Precios, los suyos |
+| 2026-12-13 | La landing (con la cookie de vista previa), Términos, Login, registro, un perfil, `/offline` | base | trozos que solo pide la fila de `next/link`, al cargar | la landing: 6, 76,3 KB transferidos (264 KB sin comprimir: el trozo del layout público y cinco con el cliente de Supabase y lo que lo usa); `next/link` está en un trozo que la landing ya pide; las demás, 0 (en `/offline`, los suyos) |
+| 2026-12-13 | Rutina compartida, entrenamiento compartido y perfil público, sin sesión, 7 pedidos por caso | base | HTML del servidor: estado / título, `noindex` y canonical / primer byte, mediana | carga (`aria-busy`) en las tres; con un navegador, en el cuerpo; con el bot de WhatsApp, en el `<head>` / navegador 84, 82 y 60 ms; bot 77, 58 y 58 ms (Términos, estática: 15 y 18) |
+| 2026-12-13 | Login y Términos, teléfono (Pixel 7), 5 cargas por caso: sin limitar la red, 4G (9 Mbps, 60 ms) y la red del teléfono de Lighthouse (1,6 Mbps, 150 ms, CPU ×4) | prod | primer pintado / fin de la última de las 7 fuentes, medianas | Login 380 / 336, 476 / 438, 1.532 / 1.467 ms; Términos 404 / 316, 516 / 459, 1.724 / 1.469 ms; en las 30, ninguna fuente termina después del primer pintado |
+| 2026-12-13 | Lighthouse de producción de los lotes 13, 14 y 15 (60 corridas, ya en sus carpetas) | prod | la última fuente, contra el primer pintado | 8 después; 2 más de 0,1 s después (escritorio: 360 / 520 y 399 / 564 ms) |
+| 2026-12-13 | Login, primera carga en frío de la sesión, sin limitar la red | prod | primer pintado / última fuente | 3.100 / 3.245 ms |
+| 2026-12-13 | Términos → Login, Login → registro y Login → Términos, teléfono (Pixel 7), 5 por caso, con las precargas y sin ellas (el observador de enlaces de Next inerte y el clic sin pasar por encima: lo que haría `prefetch={false}`), navegación suave en todas | prod | lo bajado antes del clic; del clic al `h1` nuevo, mediana (sin limitar / 4G / lenta) | con la precarga / sin ella, en ms (sin limitar; 4G; lenta): Términos → Login 40 / 223; 40 / 335; 413 / 1.239. Login → registro 28 / 184; 27 / 211; 588 / 1.308. Login → Términos 59 / 217; 39 / 229; 1.101 / 1.719. Antes del clic: Términos 1.133 y 784 KB, Login 1.488 y 887. En la primera corrida, un caso de la red lenta no llegó al `h1` en 60 s; la red lenta, repetida sola, no falló ninguno |
+| 2026-12-13 | ídem, primera forma: rechazando los pedidos de precarga | prod | descartada | Next carga la página entera cuando falla una precarga, y rechazar pedidos apaga la caché: el clic bajaba 887 KB. No mide `prefetch={false}` |
+| 2026-12-13 | Términos, Privacidad, Login y registro, teléfono, 3 cargas por caso: todo como hoy, sin precargar la marca (`/`), sin precargar las cinco páginas legales, sin ninguna de las dos, y sin ninguna precarga | prod | lo bajado después de cargar, mediana | como hoy / sin la marca / sin las legales / sin las dos / sin ninguna, en KB: Términos 1.133 / 1.063 / 1.053 / 984 / 784; Privacidad 1.053 / 984 / 1.053 / 984 / 783; Login 1.488 / 1.488 / 1.052 / 1.052 / 887; registro 1.329 / 1.329 / 892 / 892 / 806. La marca son 69 KB en cada página pública; las cinco legales, 437 KB en Login y en registro y 79 en Términos |
+| 2026-12-13 | Las 12 páginas del sitio (la landing con la cookie de vista previa), teléfono, recorridas hasta el final y con todas sus preguntas abiertas | prod | qué precargan de la app | solo Precios: al llegar al pie precarga Reembolsos, Baja y Arrepentimiento y baja 19 trozos de la app, con el cliente de Supabase: 707 KB después de cargar, contra 250 sin esas precargas (dos corridas iguales). La landing, Funciones, sus seis páginas y las tres de casos de uso, nada de la app (172 a 288 KB después de cargar, todo del sitio) |
+| 2026-12-13 | Pedidos que dicen el texto de un error (`useApiErrorMessage`), en el código | base | dónde lo muestran | 86 llamadas en 64 archivos: 64 avisos y 10 `InlineError` bajo su título, 6 como único texto, 2 dentro de una frase, 4 ya con su reemplazo; nadie pasa el reemplazo del hook |
+| 2026-12-13 | Arrepentimiento (sin sesión) y Ajustes › Privacidad (con sesión), con el envío en 500 sin código, inglés y español | base | qué dice | Arrepentimiento (390): «The request could not be sent» / «No se pudo enviar el pedido» y debajo «Internal server error», en los dos idiomas; Ajustes › Privacidad, el aviso (390 en los dos idiomas, 1440 en inglés): «Could not update discovery» / «No se pudo actualizar el descubrimiento» y «Internal server error» |
+| 2026-12-13 | La página de error del sitio, con un `IntersectionObserver` que falla en los efectos de la landing, 320, 390 y 1440, dos idiomas y dos temas | base | qué dice | los 12 casos: «Something went wrong» / «Ocurrió un error», el texto del error en un recuadro de letra de código, en inglés en los dos idiomas, y Reintentar e Ir al inicio; sin desborde; en consola, solo los dos errores de la prueba |
+| 2026-12-13 | El adjunto de entrenamiento de un mensaje y el enlace compartido, 320/375/390/768/1280/1440, dos temas, y en español a 320 y 390 | base | capturas; lo que dibuja cada uno | el adjunto (390, oscuro): cifras en tres columnas sin iconos (Duration 1h 10m, Sets 17, Volume 5,977 kg), «Records set» con cuatro récords y el trofeo gris, «Exercises» con cinco ejercicios y sus series. El enlace compartido del mismo entrenamiento: las cifras en filas con icono («Completed sets»), «Personal records» con el trofeo de honor, los cambios de progresión y las notas. Los 32 casos sin desborde, sin errores de consola, sin objetivos chicos ni contraste bajo (las primeras capturas en inglés salieron con el backend reiniciándose; están repetidas) |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
