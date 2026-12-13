@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { InlineError } from '@/components/layout/inline-error'
+import { inlineLink } from '@/components/ui/inline-link'
 import { RankCrest } from '@/features/achievements/rank-crest'
 import { achievementText, exerciseLabel, rankText } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
@@ -153,10 +154,7 @@ export function FeaturedAccomplishments({
 				<p className="type-body-sm py-3 text-ink-3">
 					{t.rich('featuredEmpty', {
 						link: chunks => (
-							<Link
-								href="/settings"
-								className="text-primary underline-offset-4 hover:underline"
-							>
+							<Link href="/settings" className={inlineLink}>
 								{chunks}
 							</Link>
 						),

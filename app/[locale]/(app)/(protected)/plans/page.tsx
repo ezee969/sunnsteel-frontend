@@ -18,6 +18,7 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from '@/components/ui/accordion'
+import { inlineLink } from '@/components/ui/inline-link'
 import { PlanCheckout } from '@/features/billing/plan-checkout'
 import { PlanComparisonTable } from '@/features/billing/plan-comparison-table'
 import type { Locale } from '@/i18n/config'
@@ -27,9 +28,6 @@ import { clearHandoff } from '@/lib/site/handoff'
 import { checkoutOfferState, formatPlanPrice } from '@/lib/utils/checkout'
 import { currentPlan } from '@/lib/utils/plans'
 import { PRO_OUTCOMES } from '@/lib/utils/pro-offer'
-
-const linkClass =
-	'text-foreground underline underline-offset-4 hover:text-ink-2'
 
 const FAQ = ['cancel', 'trial', 'refund', 'charge', 'leaving'] as const
 
@@ -71,12 +69,12 @@ export default function PlansPage() {
 			case 'cancel':
 				return t.rich('faq.cancel.a', {
 					settings: chunks => (
-						<Link href="/settings/account" className={linkClass}>
+						<Link href="/settings/account" className={inlineLink}>
 							{chunks}
 						</Link>
 					),
 					cancellation: chunks => (
-						<Link href="/baja" className={linkClass}>
+						<Link href="/baja" className={inlineLink}>
 							{chunks}
 						</Link>
 					),
@@ -87,12 +85,12 @@ export default function PlansPage() {
 				return t.rich('faq.refund.a', {
 					days: REVOCATION_WINDOW_DAYS,
 					revocation: chunks => (
-						<Link href="/arrepentimiento" className={linkClass}>
+						<Link href="/arrepentimiento" className={inlineLink}>
 							{chunks}
 						</Link>
 					),
 					refunds: chunks => (
-						<Link href="/reembolsos" className={linkClass}>
+						<Link href="/reembolsos" className={inlineLink}>
 							{chunks}
 						</Link>
 					),

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { inlineLink } from '@/components/ui/inline-link'
 import { SendInMessageDialog } from '@/features/messages/send-in-message'
 import { ScheduleMonthView } from '@/features/schedule/schedule-month-view'
 import { useScheduleData } from '@/features/schedule/use-schedule-data'
@@ -107,10 +108,7 @@ export function ConsistencyCalendar() {
 					) : null}
 					<p className="type-body-sm text-ink-3">
 						{t('footer')}{' '}
-						<Link
-							href="/schedule"
-							className="text-primary underline-offset-4 hover:underline"
-						>
+						<Link href="/schedule" className={inlineLink}>
 							{t('openSchedule')}
 						</Link>
 					</p>

@@ -9,6 +9,7 @@ import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { inlineLink } from '@/components/ui/inline-link'
 import { useToast } from '@/components/ui/toast'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import {
@@ -109,10 +110,7 @@ export function BlockedMembersCard() {
 					<p className="type-body-sm py-4 text-ink-3">
 						{t.rich('empty', {
 							link: chunks => (
-								<Link
-									href="/search"
-									className="text-primary underline-offset-4 hover:underline"
-								>
+								<Link href="/search" className={inlineLink}>
 									{chunks}
 								</Link>
 							),

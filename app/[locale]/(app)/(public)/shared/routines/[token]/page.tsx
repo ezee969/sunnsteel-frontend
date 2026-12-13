@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 
 import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
+import { inlineLink } from '@/components/ui/inline-link'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CloneSharedRoutine } from '@/features/routines/components/CloneSharedRoutine'
 import { SharedRoutineView } from '@/features/routines/components/SharedRoutineView'
@@ -72,7 +73,7 @@ export default function SharedRoutinePage() {
 				<p className="type-body-sm max-w-[68ch] text-ink-3">
 					<Link
 						href={`/login?redirectTo=/shared/routines/${token}`}
-						className="text-primary underline-offset-4 hover:underline"
+						className={inlineLink}
 					>
 						{t('signInLinkLabel')}
 					</Link>{' '}

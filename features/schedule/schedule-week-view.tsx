@@ -16,6 +16,7 @@ import { Explanation } from '@/components/layout/explanation'
 import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
+import { inlineLink } from '@/components/ui/inline-link'
 import { touchTarget } from '@/components/ui/touch-target'
 import { useWeekStartsOn } from '@/hooks/use-week-starts-on'
 import type { Locale } from '@/i18n/config'
@@ -425,7 +426,7 @@ export function ScheduleWeekView({
 											routine: chunks => (
 												<Link
 													href={`/routines/${rotation.routineId}`}
-													className="text-foreground underline-offset-4 hover:underline"
+													className={inlineLink}
 												>
 													{chunks}
 												</Link>

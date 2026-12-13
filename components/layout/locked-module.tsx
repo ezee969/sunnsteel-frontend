@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/ui/button'
+import { inlineLink } from '@/components/ui/inline-link'
 import { cn } from '@/lib/utils'
 
 /**
@@ -66,10 +67,7 @@ export function PlanLimitNote({
 				className="mr-1.5 inline size-3.5 align-[-2px] text-ink-2"
 			/>
 			{children}{' '}
-			<Link
-				href="/plans"
-				className="text-foreground underline underline-offset-4 hover:text-ink-2"
-			>
+			<Link href="/plans" className={inlineLink}>
 				{t('comparePlans')}
 			</Link>
 		</p>

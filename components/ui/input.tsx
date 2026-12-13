@@ -23,7 +23,7 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
 				// type choice: `text-base` here and `md:text-sm` above keep it.
 				'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-surface-sunk disabled:text-ink-3',
 				'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40',
-				// A date or time field's parts (the calendar button, the hour and
+				// A date, time or month field's parts (the calendar button, the hour and
 				// minute segments) take focus inside the browser's own shadow tree,
 				// where the field matches neither `:focus` nor `:focus-visible`: Tab
 				// reached them with no ring (the time fields: ui-pass lote 6).
@@ -31,6 +31,8 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
 				// focus worth showing.
 				'[&[type=date]:focus-within]:border-ring [&[type=date]:focus-within]:ring-2 [&[type=date]:focus-within]:ring-ring/40',
 				'[&[type=time]:focus-within]:border-ring [&[type=time]:focus-within]:ring-2 [&[type=time]:focus-within]:ring-ring/40',
+				// The month field too (Moderation › Charges, ui-pass lote 15).
+				'[&[type=month]:focus-within]:border-ring [&[type=month]:focus-within]:ring-2 [&[type=month]:focus-within]:ring-ring/40',
 				'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/40',
 				className,
 			)}

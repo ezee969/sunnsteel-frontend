@@ -20,6 +20,7 @@ import { EmptyModule } from '@/components/layout/empty-module'
 import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
+import { inlineLink } from '@/components/ui/inline-link'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -561,10 +562,7 @@ export function ExerciseCatalog() {
 								{t('historyInline')}{' '}
 								<button
 									type="button"
-									className={cn(
-										'text-primary underline-offset-4 hover:underline',
-										touchTarget,
-									)}
+									className={cn(inlineLink, touchTarget)}
 									onClick={() => void trained.refetch()}
 								>
 									{t('retry')}
