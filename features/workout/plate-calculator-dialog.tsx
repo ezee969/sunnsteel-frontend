@@ -25,7 +25,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import type { Locale } from '@/i18n/config'
 import { useTrainingLocations } from '@/lib/api/hooks/useTrainingLocations'
@@ -55,7 +54,6 @@ export const PlateCalculatorDialog = ({
 	open,
 	onOpenChange,
 }: PlateCalculatorDialogProps) => {
-	const errorText = useApiErrorMessage()
 	const locale = useLocale() as Locale
 	const t = useTranslations('workout.plateCalculator')
 	const tLocations = useTranslations('settings.trainingLocations')
@@ -137,7 +135,6 @@ export const PlateCalculatorDialog = ({
 				) : error ? (
 					<InlineError
 						title={tLocations('loadFailed')}
-						message={errorText(error)}
 						onRetry={() => refetch()}
 						retrying={isFetching}
 					/>

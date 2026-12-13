@@ -107,7 +107,8 @@
 		"targetShort": "{short} of {targeted} short ({percent}%)",
 		"points": " points",
 		"liftChange": "Best estimated 1RM {previous} → {current}, {change}",
-		"noLifts": "No lift with a loaded set was trained in both periods."
+		"noLifts": "No lift with a loaded set was trained in both periods.",
+		"dialogTitle": "Compare {name}"
 	},
 	"body": {
 		"noChange": "No change",

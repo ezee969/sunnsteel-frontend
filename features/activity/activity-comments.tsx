@@ -125,7 +125,7 @@ function CommentThread({
 			) : comments.error ? (
 				<InlineError
 					className="my-2"
-					title={errorText(comments.error)}
+					title={t('commentsLoadError')}
 					onRetry={() => void comments.refetch()}
 					retrying={comments.isFetching}
 				/>

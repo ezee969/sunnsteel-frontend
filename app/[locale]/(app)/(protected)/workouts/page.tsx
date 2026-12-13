@@ -12,7 +12,6 @@ import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
 import { TrainAnotherDayDialog } from '@/features/workout/train-another-day-dialog'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useActiveSession } from '@/lib/api/hooks/useWorkoutSession'
 import { useComponentPreloading } from '@/lib/utils/dynamic-imports'
 
@@ -20,12 +19,10 @@ export default function WorkoutsIndexPage() {
 	const t = useTranslations('workout.page')
 	const router = useRouter()
 	const { preloadOnHover } = useComponentPreloading()
-	const errorText = useApiErrorMessage()
 	const {
 		data: active,
 		isLoading,
 		isError,
-		error,
 		refetch,
 		isFetching,
 	} = useActiveSession()
@@ -97,7 +94,6 @@ export default function WorkoutsIndexPage() {
 				{masthead()}
 				<InlineError
 					title={t('errorTitle')}
-					message={errorText(error)}
 					onRetry={() => void refetch()}
 					retrying={isFetching}
 				/>

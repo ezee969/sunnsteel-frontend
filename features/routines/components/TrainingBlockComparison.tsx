@@ -62,7 +62,9 @@ export function TrainingBlockComparisonDialog({
 		<Dialog open onOpenChange={open => !open && onClose()}>
 			<DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
 				<DialogHeader>
-					<DialogTitle>Compare {block.name}</DialogTitle>
+					<DialogTitle>
+						{tCompare('dialogTitle', { name: block.name })}
+					</DialogTitle>
 					<DialogDescription>
 						{data
 							? describeComparisonScope(data, tCompare)

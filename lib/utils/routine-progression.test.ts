@@ -30,8 +30,8 @@ describe('progression scheme names', () => {
 			].map(scheme => progressionSchemeLabel(scheme, enBuilder)),
 		).toEqual([
 			'None',
-			'Double Progression',
-			'Dynamic Double Progression',
+			'Double progression',
+			'Dynamic double progression',
 			'8-week block (LP)',
 		])
 		expect(progressionSchemeLabel('LINEAR_PERIODIZATION', esBuilder)).toBe(

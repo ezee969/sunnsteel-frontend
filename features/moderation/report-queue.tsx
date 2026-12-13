@@ -156,7 +156,6 @@ export function ReportQueue() {
 			) : queue.error ? (
 				<InlineError
 					title={t('reportsFailed')}
-					message={errorText(queue.error)}
 					onRetry={() => void queue.refetch()}
 				/>
 			) : reports.length ? (

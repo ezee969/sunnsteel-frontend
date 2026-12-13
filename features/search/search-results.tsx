@@ -10,7 +10,6 @@ import { InlineError } from '@/components/layout/inline-error'
 import { PageTabs } from '@/components/layout/page-tabs'
 import { ShowMoreButton, useShowMore } from '@/components/layout/show-more'
 import { Button } from '@/components/ui/button'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useLoadMoreOnScroll } from '@/hooks/use-load-more-on-scroll'
 import { useSearchPages, useSearchPreview } from '@/lib/api/hooks/useSearch'
 import {
@@ -114,7 +113,6 @@ function ResultSection({
 
 function AllResults({ query }: { query: string }) {
 	const t = useTranslations('social.search')
-	const apiError = useApiErrorMessage()
 	const preview = useSearchPreview(query)
 	const own = useOwnMatches(query)
 	const limit = SEARCH_ALL_VIEW_LIMIT
@@ -139,7 +137,11 @@ function AllResults({ query }: { query: string }) {
 		<div className="space-y-10">
 			{preview.isError ? (
 				// §28.6: a failed read is never crimson text.
-				<InlineError title={apiError(preview.error)} />
+				<InlineError
+					title={t('resultsLoadError')}
+					onRetry={() => void preview.refetch()}
+					retrying={preview.isFetching}
+				/>
 			) : null}
 			{preview.isLoading ? (
 				<ResultSection title={t('views.members')}>
@@ -320,9 +322,21 @@ function PageFooter({
 	)
 }
 
-function PagesError({ error }: { error: unknown }) {
-	const apiError = useApiErrorMessage()
-	return <InlineError title={apiError(error)} />
+function PagesError({
+	onRetry,
+	retrying,
+}: {
+	onRetry: () => void
+	retrying: boolean
+}) {
+	const t = useTranslations('social.search')
+	return (
+		<InlineError
+			title={t('resultsLoadError')}
+			onRetry={onRetry}
+			retrying={retrying}
+		/>
+	)
 }
 
 function MemberPages({ query }: { query: string }) {
@@ -330,7 +344,13 @@ function MemberPages({ query }: { query: string }) {
 	const { pages, sentinel } = useServerPages('members', query)
 	const items = pages.data?.pages.flatMap(page => page.items) ?? []
 	if (pages.isLoading) return <ResultRowsLoading rows={5} />
-	if (pages.isError) return <PagesError error={pages.error} />
+	if (pages.isError)
+		return (
+			<PagesError
+				onRetry={() => void pages.refetch()}
+				retrying={pages.isFetching}
+			/>
+		)
 	if (!items.length) {
 		return (
 			<>
@@ -413,7 +433,10 @@ function RoutineLists({ query }: { query: string }) {
 				{pages.isLoading ? (
 					<ResultRowsLoading />
 				) : pages.isError ? (
-					<PagesError error={pages.error} />
+					<PagesError
+						onRetry={() => void pages.refetch()}
+						retrying={pages.isFetching}
+					/>
 				) : shared.length ? (
 					<>
 						<ul>
@@ -439,7 +462,13 @@ function WorkoutPages({ query }: { query: string }) {
 	const { pages, sentinel } = useServerPages('workouts', query)
 	const items = pages.data?.pages.flatMap(page => page.items) ?? []
 	if (pages.isLoading) return <ResultRowsLoading rows={5} />
-	if (pages.isError) return <PagesError error={pages.error} />
+	if (pages.isError)
+		return (
+			<PagesError
+				onRetry={() => void pages.refetch()}
+				retrying={pages.isFetching}
+			/>
+		)
 	if (!items.length)
 		return <EmptyLine>{t('workoutsNone', { query })}</EmptyLine>
 	return (

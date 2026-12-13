@@ -91,10 +91,10 @@ test('a new member signs in, builds a routine from a template and trains it to i
 
 	await test.step('log three sets and finish', async () => {
 		for (let set = 0; set < 3; set++) await logCurrentSet(page, '5', '40')
-		await page.getByRole('button', { name: 'Finish Session' }).first().click()
+		await page.getByRole('button', { name: 'Finish session' }).first().click()
 		await page
 			.getByRole('alertdialog')
-			.getByRole('button', { name: 'Finish Session' })
+			.getByRole('button', { name: 'Finish session' })
 			.click()
 	})
 

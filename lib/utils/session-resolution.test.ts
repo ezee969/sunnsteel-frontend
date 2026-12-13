@@ -11,7 +11,7 @@ describe('getSessionResolutionCopy', () => {
 	it('uses finish copy for a completed resolution', () => {
 		expect(getSessionResolutionCopy('COMPLETED', en)).toMatchObject({
 			title: 'Finish session',
-			confirmLabel: 'Finish Session',
+			confirmLabel: 'Finish session',
 			pendingLabel: 'Finishing...',
 		})
 	})

@@ -5,7 +5,6 @@ import { useEffect } from 'react'
 
 import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useReportBoundaryError } from '@/lib/observability/report-error'
 import { logger } from '@/lib/utils/logger'
 
@@ -18,7 +17,6 @@ export default function RootError({
 }) {
 	// PLAT-02: reported unless it is the API refusing (a 4xx).
 	useReportBoundaryError(error)
-	const errorText = useApiErrorMessage()
 	const t = useTranslations('core.appError')
 
 	useEffect(() => {
@@ -28,10 +26,7 @@ export default function RootError({
 	// Replaces every layout below the root, so it brings its own page grid.
 	return (
 		<main className="ledger-page py-10 md:py-16">
-			<RouteError
-				title={t('title')}
-				message={errorText(error) || t('fallbackMessage')}
-			>
+			<RouteError title={t('title')} description={t('fallbackMessage')}>
 				<Button onClick={() => reset()}>{t('tryAgain')}</Button>
 				<Button variant="outline" onClick={() => window.location.assign('/')}>
 					{t('goHome')}

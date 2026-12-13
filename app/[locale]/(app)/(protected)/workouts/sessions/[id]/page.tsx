@@ -518,7 +518,7 @@ export default function ActiveSessionPage() {
 			<div className="ledger-page py-6 md:py-8">
 				<RouteError
 					title={t('errorTitle')}
-					message={errorText(error) || t('failedToLoadSession')}
+					description={t('failedToLoadSession')}
 				>
 					<Button onClick={handleBack}>{t('goBack')}</Button>
 				</RouteError>

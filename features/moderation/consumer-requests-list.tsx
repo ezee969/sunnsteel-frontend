@@ -22,7 +22,6 @@ import {
  */
 export function ConsumerRequestsList() {
 	const t = useTranslations('social.moderationPage.requestsSection')
-	const errorText = useApiErrorMessage()
 	const requests = useConsumerRequests()
 
 	return (
@@ -33,7 +32,6 @@ export function ConsumerRequestsList() {
 			) : requests.isError ? (
 				<InlineError
 					title={t('failed')}
-					message={errorText(requests.error)}
 					onRetry={() => void requests.refetch()}
 					retrying={requests.isFetching}
 				/>

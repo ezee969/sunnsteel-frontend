@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl'
 import { InlineError } from '@/components/layout/inline-error'
 import { LoadingRows } from '@/components/layout/loading-rows'
 import { Button } from '@/components/ui/button'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useModerationHistory } from '@/lib/api/hooks/useModeration'
 import {
 	describeModerationAction,
@@ -19,7 +18,6 @@ import {
  * above the `HIDE_SUBJECT` one, which stays exactly as it was written.
  */
 export function EnforcementRecord() {
-	const errorText = useApiErrorMessage()
 	const t = useTranslations('social.moderationPage')
 	const tModeration = useTranslations('social.moderation')
 	const locale = useLocale()
@@ -35,7 +33,6 @@ export function EnforcementRecord() {
 			) : history.error ? (
 				<InlineError
 					title={t('recordFailed')}
-					message={errorText(history.error)}
 					onRetry={() => void history.refetch()}
 				/>
 			) : actions.length ? (

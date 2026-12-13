@@ -491,7 +491,8 @@
 		"onlyMe": "Solo yo",
 		"yours": "Tuya",
 		"yoursSummary": "Elige quién ve cada entrada o retira alguna. Los valores predeterminados están en <link>Ajustes</link>.",
-		"seeItAs": "Verla como"
+		"seeItAs": "Verla como",
+		"commentsLoadError": "No se pudieron cargar los comentarios"
 	},
 	"profileAchievements": {
 		"recognizedFromHistory": "Reconocido por el historial",
@@ -548,7 +549,8 @@
 		"recentTitle": "Búsquedas recientes",
 		"recentSummary": "Los últimos resultados que abriste desde la búsqueda, guardados en tu cuenta.",
 		"removeRecent": "Quitar {name} de las búsquedas recientes",
-		"clearRecent": "Borrar todo"
+		"clearRecent": "Borrar todo",
+		"resultsLoadError": "No se pudieron cargar los resultados"
 	},
 	"activityPage": {
 		"title": "Actividad",

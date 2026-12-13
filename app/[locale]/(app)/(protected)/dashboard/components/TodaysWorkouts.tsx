@@ -29,7 +29,6 @@ import {
 } from '@/components/ui/card'
 import { ClassicalLoader } from '@/components/ui/classical-loader'
 import { TrainAnotherDayDialog } from '@/features/workout/train-another-day-dialog'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useStartSession } from '@/lib/api/hooks/useWorkoutSession'
 import { cn } from '@/lib/utils'
 import {
@@ -47,9 +46,9 @@ import {
 import { useTodaysWorkouts } from '../hooks/useTodaysWorkouts'
 
 export default function TodaysWorkouts() {
-	const errorText = useApiErrorMessage()
 	const router = useRouter()
 	const tDate = useTranslations('routines.date')
+	const tCard = useTranslations('routines.card')
 	const tPrimary = useTranslations('planning.dashboardPrimary')
 	const tA = useTranslations('planning.dashboardActions')
 	const tDeloads = useTranslations('routines.deloads')
@@ -97,9 +96,7 @@ export default function TodaysWorkouts() {
 	// ui-pass lote 12 (§28.6): a read that fails after the first says what
 	// failed in the design system's own state, never crimson text.
 	if (error) {
-		return (
-			<InlineError title={tA('todayLoadError')} message={errorText(error)} />
-		)
+		return <InlineError title={tA('todayLoadError')} />
 	}
 
 	// DASH-02: one dominant action for the user's current state — resume an
@@ -195,7 +192,8 @@ export default function TodaysWorkouts() {
 													{isRotationRoutine(routine) ? (
 														<>
 															<Repeat className="h-3 w-3" aria-hidden />
-															Next · {routineDayTitle(day, 'long', tDate)}
+															{tCard('next')} ·{' '}
+															{routineDayTitle(day, 'long', tDate)}
 														</>
 													) : (
 														<>

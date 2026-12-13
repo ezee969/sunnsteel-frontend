@@ -232,7 +232,7 @@
 		"checkUsername": "Check the username and try again."
 	},
 	"partnerAction": {
-		"unavailable": "Partner Status Unavailable",
+		"unavailable": "Partner status unavailable",
 		"sendEncouragement": "Send encouragement",
 		"choosePrompt": "Choose a prompt",
 		"encouragementSent": "Encouragement sent",
@@ -491,7 +491,8 @@
 		"onlyMe": "Only me",
 		"yours": "Yours",
 		"yoursSummary": "Choose who sees each entry, or withdraw one. Defaults are in <link>Settings</link>.",
-		"seeItAs": "See it as"
+		"seeItAs": "See it as",
+		"commentsLoadError": "Comments could not be loaded"
 	},
 	"profileAchievements": {
 		"recognizedFromHistory": "Recognized from history",
@@ -548,7 +549,8 @@
 		"recentTitle": "Recent searches",
 		"recentSummary": "The last results you opened from search, kept on your account.",
 		"removeRecent": "Remove {name} from recent searches",
-		"clearRecent": "Clear all"
+		"clearRecent": "Clear all",
+		"resultsLoadError": "Results could not be loaded"
 	},
 	"activityPage": {
 		"title": "Activity",

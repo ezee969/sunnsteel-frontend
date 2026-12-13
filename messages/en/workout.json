@@ -5,13 +5,13 @@
 		"statusInProgress": "In progress",
 		"statusUnknown": "Unknown",
 		"unknownDay": "Unknown Day",
-		"unknownDate": "Unknown Date"
+		"unknownDate": "Unknown date"
 	},
 	"sessionResolution": {
 		"finish": {
 			"title": "Finish session",
 			"prompt": "Are you sure you want to finish your workout session for",
-			"confirmLabel": "Finish Session",
+			"confirmLabel": "Finish session",
 			"pendingLabel": "Finishing...",
 			"successTitle": "Session finished",
 			"successDescription": "Your workout progress was saved.",
@@ -163,7 +163,7 @@
 		"correctSets": "Correct workout",
 		"correctedAgo": "Corrected {time}",
 		"savedCorrectionsLabel": "Saved corrections",
-		"correctSetsHeading": "Correct Workout",
+		"correctSetsHeading": "Correct workout",
 		"weightsInUnit": "Change what you actually did. Weights are in {unit}.",
 		"setCaption": "Set",
 		"weightCaption": "Weight",
@@ -301,7 +301,7 @@
 		"actionsLabel": "Session actions",
 		"discard": "Discard",
 		"finishing": "Finishing...",
-		"finishSession": "Finish Session"
+		"finishSession": "Finish session"
 	},
 	"sessionConfirmationDialog": {
 		"progress": "Progress",
@@ -522,7 +522,7 @@
 		"previousPerformanceUnavailable": "Previous performance is temporarily unavailable.",
 		"workoutNoteHeading": "Workout note",
 		"noNoteYet": "Nothing noted for this workout yet.",
-		"noExercisesTitle": "No Exercises Found",
+		"noExercisesTitle": "No exercises found",
 		"noExercisesBody": "This workout session doesn’t have any exercises to log.",
 		"couldNotRemoveSetTitle": "Could not remove the set",
 		"tryAgain": "Try again.",

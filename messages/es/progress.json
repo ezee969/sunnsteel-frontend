@@ -107,7 +107,8 @@
 		"targetShort": "{short} de {targeted} por debajo ({percent}%)",
 		"points": " puntos",
 		"liftChange": "Mejor 1RM estimado {previous} → {current}, {change}",
-		"noLifts": "Ningún ejercicio con una serie cargada se entrenó en los dos periodos."
+		"noLifts": "Ningún ejercicio con una serie cargada se entrenó en los dos periodos.",
+		"dialogTitle": "Comparar {name}"
 	},
 	"body": {
 		"noChange": "Sin cambios",

@@ -20,7 +20,6 @@ import {
 	RoutineWizardData,
 } from '@/features/routines/wizard/types'
 import { WizardStepSkeleton } from '@/features/routines/wizard/WizardStepSkeleton'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 
 const BuildDays = dynamic(
 	() => import('@/features/routines/wizard/BuildDays').then(m => m.BuildDays),
@@ -87,7 +86,6 @@ const mapProgressionScheme = (
 }
 
 export default function EditRoutinePage() {
-	const errorText = useApiErrorMessage()
 	const t = useTranslations('routines.builder')
 	const STEPS = useMemo(
 		() =>
@@ -250,7 +248,7 @@ export default function EditRoutinePage() {
 			return (
 				<InlineError
 					title={t('errorLoadingRoutine')}
-					message={errorText(error) || t('errorLoadingRoutineBody')}
+					message={t('errorLoadingRoutineBody')}
 					onRetry={() => void rereadRoutine()}
 					retrying={rereadingRoutine}
 				/>

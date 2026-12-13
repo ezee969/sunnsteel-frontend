@@ -8,13 +8,11 @@ import { AchievementLedger } from '@/features/achievements/achievement-ledger'
 import { AchievementsRank } from '@/features/achievements/achievements-rank'
 import { ComebackRecognition } from '@/features/achievements/comeback-recognition'
 import { MilestoneProgress } from '@/features/achievements/milestone-progress'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useAchievements } from '@/lib/api/hooks/useAchievements'
 
 export default function AchievementsPage() {
 	const t = useTranslations('achievements.page')
 	const achievements = useAchievements()
-	const errorText = useApiErrorMessage()
 	// UX-26: the rank, comebacks, milestones and ledger all come from this one
 	// read. When it fails the page says so once; the first three used to
 	// render nothing, so the page looked like an account with nothing earned.
@@ -26,7 +24,6 @@ export default function AchievementsPage() {
 			{failed ? (
 				<InlineError
 					title={t('errorTitle')}
-					message={errorText(achievements.error)}
 					onRetry={() => void achievements.refetch()}
 				/>
 			) : (

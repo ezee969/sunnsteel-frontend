@@ -140,7 +140,6 @@ function TrainingReviewPanel() {
 			{usage.isError ? (
 				<InlineError
 					title={t('usageFailed')}
-					message={errorText(usage.error)}
 					onRetry={() => void usage.refetch()}
 					retrying={usage.isFetching}
 				/>
@@ -200,7 +199,6 @@ function TrainingReviewPanel() {
 						{sessions.isError ? (
 							<InlineError
 								title={t('workoutsFailed')}
-								message={errorText(sessions.error)}
 								onRetry={() => void sessions.refetch()}
 								retrying={sessions.isFetching}
 							/>
