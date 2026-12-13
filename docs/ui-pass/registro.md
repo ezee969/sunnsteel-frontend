@@ -1521,6 +1521,24 @@ que contradice una regla documentada se propone como enmienda.
   corrió todavía de punta a punta. Marca «tab overflow» en el frame del
   editor de rutinas: es la fila de días que se desplaza, con su flecha
   (UX-24). No lo propongo.
+- La base del lote 17 (`lote17-antes`): una build de producción local de
+  `4322ea87` con la comprobación de fuentes parcheada (las siete precargas),
+  el backend local y la cuenta de prueba. El backend con `--watch` se
+  reinició cinco veces en su primer minuto, como en las sesiones 37 y 40: lo
+  cambié por el que corre sin el vigilante (`backend-nowatch`, de nuevo en
+  el `launch.json` del workspace; lo saco al cerrar el lote) y comprobé la
+  salud (200) y la verificación (401 a un token malo).
+- La sonda de la foto sube una imagen generada desde Ajustes › Perfil y
+  contesta o corta cada pedido al almacenamiento: no se guardó ningún
+  archivo ni cambió el perfil. Los 24 casos dicen lo mismo: debajo del
+  título, en inglés en los dos idiomas. El aviso llega 2,4–2,5 s después de
+  Guardar porque la subida se intenta tres veces: propuesta nueva, la lógica
+  17.
+- Revisé los demás errores que escribe la app (cada `throw new Error` del
+  código): salen en el idioma del miembro o no llegan a la pantalla. El
+  texto 27 es el único de su tipo.
+- El plan del lote 17, en su sección. Paré los dos servidores y deshice el
+  parche de las fuentes hasta el OK.
 
 ## Auditoría
 
@@ -4223,6 +4241,94 @@ errores en los dos idiomas, la prueba de las dos raíces), typecheck, lint y
 build. Ya en `main`: los trozos de cada raíz, las precargas y las fuentes
 contra el primer pintado, en producción.
 
+## Plan del lote 17 (la foto de perfil)
+
+La única propuesta abierta, el texto 27, con lo que la base encontró en el
+mismo error: la lógica 17. Base: una build de producción local de la rama
+(`lote17-antes`), que es `main` (`1a53274d`) más este registro, con la
+comprobación de fuentes parcheada para medir, el backend local y la cuenta
+de prueba. La sonda sube una imagen desde Ajustes › Perfil y contesta o
+corta cada pedido al almacenamiento: no se guarda ningún archivo y el perfil
+no cambia. Números en Mediciones. Lo de lógica entra solo con su OK.
+
+### Hoy
+
+- **El almacenamiento rechaza la foto** (un 413, con su error): «Your photo
+  was not changed» y debajo «Your photo could not be uploaded: The object
+  exceeded the maximum allowed size»; en español, «Tu foto no se cambió» y
+  debajo lo mismo, en inglés. El aviso llega 2,4–2,5 s después de Guardar:
+  la subida se intentó tres veces.
+- **Sin red**: lo mismo, con «Failed to fetch» después de los dos puntos, en
+  los dos idiomas, y también tres intentos.
+- **Sin sesión en el dispositivo**: debajo del título, «Your session has
+  ended. Sign in again to change your photo.», en los dos idiomas, también a
+  los 2,4–2,5 s, aunque no llega a pedirle nada al almacenamiento.
+- Los 24 casos (los tres, en dos idiomas, a 390 y 1440, en dos temas) dicen
+  lo mismo. Los demás errores que escribe la app salen en el idioma del
+  miembro o no llegan a la pantalla: el texto 27 es el único de su tipo.
+- Los tres intentos: el error de `avatarService` no lleva el código del
+  proveedor, y la regla de reintentos de las escrituras (un 4xx no se
+  reintenta; lo demás, dos veces más, 1 s entre cada una) lo reintenta. Su
+  comentario dice «Only retry mutations once», y son dos.
+
+### 17.1 Textos
+
+- La foto de perfil: OK 1.
+
+### 17.2 Lógica (solo con OK)
+
+- Los reintentos de la foto: OK 2.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **La foto de perfil** (texto 27): (a) una subida que falla dice solo su
+   título, «Your photo was not changed» / «Tu foto no se cambió», como un
+   error sin código desde el lote 16 (5a), sea un rechazo del almacenamiento
+   o la red; sin sesión dice debajo «Your session has ended. Sign in again
+   to change your photo.» / «Tu sesión terminó. Inicia sesión de nuevo para
+   cambiar tu foto.», desde los mensajes. `avatarService` deja de escribir
+   frases: dice qué falló, y Ajustes elige el texto. (b) Como (a), y la
+   subida fallida dice además «Try again.» / «Inténtalo de nuevo.»: otro
+   texto nuevo, y distinto de los demás avisos sin código. (c) Como hoy.
+   Recomiendo (a).
+2. **Los reintentos de la foto** (lógica 17): (a) el error de la foto lleva
+   el código del proveedor, así que un rechazo (4xx) y la sesión terminada
+   no se reintentan y el aviso llega enseguida; sin red o con un 5xx, dos
+   reintentos, como hoy. Ajustes lee el mismo error que en 1. (b) Como hoy.
+   Recomiendo (a).
+
+Textos nuevos: uno, el español de la sesión terminada (su inglés es el de
+hoy, que pasa del código a los mensajes sin cambiar); con 1b, dos más.
+Cambiados: con 1a, la subida fallida deja de decir «Your photo could not be
+uploaded: …». Componentes nuevos: ninguno. Enmiendas del diseño: ninguna.
+
+### Fuera de este lote
+
+- Decir por qué falló la subida: el almacenamiento lo dice en inglés y sin
+  un código que la app conozca, y Ajustes ya revisa el formato y el tamaño
+  antes de recortar. No lo propongo.
+- Un enlace a Login en el aviso de la sesión terminada: cambia lo que hace
+  el aviso. No lo propongo.
+- Con el 17 en `main` no queda ninguna propuesta abierta; «Para después»
+  tiene ocho, que entran solo con tu OK. Propongo cerrar la pasada con un
+  resumen en este registro: qué cambió, lo que se midió antes y después, y
+  lo que queda.
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`), con
+la comprobación de fuentes parcheada para medir. La sonda de esta base
+contra la build nueva: los tres casos, en los dos idiomas, a 390 y 1440 y en
+los dos temas (qué dice, cuántos pedidos, cuándo llega el aviso), y una
+subida que funciona, con el almacenamiento y el perfil contestados por la
+sonda (nada se escribe). Capturas del aviso a 320/375/390/768/1280/1440 en
+los dos temas y en español; teclado; consola; movimiento reducido. Barrido
+de Ajustes (sus cinco pestañas) con las suites de interacción, en inglés y
+en español: no cambia el shell. Tests (qué dice Ajustes en cada falla, en
+los dos idiomas; que un rechazo y la sesión terminada no se reintenten y la
+red sí), typecheck, lint y build. Sin Lighthouse: ninguna página cambia lo
+que pinta al cargar.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -5459,6 +5565,16 @@ plan del lote 16 en producción (`55284696`):
 | 2026-12-13 | Términos → Login, Login → registro y Login → Términos, teléfono, 5 por caso, repetidos con la caché ya caliente | base → prod | del clic al `h1` nuevo, mediana (sin limitar / 4G / lenta), con las precargas / sin ninguna | Login → Términos, que ya no se precarga: 59 / 39 / 1.101 → 205 / 249 / 938 ms, como sin ninguna precarga (217 / 229 / 1.719 → 192 / 251 / 985). Términos → Login 40 / 40 / 413 → 38 / 38 / 294 (sin ninguna, 223 / 335 / 1.239 → 241 / 303 / 1.173). Login → registro 28 / 27 / 588 → 26 / 26 / 143 (sin ninguna, 184 / 211 / 1.308 → 179 / 223 / 764). Navegación suave en todas |
 | 2026-12-13 | La landing, el script de scroll, 390 y 1440, inglés y español | prod | CLS | al cargar, al bajar y con las fuentes 3 s tarde: 0 en los cuatro |
 
+Lote 17, base (`lote17-antes`, build de producción local de `4322ea87` con
+la comprobación de fuentes parcheada; el backend local sin el vigilante y la
+cuenta de prueba):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-13 | Ajustes › Perfil, una foto nueva con el almacenamiento en 413 (con su error), sin red y sin sesión en el dispositivo; inglés y español, 390 y 1440, dos temas: 24 casos (la sonda contesta o corta cada pedido al almacenamiento) | base | qué dice el aviso | el título, «Your photo was not changed» / «Tu foto no se cambió», en los 24; debajo, en inglés en los dos idiomas: «Your photo could not be uploaded: The object exceeded the maximum allowed size» (413), «Your photo could not be uploaded: Failed to fetch» (sin red), «Your session has ended. Sign in again to change your photo.» (sin sesión) |
+| 2026-12-13 | ídem | base | pedidos al almacenamiento; del clic en Guardar al aviso | 3 con el 413 y sin red, 0 sin sesión; el aviso, de 2,40 a 2,51 s en los 24 (dos reintentos, 1 s entre cada uno) |
+| 2026-12-13 | ídem | base | errores de consola | 4 con el 413 y sin red (los tres pedidos y el registro del error), 1 sin sesión (el registro del error) |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -5637,6 +5753,13 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir la base del lote 17:
+
+- La foto de perfil que falla se intenta tres veces, y el aviso llega a los
+  2,4–2,5 s: lógica 17.
+- El backend local con `--watch` se reinició cinco veces en su primer
+  minuto, como en las sesiones 37 y 40. Es del backend; no lo propongo acá.
 
 Encontrado al medir el lote 16:
 
@@ -6421,6 +6544,13 @@ Fuera de alcance (lógica; solo con OK):
     `main`.
     **Aprobada en el plan del lote 16 (OK 9a); construida en el lote 16
     (`753d2d5f`).**
+17. La foto de perfil: una subida que falla se intenta tres veces, 1 s entre
+    una y otra, y el aviso llega 2,4–2,5 s después de Guardar, también
+    cuando el almacenamiento la rechaza (un 413) o no hay sesión. El error
+    que escribe `avatarService` no lleva el código del proveedor, y la regla
+    de reintentos (un 4xx no se reintenta) no lo ve. Que lo lleve: un
+    rechazo y la sesión terminada, sin reintentos; sin red, como hoy. Va con
+    el texto 27, que cambia el mismo error. Visto en la base del lote 17.
 
 ## Para después
 
