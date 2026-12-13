@@ -174,7 +174,14 @@ without a capture session:
   requires `e2e`, and a PR opened with `GITHUB_TOKEN` starts no workflow),
   squash-merges once it passes, then sends the portfolio `sunnsteel-shipped`
   so its sync copies the frames and rewrites their alt text. If `e2e` fails the
-  PR stays open for the owner.
+  PR stays open for the owner. **Only a run on `main` publishes**: started by
+  hand on another branch (to try a change to the workflow), the run stops after
+  the review, since a PR from there would carry that branch's commits into
+  `main`.
+- **What every run keeps.** The frames that came out different, old and new,
+  with the review list and the decisions, as the run's `portfolio-frames`
+  artifact for seven days: the way to check a run that published nothing, and
+  the frames a run kept back.
 - **Setup the owner does once.** Secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude
   setup-token`; without it nothing runs). Secret `PORTFOLIO_DISPATCH_TOKEN`
   (optional): a fine-grained token on `ezee969/personal-portfolio` with

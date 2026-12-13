@@ -27,6 +27,11 @@ name: Portfolio capture
 # when something outside docs/ and .github/ changed since the last capture.
 # By hand, `refresh: all` publishes every sound frame (a full recapture).
 #
+# Only a run on main publishes. Started by hand on another branch, it stops
+# after the review: a PR from there would carry that branch's commits into
+# main. Every run keeps its frames, old and new, and the review's decisions as
+# the `portfolio-frames` artifact, so such a run can be checked too.
+#
 # Secrets:
 # - CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`), for the frame review.
 #   Without it nothing runs: unreviewed frames would churn every image.
@@ -213,11 +218,18 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # create-member.mjs hands the password on through $GITHUB_ENV, which a
+      # job reads only from the next step on, so the account is created in a
+      # step of its own, as in e2e.yml. In one step with the sign-in the
+      # password was still empty and every run failed there.
+      - name: Create the test account
+        run: node e2e/ci/create-member.mjs
+
       # The backend creates the users row on the first authenticated request,
       # and the portfolio seed refuses an account without one.
-      - name: Create the test account and sign it in
+      - name: Sign the test account in
         run: |
-          node e2e/ci/create-member.mjs
+          [ -n "$E2E_PASSWORD" ] || { echo "::error::E2E_PASSWORD is empty: the account step did not hand it on."; exit 1; }
           printf 'E2E_EMAIL=%s\nE2E_PASSWORD=%s\n' "$E2E_EMAIL" "$E2E_PASSWORD" > .env.e2e.local
           node e2e/sign-in.mjs
 
@@ -251,11 +263,15 @@ jobs:
         id: list
         run: |
           old="$RUNNER_TEMP/old-frames"
-          mkdir -p "$old"
+          new="$RUNNER_TEMP/new-frames"
+          mkdir -p "$old" "$new"
           : > "$RUNNER_TEMP/review-list.txt"
           git status --porcelain --untracked-files=all -- docs/portfolio/screenshots \
             | sed -E 's/^.. //' | { grep '\.png$' || true; } | while read -r path; do
               slug=$(basename "$path" .png)
+              # For the artifact: applying the review puts the committed bytes
+              # back over every frame it does not publish.
+              cp "$path" "$new/$slug.png"
               if git cat-file -e "HEAD:$path" 2>/dev/null; then
                 git show "HEAD:$path" > "$old/$slug.png"
                 echo "$slug $old/$slug.png $path" >> "$RUNNER_TEMP/review-list.txt"
@@ -311,10 +327,29 @@ jobs:
             fi
           } > "$RUNNER_TEMP/report.md"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            {
+              echo
+              echo "This run is on \`$GITHUB_REF_NAME\`, not \`main\`: nothing is published. The frames and the decisions are in the \`portfolio-frames\` artifact."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "updated=$(wc -l < "$RUNNER_TEMP/updated.txt")" >> "$GITHUB_OUTPUT"
 
+      - name: Keep the frames and the review
+        if: ${{ !cancelled() && steps.list.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-frames
+          path: |
+            ${{ runner.temp }}/old-frames
+            ${{ runner.temp }}/new-frames
+            ${{ runner.temp }}/review-list.txt
+            ${{ runner.temp }}/decisions.json
+            ${{ runner.temp }}/summary.md
+          retention-days: 7
+
       - name: Open the PR, run e2e on it and merge
-        if: steps.apply.outputs.updated != '0'
+        if: steps.apply.outputs.updated != '0' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -350,7 +385,7 @@ jobs:
           gh pr merge "$branch" --squash --delete-branch
 
       - name: Tell the portfolio
-        if: steps.apply.outputs.updated != '0'
+        if: steps.apply.outputs.updated != '0' && github.ref == 'refs/heads/main'
         env:
           TOKEN: ${{ secrets.PORTFOLIO_DISPATCH_TOKEN }}
         run: |
