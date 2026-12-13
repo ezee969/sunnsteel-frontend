@@ -51,6 +51,10 @@ on:
         type: choice
         options: ["changed", "all"]
         default: "changed"
+      backend_ref:
+        description: "Backend branch to capture against. Only off main: a run on main always uses the backend's main"
+        type: string
+        default: "main"
 
 permissions:
   contents: read
@@ -134,7 +138,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ezee969/sunnsteel-backend
-          ref: main
+          # A branch run may try a backend branch (a seed change, say); what
+          # is published is always captured against the backend's main.
+          ref: ${{ github.ref != 'refs/heads/main' && inputs.backend_ref || 'main' }}
           path: backend
           persist-credentials: false
 
@@ -239,10 +245,12 @@ jobs:
           DATABASE_URL: ${{ env.APP_DATABASE_URL }}
           SEED_OWNER_EMAIL: ${{ env.E2E_EMAIL }}
         run: |
+          # The account is minutes old; its profile would read "Joined 4
+          # minutes ago" over three months of history, so it is dated back.
           # -q: without it psql prints the `UPDATE 1` tag after the returned
           # row, and the check below fails on an account it did update.
           updated=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -qtAc \
-            "UPDATE \"User\" SET username = '$CAPTURE_USERNAME', \"timeZone\" = '$CAPTURE_TIME_ZONE' WHERE email = '$E2E_EMAIL' RETURNING 1")
+            "UPDATE \"User\" SET username = '$CAPTURE_USERNAME', \"timeZone\" = '$CAPTURE_TIME_ZONE', \"createdAt\" = now() - interval '8 months' WHERE email = '$E2E_EMAIL' RETURNING 1")
           [ "$updated" = 1 ] || { echo "::error::No users row for $E2E_EMAIL after sign-in."; exit 1; }
           npm run db:seed:moderator -- "$E2E_EMAIL"
           npm run db:grant:plan -- "$E2E_EMAIL" --plan=PRO
@@ -260,6 +268,10 @@ jobs:
         run: |
           npx playwright test --project=portfolio 2>&1 | tee "$RUNNER_TEMP/capture.log" \
             || echo "::warning::Some portfolio targets failed; their committed frames stay. See the capture log."
+          # What each failed target looked like, for the artifact.
+          if [ -d test-results/portfolio-failures ]; then
+            cp -r test-results/portfolio-failures "$RUNNER_TEMP/failures"
+          fi
 
       - name: List the frames to review
         id: list
@@ -348,6 +360,7 @@ jobs:
             ${{ runner.temp }}/review-list.txt
             ${{ runner.temp }}/decisions.json
             ${{ runner.temp }}/summary.md
+            ${{ runner.temp }}/failures
           retention-days: 7
 
       - name: Open the PR, run e2e on it and merge

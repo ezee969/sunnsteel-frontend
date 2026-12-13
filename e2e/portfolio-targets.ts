@@ -305,9 +305,9 @@ async function startScratchSession(
  * bar, for a frame of something below the fold. It scrolls whichever element
  * actually scrolls, so it does not depend on the shell's layout.
  */
-function scrollToHeading(name: string) {
+function scrollToHeading(name: string, level = 2) {
 	return async (page: Page) => {
-		const heading = page.getByRole('heading', { level: 2, name, exact: true })
+		const heading = page.getByRole('heading', { level, name, exact: true })
 		await expect(heading).toBeVisible()
 		await heading.evaluate(element => {
 			const TOP_BAR_CLEARANCE = 96
@@ -439,6 +439,9 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		slug: 'starter-templates',
 		route: '/routines/new',
 		features: ['ROUT-03'],
+		// The templates sit under the Basic info form, below the fold: without
+		// this the frame was the empty form and no template.
+		setup: scrollToHeading('Start from a template', 3),
 		ready: ['Start from a template', 'Full Body Foundations', 'Use template'],
 		caption:
 			'Starting a routine from a curated template: each opens in the builder as an editable draft, with the loads left to the member.',
@@ -783,7 +786,9 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 					heading.closest('section')?.scrollIntoView({ block: 'start' }),
 				)
 		},
-		ready: ['Body progress', 'Log measurements'],
+		// A logged weight, so the frame is never the "No measurements yet"
+		// empty state: the seed dates twelve weekly entries (PROG-12).
+		ready: ['Body progress', 'Log measurements', /\d kg/],
 		caption:
 			'Body weight and measurements over time, read against a body-weight goal, and shared on the profile only when the member chooses.',
 	},
