@@ -1290,6 +1290,74 @@ que contradice una regla documentada se propone como enmienda.
   por la red de la máquina y pasaron al repetirlos) y 712/712 en español.
   PDF `lote15-ui-pass-1.pdf` (239 KB, 13 páginas) y su fuente.
 
+### 2026-12-12 — sesión 38 (lote 15 en `main`)
+
+- OK del owner al lote 15 («Si», a «¿Das el OK para mergear `ui-pass-1` a
+  `main` y hacer push, que despliega en Vercel?»): en Aprobado.
+- Merge: fast-forward de `main`, `dee7f806..55284696`, con los 7 commits
+  desde el lote 14 (su registro en `main`, las rutas nuevas de la auditoría,
+  la base y el plan, los tres de código y la crítica); empujé solo
+  `ui-pass-1:main`. CI en verde (Frontend CI 2m58s, End-to-end 5m18s) y
+  Vercel `dpl_BkGg5RbwFV8YXqyN6hbJSd1LQtwc` READY en producción (3m21s de
+  build).
+- Medido en producción sin iniciar sesión (Mediciones, «Lote 15 en `main`»):
+  Términos, Privacidad, Reembolsos, Arrepentimiento, Baja y registro
+  responden 200 con un `h1`, consola 0, sin desborde y CLS 0, a 390 en
+  inglés y a 1440 en español, y llevan lo del lote 15: a 390, el `h1` a
+  16 px del borde y, en las cinco legales y de consumo, el masthead de la
+  app (8a); en registro, «Full name» y «Confirm password» (7a). Sirven las
+  mismas hojas que la build local.
+- Lo que la sesión 37 dejó sin verificar, el CLS del sitio con las fuentes
+  precargadas: `/reembolsos` a 390, cinco cargas, 0 en las cinco (las
+  fuentes llegan en 0,3 a 0,6 s). El 0,0024 de la build local era la fuente
+  llegando después de pintar, porque esa build no las precarga; producción
+  sí. La rutina compartida con la fuente 3 s tarde (0,0141) no se puede
+  medir en producción sin un enlace real: el componente 30 sigue en pie para
+  una fuente que llega tarde.
+- Lighthouse de Términos en producción: teléfono 90,5 (66–96; el 66, con la
+  máquina ocupada: índice de CPU de Lighthouse 996, contra 2.086–2.419 en
+  las otras nueve) y escritorio 100 (100–100), CLS 0; accesibilidad, buenas
+  prácticas y SEO 100, 100 y 91 (el SEO, por el canonical, como en Login).
+  Con la cookie de vista previa de la landing dio lo mismo: 90 (86–93) y
+  100. Es la primera medición de esa página en producción: no hay un antes.
+- No se miden en producción los dos enlaces compartidos (piden el enlace
+  real de un miembro, y las cuentas de producción son reales), nada con
+  sesión (el perfil de otro miembro, `/baja` con sesión, Búsqueda, Logros,
+  Moderación) ni los errores con un 500: sus números son los de la build
+  local (sesión 37).
+- Visto de paso, no es de esta pasada: el workflow Portfolio capture no pasó
+  nunca: sus 10 corridas, del 2 al 12, fallaron (ya lo anoté en la sesión
+  20). La causa está en el paso «Create the test account and sign it in»:
+  `create-member.mjs` deja la contraseña en `$GITHUB_ENV`, que GitHub carga
+  recién en el paso siguiente, y el mismo paso la lee de `$E2E_PASSWORD`,
+  vacía; `sign-in.mjs` no encuentra credenciales y sale con código 2. Se
+  arregla separando el paso en dos.
+- Corregido: «Encontrado al medir el lote 15» decía que el margen de 16 px
+  era la decisión 3a; es la 8a (3a es la de los nombres largos). Llegó a
+  `main` con la crítica; el PDF lo decía bien.
+- Encontrado al medir (Lighthouse de Términos): después de cargar, la página
+  precarga lo que enlaza a la vista, 377 KB de los 1.190 KB que baja.
+  Producción sirve la landing en `/` sin sesión, y la marca del layout
+  público la enlaza sin `prefetch={false}`: cada página pública baja la raíz
+  del sitio, que no usa (lógica 14). Login, registro y Privacidad, unos
+  86 KB cada una, porque cada una lleva los mensajes de toda la app (lógica
+  15); en las corridas de los lotes 13 y 14, Login precarga siete, unos
+  600 KB de los 1,5 MB que baja. Todo, anterior al lote 15. Primero corrí
+  Lighthouse con la cookie de vista previa de la landing
+  (`lighthouse-preview-cookie`); las cifras de Mediciones son sin ella, como
+  las ve cualquiera.
+- Encontrado también: al cargar, Términos baja el JavaScript de la landing
+  (`(site)/page`, 15,3 KB) y otros cinco trozos que en la página solo pide
+  la fila de `next/link` del HTML, que lista los trozos de la landing:
+  41 KB. En el HTML de producción lo piden todas las páginas sin sesión que
+  miré, salvo `/offline`. Va y viene entre builds: estaba en el Login de
+  producción de los lotes 12 y 14, no en el del 13 ni en la build local. No
+  busqué la causa (lógica 16).
+- Limpieza: borré `backend-nowatch` del `.claude/launch.json` del workspace.
+- Quedan nueve propuestas sin OK: el texto 26, los componentes 29 y 30 y las
+  lógicas 11 a 16. Este registro queda en la rama, sin push, hasta el
+  próximo OK.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3934,6 +4002,7 @@ idiomas), typecheck, lint y build.
 | 2026-12-12 | Plan del lote 14 («OK, todas en (a)», a «¿Das el OK al plan del lote 14, con las tres decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (14.1 a 14.3); restablecer con la contraseña actual dice «Elige una contraseña distinta de la actual.» / «Choose a password different from your current one.» (1a, texto nuevo); el detalle de Historial espera la primera respuesta del resumen y de las correcciones y aparece una vez (2a); un 429 del proveedor dice «Demasiados intentos» en Login, registro y recuperar (3a, lógica 10) |
 | 2026-12-12 | Lote 14 (PDF `lote14-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 | 2026-12-12 | Plan del lote 15 («OK, todas en (a)», a «¿Das el OK al plan del lote 15 con las nueve decisiones en (a)?»): el plan entero; cada página aparece una vez: el layout público guarda la primera pantalla y Búsqueda, Logros y el perfil de otro miembro esperan su primera respuesta (1a); la rutina compartida con su carga mientras se sabe si hay sesión (2a); la etiqueta del día con «…», el botón del perfil en dos renglones y el enlace del dueño a 44 (3a); el encabezado del perfil de otro miembro con los botones en su renglón cuando no entran, y sus estados como el perfil público (4a); sin el texto crudo del servidor, con el texto 25 (5a); «Siguiente» y «Compare {name}» (6a, texto 23); los 26 en sentence case (7a, texto 24); el masthead en las páginas legales y de consumo, el layout público a 16 px, «← All messages» arriba y un `h1` mientras cargan (8a); el anillo del mes y los siete enlaces subrayados con una clase compartida (9a). Tres textos nuevos. Fuera: componente 29 y lógica 11 y 12 |
+| 2026-12-12 | Lote 15 (PDF `lote15-ui-pass-1.pdf`): OK para merge, push y despliegue («Si», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 
 ## Mediciones
 
@@ -4889,6 +4958,23 @@ barridos, en sus carpetas), contra la base (`lote15-antes`):
 | 2026-12-12 | Barrido completo con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés: 710 y dos que fallaron por la red de la máquina (`net::ERR_NETWORK_CHANGED`: `offline` a 320 y Logros a 390), que pasan al repetirlos (2/2) → 712/712, 20,3 min; español: 712/712, 17,2 min |
 | 2026-12-12 | `npm run verify` | rama | tests; build | 1.433 en 173 archivos; la build pasa |
 
+Lote 15 en `main` (producción, `55284696`, Vercel
+`dpl_BkGg5RbwFV8YXqyN6hbJSd1LQtwc`), sin iniciar sesión:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Términos (390 en inglés y 1440 en español), Baja (390), registro (1440 en español) y la landing (390) | prod | hojas; precargas de fuente | las de la build local: `22d4f44b2d18ae81.css` y `6b271d9fc345fb55.css` en las tres de la app; `0639f66493371fb2.css` y `6b271d9fc345fb55.css` en la landing; 7 precargas en las cinco |
+| 2026-12-12 | Términos, Privacidad, Reembolsos, Arrepentimiento, Baja y registro, 390 en inglés y 1440 en español | prod | estado / `h1` / consola / desborde / CLS | 200 / 1 / 0 / 0 / 0 en las doce |
+| 2026-12-12 | ídem | prod | lo del lote 15 en lo servido | a 390, el `h1` a 16 px del borde en las seis (a 1440, 336 en las cinco legales y de consumo y 512 en registro); el masthead de la app (`HeroSection`, con sus esquinas) en las cinco legales y de consumo; en registro, «Full name» y «Confirm password» («Nombre completo» y «Confirmar contraseña» en español) |
+| 2026-12-12 | Reembolsos, 390 en inglés, cinco cargas | prod | CLS; las 7 fuentes, cargadas a los | 0 en las cinco (la build local, sin precargas: 0,0024); 0,3–0,6 s |
+| 2026-12-12 | Términos, Lighthouse 13.7 en el teléfono (10 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / SI / CLS | 90,5 (66–96) / 1.400 / 1.400 ms (1.392–1.552) / 389 / 1.474 / 0; el 66, con la máquina ocupada: índice de CPU de Lighthouse 996, contra 2.086–2.419 en las otras nueve |
+| 2026-12-12 | Términos, Lighthouse 13.7 en escritorio (5 corridas) | prod | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | 100 (100–100) / 373 / 373 ms (364–377) / 0 / 0 |
+| 2026-12-12 | ídem, las 15 | prod | accesibilidad / buenas prácticas / SEO / CSS transferido | 100 / 100 / 91 (falla el canonical, que apunta a la portada, como en Login) / 22,9 KB las dos hojas de la página, más los 28,2 de la hoja de la landing que precarga (abajo) |
+| 2026-12-12 | ídem, las 15 | prod | lo que precarga después de cargar (los enlaces a la vista) | `/`, la landing: su RSC 35,5 KB, su hoja 28,2 KB y su JavaScript 8,9 KB; `/login`, `/signup` y `/privacidad`: sus RSC, 85,7 / 85,8 / 86,2 KB (289–293 KB sin comprimir, con los mensajes de la app), y su JavaScript. En total 377 KB de los 1.190 KB que baja la página, desde los 691 ms (medianas de las 15) |
+| 2026-12-12 | ídem, las 15 | prod | lo que baja al cargar sin usarlo | `(site)/page`, el JavaScript de la landing (15,3 KB, pedido a los 380 ms) y otros 5 trozos: los 6 solo los pide la fila de `next/link` en el HTML (la fila lista 14 trozos, con `(site)/page`); 41 KB (mediana de las 15) |
+| 2026-12-12 | HTML sin sesión: Login, registro, recuperar contraseña, las cinco legales y de consumo, un perfil y una rutina compartida (enlaces que no existen), `/offline` | prod | pide `(site)/page` | todas, salvo `/offline` |
+| 2026-12-12 | Login, Lighthouse de los lotes 12, 13 y 14 (producción, ya en sus carpetas) | prod | `(site)/page` al cargar; lo que precarga | 12 y 14 sí, 13 no; siete páginas de la app, 85,5–86,3 KB cada una: 601 KB de 1.544 (lote 13) y 603 de 1.581 (lote 14), medianas de 15 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -5055,6 +5141,19 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
 
+Encontrado al medir el lote 15 en `main`:
+
+- Producción sirve la landing en `/` a quien no inició sesión, y la marca
+  del layout público (`href="/"`) la enlaza sin `prefetch={false}`: cada
+  página pública precarga, después de cargar, la raíz del sitio (RSC
+  35,5 KB, hoja 28,2 KB y 8,9 KB de JavaScript), que no usa: lógica 14.
+- Login, registro y Privacidad, a la vista en Términos, se precargan con los
+  mensajes de toda la app, unos 86 KB cada una; Login precarga siete, unos
+  600 KB: lógica 15.
+- Al cargar, las páginas sin sesión (salvo `/offline`) bajan el JavaScript
+  de la landing y otros cinco trozos, 41 KB en Términos, porque el HTML se
+  los asigna a `next/link`: lógica 16.
+
 Encontrado al medir el lote 15:
 
 - Lighthouse no ve el `noindex` de los dos enlaces compartidos ni la
@@ -5063,7 +5162,7 @@ Encontrado al medir el lote 15:
   el #418 hacía dibujar el documento de nuevo en el navegador.
 - El límite de error del sitio público muestra el texto del error, como
   los cinco de la app antes de 5a: texto 26.
-- Con el margen de 16 px del layout público (3a), dos textos cambian de
+- Con el margen de 16 px del layout público (8a), dos textos cambian de
   renglón cuando llega Source Sans 3, a 390 en inglés: párrafos de
   `/reembolsos` (0,0001 → 0,0024, también sin demorar la fuente: la página
   es estática y se pinta antes de que llegue, y la build local no precarga
@@ -5762,6 +5861,32 @@ Fuera de alcance (lógica; solo con OK):
     `next.config`), medido contra lo que cuesta en la primera respuesta.
     Visto al medir el lote 15; ya pasaba en la base con el entrenamiento
     compartido.
+14. La marca del layout público enlaza `/` sin `prefetch={false}`, y
+    producción sirve la landing en `/` a quien no inició sesión: cada página
+    pública (las legales y de consumo, los dos enlaces compartidos y el
+    perfil público) precarga, después de cargar, la raíz del sitio, su RSC
+    (35,5 KB), su hoja (28,2 KB) y su JavaScript (8,9 KB). Entre la app y el
+    sitio se navega con una carga completa, así que no se usa; el
+    `CLAUDE.md` del frontend pide `prefetch={false}` en esos enlaces. Que lo
+    lleve. Visto al medir el lote 15 en `main` (Lighthouse de Términos en
+    producción).
+15. Desde una página sin sesión, cada enlace a la vista hacia otra ruta de
+    la app se precarga con los mensajes de toda la app (`AppMessages`): unos
+    86 KB cada uno, 290 KB sin comprimir. En Términos a 390 son tres (Login
+    y registro en la barra, Privacidad en el texto), 258 KB; en Login, siete
+    (recuperar contraseña, registro y las cinco legales y de consumo), unos
+    600 KB de los 1,5 MB que baja (Lighthouse de los lotes 13 y 14). Que
+    esos enlaces no precarguen, medido contra lo que tarda después abrir la
+    página, o que cada grupo lleve solo los mensajes que lee (arquitectura).
+    Visto al medir el lote 15 en `main`.
+16. En producción, el HTML de las páginas sin sesión que miré (todas salvo
+    `/offline`) le asigna a `next/link` los trozos de la landing: cada carga
+    baja `(site)/page` y otros cinco trozos que nada más en la página pide,
+    41 KB en Términos. Va y viene entre builds: estaba en las de producción
+    de los lotes 12, 14 y 15, no en la del 13 ni en la local (Windows). No
+    busqué la causa. Que se investigue y, si se puede, que la build no lo
+    haga, con un chequeo que lo detecte. Visto al medir el lote 15 en
+    `main`.
 
 ## Para después
 
