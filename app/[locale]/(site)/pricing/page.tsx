@@ -22,6 +22,7 @@ import {
 import type { Locale } from '@/i18n/config'
 import { LEGAL_PATHS } from '@/lib/legal/legal-facts'
 import { LANDING_FACTS } from '@/lib/site/landing-examples'
+import { isSitePath } from '@/lib/site/site-paths'
 import { formatPlanPrice } from '@/lib/utils/checkout'
 import { CONSUMER_REQUEST_PATHS } from '@/lib/utils/consumer-requests'
 import { PRO_OUTCOMES } from '@/lib/utils/pro-offer'
@@ -68,10 +69,17 @@ export default async function PricingPage({ params }: Params) {
 	const days = SUBSCRIPTION_TRIAL_DAYS
 	const crumbs = [{ label: tBar('links.pricing'), href: '/pricing' }]
 
+	// ui-pass lote 16 (lógica 14): a link to the app is a full load (another
+	// root), never prefetched, as the landing's questions do; reaching the
+	// foot of this page downloaded 457 KB of the app, Supabase included.
 	const link = (href: string) =>
 		function InlineLink(chunks: ReactNode) {
 			return (
-				<Link href={href} className="site-inline-link">
+				<Link
+					href={href}
+					prefetch={isSitePath(href) ? undefined : false}
+					className="site-inline-link"
+				>
 					{chunks}
 				</Link>
 			)
@@ -188,11 +196,13 @@ export default async function PricingPage({ params }: Params) {
 			{/* A line of links, not a landmark: the footer's legal nav already
 			    carries this label. */}
 			<p className="site-page-legal type-body-sm">
-				<Link href={LEGAL_PATHS.refunds}>{tLegal('refunds')}</Link>
-				<Link href={CONSUMER_REQUEST_PATHS.CANCELLATION}>
+				<Link prefetch={false} href={LEGAL_PATHS.refunds}>
+					{tLegal('refunds')}
+				</Link>
+				<Link prefetch={false} href={CONSUMER_REQUEST_PATHS.CANCELLATION}>
 					{tLegal('cancellation')}
 				</Link>
-				<Link href={CONSUMER_REQUEST_PATHS.REVOCATION}>
+				<Link prefetch={false} href={CONSUMER_REQUEST_PATHS.REVOCATION}>
 					{tLegal('revocation')}
 				</Link>
 			</p>

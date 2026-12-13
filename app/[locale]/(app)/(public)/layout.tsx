@@ -33,8 +33,13 @@ export default async function PublicLayout({
 				    buys the row back ~40px rather than spending any. The link carries
 				    the name in both states, so hiding the word costs no label. */}
 					<div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+						{/* ui-pass lote 16 (lógica 14): `/` is the site's landing for a
+						    visitor, another root, so a click is a full load and a
+						    prefetch only downloads the landing (69 KB on every public
+						    page); the entry layout's brand never prefetched either. */}
 						<Link
 							href="/"
+							prefetch={false}
 							aria-label="Sunnsteel"
 							className={cn('text-foreground', touchTarget)}
 						>
