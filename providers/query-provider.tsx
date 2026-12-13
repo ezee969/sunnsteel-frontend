@@ -1,22 +1,15 @@
 'use client'
 
-import {
-	onlineManager,
-	QueryClient,
-	QueryClientProvider,
-} from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
+
+import { seedOnlineState } from '@/hooks/use-connection'
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
 	// Create a new QueryClient instance for each session
 	// This prevents sharing query cache between users/tabs
 	const [queryClient] = useState(() => {
-		// TRUST-03: TanStack assumes it is online until the browser says it went
-		// offline, so a page opened without a connection (from the service
-		// worker's cache) would try writes it cannot send. Start from what the
-		// browser knows; its online/offline events keep it current.
-		if (typeof navigator !== 'undefined')
-			onlineManager.setOnline(navigator.onLine)
+		seedOnlineState()
 		return new QueryClient({
 			defaultOptions: {
 				queries: {
