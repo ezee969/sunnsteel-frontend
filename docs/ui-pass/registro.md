@@ -1475,6 +1475,53 @@ que contradice una regla documentada se propone como enmienda.
 - Propuesta nueva: el texto 27 (los errores de la foto de perfil, en inglés
   en los dos idiomas).
 
+### 2026-12-13 — sesión 41 (lote 16 en `main`; base y plan del lote 17)
+
+- El owner dio el OK al lote 16 («OK, a main», a «¿Das el OK para traer
+  `main` a la rama, mergear `ui-pass-1` a `main` y hacer push (Vercel
+  despliega)?»).
+- Traje `origin/main` a la rama (`1a53274d`, sin conflictos): los ocho
+  commits del workflow Portfolio capture, con los 43 frames del PR 32. Con
+  el árbol mezclado pasan `npm run lint`, `npm run typecheck` y `npm test`
+  (1.446 tests). Empujé `ui-pass-1:main` (`38d75c2f..1a53274d`). Frontend CI
+  (4 min 8 s) y End-to-end (4 min 41 s), en verde; en End-to-end corrió por
+  primera vez `root-chunks.spec.ts`: 3/3. Vercel desplegó
+  `dpl_BSKvLu6SxR4NpBzYZdk9t9QdUDYr` en producción (READY, 3 min 57 s de
+  build).
+- Medí en producción sin iniciar sesión, solo con GET (Mediciones, «Lote 16
+  en `main`»). `root-chunks.spec.ts` pasa también contra producción. Después
+  de cargar, Login y registro bajan 490 KB menos, Términos 190 y Privacidad
+  110; sin ninguna precarga, de 40 a 53 KB menos, lo que quitó la lógica 16
+  (al medir el lote 15, Términos bajaba 41 KB del sitio). Precios ya no
+  precarga nada de la app: 707 → 250 KB. Los metadatos de las tres páginas
+  por pedido van en el `<head>` también con un navegador. La landing da CLS
+  0, también con las fuentes 3 s tarde.
+- Las fuentes contra el primer pintado, lo que dejó pendiente la sesión 40:
+  en 29 de las 30 cargas las siete terminan antes de 0,1 s después del
+  primer pintado; en una, Login en la red lenta, la última termina 155 ms
+  después, y con `optional` esa visita puede quedar con la cara de
+  reemplazo: el costo aprobado en 3a. La base, 30 de 30.
+- Login → Términos, que ya no se precarga, tarda lo que tardaba sin ninguna
+  precarga: 205 / 249 / 938 ms (sin limitar / 4G / lenta). La primera tanda,
+  a minutos del despliegue, fue más lenta donde el clic le pide la página al
+  servidor (Login → Términos sin limitar, 1.016 ms; de 310 a 2.188); los
+  números de Mediciones son de la repetición.
+- Los dos enlaces compartidos y el perfil público, con un token y un nombre
+  inventados (`ui-pass-probe`): sus metadatos leen solo los mensajes y la
+  página pide los datos en el navegador, así que no se lee ninguna cuenta
+  real. No medí en producción lo que pide sesión o un error forzado (el
+  adjunto, los avisos con un 500): valen los números de la rama (sesión 40).
+- El owner preguntó cuántos lotes son en total. Le respondí: el plan eran
+  diez (del 0 al 9, con la landing al final); desde el 10, cada lote cierra
+  lo que se propuso al medir los anteriores. Queda abierta una sola
+  propuesta, el texto 27; «Para después» entra solo si lo pide.
+- La sesión del workflow Portfolio capture terminó: cerró el PR 31, mergeó
+  el 32 (`0494a712`, 43 frames) y dejó el workflow abriendo y mergeando su
+  PR con un token del owner (`38d75c2f`). Según su informe, ese camino no
+  corrió todavía de punta a punta. Marca «tab overflow» en el frame del
+  editor de rutinas: es la fila de días que se desplaza, con su flecha
+  (UX-24). No lo propongo.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -4378,6 +4425,7 @@ contra el primer pintado, en producción.
 | 2026-12-12 | Plan del lote 15 («OK, todas en (a)», a «¿Das el OK al plan del lote 15 con las nueve decisiones en (a)?»): el plan entero; cada página aparece una vez: el layout público guarda la primera pantalla y Búsqueda, Logros y el perfil de otro miembro esperan su primera respuesta (1a); la rutina compartida con su carga mientras se sabe si hay sesión (2a); la etiqueta del día con «…», el botón del perfil en dos renglones y el enlace del dueño a 44 (3a); el encabezado del perfil de otro miembro con los botones en su renglón cuando no entran, y sus estados como el perfil público (4a); sin el texto crudo del servidor, con el texto 25 (5a); «Siguiente» y «Compare {name}» (6a, texto 23); los 26 en sentence case (7a, texto 24); el masthead en las páginas legales y de consumo, el layout público a 16 px, «← All messages» arriba y un `h1` mientras cargan (8a); el anillo del mes y los siete enlaces subrayados con una clase compartida (9a). Tres textos nuevos. Fuera: componente 29 y lógica 11 y 12 |
 | 2026-12-12 | Lote 15 (PDF `lote15-ui-pass-1.pdf`): OK para merge, push y despliegue («Si», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 | 2026-12-13 | Plan del lote 16 («OK, lo recomendado», a «¿Das el OK al lote 16 con lo recomendado: todas en (a), salvo la 8 en (b)?»): el plan entero (16.1 a 16.3); la página de error del sitio dice su descripción, nunca el texto del error (1a); el adjunto de entrenamiento con las cifras y los récords del resumen de Historial y los ejercicios debajo (2a); `font-display: optional` en las fuentes de las dos raíces (3a); `navigator.onLine` solo en el navegador (4a); un pedido que falla sin un código que la app conozca dice solo su título, o la frase que ya tenía su lugar (5a); los metadatos en el `<head>` para cualquiera (6a); `prefetch={false}` en la marca del layout público y en los siete enlaces de Precios a la app (7a); los enlaces a las cinco páginas legales sin precarga, estén donde estén (8b); `AppLink` en los tres archivos de la app, y la prueba de las dos raíces y el e2e que cuentan los paquetes y los trozos de cada raíz (9a) |
+| 2026-12-13 | Lote 16 (PDF `lote16-ui-pass-1.pdf`): OK para traer `main`, merge, push y despliegue («OK, a main», a «¿Das el OK para traer `main` a la rama, mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
 
 ## Mediciones
 
@@ -5396,6 +5444,20 @@ parcheada para medir: las siete precargas, como producción (Decisiones):
 | 2026-12-13 | La landing, el script de scroll | base → rama | CLS; saltos | al cargar y al bajar, 0 en las dos (390 y 1440, inglés y español); con las fuentes 3 s tarde, 0,0004–0,0008 → 0 en los cuatro |
 | 2026-12-13 | Barrido completo con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés 712/712 (18,0 min); español 712/712 (19,0 min); sin inestables |
 | 2026-12-13 | `npm run verify` | rama | tests; build | 1.446 en 174 archivos (la base, 1.433 en 173); la build pasa |
+
+Lote 16 en `main` (producción, `1a53274d`, Vercel
+`dpl_BSKvLu6SxR4NpBzYZdk9t9QdUDYr`), sin iniciar sesión, contra la base del
+plan del lote 16 en producción (`55284696`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-13 | `root-chunks.spec.ts` contra producción (la landing con la cookie de vista previa) | prod | casos | 3/3: la landing no carga trozos de la app; Login y Términos, ninguno del sitio |
+| 2026-12-13 | Términos, Privacidad, Login y registro, teléfono, 3 cargas por caso | base → prod | lo bajado después de cargar, mediana; lo que precarga | Términos 1.133 → 943 KB (la portada y Privacidad, fuera; quedan Login y registro); Privacidad 1.053 → 943 (la portada, fuera); Login 1.488 → 999 (las cinco legales, fuera; quedan recuperar la contraseña y registro); registro 1.329 → 839 (las cinco legales, fuera; queda Login). Sin ninguna precarga, 784 → 744, 783 → 743, 887 → 834 y 806 → 753: lo que quitó la lógica 16 |
+| 2026-12-13 | Las 12 páginas del sitio (la landing con la cookie de vista previa), teléfono, recorridas hasta el final | base → prod | precargas de la app; lo bajado después de cargar | Precios: Reembolsos, Baja y Arrepentimiento → ninguna, 707 → 250 KB; las otras once, sin precargas de la app en las dos e iguales (± 1 KB) |
+| 2026-12-13 | Rutina compartida, entrenamiento compartido y perfil público (`ui-pass-probe` de token y de nombre) y Términos, 7 pedidos por caso | prod | título, `noindex` y canonical; primer byte, mediana | en el `<head>` en las tres, con un navegador y con el bot de WhatsApp (con un navegador, la build anterior los mandaba en el cuerpo: la espera del despliegue lo vio cambiar); primer byte, sin base en producción: navegador 275 · 364 · 285 ms, bot 252 · 293 · 244; Términos, estática, 80 |
+| 2026-12-13 | Login y Términos, teléfono (Pixel 7), 5 cargas por caso: sin limitar, 4G y la red lenta de Lighthouse | base → prod | primer pintado / fin de la última de las 7 fuentes, medianas; cargas con una fuente más de 0,1 s después del primer pintado | Login 380 / 336 → 328 / 305, 476 / 438 → 480 / 454, 1.532 / 1.467 → 1.424 / 1.448 ms; Términos 404 / 316 → 364 / 317, 516 / 459 → 496 / 438, 1.724 / 1.469 → 1.580 / 1.446 ms; 0 de 30 → 1 de 30 (Login en la red lenta, 155 ms después) |
+| 2026-12-13 | Términos → Login, Login → registro y Login → Términos, teléfono, 5 por caso, repetidos con la caché ya caliente | base → prod | del clic al `h1` nuevo, mediana (sin limitar / 4G / lenta), con las precargas / sin ninguna | Login → Términos, que ya no se precarga: 59 / 39 / 1.101 → 205 / 249 / 938 ms, como sin ninguna precarga (217 / 229 / 1.719 → 192 / 251 / 985). Términos → Login 40 / 40 / 413 → 38 / 38 / 294 (sin ninguna, 223 / 335 / 1.239 → 241 / 303 / 1.173). Login → registro 28 / 27 / 588 → 26 / 26 / 143 (sin ninguna, 184 / 211 / 1.308 → 179 / 223 / 764). Navegación suave en todas |
+| 2026-12-13 | La landing, el script de scroll, 390 y 1440, inglés y español | prod | CLS | al cargar, al bajar y con las fuentes 3 s tarde: 0 en los cuatro |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
