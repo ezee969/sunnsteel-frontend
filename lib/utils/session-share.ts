@@ -1,6 +1,7 @@
 import type {
 	SessionShareField,
 	SharedSessionRecap,
+	SharedWorkout,
 	WorkoutSessionRecap,
 } from '@sunsteel/contracts'
 import { SESSION_SHARE_FIELDS } from '@sunsteel/contracts'
@@ -102,4 +103,27 @@ export function sharedRecapToRecapView(shared: SharedSessionRecap): {
 			linearBlock: false,
 		},
 	}
+}
+
+/**
+ * ui-pass lote 16 (componente 29): the workout a message shared (MSG-10)
+ * through the same recap a shared link shows, as a link that shares its
+ * duration, volume, completed sets and records -- the summary the read
+ * sends, and nothing else of the session.
+ */
+export function messageWorkoutToRecapView(
+	workout: SharedWorkout,
+): ReturnType<typeof sharedRecapToRecapView> {
+	return sharedRecapToRecapView({
+		fields: ['duration', 'volume', 'completedSets', 'records'],
+		owner: workout.owner,
+		weightUnit: workout.weightUnit,
+		routineName: workout.routineName,
+		dayName: workout.dayName,
+		endedAt: workout.endedAt,
+		durationSec: workout.durationSec,
+		totalVolumeKg: workout.totalVolumeKg,
+		completedSets: workout.completedSets,
+		records: workout.records,
+	})
 }

@@ -1,7 +1,6 @@
 'use client'
 
 import type { SharedWorkout, SharedWorkoutSet } from '@sunsteel/contracts'
-import { Trophy } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
@@ -9,6 +8,7 @@ import { BackLink } from '@/components/layout/back-link'
 import { RouteError } from '@/components/layout/RouteError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SessionRecapContent } from '@/features/workout/session-recap'
 import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { exerciseLabel } from '@/i18n/catalog'
 import type { Locale } from '@/i18n/config'
@@ -17,17 +17,9 @@ import { useMessageWorkout } from '@/lib/api/hooks/useConversations'
 import { useUser } from '@/lib/api/hooks/useUser'
 import { HttpError } from '@/lib/api/services/httpClient'
 import { workoutName } from '@/lib/utils/messages'
-import {
-	formatRecapRecordValue,
-	recapRecordLabel,
-} from '@/lib/utils/session-recap'
+import { messageWorkoutToRecapView } from '@/lib/utils/session-share'
 import { setKindLabel } from '@/lib/utils/set-kind-label'
-import { formatDuration } from '@/lib/utils/time-format.utils'
-import {
-	formatWeight,
-	formatWeightAmount,
-	getWeightUnitLabel,
-} from '@/lib/utils/weight-unit'
+import { formatWeight } from '@/lib/utils/weight-unit'
 
 /** The sender as a shared routine names its owner: full name, else handle. */
 function ownerName(owner: SharedWorkout['owner']): string {
@@ -136,7 +128,7 @@ function SharedWorkoutBody({ workout }: { workout: SharedWorkout }) {
 	const tRecap = useTranslations('workout.recap')
 	const locale = useLocale() as Locale
 	const unit = useWeightUnit()
-	const unitLabel = getWeightUnitLabel(unit)
+	const { recap, sections } = messageWorkoutToRecapView(workout)
 
 	const describeSet = (set: SharedWorkoutSet) => {
 		const kind =
@@ -165,62 +157,15 @@ function SharedWorkoutBody({ workout }: { workout: SharedWorkout }) {
 				</p>
 			</header>
 
-			<dl className="grid grid-cols-3 gap-4">
-				<div className="space-y-1">
-					<dt className="type-label text-ink-3">{t('duration')}</dt>
-					<dd className="type-data text-foreground">
-						{formatDuration(workout.durationSec)}
-					</dd>
-				</div>
-				<div className="space-y-1">
-					<dt className="type-label text-ink-3">{t('sets')}</dt>
-					<dd className="type-data text-foreground">{workout.completedSets}</dd>
-				</div>
-				<div className="space-y-1">
-					<dt className="type-label text-ink-3">{t('volume')}</dt>
-					<dd className="type-data text-foreground">
-						{`${formatWeightAmount(workout.totalVolumeKg, unit, locale, 0)} ${unitLabel}`}
-					</dd>
-				</div>
-			</dl>
-
-			{workout.records.length > 0 ? (
-				<section aria-labelledby="shared-workout-records" className="space-y-2">
-					<h2
-						id="shared-workout-records"
-						className="type-section rule-heading pb-2 text-foreground"
-					>
-						{t('recordsHeading')}
-					</h2>
-					<ul>
-						{workout.records.map(record => (
-							<li
-								key={`${record.exerciseId}:${record.kind}`}
-								className="rule-row flex items-start gap-2 py-2"
-							>
-								<Trophy
-									className="mt-1 size-4 shrink-0 text-ink-3"
-									aria-hidden
-								/>
-								<span className="min-w-0">
-									<span className="type-panel block text-foreground">
-										{exerciseLabel(record.exerciseName, tEx)}
-									</span>
-									<span className="type-body-sm block text-ink-3">
-										{tRecap('recordCaption', {
-											label: recapRecordLabel(record.kind, tRecap),
-											setNumber: record.setNumber,
-										})}
-									</span>
-									<span className="type-data block text-foreground">
-										{formatRecapRecordValue(record, unit, tRecap, locale)}
-									</span>
-								</span>
-							</li>
-						))}
-					</ul>
-				</section>
-			) : null}
+			{/* ui-pass lote 16 (componente 29): the figures and the records are
+			    History's recap, as the same workout shared by link shows them, in
+			    the reader's unit; the sets below are what a message adds. */}
+			<section aria-labelledby="shared-workout-recap">
+				<h2 id="shared-workout-recap" className="sr-only">
+					{tRecap('sessionRecap')}
+				</h2>
+				<SessionRecapContent recap={recap} sections={sections} />
+			</section>
 
 			<section aria-labelledby="shared-workout-exercises" className="space-y-4">
 				<h2

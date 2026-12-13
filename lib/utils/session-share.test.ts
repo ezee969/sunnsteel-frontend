@@ -1,4 +1,4 @@
-import type { SharedSessionRecap } from '@sunsteel/contracts'
+import type { SharedSessionRecap, SharedWorkout } from '@sunsteel/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { translatorFor } from '@/i18n/translator'
@@ -6,6 +6,7 @@ import {
 	describeShareFields,
 	getSharedSessionPath,
 	getSharedSessionUrl,
+	messageWorkoutToRecapView,
 	sharedRecapToRecapView,
 	toggleShareField,
 } from '@/lib/utils/session-share'
@@ -73,5 +74,53 @@ describe('shared recap view', () => {
 		expect(recap.totalVolumeKg).toBe(5400)
 		expect(recap.previousSession).toBeNull()
 		expect(recap.records).toEqual([])
+	})
+})
+
+describe('a workout shared in a message (ui-pass lote 16)', () => {
+	const workout: SharedWorkout = {
+		sessionId: 'session-1',
+		routineName: 'Upper / Lower',
+		dayName: 'Upper B',
+		endedAt: '2026-11-27T11:00:00.000Z',
+		durationSec: 4200,
+		totalVolumeKg: 5977.4,
+		completedSets: 17,
+		owner: { username: 'ken', name: 'Ken' },
+		weightUnit: 'KG',
+		records: [
+			{
+				kind: 'ESTIMATED_1RM',
+				exerciseId: 'bench',
+				exerciseName: 'Bench Press',
+				value: 116.7,
+				previousBest: 112.5,
+				setNumber: 2,
+				achievedAt: '2026-11-27T10:40:00.000Z',
+			},
+		],
+		exercises: [],
+	}
+
+	it('shows its figures and records, as a link sharing those, and nothing else', () => {
+		const { sections, recap } = messageWorkoutToRecapView(workout)
+		expect(sections).toEqual({
+			duration: true,
+			volume: true,
+			completedSets: true,
+			comparison: false,
+			records: true,
+			progression: false,
+			notes: false,
+			linearBlock: false,
+		})
+		expect(recap.durationSec).toBe(4200)
+		expect(recap.totalVolumeKg).toBe(5977.4)
+		expect(recap.completedSets).toBe(17)
+		expect(recap.records).toEqual(workout.records)
+		expect(recap.notes).toBeNull()
+		expect(recap.exerciseNotes).toEqual([])
+		expect(recap.progressionChanges).toEqual([])
+		expect(recap.previousSession).toBeNull()
 	})
 })
