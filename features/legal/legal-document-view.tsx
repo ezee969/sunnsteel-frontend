@@ -25,9 +25,12 @@ function Inline({ text }: { text: string }) {
 		<>
 			{inlineSegments(text).map((segment, index) =>
 				segment.kind === 'link' ? (
+					// The texts link only to the other legal pages, which never
+					// prefetch (ui-pass lote 16, lógica 15).
 					<Link
 						key={index}
 						href={segment.href}
+						prefetch={false}
 						className="underline underline-offset-4 hover:text-foreground"
 					>
 						{segment.text}

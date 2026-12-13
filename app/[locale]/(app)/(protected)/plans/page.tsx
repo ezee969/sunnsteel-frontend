@@ -74,7 +74,7 @@ export default function PlansPage() {
 						</Link>
 					),
 					cancellation: chunks => (
-						<Link href="/baja" className={inlineLink}>
+						<Link href="/baja" prefetch={false} className={inlineLink}>
 							{chunks}
 						</Link>
 					),
@@ -85,12 +85,16 @@ export default function PlansPage() {
 				return t.rich('faq.refund.a', {
 					days: REVOCATION_WINDOW_DAYS,
 					revocation: chunks => (
-						<Link href="/arrepentimiento" className={inlineLink}>
+						<Link
+							href="/arrepentimiento"
+							prefetch={false}
+							className={inlineLink}
+						>
 							{chunks}
 						</Link>
 					),
 					refunds: chunks => (
-						<Link href="/reembolsos" className={inlineLink}>
+						<Link href="/reembolsos" prefetch={false} className={inlineLink}>
 							{chunks}
 						</Link>
 					),

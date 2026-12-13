@@ -18,6 +18,10 @@ const linkClass = cn(
  * arrepentimiento and the botón de baja, which Argentina's consumer law asks
  * an online seller to show where a visitor first lands. Spanish names the
  * buttons as the law does in both languages.
+ *
+ * ui-pass lote 16 (lógica 15): a link to one of the five legal pages never
+ * prefetches, wherever it is: they are read rarely, and their prefetches were
+ * 437 KB of every visit to Login and to sign-up.
  */
 export function LegalLinks({ className }: { className?: string }) {
 	const t = useTranslations('core.legalLinks')
@@ -29,19 +33,27 @@ export function LegalLinks({ className }: { className?: string }) {
 				className,
 			)}
 		>
-			<Link href={LEGAL_PATHS.terms} className={linkClass}>
+			<Link href={LEGAL_PATHS.terms} prefetch={false} className={linkClass}>
 				{t('terms')}
 			</Link>
-			<Link href={LEGAL_PATHS.privacy} className={linkClass}>
+			<Link href={LEGAL_PATHS.privacy} prefetch={false} className={linkClass}>
 				{t('privacy')}
 			</Link>
-			<Link href={LEGAL_PATHS.refunds} className={linkClass}>
+			<Link href={LEGAL_PATHS.refunds} prefetch={false} className={linkClass}>
 				{t('refunds')}
 			</Link>
-			<Link href={CONSUMER_REQUEST_PATHS.REVOCATION} className={linkClass}>
+			<Link
+				href={CONSUMER_REQUEST_PATHS.REVOCATION}
+				prefetch={false}
+				className={linkClass}
+			>
 				{t('revocation')}
 			</Link>
-			<Link href={CONSUMER_REQUEST_PATHS.CANCELLATION} className={linkClass}>
+			<Link
+				href={CONSUMER_REQUEST_PATHS.CANCELLATION}
+				prefetch={false}
+				className={linkClass}
+			>
 				{t('cancellation')}
 			</Link>
 		</nav>
