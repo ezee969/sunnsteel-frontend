@@ -169,12 +169,16 @@ without a capture session:
   `refresh: all`, every sound frame is updated. A target that fails writes no
   frame, so its committed one stays; the run summary lists the failures and
   every decision.
-- **Publishing.** The updated frames go up as a PR from
+- **Publishing.** The updated frames are one commit on
   `portfolio-capture/<date>-<run>`. The job starts `e2e.yml` on it (`main`
-  requires `e2e`, and a PR opened with `GITHUB_TOKEN` starts no workflow),
-  squash-merges once it passes, then sends the portfolio `sunnsteel-shipped`
-  so its sync copies the frames and rewrites their alt text. If `e2e` fails the
-  PR stays open for the owner. **Only a run on `main` publishes**: started by
+  requires the `e2e` check on the commit it receives), pushes that commit to
+  `main` once it passes, deletes the branch, then sends the portfolio
+  `sunnsteel-shipped` so its sync copies the frames and rewrites their alt
+  text. There is no PR on the way: GitHub holds the workflows of a PR opened
+  with `GITHUB_TOKEN` for approval, and while they wait the PR cannot merge,
+  whatever `e2e` said on its commit (PR 31, 2026-12-13, which stayed open).
+  If `e2e` fails, or `main` moved on and does not take the commit, the job
+  opens a PR from the branch and the frames wait there for the owner. **Only a run on `main` publishes**: started by
   hand on another branch (to try a change to the workflow), the run stops after
   the review, since a PR from there would carry that branch's commits into
   `main`. A branch run may also name a backend branch (`backend_ref`, to try

@@ -16,11 +16,14 @@ name: Portfolio capture
 #    real change, `keep` when only dates and counts moved, `reject` for a
 #    broken frame. scripts/portfolio-apply-review.mjs puts the committed bytes
 #    back for everything not updated.
-# 5. Opens a PR with the updated frames, starts e2e.yml on it (main requires
-#    the `e2e` check, and a PR opened with GITHUB_TOKEN starts no workflow on
-#    its own), merges once it passes, and tells the portfolio
-#    (`sunnsteel-shipped`) so its sync copies the frames and rewrites the alt
-#    text.
+# 5. Commits the updated frames to a branch, starts e2e.yml on it (main
+#    requires the `e2e` check on the commit it receives), pushes that commit
+#    to main once it passes, and tells the portfolio (`sunnsteel-shipped`) so
+#    its sync copies the frames and rewrites the alt text. No PR on the way:
+#    GitHub holds the workflows of a PR opened with GITHUB_TOKEN for approval,
+#    and while they wait the PR cannot merge, whatever `e2e` said on its
+#    commit (PR 31, 2026-12-13). A PR is opened only when something fails, so
+#    the frames wait there for the owner.
 #
 # It runs every day but Monday, when the seed's week has nothing behind it and
 # the dashboard's counters read zero (README, "Before every run"), and only
@@ -39,7 +42,7 @@ name: Portfolio capture
 #   ezee969/personal-portfolio with "Contents: read and write", to start its
 #   sync right away. Without it the portfolio's weekly run picks the frames up.
 # And "Allow GitHub Actions to create and approve pull requests" under
-# Settings → Actions → General, for the PR.
+# Settings → Actions → General, for the PR a failed publish leaves.
 
 on:
   schedule:
@@ -366,29 +369,40 @@ jobs:
             ${{ runner.temp }}/failures
           retention-days: 7
 
-      - name: Open the PR, run e2e on it and merge
+      - name: Run e2e on the frames and push them to main
         if: steps.apply.outputs.updated != '0' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           branch="portfolio-capture/$(date -u +%F)-$GITHUB_RUN_ID"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add docs/portfolio
           git commit -m "docs(portfolio): recapture $(wc -l < "$RUNNER_TEMP/updated.txt") frames (automatic)" \
-            -m "$(paste -sd ' ' "$RUNNER_TEMP/updated.txt")"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
-          {
-            cat "$RUNNER_TEMP/report.md"
-            echo
-            echo "Opened by the [portfolio capture]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). It merges itself once \`e2e\` passes on it."
-          } > "$RUNNER_TEMP/pr.md"
-          gh pr create --base main --head "$branch" \
-            --title "Portfolio frames: automatic recapture $(date -u +%F)" \
-            --body-file "$RUNNER_TEMP/pr.md"
+            -m "$(paste -sd ' ' "$RUNNER_TEMP/updated.txt")" \
+            -m "Portfolio capture: $run_url"
+          git push "$remote" "HEAD:refs/heads/$branch"
           sha=$(git rev-parse HEAD)
+
+          # Whatever stops the publish, the frames wait in a PR for the owner,
+          # and the gate skips the next runs while it is open.
+          leave_pr() {
+            {
+              cat "$RUNNER_TEMP/report.md"
+              echo
+              echo "Opened by the [portfolio capture]($run_url), which could not publish these frames itself: $1"
+            } > "$RUNNER_TEMP/pr.md"
+            gh pr create --base main --head "$branch" \
+              --title "Portfolio frames: automatic recapture $(date -u +%F)" \
+              --body-file "$RUNNER_TEMP/pr.md" || true
+            echo "::error::$1 The frames wait on $branch."
+            exit 1
+          }
+
           gh workflow run e2e.yml --ref "$branch"
           id=
           for i in $(seq 1 30); do
@@ -397,10 +411,17 @@ jobs:
             [ -n "$id" ] && break
             sleep 10
           done
-          [ -n "$id" ] || { echo "::error::e2e.yml did not start on $branch; the PR stays open."; exit 1; }
+          [ -n "$id" ] || leave_pr "e2e.yml did not start on the branch."
           gh run watch "$id" --interval 30 --exit-status > /dev/null \
-            || { echo "::error::e2e failed on $branch; the PR stays open."; exit 1; }
-          gh pr merge "$branch" --squash --delete-branch
+            || leave_pr "e2e failed on the frames' commit."
+
+          # The commit sits right on top of main and now carries the `e2e`
+          # check main requires, so main takes it as it is. A main that moved
+          # on in the meantime refuses it: this never forces.
+          git push "$remote" "$sha:refs/heads/main" \
+            || leave_pr "main did not take the commit (it moved on during the run, or its protection refused the push)."
+          git push "$remote" --delete "$branch" || true
+          echo "Published $sha to main." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tell the portfolio
         if: steps.apply.outputs.updated != '0' && github.ref == 'refs/heads/main'
