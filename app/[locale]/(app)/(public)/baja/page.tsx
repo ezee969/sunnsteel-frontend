@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
+import HeroSection from '@/components/layout/HeroSection'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConsumerRequestForm } from '@/features/legal/consumer-request-form'
 import { PlanCard } from '@/features/settings/plan-card'
@@ -18,12 +19,12 @@ export default function CancellationPage() {
 
 	return (
 		<div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-			<div className="flex flex-col gap-3">
-				<h1 className="type-page">{t('title')}</h1>
-				<p className="type-body max-w-[68ch]">
-					{session ? t('introSignedIn') : t('introSignedOut')}
-				</p>
-			</div>
+			{/* ui-pass lote 15: the app's masthead, the intro shown on a phone. */}
+			<HeroSection
+				title={t('title')}
+				subtitle={session ? t('introSignedIn') : t('introSignedOut')}
+				subtitleOnPhone
+			/>
 			{isLoading ? (
 				<div role="status" aria-busy="true" aria-label={t('loading')}>
 					<Skeleton className="h-32 w-full" />

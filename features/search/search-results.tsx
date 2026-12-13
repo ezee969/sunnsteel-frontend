@@ -12,6 +12,7 @@ import { ShowMoreButton, useShowMore } from '@/components/layout/show-more'
 import { Button } from '@/components/ui/button'
 import { useLoadMoreOnScroll } from '@/hooks/use-load-more-on-scroll'
 import { useSearchPages, useSearchPreview } from '@/lib/api/hooks/useSearch'
+import { awaitsFirstAnswer } from '@/lib/utils/first-answer'
 import {
 	SEARCH_ALL_VIEW_LIMIT,
 	searchHref,
@@ -122,6 +123,13 @@ function AllResults({ query }: { query: string }) {
 	const workouts = preview.data?.workouts
 	const loading =
 		preview.isLoading || own.exercisesLoading || own.routinesLoading
+	// ui-pass lote 15: the view appears once each of its three reads has
+	// answered (lote 14's rule), instead of growing as each arrives: Exercises
+	// appeared in the middle and the members' loading went away (CLS 0.38 at
+	// 390).
+	if (awaitsFirstAnswer(preview) || own.awaitsFirstAnswer) {
+		return <AllResultsLoading />
+	}
 	const nothing =
 		!loading &&
 		!preview.isError &&
@@ -244,6 +252,23 @@ function AllResults({ query }: { query: string }) {
 					</ul>
 				</ResultSection>
 			) : null}
+		</div>
+	)
+}
+
+function AllResultsLoading() {
+	const t = useTranslations('social.search')
+	return (
+		<div className="space-y-10">
+			<ResultSection title={t('views.members')}>
+				<ResultRowsLoading />
+			</ResultSection>
+			<ResultSection title={t('views.routines')}>
+				<ResultRowsLoading rows={2} />
+			</ResultSection>
+			<ResultSection title={t('views.workouts')}>
+				<ResultRowsLoading />
+			</ResultSection>
 		</div>
 	)
 }

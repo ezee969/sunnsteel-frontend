@@ -18,10 +18,14 @@ export default function SharedRoutinePage() {
 
 	const params = useParams<{ token: string }>()
 	const token = params?.token || ''
-	const { session } = useSupabaseAuth()
+	const { session, isLoading: isAuthLoading } = useSupabaseAuth()
 	const { data, error, isLoading, refetch } = useSharedRoutine(token)
 
-	if (isLoading) {
+	// ui-pass lote 15: the page shows its loading state until it knows whether
+	// there is a session, as the shared workout does. The server's HTML is then
+	// the loading state: it used to be the error, because the read had not
+	// started there, and React reported the mismatch (#418).
+	if (isAuthLoading || isLoading) {
 		return (
 			<div
 				className="mx-auto w-full max-w-3xl space-y-6"

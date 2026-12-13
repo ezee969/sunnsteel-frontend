@@ -3,6 +3,7 @@
 import { REVOCATION_WINDOW_DAYS } from '@sunsteel/contracts'
 import { useTranslations } from 'next-intl'
 
+import HeroSection from '@/components/layout/HeroSection'
 import { ConsumerRequestForm } from '@/features/legal/consumer-request-form'
 
 /**
@@ -15,13 +16,13 @@ export default function RevocationPage() {
 	const t = useTranslations('billing.revocationPage')
 	return (
 		<div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-			<div className="flex flex-col gap-3">
-				<h1 className="type-page">{t('title')}</h1>
-				<p className="type-body max-w-[68ch]">
-					{t('intro', { days: REVOCATION_WINDOW_DAYS })}
-				</p>
-				<p className="type-body-sm text-ink-3 max-w-[68ch]">{t('noAccount')}</p>
-			</div>
+			{/* ui-pass lote 15: the app's masthead, the intro shown on a phone. */}
+			<HeroSection
+				title={t('title')}
+				subtitle={t('intro', { days: REVOCATION_WINDOW_DAYS })}
+				subtitleOnPhone
+			/>
+			<p className="type-body-sm text-ink-3 max-w-[68ch]">{t('noAccount')}</p>
 			<ConsumerRequestForm kind="REVOCATION" />
 		</div>
 	)

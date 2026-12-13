@@ -6,8 +6,10 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { touchTarget } from '@/components/ui/touch-target'
 import { SessionRecapContent } from '@/features/workout/session-recap'
 import { dateFormatter } from '@/i18n/date-locale'
+import { cn } from '@/lib/utils'
 import { getSharedProfilePath } from '@/lib/utils/profile-sharing'
 import { sharedRecapToRecapView } from '@/lib/utils/session-share'
 
@@ -28,7 +30,9 @@ export function SharedSessionView({ shared }: { shared: SharedSessionRecap }) {
 	)
 
 	return (
-		<div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
+		// ui-pass lote 15: the public layout's gutter and padding only, as the
+		// shared routine, so both titles sit in the same place.
+		<div className="mx-auto w-full max-w-3xl space-y-8">
 			<header className="rule-heading space-y-3 pb-6">
 				{/* v1.1: the attribution is a quiet sentence-case line, as on a
 				    shared routine, rather than a tracked-capital eyebrow. */}
@@ -43,7 +47,10 @@ export function SharedSessionView({ shared }: { shared: SharedSessionRecap }) {
 				<Link
 					href={profilePath}
 					data-clickable="true"
-					className="group flex w-fit items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+					className={cn(
+						'group flex w-fit items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+						touchTarget,
+					)}
 				>
 					<Avatar className="h-10 w-10 shrink-0 border border-rule">
 						<AvatarImage
@@ -79,7 +86,13 @@ export function SharedSessionView({ shared }: { shared: SharedSessionRecap }) {
 			</section>
 
 			<div>
-				<Button asChild variant="outline">
+				{/* A long name wraps rather than widening the page (ui-pass lote 15;
+				    the Progress review's choices are the precedent). */}
+				<Button
+					asChild
+					variant="outline"
+					className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-left large-controls:h-auto large-controls:min-h-12"
+				>
 					<Link href={profilePath}>
 						{t('viewProfile', { name: owner.name })}
 					</Link>

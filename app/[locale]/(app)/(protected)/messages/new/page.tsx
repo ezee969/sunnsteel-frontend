@@ -55,15 +55,8 @@ function NewMessage() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [existing, member.data, router, attachRef?.kind, attachRef?.id])
 
-	const back = <BackToMessages />
-
 	if (!to) {
-		return (
-			<div className="flex flex-col gap-3">
-				{back}
-				<p className="type-body text-ink-2">{t('missing')}</p>
-			</div>
-		)
+		return <p className="type-body text-ink-2">{t('missing')}</p>
 	}
 
 	if (member.isPending || existing) return <NewMessageLoading />
@@ -71,7 +64,6 @@ function NewMessage() {
 	if (member.isError || !member.data.messaging?.canStart) {
 		return (
 			<div className="flex flex-col gap-3">
-				{back}
 				<div role="alert" className="space-y-1">
 					{restricted ? (
 						<p className="type-body text-ink-2">{t('restricted')}</p>
@@ -91,7 +83,6 @@ function NewMessage() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			{back}
 			<div className="rule-heading flex items-center gap-3 pb-3">
 				<MemberAvatar
 					member={{
@@ -150,8 +141,8 @@ function BackToMessages() {
 
 /**
  * ui-pass lote 10 (component 8): the page's anatomy while the member loads,
- * as the conversation's loading state is (lote 5): the real way back, the
- * header (avatar, name, handle) over its double rule, the line on encryption
+ * as the conversation's loading state is (lote 5): the header (avatar, name,
+ * handle) over its double rule, the line on encryption
  * and the composer as one block. The encryption line is the real one: it is
  * the same for every member, and as a one-line block it left the composer's
  * block 27px above the composer on a phone, where the line wraps. It is also
@@ -163,7 +154,6 @@ function NewMessageLoading() {
 	const tCommon = useTranslations('messaging.common')
 	return (
 		<div className="flex flex-col gap-4">
-			<BackToMessages />
 			<div role="status" aria-busy="true" aria-label={t('loading')}>
 				<div aria-hidden className="rule-heading flex items-center gap-3 pb-3">
 					<Skeleton className="size-10 shrink-0 rounded-full" />
@@ -183,6 +173,9 @@ export default function NewMessagePage() {
 	const t = useTranslations('messaging.new')
 	return (
 		<div className="mx-auto flex max-w-3xl flex-col gap-6 sm:gap-8">
+			{/* ui-pass lote 15: the way back above the masthead, as on the
+			    conversation, the attachments and an exercise. */}
+			<BackToMessages />
 			<HeroSection title={<>{t('pageTitle')}</>} />
 			<Suspense fallback={<NewMessageLoading />}>
 				<NewMessage />

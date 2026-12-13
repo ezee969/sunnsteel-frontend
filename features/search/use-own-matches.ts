@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { exerciseLabel } from '@/i18n/catalog'
 import { useExercises } from '@/lib/api/hooks/useExercises'
 import { useRoutines } from '@/lib/api/hooks/useRoutines'
+import { awaitsFirstAnswer } from '@/lib/utils/first-answer'
 import { matchExercises, matchOwnRoutines } from '@/lib/utils/search'
 
 /**
@@ -32,5 +33,8 @@ export function useOwnMatches(query: string) {
 			[routines.data, query],
 		),
 		routinesLoading: routines.isLoading,
+		/** Either read still waits for its first answer (ui-pass lote 15). */
+		awaitsFirstAnswer:
+			awaitsFirstAnswer(exercises) || awaitsFirstAnswer(routines),
 	}
 }

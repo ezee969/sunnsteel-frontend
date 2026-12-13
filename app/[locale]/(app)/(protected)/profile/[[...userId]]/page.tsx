@@ -2,9 +2,11 @@
 
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useEffect } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
 import { LoadingRows } from '@/components/layout/loading-rows'
+import { RouteError } from '@/components/layout/RouteError'
+import { Button } from '@/components/ui/button'
 import { MemberActivity } from '@/features/profile/member-activity'
 import { ProfileView } from '@/features/profile/profile-view'
 import { RelationshipListsView } from '@/features/profile/relationship-lists-view'
@@ -14,12 +16,15 @@ import { ProfileBodyProgress } from '@/features/progress/body-progress'
 import { MemberRoutineView } from '@/features/routines/components/MemberRoutineView'
 import { useFollowUser } from '@/lib/api/hooks/useFollowUser'
 import { usePublicUser } from '@/lib/api/hooks/usePublicUser'
+import { useTrainingPartners } from '@/lib/api/hooks/useTrainingPartners'
 import { useUnfollowUser } from '@/lib/api/hooks/useUnfollowUser'
 import { useUser } from '@/lib/api/hooks/useUser'
 import {
 	useWorkoutProgress,
 	useWorkoutStats,
 } from '@/lib/api/hooks/useWorkoutSession'
+import { HttpError } from '@/lib/api/services/http-error'
+import { awaitsFirstAnswer } from '@/lib/utils/first-answer'
 import {
 	getRelationshipListHref,
 	parseRelationshipListKind,
@@ -36,7 +41,7 @@ function getRelationshipHrefs(username: string) {
 
 export default function ProfilePage() {
 	const t = useTranslations('social.profilePage')
-	const tTitles = useTranslations('shell.titles')
+	const tMember = useTranslations('core.memberProfile')
 	const params = useParams<{ userId?: string[] }>()
 	const segments = Array.isArray(params?.userId) ? params.userId : []
 	const routeIdentifier = segments[0]
@@ -67,6 +72,7 @@ export default function ProfilePage() {
 		data: publicUser,
 		isLoading: isPublicLoading,
 		isError: isPublicError,
+		error: publicError,
 		isFetching: isPublicFetching,
 		refetch: refetchPublic,
 	} = usePublicUser(publicProfileIdentifier)
@@ -83,15 +89,7 @@ export default function ProfilePage() {
 	}
 
 	if (isViewerLoading || isPublicLoading) {
-		// The visible title is the member's name, which is what loads, so the
-		// page's h1 is the section's name, for screen readers only (ui-pass
-		// lote 11).
-		return (
-			<>
-				<h1 className="sr-only">{tTitles('profile')}</h1>
-				<LoadingRows label={tTitles('profile')} />
-			</>
-		)
+		return <ProfileLoading />
 	}
 
 	if (!viewer) {
@@ -152,7 +150,28 @@ export default function ProfilePage() {
 	}
 
 	if (!publicUser) {
-		return <ProfileNotFound title={t('userNotFound')} />
+		// ui-pass lote 15: as the public profile says it, a member who does not
+		// exist apart from a read that failed, which offers Try again (§27.6).
+		const isNotFound =
+			publicError instanceof HttpError && publicError.status === 404
+		return (
+			<RouteError
+				title={
+					isNotFound ? tMember('notFoundTitle') : tMember('loadErrorTitle')
+				}
+				description={
+					isNotFound
+						? tMember('notFoundDescription')
+						: tMember('loadErrorDescription')
+				}
+			>
+				{!isNotFound ? (
+					<Button onClick={() => void refetchPublic()}>
+						{tMember('tryAgain')}
+					</Button>
+				) : null}
+			</RouteError>
+		)
 	}
 
 	if (profileRoutineId) {
@@ -186,36 +205,64 @@ export default function ProfilePage() {
 	}
 
 	return (
-		<ProfileView
-			variant="member"
-			profile={publicUser}
-			weightUnit={viewer.weightUnit}
-			lengthUnit={viewer.lengthUnit ?? 'CM'}
-			isMutating={followMutation.isPending || unfollowMutation.isPending}
-			onFollowToggle={onFollowToggle}
-			relationshipHrefs={getRelationshipHrefs(publicUser.username)}
-			trainingPartnerAction={<TrainingPartnerAction member={publicUser} />}
-			bodyProgress={
-				<ProfileBodyProgress
-					source={{ kind: 'member', identifier: publicUser.username }}
-					weightUnit={viewer.weightUnit}
-					lengthUnit={viewer.lengthUnit ?? 'CM'}
-				/>
-			}
-			trainingPartnerContent={
-				<TrainingPartnerSharedSections
-					memberId={publicUser.id}
-					identifier={publicUser.username}
-				/>
-			}
-			activity={
-				<MemberActivity
-					identifier={publicUser.username}
-					weightUnit={viewer.weightUnit}
-				/>
-			}
-		/>
+		<AfterPartnerships>
+			<ProfileView
+				variant="member"
+				profile={publicUser}
+				weightUnit={viewer.weightUnit}
+				lengthUnit={viewer.lengthUnit ?? 'CM'}
+				isMutating={followMutation.isPending || unfollowMutation.isPending}
+				onFollowToggle={onFollowToggle}
+				relationshipHrefs={getRelationshipHrefs(publicUser.username)}
+				trainingPartnerAction={<TrainingPartnerAction member={publicUser} />}
+				bodyProgress={
+					<ProfileBodyProgress
+						source={{ kind: 'member', identifier: publicUser.username }}
+						weightUnit={viewer.weightUnit}
+						lengthUnit={viewer.lengthUnit ?? 'CM'}
+					/>
+				}
+				trainingPartnerContent={
+					<TrainingPartnerSharedSections
+						memberId={publicUser.id}
+						identifier={publicUser.username}
+					/>
+				}
+				activity={
+					<MemberActivity
+						identifier={publicUser.username}
+						weightUnit={viewer.weightUnit}
+					/>
+				}
+			/>
+		</AfterPartnerships>
 	)
+}
+
+/**
+ * The visible title is the member's name, which is what loads, so the page's
+ * h1 is the section's name, for screen readers only (ui-pass lote 11).
+ */
+function ProfileLoading() {
+	const tTitles = useTranslations('shell.titles')
+	return (
+		<>
+			<h1 className="sr-only">{tTitles('profile')}</h1>
+			<LoadingRows label={tTitles('profile')} />
+		</>
+	)
+}
+
+/**
+ * ui-pass lote 15: another member's profile appears once the partnership read
+ * its action reads has answered (lote 14's rule; the same query, so no new
+ * read). The action used to arrive as two buttons where one waited, and the
+ * row they wrapped into pushed the page (CLS 0.064 at 390, 0.061 at 1440).
+ */
+function AfterPartnerships({ children }: { children: ReactNode }) {
+	const partnerships = useTrainingPartners()
+	if (awaitsFirstAnswer(partnerships)) return <ProfileLoading />
+	return children
 }
 
 function OwnRoutineRedirect({ routineId }: { routineId: string }) {
@@ -229,10 +276,10 @@ function OwnRoutineRedirect({ routineId }: { routineId: string }) {
 
 function ProfileNotFound({ title }: { title: string }) {
 	const t = useTranslations('social.profilePage')
+	// §27.6: a whole page that fails is RouteError, not a centred stack.
 	return (
-		<div className="flex h-[60vh] flex-col items-center justify-center gap-2 px-4 text-center">
-			<h1 className="type-section text-foreground">{title}</h1>
-			<p className="type-body-sm text-ink-3">{t('checkUsername')}</p>
-		</div>
+		<RouteError title={title} description={t('checkUsername')}>
+			{null}
+		</RouteError>
 	)
 }

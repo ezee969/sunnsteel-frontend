@@ -188,17 +188,21 @@ export default function TodaysWorkouts() {
 												</span>
 												{/* §4.3 rule 3 — a scheduled weekday is not an
 												    achievement, so it is not an honour mark. */}
-												<Badge variant="outline">
+												<Badge variant="outline" className="max-w-full">
 													{isRotationRoutine(routine) ? (
 														<>
 															<Repeat className="h-3 w-3" aria-hidden />
-															{tCard('next')} ·{' '}
-															{routineDayTitle(day, 'long', tDate)}
+															<span className="truncate">
+																{tCard('next')} ·{' '}
+																{routineDayTitle(day, 'long', tDate)}
+															</span>
 														</>
 													) : (
 														<>
 															<Calendar className="h-3 w-3" aria-hidden />
-															{routineDayTitle(day, 'short', tDate)}
+															<span className="truncate">
+																{routineDayTitle(day, 'short', tDate)}
+															</span>
 														</>
 													)}
 												</Badge>

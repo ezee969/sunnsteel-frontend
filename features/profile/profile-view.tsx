@@ -304,7 +304,9 @@ export function ProfileView(props: ProfileViewProps) {
 			<section
 				ref={headerRef}
 				className={cn(
-					decoration ? 'rank-deco relative @container' : 'rule-heading pb-6',
+					decoration
+						? 'rank-deco relative @container'
+						: 'rule-heading pb-6 @container',
 				)}
 				style={decoration?.style}
 				data-rank-tier={decoration?.tier}
@@ -320,12 +322,17 @@ export function ProfileView(props: ProfileViewProps) {
 						'flex flex-col gap-5',
 						decoration
 							? cn(
-									'relative @max-[600px]:gap-4 @min-[860px]:flex-row @min-[860px]:items-end',
+									'relative @max-[600px]:gap-4 @min-[860px]:flex-row @min-[860px]:flex-wrap @min-[860px]:items-end',
 									shareBesidePortrait &&
 										'@max-[600px]:grid @max-[600px]:grid-cols-[auto_1fr]',
 									RANK_HEADER_PADDING[decoration.tier],
 								)
-							: 'sm:flex-row sm:items-end',
+							: // ui-pass lote 15: the decorated header's rule without the
+								// decoration too: side by side from an 860px header, and
+								// there only while the actions fit beside a 16rem column;
+								// otherwise they take their own row. From `sm` they
+								// covered the handle and the counts up to 1280.
+								'@min-[860px]:flex-row @min-[860px]:flex-wrap @min-[860px]:items-end',
 					)}
 				>
 					<div
@@ -356,7 +363,7 @@ export function ProfileView(props: ProfileViewProps) {
 
 					<div
 						className={cn(
-							'min-w-0 flex-1 space-y-1',
+							'min-w-0 flex-1 space-y-1 @min-[860px]:basis-64',
 							shareBesidePortrait && '@max-[600px]:col-span-2',
 						)}
 					>

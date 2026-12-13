@@ -52,6 +52,7 @@ export function MessageWorkoutView({
 	messageId: string
 }) {
 	const t = useTranslations('messaging.workout')
+	const tTitles = useTranslations('shell.titles')
 	const { data, error, isLoading, refetch } = useMessageWorkout(
 		conversationId,
 		messageId,
@@ -66,16 +67,21 @@ export function MessageWorkoutView({
 
 	if (isLoading) {
 		return (
-			<div
-				role="status"
-				className="space-y-6"
-				aria-busy="true"
-				aria-label={t('loading')}
-			>
-				<Skeleton className="h-8 w-2/3" />
-				<Skeleton className="h-4 w-1/3" />
-				<Skeleton className="h-24 w-full" />
-			</div>
+			<>
+				{/* The page's name while it loads, for screen readers only, as
+				    the conversation's (ui-pass lote 15). */}
+				<h1 className="sr-only">{tTitles('messages')}</h1>
+				<div
+					role="status"
+					className="space-y-6"
+					aria-busy="true"
+					aria-label={t('loading')}
+				>
+					<Skeleton className="h-8 w-2/3" />
+					<Skeleton className="h-4 w-1/3" />
+					<Skeleton className="h-24 w-full" />
+				</div>
+			</>
 		)
 	}
 
@@ -147,7 +153,9 @@ function SharedWorkoutBody({ workout }: { workout: SharedWorkout }) {
 	return (
 		<article className="space-y-8">
 			<header className="rule-heading space-y-1 pb-3">
-				<h1 className="type-page text-foreground">{workoutName(workout)}</h1>
+				<h1 className="type-page corner-brackets inline-block text-foreground">
+					{workoutName(workout)}
+				</h1>
 				<p className="type-body-sm text-ink-3">
 					{t('finishedOn', {
 						date: dateFormatter(locale, { dateStyle: 'full' }).format(

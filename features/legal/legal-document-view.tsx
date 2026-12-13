@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
+import HeroSection from '@/components/layout/HeroSection'
 import {
 	Accordion,
 	AccordionContent,
@@ -88,11 +89,14 @@ export function LegalDocumentView({ id }: { id: LegalDocumentId }) {
 
 	return (
 		<article className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-			<header className="flex flex-col gap-2">
-				<h1 className="type-page">{doc.title}</h1>
-				<p className="type-body-sm text-ink-3">
-					{t('updated', { date: updated })}
-				</p>
+			{/* ui-pass lote 15: the app's masthead (§11.11, §26.2), with the
+			    date as its subtitle, shown on a phone too; the notice follows. */}
+			<header className="flex flex-col gap-4">
+				<HeroSection
+					title={doc.title}
+					subtitle={t('updated', { date: updated })}
+					subtitleOnPhone
+				/>
 				{locale !== 'es' ? (
 					<p className="type-body-sm text-ink-2 max-w-[68ch]">
 						{t('translationNotice')}

@@ -50,14 +50,19 @@ export default async function PublicLayout({
 						</div>
 					</div>
 				</header>
+				{/* ui-pass lote 15: main holds the first screen (the viewport less the
+				    4rem header), so the footer starts below it on every public page
+				    and does not jump when a page's content arrives (the shares moved
+				    0.17 at 390, /baja 0.09). The members page held it on its own
+				    since lote 6. The gutter is the header's: 16px below `sm` (§26.3). */}
 				<main
 					id={MAIN_CONTENT_ID}
-					className="mx-auto w-full max-w-6xl px-3 py-6 outline-none sm:px-6 sm:py-10"
+					className="mx-auto min-h-[calc(100svh-4rem)] w-full max-w-6xl px-4 py-6 outline-none sm:px-6 sm:py-10"
 				>
 					{children}
 				</main>
 				<footer className="border-t border-rule">
-					<LegalLinks className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6" />
+					<LegalLinks className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6" />
 				</footer>
 			</div>
 		</AppMessages>
