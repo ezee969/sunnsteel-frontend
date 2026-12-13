@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 15</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body>
+<section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 15 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 15: Toda la app, otra vez</h1>
+		<p style="margin-top:12px;font-size:12px">Las nueve decisiones que aprobaste con «OK, todas en (a)»: las páginas que saltaban al cargar aparecen una vez, la rutina compartida ya no llega con su error, los nombres largos entran, el perfil de otro miembro deja de tapar su texto, ningún error muestra el texto del servidor, quedan los últimos textos fijos y en Title Case, las páginas legales llevan el masthead, y el mes y siete enlaces se ven con el teclado y sin color. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 12 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ dee7f806</code> (el lote 14) · 3 commits de código, de <code>ad435783</code> a <code>8bc5683b</code> · sin push.</p>
+		<p><b>Qué toca</b> 56 archivos, +412 −297 líneas: 44 de pantallas y componentes (uno nuevo: la clase del enlace dentro de una frase), 9 de mensajes (26 textos a sentence case en inglés y tres nuevos, en los dos idiomas) y 3 de tests. Componentes visuales nuevos: ninguno. Llamadas a la API, rutas y analítica: sin cambios.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de la base (<code>main</code> más el registro, la del plan) y de la rama, con el backend local y la cuenta de prueba. Toda la app en sus estados a 390, 768 y 1440 y a 320; las pantallas que cambian en español a los siete anchos, en los dos temas y en sus estados; CLS y teclado de las 57 pantallas a 390 y 1440; las que saltaban también a 320, 375, 768 y 1280; movimiento reducido; Lighthouse de la rutina compartida intercalado; el barrido completo en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0,38 → 0</div>
+	<p>Lo que saltaba Búsqueda al cargar en el teléfono, el mayor salto de la app. Las otras páginas que saltaban por primera vez medidas (los dos enlaces compartidos, Logros, <code>/baja</code> y el perfil de otro miembro) también quedan en 0 a 390 y 1440; con sesión, <code>/baja</code> conserva el corrimiento chico de la barra que se decidió en el lote 13 (0,004). Los dos barridos completos pasan, 712 de 712 en inglés y en español.</p>
+</div>
+<ol>
+	<li><b>Las páginas que saltaban (1a)</b>: Búsqueda, los dos enlaces compartidos, Logros, <code>/baja</code> y el perfil de otro miembro aparecen una vez. A 390, Búsqueda 0,38 → 0, los dos enlaces compartidos 0,17 → 0 y Logros 0,16 → 0.</li>
+	<li><b>La rutina compartida (2a)</b> llega del servidor con su carga, no con «Routine unavailable»; sin el error de React (#418). En el teléfono, rendimiento 51,5 → 62,5 y CLS 0,06 → 0.</li>
+	<li><b>Nombres largos (3a)</b>: la etiqueta del día termina en «…» y «Ver el perfil de…» baja de renglón; sin desbordes en ningún ancho.</li>
+	<li><b>El perfil de otro miembro (4a)</b>: los botones van en su renglón y ya no tapan el texto; si no carga o no existe, lo dice con el masthead.</li>
+	<li><b>Los errores (5a)</b>: «Internal server error» no sale en ninguna pantalla; Búsqueda y los comentarios tienen título propio y «Try again».</li>
+	<li><b>Textos (6a y 7a)</b>: «Siguiente · día» en Inicio, «Comparar {bloque}», y 26 textos en sentence case.</li>
+	<li><b>Mastheads (8a)</b> en las cinco páginas legales y de consumo, el margen público a 16 px y un <code>h1</code> mientras cargan.</li>
+	<li><b>Accesibilidad (9a)</b>: el campo del mes con su anillo y siete enlaces subrayados.</li>
+</ol>
+<p><b>Lo demás</b>: la auditoría de toda la app queda sin desbordes, sin contraste bajo y sin errores de consola fuera de los estados de error; el teclado, sin paradas sin anillo; los dos barridos completos pasan 712 de 712 (en inglés, dos casos cayeron por la red de la máquina y pasaron al repetirlos); <code>npm run verify</code>, 1.433 tests y la build.</p>
+
+<h2>1 · Páginas que aparecen una vez</h2>
+<p>El layout público guarda la primera pantalla, así que su pie ya no sube mientras la página carga; Búsqueda, Logros y el perfil de otro miembro esperan la primera respuesta de sus lecturas y aparecen de una vez.</p>
+<table>
+	<tr><th>CLS, normal: 390 · 1440</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Búsqueda</td><td class="n w">0,3824 · 0,2364</td><td class="n w">0 · 0</td></tr>
+	<tr><td>La rutina compartida</td><td class="n w">0,1706 · 0,0600</td><td class="n w">0 · 0</td></tr>
+	<tr><td>El entrenamiento compartido</td><td class="n w">0,1706 · 0,0435</td><td class="n w">0 · 0</td></tr>
+	<tr><td>Logros</td><td class="n w">0,1618 · 0,0094</td><td class="n w">0 · 0</td></tr>
+	<tr><td><code>/baja</code></td><td class="n w">0,0921 · 0,0282</td><td class="n w">0 · 0</td></tr>
+	<tr><td>El perfil de otro miembro</td><td class="n w">0,0643 · 0,0608</td><td class="n w">0 · 0</td></tr>
+	<tr><td><code>/baja</code> con sesión (la barra, lote 13)</td><td class="n w">0,0268 · 0,0064</td><td class="n w">0,0037 · 0,0008</td></tr>
+</table>
+<p>A 320, 375, 768 y 1280 las mismas páginas dan 0 en los 128 casos (normal, fuente tarde, error y scroll), salvo <code>/baja</code> con sesión (la barra, 0,001–0,004) y Búsqueda con la fuente tarde a 375 (0,0013: un título que ya cambiaba de renglón al llegar la fuente). Con un 500, el entrenamiento compartido pasa de 0,13 a 0 y la rutina compartida de 0,015 a 0.</p>
+<figure><img data-src="capturas/_pdf/l15-loading.png"><figcaption>Logros cargando, a 390: antes, siete bloques que no se parecían a lo que llegaba (el del rango medía menos que el rango); después, las filas de carga estándar hasta que responde su única lectura.</figcaption></figure>
+<p><b>Con una lectura lenta</b> (cada lectura retenida 2 s, en local): las tres páginas esperan con su carga y aparecen de una vez, CLS 0 en los 12 casos. Búsqueda aparece 0,02–0,06 s después de la lectura retenida, Logros 0,11–0,13 s y el perfil 0,21–0,42 s (después de la suya vienen otras lecturas). Es el costo que anunciaba el plan: lo que tarde la última lectura.</p>
+
+<h2>2 · La rutina compartida</h2>
+<p>El servidor dibujaba la rama de error («Routine unavailable» con «Try again»), que se veía hasta que la página arrancaba en el navegador; React avisaba el desajuste (#418) en las 18 capturas. Ahora la página muestra su carga mientras se sabe si hay sesión, como el entrenamiento compartido: el servidor manda la carga, y la consola queda limpia a 320, 390 y 1440, con y sin sesión.</p>
+<table>
+	<tr><th>Teléfono, Lighthouse (10 corridas por build, intercaladas)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Rendimiento, mediana (rango)</td><td class="n">51,5 (41–71)</td><td class="n">62,5 (47–72)</td></tr>
+	<tr><td>LCP, mediana</td><td class="n">6,57 s</td><td class="n">5,44 s</td></tr>
+	<tr><td>TBT, mediana</td><td class="n">1.575 ms</td><td class="n">874 ms</td></tr>
+	<tr><td>CLS</td><td class="n">0,06 (0–0,12)</td><td class="n">0 en las 10</td></tr>
+	<tr><td>Accesibilidad · buenas prácticas</td><td class="n">96 · 96</td><td class="n">100 · 100</td></tr>
+</table>
+<p class="muted">Las dos builds por turnos en el mismo puerto (el backend acepta solo ese), en bloques de cinco. El rango es ancho en las dos: la mediana dice más que la diferencia de una corrida. El SEO pasa de 54 a 90, pero no por el lote: está en «Encontrado al medir».</p>
+
+<h2>3 · Nombres largos</h2>
+<figure><img data-src="capturas/_pdf/l15-long.png"><figcaption>A 390, en español, antes a la izquierda. Arriba, Inicio: la etiqueta del día salía 264 px de la página; ahora termina en «…». Abajo, el entrenamiento compartido: «Ver el perfil de…» salía 210 px; ahora baja de renglón.</figcaption></figure>
+<p>Con nombres reales en el teléfono («María de los Ángeles Fernández», «Juan Pablo Ezequiel Rodríguez Peña»), la página se corría 17 y 42 px a 320; ahora, 0 a 320, 375 y 390. El enlace del dueño del entrenamiento llega a 44 px de área.</p>
+
+<h2>4 · El perfil de otro miembro</h2>
+<figure><img data-src="capturas/_pdf/l15-member.png"><figcaption>Otro miembro a 1280, en oscuro; antes arriba. El nombre iba en dos renglones, el usuario y la fecha partidos, y «Share profile» encima de «Following». Después: nombre, usuario y fecha en un renglón cada uno, y los botones en el suyo.</figcaption></figure>
+<table>
+	<tr><th>Ancho de la columna del texto</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>768 · 1024 · 1280 · 1440</td><td class="n w">0 · 0 · 96 · 159 px</td><td class="n w">449 · 705 · 845 · 908 px</td></tr>
+</table>
+<p>Los botones (Share profile, Follow, Message, Send encouragement, Training partner) van al lado del texto solo si entran; con otro miembro no entran en ningún ancho, así que van en su renglón. Tu propio perfil, con menos botones, los sigue teniendo al lado donde entran. Si el perfil no carga dice «Could not load this profile» con «Try again»; si no existe, «Profile not found» sin botón, como el perfil público.</p>
+
+<h2>5 · Lo que dice un error</h2>
+<figure><img data-src="capturas/_pdf/l15-errors.png"><figcaption>Con un 500, a 390, antes a la izquierda: Logros, Búsqueda y el perfil de otro miembro.</figcaption></figure>
+<p>Lo mismo en Moderación (reportes, solicitudes y el historial de un miembro), Descubrir, Progreso › Entrenamientos, Editar rutina, Inicio, Entrenar, la sesión, las versiones de un bloque, la calculadora de discos y los cinco límites de error de ruta: cada uno dice el título de su sección, o su descripción, nunca el texto del servidor.</p>
+
+<h2>6 · Textos</h2>
+<ul>
+	<li>Inicio, con una rutina por rotación: «Next · día» → «Siguiente · día» en español (el texto que ya usa el detalle de rutina).</li>
+	<li>El diálogo de comparar bloques: «Compare {bloque}» → «Comparar {bloque}» en español.</li>
+	<li>Búsqueda y los comentarios de Actividad, con título propio: «No se pudieron cargar los resultados» y «No se pudieron cargar los comentarios».</li>
+	<li>26 textos en inglés a sentence case: «Full name», «First name», «Routine name», «Double progression», «Finish session», «Correct workout»… En español ya iban así: no cambian.</li>
+</ul>
+
+<h2>7 · Mastheads y márgenes</h2>
+<figure><img data-src="capturas/_pdf/l15-mastheads.png"><figcaption>A 390, antes a la izquierda. Arriba, Términos con el masthead de la app (corchetes y doble regla), como las otras cuatro páginas legales y de consumo. Abajo, Nuevo mensaje con «← All messages» arriba, como la conversación.</figcaption></figure>
+<p>En el teléfono el contenido público queda a 16 px del borde, alineado con la marca (antes 12, y 28 en el entrenamiento compartido, que sumaba su propio margen). Los dos enlaces compartidos y los dos adjuntos tienen un <code>h1</code> para el lector mientras cargan, salvo la rutina compartida, que no tiene nombre hasta que llega (su carga se anuncia «Loading shared routine»).</p>
+
+<h2>8 · Accesibilidad</h2>
+<figure><img data-src="capturas/_pdf/l15-link.png"><figcaption>Los destacados vacíos del perfil, a 1440: el enlace «Settings» antes, solo por el color, y después subrayado.</figcaption></figure>
+<p>Los siete enlaces dentro de una frase usan la misma clase que ya tenían Planes y el módulo bloqueado, ahora en <code>components/ui</code>. El campo del mes de Moderación › Cobros muestra su anillo con el teclado, como las fechas y las horas: en todo el recorrido del teclado (3.192 paradas a 390 y 1440) quedan 0 sin anillo (antes 2, las de ese campo), 0 tapadas y 0 fuera de la vista.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code>, el 12. «Antes» es <code>main</code> más el registro, la build medida en el plan; «después», la rama.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Auditoría de toda la app (909 casos): desbordes · contraste · texto chico</td><td class="n">3 · 0 · 0</td><td class="n">0 · 0 · 0</td></tr>
+	<tr><td>Consola fuera del estado de error (sin el 404 de su propia página)</td><td class="n">15</td><td class="n">0</td></tr>
+	<tr><td>Cargas sin <code>h1</code></td><td class="n">4</td><td class="n">1</td></tr>
+	<tr><td>A 320 (114 casos): desbordes · áreas &lt; 44</td><td class="n">2 · 18</td><td class="n">0 · 17</td></tr>
+	<tr><td>En español, las pantallas que cambian a los siete anchos y en sus estados</td><td class="n">—</td><td class="n w">282 de 282: sin desbordes, contraste ni consola; un <code>h1</code> en cada una, salvo la carga de la rutina compartida</td></tr>
+	<tr><td>Movimiento reducido: seis pantallas a 390 y 1440</td><td class="n">—</td><td class="n w">24 de 24, sin hallazgos</td></tr>
+	<tr><td>CLS de toda la app (normal, fuente tarde, error, scroll): casos ≥ 0,001</td><td class="n w">22 · 23 · 19 · 2</td><td class="n w">10 · 12 · 14 · 2</td></tr>
+	<tr><td>Teclado: paradas · sin anillo · tapadas · fuera de la vista</td><td class="n w">3.192 · 2 · 0 · 0</td><td class="n w">3.192 · 0 · 0 · 0</td></tr>
+	<tr><td>Barrido completo con las suites de interacción, inglés · español</td><td class="n">—</td><td class="n w">712 · 712 (en inglés, dos repetidos: la red)</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1.433</td><td class="n">1.433</td></tr>
+	<tr><td>JavaScript de la página: Búsqueda · Logros · rutina compartida · <code>/baja</code></td><td class="n w">11,1 · 12,1 · 7,85 · 11,5 kB</td><td class="n w">11,2 · 12 · 7,58 · 11,7 kB</td></tr>
+</table>
+<p class="muted">Las áreas chicas de toda la app suman una: −3 del enlace del dueño a 390 y +4 de los «Try again» nuevos a 768 y 1440, que miden 36–40 px como todo botón en escritorio (44 debajo de <code>md</code>). El vivo no se auditó otra vez: lo suyo es texto, y el barrido lo abre a sus siete anchos.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Búsqueda, Logros, el perfil de otro miembro y las páginas públicas</b> aparecen enteras, sin saltar, tras un instante más con su carga.</li>
+	<li><b>La rutina compartida</b> abre con su carga, no con un error.</li>
+	<li><b>El perfil de otro miembro</b> lleva los botones debajo del nombre en todos los anchos.</li>
+	<li><b>Los errores</b> dicen qué no cargó y, donde se puede, ofrecen «Try again».</li>
+	<li><b>Las páginas legales y de consumo</b> se ven como el resto de la app.</li>
+	<li><b>En inglés</b>, los rótulos van en sentence case («Full name», «Finish session»).</li>
+	<li><b>El margen público de 16 px</b> deja dos frases del sitio al borde: con una conexión lenta cambian de renglón cuando llega la fuente (Encontrado, 3).</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Lighthouse no ve el <code>noindex</code> de los enlaces compartidos.</b> Next 15.5 manda los metadatos de las páginas que dibuja por pedido en el cuerpo, no en el <code>&lt;head&gt;</code>, a los navegadores y a Googlebot. En la base, el #418 hacía dibujar el documento de nuevo y el <code>noindex</code> quedaba arriba: por eso el SEO pasa de 54 a 90, como el entrenamiento compartido ya en la base. No lo cambia el lote: propuesta nueva (lógica 13). Si Google lo respeta fuera del <code>&lt;head&gt;</code> no lo verifiqué.</li>
+	<li><b>El límite de error del sitio público</b> muestra el texto del error, como los cinco de la app antes de 5a: propuesta nueva (texto 26).</li>
+	<li><b>Dos textos del sitio cambian de renglón cuando llega la fuente.</b> Con el margen nuevo de 16 px, a 390 en inglés: párrafos de <code>/reembolsos</code> (0,0001 → 0,0024; en local las fuentes no se precargan, en producción sí) y, con la fuente 3 s tarde, una frase de la rutina compartida (0,0141). Con los 12 px de antes entraban igual con las dos caras. Es el límite de la cara de reemplazo del lote 8: cada renglón mide igual, cada palabra no. Búsqueda a 375 ya tenía uno (0,0013). Llevarlo a cero es no cambiar de fuente después de pintar: propuesta nueva (componente 30).</li>
+	<li><b>El backend local se colgó</b> a las 20:03: con <code>--watch</code> se reiniciaba sin parar. Lo levanté sin él y repetí desde cero lo que había tocado; es del backend, no lo seguí.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Peso</td><td>Igual: las páginas que cambian, ±0,3 kB; lo compartido por todas, 109 kB en las dos.</td></tr>
+	<tr><td>Código</td><td>56 archivos, +412 −297 líneas, en 3 commits (textos; estados, nombres, perfil y mastheads; accesibilidad). Tres textos nuevos y 26 cambiados, en inglés. Ningún componente visual nuevo. Sin enmiendas del diseño.</td></tr>
+	<tr><td>Riesgo</td><td>Medio-bajo. Toca muchas pantallas, pero ninguna lectura nueva: las que esperan, esperan lecturas que ya hacían, y no esperan las que fallan. <code>Input</code> es un primitivo: el barrido completo lo cubre. Cada commit se deshace con su revert.</td></tr>
+</table>
+<h3>Siguen esperando tu OK</h3>
+<ol>
+	<li><b>Texto 26</b> (nuevo): el límite de error del sitio público dice su descripción, no el texto del error. Sin textos nuevos.</li>
+	<li><b>Lógica 13</b> (nueva): los metadatos en el <code>&lt;head&gt;</code> para todos, medido contra lo que cuesta en la primera respuesta.</li>
+	<li><b>Componente 30</b> (nuevo): <code>font-display: optional</code>. Nada salta cuando la fuente llega tarde, a costa de que una primera visita lenta quede con la cara de reemplazo hasta la próxima carga. Es una decisión de diseño.</li>
+	<li>De antes, sin cambios: el componente 29 (el adjunto de un entrenamiento con el resumen de Historial), la lógica 11 (la conexión tomada en el servidor) y la 12 (un 5xx sin código al guardar).</li>
+</ol>
+<h3>Si das el OK</h3>
+<ol>
+	<li>Merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción lo que se ve sin iniciar sesión (la rutina y el entrenamiento compartidos, las páginas legales) y lo anoto en el registro.</li>
+	<li>Lo que sigue lo elegís vos: las propuestas de arriba o «Para después».</li>
+</ol>
+
+</body>
+</html>

@@ -42,6 +42,11 @@ const MODES = (process.env.UI_PASS_CLS_MODES?.split(',') ?? [
 	'scroll',
 ]) as Mode[]
 
+/** Lote 15: other widths for the pages that jumped (UI_PASS_CLS_WIDTHS). */
+const WIDTHS = process.env.UI_PASS_CLS_WIDTHS?.split(',').map(Number) ?? [
+	390, 1440,
+]
+
 const ROUTES: Array<{
 	slug: string
 	path: (f: Ids) => string | undefined
@@ -171,7 +176,7 @@ const ids: Ids = existsSync(idsFile)
 test.describe.configure({ mode: 'parallel' })
 
 for (const route of ROUTES) {
-	for (const width of [390, 1440]) {
+	for (const width of WIDTHS) {
 		for (const mode of MODES) {
 			test(`cls ${route.slug} ${mode} @ ${width}`, async ({ browser }) => {
 				const target = route.path(ids)

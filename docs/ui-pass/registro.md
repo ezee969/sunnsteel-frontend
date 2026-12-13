@@ -1207,6 +1207,89 @@ que contradice una regla documentada se propone como enmienda.
   texto 4 y de Title Case. Todo en Mediciones y en el plan.
 - El plan, abajo («Plan del lote 15»): nueve decisiones. Espera el OK.
 
+### 2026-12-12 — sesión 37 (lote 15 en la rama)
+
+- OK del owner al plan del lote 15 («OK, todas en (a)», a «¿Das el OK al
+  plan del lote 15 con las nueve decisiones en (a)?»): en Aprobado.
+- Construido en la rama en tres commits: `ad435783` (5a, 6a y 7a: los
+  textos), `498862c8` (1a, 2a, 3a, 4a y 8a: las páginas que aparecen una
+  vez, la rutina compartida, los nombres largos, el perfil de otro miembro
+  y los mastheads) y `8bc5683b` (9a: el anillo del mes y los enlaces
+  dentro de una frase). Los archivos que mezclaban decisiones van partidos
+  entre los commits, para que cada decisión se pueda revertir sola.
+- Decisiones al construir, dentro de lo aprobado (en Decisiones):
+  - 7a: «Finish Session» también en el diálogo de terminar (una clave
+    más, la 27), el mismo texto que el botón de la tarjeta.
+  - 4a: los 860 px solos no alcanzaban (a 1280 el encabezado mide 976 y
+    los botones de otro miembro, unos 730): la fila parte con `flex-wrap`
+    y deja al texto 16rem como mínimo. Otro miembro tiene sus botones en
+    su renglón en todos los anchos; el perfil propio, al lado donde
+    entran. «Profile not found» va sin botón, como el 404 del perfil
+    público.
+  - 1a: Logros espera con `isPending` de su única lectura; Búsqueda
+    dibuja la carga de siempre, entera, hasta que responden sus tres
+    lecturas; el perfil de otro miembro espera la lectura de compañeros
+    que ya hacía su botón (la misma clave, ninguna lectura nueva).
+  - 8a: el `h1` solo para el lector va fuera de la región que carga, para
+    que la carga se anuncie una vez.
+  - 5a: el límite de error del sitio público (`(site)/error.tsx`) queda
+    como está: no estaba entre los cinco del plan (texto 26, nuevo).
+- Medido contra la base (`lote15-antes`) en la build de producción local
+  de la rama, con el código de los tres commits (`lote15-despues`, y 320,
+  movimiento reducido, español, CLS, teclado y los barridos en sus
+  carpetas): en Mediciones.
+- El backend local dejó de responder a las 20:03, durante la primera
+  corrida a 320: `node --watch` lo reiniciaba sin parar y no volvía a
+  escuchar. Postgres siguió arriba (su registro: los clientes
+  desconectados a las 20:03:30–32) y el árbol del backend no tenía
+  cambios. Un `fs.watch` sobre `node_modules/@anthropic-ai/sdk` veía
+  «change» en archivos del 26 de noviembre a los que solo les cambiaba la
+  fecha de último acceso; no lo seguí más: es del backend, fuera de esta
+  pasada. Lo levanté sin `--watch` (una entrada local del
+  `.claude/launch.json` del workspace), comprobé `/api/health` y la
+  verificación (401 con un token malo, 400 sin cuerpo) y repetí desde cero
+  las dos corridas que había tocado (320 y movimiento reducido).
+- Lighthouse de la rutina compartida: una base en :3001 no lee la API (el
+  backend acepta solo `http://localhost:3000`), así que la base y la rama
+  corrieron por turnos en :3000, en bloques de cinco intercalados. El
+  primer bloque de la rama corrió con la pestaña del navegador de la app en
+  una página de la app (TBT 4,65 s, rendimiento 44) y quedó afuera; los
+  otros cuatro, con la pestaña en `/api/health`.
+- Encontrado al medir: Lighthouse no ve el `noindex` de los enlaces
+  compartidos, porque Next 15.5 manda los metadatos en el cuerpo y no en
+  el `<head>` a los navegadores y a Googlebot. En la base, el #418 hacía
+  que React volviera a dibujar el documento y el `noindex` quedaba en el
+  `<head>`: por eso el SEO de la rutina compartida pasa de 54 a 90, como
+  el entrenamiento compartido ya en la base. No lo cambia el lote: lógica
+  13. Y los «Try again» nuevos del perfil de otro miembro y de Búsqueda
+  miden 36–40 px en escritorio, el tamaño del componente (44 debajo de
+  `md`).
+- El CLS de toda la app (390 y 1440) y de las páginas que saltaban (320,
+  375, 768 y 1280): lo que saltaba por primera vez medido queda en 0 (en
+  Mediciones). Lo que queda lo revisé caso por caso, con los rectángulos de
+  cada corrimiento: la barra con sesión de `/baja` (decidida en el lote 13,
+  como `/members`); dos textos del sitio público que cambian de renglón
+  cuando llega Source Sans 3 con el margen nuevo de 16 px (`/reembolsos`
+  0,0024 y la rutina compartida con la fuente tarde 0,0141, a 390), y un
+  título de Búsqueda a 375 que ya cambiaba (0,0013): componente 30, nuevo.
+  El entrenamiento compartido con error a 390 dio 0,0025 (la barra) en la
+  tanda y 0 en tres repeticiones.
+- El barrido en inglés: 710 y dos casos que fallaron por la red de la
+  máquina (`net::ERR_NETWORK_CHANGED`: `offline` a 320 y Logros a 390);
+  repetidos, pasan. El español, 712/712.
+- Corregido en Mediciones: las filas de CLS y teclado de la base decían
+  «114 pantallas × 390 · 1440»; son 57 pantallas a dos anchos.
+- No verificado: el vivo no se auditó otra vez (los 21 casos de la base):
+  lo suyo es texto (7a) y el barrido lo abre a sus siete anchos. Los
+  tiempos de las páginas que esperan, con lecturas lentas de verdad: los
+  medí reteniendo una lectura 2 s en local. El CLS de los textos del sitio
+  con las fuentes precargadas: la build local no precarga. Producción,
+  hasta el merge.
+- Gates: `npm run verify` (lint, typecheck, 1.433 tests en 173 archivos y la
+  build); los dos barridos completos, 712/712 en inglés (dos casos cayeron
+  por la red de la máquina y pasaron al repetirlos) y 712/712 en español.
+  PDF `lote15-ui-pass-1.pdf` (239 KB, 13 páginas) y su fuente.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -3801,6 +3884,19 @@ idiomas), typecheck, lint y build.
 | 2026-12-12 | Un 429 dice «Demasiados intentos» por su código, no por sus palabras: `getProviderErrorMessage` para el proveedor (registro, recuperar, restablecer, Google) y `rateLimited` en `signInFailure` para Login, con el texto que ya existía (`getRateLimitErrorMessage`) | 3a. En Login la regla no distingue de dónde viene el error, como ya no lo hacía con los 5xx: un 429 de la API al verificar también lo dice (antes, «Revisa tus credenciales.») |
 | 2026-12-12 | El detalle de Historial espera la primera respuesta del resumen y de las correcciones con `awaitsFirstAnswer` (sus datos o su primer fallo): la regla de Ejercicios (lote 4), con nombre y test | 2a. Una lectura que ya respondió una vez, o que no se hace (una sesión terminada antes), no se espera; un fallo no se espera en sus reintentos |
 | 2026-12-12 | Después de una corrida con un entrenamiento en curso, renovar el inicio de sesión guardado (`npm run ui:sign-in`) antes de la siguiente | Se queda con la cookie y la copia de LIVE-30 del entrenamiento; una corrida que lo reusa hace saltar cada página del shell al irse la banda (sesión 36) |
+| 2026-12-12 | 7a: la clave 27 (`workout.sessionResolution.finish.confirmLabel`, «Finish Session») también va en sentence case: es el mismo texto que el aprobado (`sessionActionCard.finishSession`), en el botón relleno del diálogo de terminar | Decisión al construir. Se dibuja en mayúsculas: no cambia lo que se ve; su nombre accesible queda igual al del botón de la tarjeta, y el spec de CI nombra los dos «Finish session». El plan no la contaba por eso |
+| 2026-12-12 | 4a: el encabezado del perfil va en fila desde 860 px de encabezado, con `flex-wrap` y una columna de texto de 16rem como mínimo (`@min-[860px]:basis-64`), con y sin decoración: los botones van al lado solo si entran; si no, en su renglón | Decisión al construir. Los 860 px solos no alcanzaban: a 1280 el encabezado mide 976 px y los cinco botones de otro miembro (≈730) dejaban la columna en 96 px. Con la regla, otro miembro tiene los botones en su renglón en todos los anchos (a 1440 también: antes al lado, con la columna en 159 px); el perfil propio sigue al lado donde entran |
+| 2026-12-12 | 4a: «Profile not found» sin botón, como el 404 del perfil público; `RouteError` deja su fila de acciones vacía, como en `/members` | Decisión al construir. Una dirección mal escrita no se arregla reintentando |
+| 2026-12-12 | 1a: Búsqueda (All) dibuja su carga como un árbol aparte (`AllResultsLoading`), con las tres secciones y las filas que ya mostraba; `useOwnMatches` dice si sus dos lecturas esperan su primera respuesta | Decisión al construir. La misma carga de antes, entera hasta que responden las tres |
+| 2026-12-12 | 1a: Logros espera con `isPending` de su única lectura (no `awaitsFirstAnswer`): mientras reintenta sigue diciendo que carga, como sus cuatro secciones antes; si falla, el aviso de siempre | Decisión al construir. Las cuatro secciones salen de esa lectura |
+| 2026-12-12 | 1a: el perfil de otro miembro espera la lectura de compañeros con la misma consulta que ya lee su botón (`useTrainingPartners()`, la misma clave): ninguna lectura nueva | Decisión al construir |
+| 2026-12-12 | 8a: el `h1` solo para el lector va fuera de la región que carga (`role="status"`/`aria-busy`), para que la carga se anuncie una vez | Decisión al construir |
+| 2026-12-12 | 5a: el límite de error del sitio público (`(site)/error.tsx`) queda como está | No estaba entre los cinco límites del plan; el sitio sigue §33. Propuesta aparte (texto 26) |
+| 2026-12-12 | Los tres commits del lote parten por partes del diff los archivos que mezclan decisiones (`git apply --cached --unidiff-zero`; `TodaysWorkouts`, con una versión intermedia, porque 3a y 6a caen en la misma parte) | Cada decisión aprobada se puede revertir sola |
+| 2026-12-12 | `cls.spec.ts` lee sus anchos de `UI_PASS_CLS_WIDTHS` (por defecto 390 y 1440, como antes) | «Cómo se verifica» pedía las páginas que saltan también a 320, 375, 768 y 1280 |
+| 2026-12-12 | Lighthouse con la base y la rama por turnos en :3000, en bloques de cinco intercalados (base, rama, base, rama), con la pestaña del navegador de la app en `/api/health` | El backend acepta solo `http://localhost:3000` (CORS): una base en :3001 mediría su error. Con la pestaña en una página de la app, la máquina medía también esa página (TBT 4,65 s en un bloque, que quedó afuera) |
+| 2026-12-12 | Si el backend local se reinicia sin parar con `--watch`, levantarlo sin él (`node -r ts-node/register -r tsconfig-paths/register src/main.ts`) y comprobar `/api/health` y la verificación antes de seguir | Sesión 37: el vigilante se reiniciaba con archivos de `node_modules` que no cambiaban; sin él, la tanda corrió entera |
+| 2026-12-12 | Los dos textos del sitio público que cambian de renglón cuando llega la fuente (`/reembolsos` y la rutina compartida, a 390) quedan como están; propuesta nueva, componente 30 | Decisión al medir. El margen de 16 px está aprobado (3a) y el corrimiento es de la cara de reemplazo: un alto reservado o un ancho a medida arreglaría esas dos frases y no la próxima. Llevarlo a cero en todas es no cambiar de fuente después de pintar, una decisión de diseño |
 
 ## Aprobado por el owner
 
@@ -3837,6 +3933,7 @@ idiomas), typecheck, lint y build.
 | 2026-12-12 | Lote 13 (PDF `lote13-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 | 2026-12-12 | Plan del lote 14 («OK, todas en (a)», a «¿Das el OK al plan del lote 14, con las tres decisiones en (a), para construirlo en la rama ui-pass-1?»): el plan entero (14.1 a 14.3); restablecer con la contraseña actual dice «Elige una contraseña distinta de la actual.» / «Choose a password different from your current one.» (1a, texto nuevo); el detalle de Historial espera la primera respuesta del resumen y de las correcciones y aparece una vez (2a); un 429 del proveedor dice «Demasiados intentos» en Login, registro y recuperar (3a, lógica 10) |
 | 2026-12-12 | Lote 14 (PDF `lote14-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
+| 2026-12-12 | Plan del lote 15 («OK, todas en (a)», a «¿Das el OK al plan del lote 15 con las nueve decisiones en (a)?»): el plan entero; cada página aparece una vez: el layout público guarda la primera pantalla y Búsqueda, Logros y el perfil de otro miembro esperan su primera respuesta (1a); la rutina compartida con su carga mientras se sabe si hay sesión (2a); la etiqueta del día con «…», el botón del perfil en dos renglones y el enlace del dueño a 44 (3a); el encabezado del perfil de otro miembro con los botones en su renglón cuando no entran, y sus estados como el perfil público (4a); sin el texto crudo del servidor, con el texto 25 (5a); «Siguiente» y «Compare {name}» (6a, texto 23); los 26 en sentence case (7a, texto 24); el masthead en las páginas legales y de consumo, el layout público a 16 px, «← All messages» arriba y un `h1` mientras cargan (8a); el anillo del mes y los siete enlaces subrayados con una clase compartida (9a). Tres textos nuevos. Fuera: componente 29 y lógica 11 y 12 |
 
 ## Mediciones
 
@@ -4747,13 +4844,50 @@ registro; el vivo, en `lote15-antes-live`; 320, en `lote15-antes-320`):
 | 2026-12-12 | Toda la app a 320, llena y larga en español, oscuro (Chromium de escritorio: 305 px útiles) | build local | casos | 114/114 (Historial largo falló una vez en el arnés, «Fetch response has been disposed», y pasó al repetirlo) |
 | 2026-12-12 | ídem | build local | desborde / áreas < 44 / consola | Inicio largo (la etiqueta del día) y el entrenamiento compartido largo (el botón del perfil) / la semana de Inicio (43 de ancho: la barra de desplazamiento; con el teléfono emulado, 45) y «Revisar N cambios de series» en español (35: la pisa el área del enlace de abajo, también con el teléfono emulado) / la rutina compartida (#418) y el 404 |
 | 2026-12-12 | El perfil de otro miembro, 1024 y 1280, claro y oscuro (`lote15-antes-w`) | build local | casos | 4/4 |
-| 2026-12-12 | Toda la app, 114 pantallas × 390 · 1440 × normal, fuente tarde, error y scroll (`cls.spec.ts`, con el inicio de sesión renovado) | build local | casos; ≥ 0,001 | 570 + 10 saltados, con el teclado (44,2 min, 2 workers); normal 22 de 114, fuente tarde 23, error 19, scroll 2 |
+| 2026-12-12 | Toda la app, 57 pantallas × 390 · 1440 × normal, fuente tarde, error y scroll (`cls.spec.ts`, con el inicio de sesión renovado) | build local | casos; ≥ 0,001 | 570 + 10 saltados, con el teclado (44,2 min, 2 workers); normal 22 de 114, fuente tarde 23, error 19, scroll 2 |
 | 2026-12-12 | ídem, normal, lo que salta por primera vez medido | build local | CLS 390 · 1440 | Búsqueda 0,3824 · 0,2364 (sus secciones); la rutina compartida 0,1706 · 0,0600 y el entrenamiento compartido 0,1706 · 0,0435 (el pie); Logros 0,1618 · 0,0094 (el rango); `/baja` 0,0921 · 0,0282 (el pie); el perfil de otro miembro 0,0643 · 0,0608 (los botones); `/baja` con sesión 0,0268 · 0,0064 (el pie y la barra, lote 13); con la fuente tarde, lo mismo |
 | 2026-12-12 | ídem, con error | build local | CLS 390 · 1440 | el entrenamiento compartido 0,1271 · 0,1291 (el pie, a los 7,3 s); la rutina compartida 0,0146 · 0,0028; Strength 0,1578 · 0,0454 y Workouts 0,0234 · 0,0599 (lote 11); Ajustes › Entrenamiento 0,0119 · 0,0048 (lote 11, 8a) |
 | 2026-12-12 | ídem, lo ya registrado | build local | CLS | Inicio 0,0061 a 390 (la semana); Progreso › Workouts 0,0084 · 0,0048 (la línea del mes); el asistente de editar 0,0031 a 1440; Moderación 0,0027 y 0,0033 a 1440 (la carga de la lista); `/members` con sesión 0,0029 a 390 (lote 13, 8a); Privacidad 0,0023 a 1440; con la fuente tarde, la conversación 0,0087 y Actividad › Tuyas 0,0016 a 390; Historial al bajar 0,0484 · 0,0198 (lote 3) |
-| 2026-12-12 | ídem, teclado (`focus.spec.ts`), 114 pantallas × 390 · 1440 | build local | paradas; sin anillo / tapadas / fuera de vista | 3.192; 2 / 0 / 0: el campo del mes de Moderación › Cobros, a 390 y 1440 (los «(body)» del fin del ciclo no cuentan; los campos de hora de Notificaciones y uno de Historial tienen anillo, sin `:focus-visible`) |
+| 2026-12-12 | ídem, teclado (`focus.spec.ts`), 57 pantallas × 390 · 1440 | build local | paradas; sin anillo / tapadas / fuera de vista | 3.192; 2 / 0 / 0: el campo del mes de Moderación › Cobros, a 390 y 1440 (los «(body)» del fin del ciclo no cuentan; los campos de hora de Notificaciones y uno de Historial tienen anillo, sin `:focus-visible`) |
 | 2026-12-12 | Páginas públicas, Lighthouse 13.7 en el teléfono (3 corridas cada una, en español) | build local | rendimiento, mediana (rango) / LCP / TBT / CLS / accesibilidad · buenas prácticas | rutina compartida 53 (45–56) / 7,4 s / 1.000 ms / 0,0001 / 96 (un enlace en una frase, 2,81:1 y sin subrayado) · 96 (la consola, #418); entrenamiento compartido 60 (58–71) / 4,6 s / 809 ms / 0,1203 (el pie) / 100 · 100; perfil público 61 (52–64) / 8,8 s (5,2–9,3) / 801 ms / 0 / 100 · 100; Términos 87 (86–91) / 1,37 s / 499 ms / 0,0007 / 100 · 100; Arrepentimiento 83 (83–92) / 1,38 s / 665 ms / 0 / 100 · 100 |
 | 2026-12-12 | ídem | build local | SEO | rutina compartida 54 (`noindex`, a propósito en las dos compartidas, y el canonical); entrenamiento compartido y perfil 90 (la descripción); Términos y Arrepentimiento 91 (el canonical) |
+
+Lote 15, rama (`lote15-despues`, build de producción local con el código
+de `8bc5683b`; 320, movimiento reducido, español, CLS, teclado y los
+barridos, en sus carpetas), contra la base (`lote15-antes`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | Toda la app, 57 rutas (`audit.spec.ts`): llena, larga en español, vacía, con error y cargando a 390 · 768 · 1440, llena también en claro | base → rama | casos | 891 + 18 → 909/909 (36 min, 2 workers); el vivo (21 casos de la base) no se repitió |
+| 2026-12-12 | ídem | base → rama | contraste AA / texto < 12 px | 0 / 0 → 0 / 0 |
+| 2026-12-12 | ídem | base → rama | desborde horizontal | Inicio largo 264 px @390 y 150 @768; el entrenamiento compartido largo 210 @390 → ninguno |
+| 2026-12-12 | ídem | base → rama | áreas chicas (todas, también las de escritorio) | 16.605 → 16.606: −3, el enlace del dueño en el entrenamiento compartido a 390 (216×41, área 43 → 44); +4, los «Try again» nuevos del perfil de otro miembro (104×40) y de Búsqueda (95×36) a 768 y 1440, el tamaño de `Button` en escritorio; a 390, ninguno nuevo |
+| 2026-12-12 | ídem | base → rama | consola fuera del estado de error | la rutina compartida, #418 en 15 capturas, y el 404, su propio 404 en 9 → solo el 404, en 9 |
+| 2026-12-12 | ídem | base → rama | `h1` | ninguno en la carga de los dos enlaces compartidos y de los dos adjuntos → solo en la de la rutina compartida, como decía el plan (se anuncia «Loading shared routine») |
+| 2026-12-12 | ídem, con un 500 | base → rama | «Internal server error» en pantalla | Logros, Moderación (reportes y solicitudes), Descubrir, Progreso › Entrenamientos, Editar rutina y Búsqueda (de título) → en ninguna: el título de la sección; Búsqueda, «Results could not be loaded» con «Try again» |
+| 2026-12-12 | El perfil de otro miembro con un 500 / uno que no existe (404), con sesión, 390 y 1440 | base → rama | lo que dice | «User not found — Check the username and try again.», centrado, en los dos → «Could not load this profile» con «Check your connection and try again.» y «Try again» / «Profile not found» con «Check the username and try again.», sin botón; en español, «Perfil no encontrado» y «Revisa el nombre de usuario e inténtalo de nuevo.»; los dos con su masthead, consola 0 |
+| 2026-12-12 | La rutina compartida, el HTML del servidor | base → rama | lo que dibuja | «Routine unavailable» con «Try again» (la rama de error) → la carga (`aria-busy`, «Loading shared routine»); el título del error queda solo en los mensajes de la página |
+| 2026-12-12 | ídem, con y sin sesión, 320 · 390 · 1440 | rama | consola; `h1`; enlaces a iniciar sesión | sin #418 en las seis; el nombre de la rutina; 2 sin sesión (la barra y el del pie, subrayado) y 0 con sesión |
+| 2026-12-12 | Inicio, la etiqueta del día con un nombre de 40 caracteres (el máximo), en español, teléfono emulado, 320 · 375 · 390 | base → rama | desborde | 35 / 0 / 0 → 0 / 0 / 0: la etiqueta termina en «…» dentro de la columna (borde derecho en 279, 334 y 349) |
+| 2026-12-12 | El entrenamiento compartido, «Ver el perfil de {nombre}» con nombres reales, teléfono emulado, 320 · 375 · 390 | base → rama | desborde | «María de los Ángeles Fernández» 17 / 0 / 0 y «Juan Pablo Ezequiel Rodríguez Peña» 42 / 0 / 0 → 0 en los seis: el botón baja de renglón |
+| 2026-12-12 | El perfil de otro miembro, con sesión, 768 · 1024 · 1280 · 1440 | base → rama | lo que tapan los botones; ancho de la columna del texto | el usuario y los seguidores / los seguidores / «Following» / nada; 0 · 0 · 96 · 159 px → nada en los cuatro; 449 · 705 · 845 · 908 px, con los botones en su renglón |
+| 2026-12-12 | El layout público, teléfono a 320 y 390 / 1440 | base → rama | borde izquierdo del `h1`; `h1` debajo de la barra | 12 (rutina compartida, Términos) y 28 (entrenamiento compartido) → 16 en los tres, el de la marca; rutina y entrenamiento 53 y 89 → 53 y 57 px / 336 y 360 → 336 en los tres; 69 y 121 → 69 y 73 px |
+| 2026-12-12 | Búsqueda (All), Logros y el perfil de otro miembro con una lectura retenida 2 s (cada una de las tres de Búsqueda, la de Logros, la de compañeros, la del perfil), 390 y 1440 | rama | CLS; cuándo aparece | 0 en los 12; la página espera con su carga y aparece de una vez: Búsqueda 18–60 ms después de la lectura retenida, Logros 108–132, el perfil 211–416 (después de la suya vienen otras lecturas) |
+| 2026-12-12 | Toda la app a 320, llena y larga en español, oscuro (`lote15-despues-320`) | base → rama | casos; desborde; áreas < 44; consola | 114/114 → 114/114; Inicio largo y el entrenamiento compartido largo → ninguno; 18 → 17 (el enlace del dueño; siguen la semana de Inicio y «Revisar N cambios de series», como en la base); la rutina compartida (#418) y el 404 → el 404 |
+| 2026-12-12 | Las 11 pantallas que cambian llenas (los dos enlaces compartidos, `/members`, Términos, Arrepentimiento, `/baja`, el adjunto de un entrenamiento, Nuevo mensaje, el perfil de otro miembro, el propio e Inicio), en español, 320 · 375 · 390 · 768 · 1024 · 1280 · 1440, claro y oscuro | rama | casos; desborde, contraste, texto chico, consola; `h1` | 154/154 (132 en seis anchos y 22 a 1024); ninguno; uno en cada una |
+| 2026-12-12 | 16 pantallas que cambian, larga, vacía, con error y cargando, en español, 320 y 390 | rama | casos; desborde, contraste, texto chico, consola; `h1` | 128/128; ninguno; uno en cada una, salvo la carga de la rutina compartida, como decía el plan |
+| 2026-12-12 | Movimiento reducido: el entrenamiento compartido, Términos, el perfil de otro miembro, Búsqueda, Logros y Nuevo mensaje, llenas, 390 y 1440, claro y oscuro | rama | casos; desborde, contraste, texto chico, consola; `h1` | 24/24; ninguno; uno en cada una |
+| 2026-12-12 | El perfil de otro miembro y el propio, 1024 y 1280, claro y oscuro (`lote15-despues-w`) | base → rama | casos; lo que se ve | 4/4 → 8/8 (el propio, nuevo en esta corrida); otro miembro: a 1024 la columna del texto mide 0 px y los botones tapan la fecha y los seguidores; a 1280, el nombre en dos renglones y «Share profile» encima de «Following» → a 1024 la foto arriba (el encabezado mide menos de 860) y a 1280 al lado; el nombre, el usuario y la fecha, un renglón cada uno, y los botones en el suyo; el propio, con su decoración, nada tapado. Sin desborde, contraste ni consola; un `h1` en cada una |
+| 2026-12-12 | Toda la app, 57 pantallas × 390 · 1440 × normal, fuente tarde, error y scroll (`cls.spec.ts`) | base → rama | casos; ≥ 0,001 | 456 → 456; normal 22 → 10, fuente tarde 23 → 12, error 19 → 14, scroll 2 → 2. Nuevos, dos, por el margen de 16 px y la cara de reemplazo (Encontrado): `/reembolsos` a 390, 0,0001 → 0,0024 en normal, fuente tarde y error, y la rutina compartida con la fuente tarde a 390, 0,0141 (base 0,1706, el pie). El resto, como en la base o menos |
+| 2026-12-12 | ídem, lo que saltaba por primera vez medido, normal | base → rama | CLS 390 · 1440 | Búsqueda 0,3824 · 0,2364, la rutina compartida 0,1706 · 0,0600, el entrenamiento compartido 0,1706 · 0,0435, Logros 0,1618 · 0,0094, `/baja` 0,0921 · 0,0282 y el perfil de otro miembro 0,0643 · 0,0608 → 0 · 0 en las seis; `/baja` con sesión 0,0268 · 0,0064 → 0,0037 · 0,0008: queda el corrimiento de la barra cuando se van «Sign in» y «Join» (decidido en el lote 13, 8a; `/members` con sesión, 0,0029, como en la base) |
+| 2026-12-12 | ídem, con error | base → rama | CLS 390 · 1440 | el entrenamiento compartido 0,1271 · 0,1291, la rutina compartida 0,0146 · 0,0028 y `/baja` 0,0921 · 0,0282 → 0 · 0 en las tres (el entrenamiento a 390 dio 0,0025 en la tanda, la barra a los 0,4 s; repetido tres veces, 0); Progreso › Workouts a 1440, 0,0599 → 0,0309; Strength y Ajustes › Entrenamiento, como en la base |
+| 2026-12-12 | Las páginas que saltaban (Búsqueda, los dos enlaces compartidos, Logros, `/baja` con y sin sesión, el perfil de otro miembro, `/members`), 320 · 375 · 768 · 1280, normal, fuente tarde, error y scroll | rama | casos; ≥ 0,001 | 128/128; ≥ 0,001: `/baja` con sesión en normal, fuente tarde y error (0,0044 · 0,0039 · 0,0023–0,0024 · 0,0010 a 320 · 375 · 768 · 1280, la barra) y Búsqueda con la fuente tarde a 375 (0,0013: el título de una sesión, en Oswald, pasa a dos renglones al llegar la fuente; esas filas no cambiaron); el resto, 0, también la rutina compartida con la fuente tarde |
+| 2026-12-12 | Teclado (`focus.spec.ts`), 57 pantallas × 390 · 1440 | base → rama | paradas; sin anillo / tapadas / fuera de vista | 3.192; 2 / 0 / 0 → 3.192; 0 / 0 / 0 |
+| 2026-12-12 | Peso (`next build` de las dos) | base → rama | JavaScript de la página | Búsqueda 11,1 → 11,2 kB; Logros 12,1 → 12; el perfil 18,8, igual; la rutina compartida 7,85 → 7,58; el entrenamiento compartido 8,97 → 9,02; `/baja` 11,5 → 11,7; Arrepentimiento 8,25 → 8,43; Inicio 34 → 33,8; lo compartido por todas, 109 kB en las dos |
+| 2026-12-12 | La rutina compartida, teléfono (Lighthouse 13.7, en español, 10 corridas por build en bloques de cinco intercalados, en :3000) | base → rama | rendimiento, mediana (rango) / FCP / LCP / TBT / SI / CLS | 51,5 (41–71) / 1.408 / 6.569 ms (4.684–9.294) / 1.575 ms (462–3.456) / 2.555 / 0,0602 (0–0,12) → 62,5 (47–72) / 1.390 / 5.440 ms (4.501–7.783) / 874 ms (442–3.794) / 2.042 / 0 en las 10 |
+| 2026-12-12 | ídem | base → rama | accesibilidad / buenas prácticas / SEO | 96 (un enlace en una frase sin subrayado) / 96 (la consola, #418) / 54 → 100 / 100 / 90 (Lighthouse ya no ve el `noindex`: lógica 13) |
+| 2026-12-12 | Barrido completo con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés: 710 y dos que fallaron por la red de la máquina (`net::ERR_NETWORK_CHANGED`: `offline` a 320 y Logros a 390), que pasan al repetirlos (2/2) → 712/712, 20,3 min; español: 712/712, 17,2 min |
+| 2026-12-12 | `npm run verify` | rama | tests; build | 1.433 en 173 archivos; la build pasa |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
@@ -4770,7 +4904,11 @@ Textos:
 4. Errores: nunca «Internal server error»; texto propio de cada sección.
    **Aplicada en Rutinas y en los borradores (lote 2), en Historial y su
    detalle (lote 3), en la lista y la conversación de Mensajes (lote 5) y en
-   las tarjetas de Ajustes y Planes (lote 6).**
+   las tarjetas de Ajustes y Planes (lote 6). En el lote 15, en lo que
+   quedaba: Logros, Moderación, Descubrir, Progreso › Entrenamientos,
+   Editar rutina, Búsqueda, los comentarios de Actividad, Inicio, Entrenar,
+   la sesión, las versiones de un bloque, la calculadora y los cinco
+   límites de ruta (OK 5a, `ad435783`).**
 5. Detalle de rutina: texto de error de servidor distinto de «not found».
    **Aplicada (lote 2), con textos que ya existían.**
 6. Vivo: aviso cuando el servidor no responde (p. ej. «No pudimos actualizar
@@ -4883,16 +5021,28 @@ Textos:
     que el detalle de rutina ya usa para el mismo día
     (`routines.card.next`), y el diálogo, «Compare {name}» / «Comparar
     {name}», nuevo. Visto en la base del lote 15.
+    **Aprobada en el plan del lote 15 (OK 6a); construida en el lote 15
+    (`ad435783`).**
 24. Quedan 26 textos en inglés que se ven en Title Case: registro, Ajustes
     › Perfil y Entrenamiento, el asistente, el detalle de rutina, el vivo,
     las correcciones, Personalizar Inicio y el perfil de un miembro (la
     lista, en el plan del lote 15). Que vayan en sentence case, como los
     textos 1, 20 y 21; el español ya va así. Visto en la base del lote 15.
+    **Aprobada en el plan del lote 15 (OK 7a, con una clave más: la del
+    diálogo de terminar, en Decisiones); construida en el lote 15
+    (`ad435783`).**
 25. Búsqueda y los comentarios de Actividad usan de título el texto del
     servidor («Internal server error» con un 500), sin un título propio.
     «Results could not be loaded» / «No se pudieron cargar los
     resultados» y «Comments could not be loaded» / «No se pudieron cargar
     los comentarios», con «Try again». Visto en la base del lote 15.
+    **Aprobada en el plan del lote 15 (OK 5a); construida en el lote 15
+    (`ad435783`).**
+26. El límite de error del sitio público (`(site)/error.tsx`) muestra el
+    texto del error de JavaScript debajo de su título, como los cinco de la
+    app antes del lote 15 (5a). Que diga su descripción
+    (`core.appError.fallbackMessage`), como el de la app: sin textos
+    nuevos. Visto al construir el lote 15.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -4904,6 +5054,34 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 15:
+
+- Lighthouse no ve el `noindex` de los dos enlaces compartidos ni la
+  descripción de las páginas dibujadas por pedido: Next 15.5 los manda en
+  el cuerpo (lógica 13). En la base de la rutina compartida lo veía porque
+  el #418 hacía dibujar el documento de nuevo en el navegador.
+- El límite de error del sitio público muestra el texto del error, como
+  los cinco de la app antes de 5a: texto 26.
+- Con el margen de 16 px del layout público (3a), dos textos cambian de
+  renglón cuando llega Source Sans 3, a 390 en inglés: párrafos de
+  `/reembolsos` (0,0001 → 0,0024, también sin demorar la fuente: la página
+  es estática y se pinta antes de que llegue, y la build local no precarga
+  fuentes; producción sí, lote 8) y, en la rutina compartida con la fuente
+  3 s tarde, «The programmed routine only: no workouts, records or notes.»,
+  que entra en 356 px con la cara de reemplazo y no con la fuente (0,0141;
+  la base, 0,1706 por el pie). Con los 12 px de la base entraban igual con
+  las dos. Es el límite de las caras del lote 8 (cada renglón mide igual;
+  cada palabra, no: en `/reembolsos`, ±4 %), así que cualquier margen deja
+  alguna frase al borde. No lo arreglo en el lote: componente 30.
+- Búsqueda con la fuente tarde a 375 (0,0013): el título de una sesión, en
+  Oswald, pasa a dos renglones al llegar la fuente. Esas filas no
+  cambiaron en el lote; la base no se midió a 375. También componente 30.
+- Los «Try again» nuevos del perfil de otro miembro y de Búsqueda miden
+  36–40 px en escritorio: el tamaño de `Button` e `InlineError` (44
+  debajo de `md`). No lo propongo.
+- El backend local con `--watch` se reinició sin parar (sesión 37 y
+  Decisiones). Es del backend; no lo propongo acá.
 
 Encontrado al medir la base del lote 15:
 
@@ -5483,6 +5661,15 @@ Tokens y componentes:
     datos llevados a su forma como hace el enlace compartido
     (`sharedRecapToRecapView`). Cambia lo que muestra el adjunto: las series
     de cada ejercicio no están en el resumen. Visto en la base del lote 15.
+30. Que la fuente no cambie después de pintar: `font-display: optional` en
+    las fuentes de la app y del sitio (hoy `swap`). Lo que salta cuando la
+    fuente llega tarde pasa a 0: en la rama del lote 15, con la fuente 3 s
+    tarde, la rutina compartida suma 0,0141 a 390, la conversación de
+    Mensajes 0,0087, Moderación 0,0028 a 1440, Búsqueda 0,0013 a 375 y
+    Actividad › Yours 0,0010; `/reembolsos`, 0,0024 sin demorarla. El
+    costo, el del lote 8: en una primera visita lenta la página queda con
+    la cara de reemplazo hasta la próxima carga, y la app casi no recarga.
+    Es una decisión de diseño. Visto al medir el lote 15.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -5563,6 +5750,18 @@ Fuera de alcance (lógica; solo con OK):
     asistente y cancelar la suscripción. Que sin código se diga solo el
     título, decidido en un lugar (`useApiErrorMessage`); un rechazo con
     código dice por qué y se queda. Visto en la base del lote 15.
+13. Los metadatos de las páginas que el servidor dibuja por pedido (los
+    dos enlaces compartidos y el perfil público: título, descripción,
+    `noindex`, canonical) llegan en el cuerpo del HTML, no en el `<head>`,
+    a los navegadores y a Googlebot: Next 15.5 los manda por streaming a
+    todo lo que no reconoce como un bot sin JavaScript (a
+    facebookexternalhit, en el `<head>`). Las estáticas, como Términos, los
+    tienen en el `<head>`. Lighthouse no ve el `noindex` de los dos enlaces
+    ni la descripción; si Google respeta el `noindex` fuera del `<head>` no
+    lo verifiqué. Que vayan en el `<head>` para todos (`htmlLimitedBots` en
+    `next.config`), medido contra lo que cuesta en la primera respuesta.
+    Visto al medir el lote 15; ya pasaba en la base con el entrenamiento
+    compartido.
 
 ## Para después
 
