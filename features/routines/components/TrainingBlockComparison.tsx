@@ -89,11 +89,7 @@ export function TrainingBlockComparisonDialog({
 					// printed the error's own message and an English "Retry".
 					<InlineError
 						title={t('comparisonUnavailable')}
-						message={
-							comparison.error
-								? errorText(comparison.error)
-								: t('comparisonFailed')
-						}
+						message={errorText(comparison.error, t('comparisonFailed'))}
 						onRetry={() => void comparison.refetch()}
 					/>
 				) : (

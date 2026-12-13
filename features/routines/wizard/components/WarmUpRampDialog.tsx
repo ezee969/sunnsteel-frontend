@@ -205,8 +205,7 @@ function WarmUpRampPreview({
 			} catch (error) {
 				push({
 					title: t('gymNotSavedTitle'),
-					description:
-						error instanceof Error ? errorText(error) : t('tryAgainInSettings'),
+					description: errorText(error, t('tryAgainInSettings')),
 					variant: 'warning',
 				})
 			}

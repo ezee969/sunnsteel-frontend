@@ -84,6 +84,7 @@ function LogPastWorkoutDialog({
 	const locale = useLocale() as Locale
 	const unit = useWeightUnit()
 	const errorText = useApiErrorMessage()
+	const tError = useTranslations('core.appError')
 	const { push } = useToast()
 	const logWorkout = useLogPastWorkout()
 	const days = loggableDays(routine)
@@ -153,7 +154,8 @@ function LogPastWorkoutDialog({
 				push({ title: t('logged'), variant: 'success' })
 				onClose()
 			},
-			onError: error => setProblems([errorText(error)]),
+			onError: error =>
+				setProblems([errorText(error, tError('fallbackMessage'))]),
 		})
 	}
 

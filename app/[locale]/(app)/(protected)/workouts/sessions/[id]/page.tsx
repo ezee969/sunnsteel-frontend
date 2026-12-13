@@ -328,8 +328,7 @@ export default function ActiveSessionPage() {
 					onError: error =>
 						push({
 							title: t('couldNotRemoveSetTitle'),
-							description:
-								error instanceof Error ? errorText(error) : t('tryAgain'),
+							description: errorText(error, t('tryAgain')),
 							variant: 'warning',
 						}),
 				},

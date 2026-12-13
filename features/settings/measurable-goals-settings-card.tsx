@@ -61,6 +61,7 @@ export function MeasurableGoalsSettingsCard({
 	weightUnit,
 }: MeasurableGoalsSettingsCardProps) {
 	const errorText = useApiErrorMessage()
+	const tError = useTranslations('core.appError')
 	const tGoals = useTranslations('progress.goals')
 	const t = useTranslations('settings.measurableGoals')
 	const tBilling = useTranslations('billing.limits')
@@ -142,7 +143,8 @@ export function MeasurableGoalsSettingsCard({
 						variant: 'success',
 					})
 				},
-				onError: error => setFormError(errorText(error)),
+				onError: error =>
+					setFormError(errorText(error, tError('fallbackMessage'))),
 			})
 		} catch (error) {
 			setFormError(error instanceof Error ? error.message : t('fallbackError'))

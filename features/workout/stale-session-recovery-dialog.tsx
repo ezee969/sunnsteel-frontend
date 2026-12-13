@@ -156,8 +156,7 @@ export function StaleSessionRecoveryDialog({
 			onError: error => {
 				push({
 					title: t('couldNotResolveTitle'),
-					description:
-						error instanceof Error ? errorText(error) : t('checkConnection'),
+					description: errorText(error, t('checkConnection')),
 				})
 			},
 		})

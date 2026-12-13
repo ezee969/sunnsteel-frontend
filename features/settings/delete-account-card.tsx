@@ -47,6 +47,7 @@ export function DeleteAccountCard({
 	profile: { username: string; isModerator: boolean }
 }) {
 	const errorText = useApiErrorMessage()
+	const tError = useTranslations('core.appError')
 	const t = useTranslations('core.accountDeletion')
 	const tCard = useTranslations('settings.deleteAccount')
 	const [open, setOpen] = useState(false)
@@ -142,7 +143,7 @@ export function DeleteAccountCard({
 								role="alert"
 								className="type-body-sm text-destructive"
 							>
-								{errorText(remove.error)}
+								{errorText(remove.error, tError('fallbackMessage'))}
 							</p>
 						) : null}
 

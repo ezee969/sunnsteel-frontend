@@ -40,6 +40,7 @@ export const TrainingLocationPreferencesCard = ({
 	weightUnit,
 }: TrainingLocationPreferencesCardProps) => {
 	const errorText = useApiErrorMessage()
+	const tError = useTranslations('core.appError')
 	const t = useTranslations('settings.trainingLocations')
 	const tBilling = useTranslations('billing.limits')
 	// BILL-02: past the plan's limit every location is kept, and none is added.
@@ -134,7 +135,7 @@ export const TrainingLocationPreferencesCard = ({
 					})
 				},
 				onError: mutationError => {
-					setFormError(errorText(mutationError))
+					setFormError(errorText(mutationError, tError('fallbackMessage')))
 				},
 			})
 		} catch (validationError) {

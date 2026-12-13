@@ -29,6 +29,7 @@ export function LoggedWorkoutNote({ sessionId }: { sessionId: string }) {
 	const router = useRouter()
 	const { push } = useToast()
 	const errorText = useApiErrorMessage()
+	const tError = useTranslations('core.appError')
 	const remove = useRemoveLoggedWorkout()
 	const [confirming, setConfirming] = useState(false)
 	const [problem, setProblem] = useState<string | null>(null)
@@ -83,7 +84,9 @@ export function LoggedWorkoutNote({ sessionId }: { sessionId: string }) {
 										push({ title: t('removed'), variant: 'success' })
 										router.replace('/workouts/history')
 									})
-									.catch(error => setProblem(errorText(error)))
+									.catch(error =>
+										setProblem(errorText(error, tError('fallbackMessage'))),
+									)
 							}
 						>
 							{remove.isPending ? (

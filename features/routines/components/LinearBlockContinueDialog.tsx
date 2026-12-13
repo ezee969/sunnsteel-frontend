@@ -69,6 +69,7 @@ export function LinearBlockContinueDialog({
 	const t = useTranslations('routines.linearBlock')
 	const locale = useLocale() as Locale
 	const errorText = useApiErrorMessage()
+	const tError = useTranslations('core.appError')
 	const { push } = useToast()
 	const inputId = useId()
 	const recoveryId = useId()
@@ -118,7 +119,8 @@ export function LinearBlockContinueDialog({
 					push({ title: t('toastStarted'), variant: 'success' })
 					setOpen(false)
 				},
-				onError: failure => setError(errorText(failure)),
+				onError: failure =>
+					setError(errorText(failure, tError('fallbackMessage'))),
 			},
 		)
 	}

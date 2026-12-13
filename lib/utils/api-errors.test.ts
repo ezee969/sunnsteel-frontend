@@ -71,19 +71,47 @@ describe('I18N-06 API refusals', () => {
 		).toBe('A routine has at most 7 days')
 	})
 
-	it("falls back to the server's message for a code it does not know", () => {
-		expect(
-			apiErrorMessage(refusal('A_CODE_FROM_A_NEWER_SERVER', {}, 'Newer'), es),
-		).toBe('Newer')
-	})
-
-	it('keeps the message of an uncoded or client-side error', () => {
-		expect(apiErrorMessage(new HttpError('Invalid cursor', 400), es)).toBe(
-			'Invalid cursor',
+	it('keeps the words of an error the app wrote', () => {
+		expect(apiErrorMessage(new Error('Elige un ejercicio'), es)).toBe(
+			'Elige un ejercicio',
 		)
-		expect(apiErrorMessage(new Error('Offline'), es)).toBe('Offline')
 		expect(apiErrorMessage(undefined, es, 'Inténtalo de nuevo')).toBe(
 			'Inténtalo de nuevo',
 		)
+	})
+})
+
+// ui-pass lote 16 (lógica 12): the server's or the browser's English is never
+// the member's sentence.
+describe('a request that failed without a code the app knows', () => {
+	const uncoded = [
+		['a 5xx', new HttpError('Internal server error', 500)],
+		['a 4xx the server did not code', new HttpError('Invalid cursor', 400)],
+		[
+			'a code from a newer server',
+			refusal('A_CODE_FROM_A_NEWER_SERVER', {}, 'Newer'),
+		],
+		['a request that never reached it', new TypeError('Failed to fetch')],
+	] as const
+
+	it.each(uncoded)('says nothing of its own: %s', (_, error) => {
+		expect(apiErrorMessage(error, en)).toBe('')
+		expect(apiErrorMessage(error, es)).toBe('')
+	})
+
+	it.each(uncoded)("says the place's own sentence: %s", (_, error) => {
+		expect(apiErrorMessage(error, es, 'Ocurrió un error inesperado.')).toBe(
+			'Ocurrió un error inesperado.',
+		)
+	})
+
+	it('still says a coded refusal, whatever its status', () => {
+		expect(
+			apiErrorMessage(
+				new HttpError('server English', 500, 'ROUTINE_NOT_FOUND'),
+				es,
+				'Ocurrió un error inesperado.',
+			),
+		).toBe('No se encontró la rutina')
 	})
 })

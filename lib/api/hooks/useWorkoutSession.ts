@@ -683,7 +683,9 @@ export const useStartSession = () => {
 				push({
 					title: t('cannotStartSessionTitle'),
 					description:
-						err.status === 404 ? t('routineNotFound') : errorText(err),
+						err.status === 404
+							? t('routineNotFound')
+							: errorText(err, t('unexpectedErrorTryAgain')),
 				})
 				return
 			}

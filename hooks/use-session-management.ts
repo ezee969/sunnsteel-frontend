@@ -142,8 +142,7 @@ export const useSessionManagement = ({
 					logger.error('Failed to finish session:', error)
 					push({
 						title: copy.errorTitle,
-						description:
-							error instanceof Error ? errorText(error) : t('checkConnection'),
+						description: errorText(error, t('checkConnection')),
 					})
 					// Reset confirmation state on error
 					setIsConfirmingFinish(false)
