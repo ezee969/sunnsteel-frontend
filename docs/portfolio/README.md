@@ -188,7 +188,9 @@ without a capture session:
   the error names only the text that was missing.
 - **The CI account.** Created by the run, so the workflow dates it back eight
   months: its profile read "Joined 4 minutes ago" over three months of
-  history. A toast is never photographed: the capture waits for the toast
+  history, and marks onboarding as offered: a new account's first visit to
+  the dashboard opens `/welcome`, so `dashboard` was never ready on this
+  stack. A toast is never photographed: the capture waits for the toast
   region to empty before every shot (a fresh account's first heavy set is a
   "New weight record").
 - **Setup the owner does once.** Secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude

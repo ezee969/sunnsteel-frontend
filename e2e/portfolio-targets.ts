@@ -305,9 +305,9 @@ async function startScratchSession(
  * bar, for a frame of something below the fold. It scrolls whichever element
  * actually scrolls, so it does not depend on the shell's layout.
  */
-function scrollToHeading(name: string, level = 2) {
+function scrollToHeading(name: string) {
 	return async (page: Page) => {
-		const heading = page.getByRole('heading', { level, name, exact: true })
+		const heading = page.getByRole('heading', { level: 2, name, exact: true })
 		await expect(heading).toBeVisible()
 		await heading.evaluate(element => {
 			const TOP_BAR_CLEARANCE = 96
@@ -440,8 +440,32 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		route: '/routines/new',
 		features: ['ROUT-03'],
 		// The templates sit under the Basic info form, below the fold: without
-		// this the frame was the empty form and no template.
-		setup: scrollToHeading('Start from a template', 3),
+		// this the frame was the empty form and no template. The list ends
+		// just above the wizard's Previous/Next bar (65px, opaque), so the
+		// draft box under it, which is `routine-draft`'s frame and reads
+		// "Drafting isn't available" on a stack with no model key, stays out.
+		setup: async page => {
+			const list = page.locator('section[aria-labelledby="starter-templates"]')
+			await expect(list).toBeVisible()
+			await list.evaluate(section => {
+				const WIZARD_BAR = 65
+				const GAP = 12
+				let scroller: HTMLElement | null = section.parentElement
+				while (scroller) {
+					const { overflowY } = getComputedStyle(scroller)
+					if (
+						/(auto|scroll)/.test(overflowY) &&
+						scroller.scrollHeight > scroller.clientHeight
+					)
+						break
+					scroller = scroller.parentElement
+				}
+				const target = scroller ?? document.scrollingElement ?? document.body
+				target.scrollTop +=
+					section.getBoundingClientRect().bottom -
+					(window.innerHeight - WIZARD_BAR - GAP)
+			})
+		},
 		ready: ['Start from a template', 'Full Body Foundations', 'Use template'],
 		caption:
 			'Starting a routine from a curated template: each opens in the builder as an editable draft, with the loads left to the member.',

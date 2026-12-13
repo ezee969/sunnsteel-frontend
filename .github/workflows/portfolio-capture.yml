@@ -247,10 +247,13 @@ jobs:
         run: |
           # The account is minutes old; its profile would read "Joined 4
           # minutes ago" over three months of history, so it is dated back.
+          # And it has been offered onboarding: a new account's first visit
+          # to the dashboard opens /welcome instead, which is why `dashboard`
+          # was never ready on this stack.
           # -q: without it psql prints the `UPDATE 1` tag after the returned
           # row, and the check below fails on an account it did update.
           updated=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -qtAc \
-            "UPDATE \"User\" SET username = '$CAPTURE_USERNAME', \"timeZone\" = '$CAPTURE_TIME_ZONE', \"createdAt\" = now() - interval '8 months' WHERE email = '$E2E_EMAIL' RETURNING 1")
+            "UPDATE \"User\" SET username = '$CAPTURE_USERNAME', \"timeZone\" = '$CAPTURE_TIME_ZONE', \"createdAt\" = now() - interval '8 months', \"onboardingOfferedAt\" = now() - interval '8 months' WHERE email = '$E2E_EMAIL' RETURNING 1")
           [ "$updated" = 1 ] || { echo "::error::No users row for $E2E_EMAIL after sign-in."; exit 1; }
           npm run db:seed:moderator -- "$E2E_EMAIL"
           npm run db:grant:plan -- "$E2E_EMAIL" --plan=PRO
