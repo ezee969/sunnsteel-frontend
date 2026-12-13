@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 16</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+<body><section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 16 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 16: Las nueve propuestas</h1>
+		<p style="margin-top:12px;font-size:12px">Lo que aprobaste con «OK, lo recomendado»: la página de error del sitio y los errores sin código dicen solo su título o su frase, el adjunto de un entrenamiento usa el resumen de Historial, ninguna fuente cambia después de pintar, los metadatos van en el <code>&lt;head&gt;</code>, las páginas sin sesión dejan de precargar lo que casi nunca se abre y cada raíz baja solo su propio JavaScript. Nada de esto está en <code>main</code>: espera tu OK.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 13 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 55284696</code> (el lote 15) · 9 commits de código, uno por decisión, de <code>a0317846</code> a <code>753d2d5f</code>, y uno del registro · sin push.</p>
+		<p><b>Qué toca</b> 41 archivos, +495 −188 líneas: 29 de código (+231 −147; un componente nuevo sin nada visible, <code>AppLink</code>), 6 de tests (+245 −20), los dos archivos de mensajes (cuatro claves que ya nadie leía) y 4 de documentación. Textos nuevos o cambiados: ninguno. Llamadas a la API, rutas y analítica: sin cambios.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de la base (<code>main</code> más el registro, la del plan) en :3001 y de la rama en :3000, las dos con las siete precargas de fuente de producción (en Windows Next no las genera: ver «Encontrado»), con el backend local y la cuenta de prueba. Las sondas del plan sobre las dos; Lighthouse de la landing, Términos y Login intercalado; los saltos con la fuente tarde; el barrido completo en inglés y en español.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">1.267 → 819 KB</div>
+	<p>Lo que baja Login después de cargar sin que nadie toque nada: dejó de precargar las cinco páginas legales. Registro baja 1.111 → 663 KB y Precios 622 → 249; la landing deja de bajar 76 KB de JavaScript de la app al cargar, y ninguna pantalla salta cuando una fuente llega tarde.</p>
+</div>
+<ol>
+	<li><b>La página de error del sitio (1a)</b> dice «Ocurrió un error inesperado.», no el texto del error de JavaScript.</li>
+	<li><b>El adjunto de un entrenamiento (2a)</b> muestra sus cifras y sus récords con el resumen de Historial, el mismo del enlace compartido; los ejercicios con sus series siguen debajo.</li>
+	<li><b>Las fuentes (3a)</b> no cambian después de pintar: con la fuente 3 s tarde, ninguna de las pantallas que saltaban llega a 0,001 (la rutina compartida 0,0141 → 0, la landing 0,0008 → 0), y con las siete precargas las fuentes llegan antes del primer pintado en las 60 cargas medidas, también en la red lenta.</li>
+	<li><b>La conexión (4a)</b>: el servidor ya no deja las lecturas «sin conexión». Nada visible hoy.</li>
+	<li><b>Los errores sin código (5a)</b>: «Internal server error» deja de salir debajo de los títulos; donde el mensaje era el único texto, «Ocurrió un error inesperado.».</li>
+	<li><b>Los metadatos (6a)</b> van en el <code>&lt;head&gt;</code> de las tres páginas por pedido, para cualquiera. Leen solo los mensajes, así que el primer byte no cambia.</li>
+	<li><b>Enlaces entre el sitio y la app (7a)</b>: Precios deja de precargar tres páginas de la app al llegar al pie (622 → 249 KB después de cargar), y la marca del layout público, la landing.</li>
+	<li><b>Las páginas legales (8b)</b> ya no se precargan: Login baja 1.267 → 819 KB después de cargar y registro 1.111 → 663. El costo: abrir Términos desde Login tarda más (en 4G, 47 → 277 ms).</li>
+	<li><b>El JavaScript de cada raíz (9a)</b>: la landing deja de bajar 6 trozos de la app al cargar (76 KB, con el cliente de Supabase), y Login y Términos no bajan ninguno del sitio. Un control nuevo de CI lo vigila.</li>
+</ol>
+<p><b>Lo demás</b>: el adjunto y el enlace compartido quedan sin desbordes, contraste bajo, áreas chicas ni errores de consola en los 32 casos; el teclado, sin paradas sin anillo; movimiento reducido, 8/8; los barridos completos, inglés 712/712 (18,0 min) y español 712/712 (19,0 min); <code>npm run verify</code>, 1.446 tests y la build.</p>
+
+<h2>1 · La página de error del sitio</h2>
+<figure><img data-src="capturas/_pdf/l16-site-error.png"><figcaption>A 390, antes a la izquierda: en inglés y oscuro arriba, en español y claro abajo. Antes, el texto del error en un recuadro de letra de código, en inglés en los dos idiomas; ahora la descripción del error de la app, en el masthead, como sus cinco límites de error desde el lote 15.</figcaption></figure>
+<p>Los 12 casos (320, 390 y 1440, dos idiomas, dos temas): sin desborde, con «Reintentar» e «Ir al inicio»; en la consola, solo los dos errores que provoca la prueba. Sin textos nuevos: es <code>core.appError.fallbackMessage</code>.</p>
+
+<h2>2 · El adjunto de un entrenamiento</h2>
+<figure><img data-src="capturas/_pdf/l16-attachment.png"><figcaption>El adjunto de un mensaje, a 390 en oscuro, antes a la izquierda. Antes: tres cifras en columnas, «Records set» y el trofeo gris. Ahora: las filas del resumen con su icono («Completed sets»), «Personal records» con el trofeo de honor, como el enlace compartido del mismo entrenamiento. Debajo siguen «Exercises» y las series.</figcaption></figure>
+<p>Los mismos datos, llevados a la forma del enlace compartido (duración, volumen, series y récords), en la unidad de quien lee, con un <code>h2</code> para el lector sobre el resumen. A 390 crece 115 px (1.479 → 1.594; en español, 1.500 → 1.615), por las filas. En los 32 casos (seis anchos, dos temas y en español a 320 y 390), sin desborde, contraste bajo, áreas chicas ni errores de consola; con el teclado, ninguna parada sin anillo, tapada o fuera de la vista.</p>
+
+<h2>3 · Las fuentes</h2>
+<p>Con <code>font-display: optional</code>, una fuente que no está lista apenas se pinta la página no se usa en esa visita, y nada salta cuando llega. Con la fuente 3 s tarde (la prueba de saltos), las pantallas que saltaban:</p>
+<table>
+	<tr><th>CLS con la fuente tarde</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>La rutina compartida, 390</td><td class="n">0,0141</td><td class="n">0</td></tr>
+	<tr><td>La conversación de Mensajes, 390</td><td class="n">0,0087</td><td class="n">0</td></tr>
+	<tr><td>Moderación, 1440</td><td class="n">0,0055</td><td class="n">0,0001</td></tr>
+	<tr><td>Reembolsos, 390</td><td class="n">0,0024</td><td class="n">0</td></tr>
+	<tr><td>Actividad › Tuyas, 390</td><td class="n">0,0016</td><td class="n">0</td></tr>
+	<tr><td>Búsqueda, 375</td><td class="n">0,0013</td><td class="n">0</td></tr>
+	<tr><td>La landing, 390 y 1440, inglés y español</td><td class="n">0,0004–0,0008</td><td class="n">0</td></tr>
+</table>
+<p>En los 72 casos de esas seis pantallas (375, 390 y 1440; normal, fuente tarde, error y scroll) ninguno llega a 0,001: lo más alto es Moderación a 375 y 390, 0,0005–0,0006, el salto de «Dismissed» que la base ya tenía. Sin demorar la fuente, Reembolsos (0,0024) y Moderación a 1440 (0,0027) quedan en 0 y 0,0001. La base de las seis es la rama del lote 15 (el mismo código, medida el 12); la de la landing, la build nueva de la base.</p>
+<table>
+	<tr><th>Primer pintado / última de las 7 fuentes, mediana (teléfono, 5 cargas)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Login, sin limitar</td><td class="n">128 / 32</td><td class="n">128 / 31</td></tr>
+	<tr><td>Login, 4G</td><td class="n">380 / 351</td><td class="n">356 / 340</td></tr>
+	<tr><td>Login, red lenta</td><td class="n">1.448 / 1.387</td><td class="n">1.456 / 1.379</td></tr>
+	<tr><td>Términos, sin limitar</td><td class="n">144 / 35</td><td class="n">148 / 37</td></tr>
+	<tr><td>Términos, 4G</td><td class="n">360 / 335</td><td class="n">396 / 353</td></tr>
+	<tr><td>Términos, red lenta</td><td class="n">1.628 / 1.402</td><td class="n">1.636 / 1.393</td></tr>
+</table>
+<p>La red lenta es la del teléfono de Lighthouse. En las 30 cargas de cada build la última fuente termina antes del primer pintado, así que con <code>optional</code> se usan las siete, como con <code>swap</code>; producción precarga las mismas siete. El costo de 3a es la visita en la que una fuente no llega a tiempo: en la base del lote 16, la primera carga en frío de la sesión en producción tuvo la última 145 ms después del primer pintado, y esa visita se vería con la cara de reemplazo.</p>
+
+<h2>4 · Lo que dice un error</h2>
+<figure><img data-src="capturas/_pdf/l16-5xx.png"><figcaption>Con un 500 sin código, a 390 en español, antes a la izquierda. Arriba, el formulario de Arrepentimiento: «Internal server error» debajo del título. Abajo, el aviso de Ajustes › Privacidad: lo mismo.</figcaption></figure>
+<p>La regla está en un lugar (<code>apiErrorMessage</code>): un rechazo con un código que la app conoce dice por qué, en el idioma de quien lee; un 5xx, un 4xx sin código, un código de un servidor más nuevo o un pedido que no llegó dicen solo el título del aviso o su frase; un error que escribe la app conserva sus palabras. Los seis lugares donde el mensaje era el único texto dicen «Ocurrió un error inesperado.»; los cinco que tenían su frase («Revisa tu conexión…», «Inténtalo de nuevo…») la dicen también para estos; Moderación dice su frase sin el texto del servidor delante; empezar un día con un 4xx sin código dice la frase que ya decía su 5xx.</p>
+
+<h2>5 · Metadatos y conexión</h2>
+<table>
+	<tr><th>Rutina compartida · entrenamiento compartido · perfil público</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Título, descripción, <code>noindex</code>, canonical, con un navegador</td><td class="n">en el cuerpo</td><td class="n">en el <code>&lt;head&gt;</code></td></tr>
+	<tr><td>Con un bot (WhatsApp)</td><td class="n">en el <code>&lt;head&gt;</code></td><td class="n">en el <code>&lt;head&gt;</code></td></tr>
+	<tr><td>Primer byte con un navegador, mediana de 9 rondas (ms)</td><td class="n">39 · 33 · 30</td><td class="n">37 · 24 · 29</td></tr>
+	<tr><td>Con el bot de WhatsApp (ms)</td><td class="n">38 · 32 · 29</td><td class="n">28 · 28 · 29</td></tr>
+</table>
+<p>Los metadatos de las tres leen solo los mensajes, sin pedir nada al backend, así que esperarlos no cuesta: las diferencias son ruido (las medianas de cada ronda van de 21 a 101 ms en las dos builds). Términos, estática, 8 → 8 ms. En producción lo confirmo después del merge. La conexión (4a): en el servidor TanStack queda «con conexión», así que una lectura que se dibuja ahí está cargando, no en pausa; las tres páginas que podían sufrirlo ya dibujaban su carga, así que nada cambia a la vista.</p>
+
+<h2>6 · Precargas</h2>
+<p>Los enlaces entre el sitio y la app ya cargaban la página entera al tocarlos (son raíces distintas), así que su precarga no servía (7a). Los enlaces a las cinco páginas legales dejan de precargar, estén donde estén (8b). Lo que baja cada página después de cargar, sin tocar nada:</p>
+<table>
+	<tr><th>Después de cargar, mediana de 3 (KB)</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Login</td><td class="n">1.267</td><td class="n">819</td></tr>
+	<tr><td>Registro</td><td class="n">1.111</td><td class="n">663</td></tr>
+	<tr><td>Términos</td><td class="n">920</td><td class="n">766</td></tr>
+	<tr><td>Privacidad</td><td class="n">842</td><td class="n">766</td></tr>
+	<tr><td>Precios, recorrida hasta el pie</td><td class="n">622</td><td class="n">249</td></tr>
+</table>
+<p>Login sigue precargando recuperar la contraseña y registro; registro, Login; Términos y Privacidad, Login y registro. Son de la app, y cada una trae unos 86 KB de mensajes de toda la app (8c, en «Para después»). Sin ninguna precarga, las cuatro primeras bajarían 570 a 659 KB.</p>
+<p>El costo: Términos ya no está precargado desde Login. Del clic al título nuevo, mediana de 5: sin limitar la red 42 → 75 ms, en 4G 47 → 277 ms y en la red lenta 249 → 954 ms. Sigue siendo una navegación dentro de la app, sin recargar la página.</p>
+
+<h2>7 · El JavaScript de cada raíz</h2>
+<p>Next junta el mapa de módulos de cliente de todas las páginas del nivel de <code>[locale]</code> y gana la última, que cambia de build a build: <code>next/link</code>, que dibujaban el sitio y tres archivos de la app, quedaba asignado a los trozos de una raíz en las páginas de la otra. En producción, Términos bajaba 41 KB de la landing; en la build local del plan, la landing bajaba 76 KB de la app. Ahora esos tres archivos dibujan <code>AppLink</code> (el mismo <code>Link</code> de Next) y <code>next/link</code> queda solo del sitio a ese nivel.</p>
+<table>
+	<tr><th>Trozos que solo pide la fila de <code>next/link</code></th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>La landing, al cargar</td><td class="n">6 · 76,2 KB</td><td class="n">0</td></tr>
+	<tr><td>Términos, Login, registro y un perfil, al cargar</td><td class="n">0</td><td class="n">0</td></tr>
+	<tr><td>El control nuevo de CI (<code>root-chunks</code>)</td><td class="n">2 de 3</td><td class="n">3 de 3</td></tr>
+</table>
+<p>Las páginas de la app ya no tienen la fila: en la base listaba los 9 trozos, que ya pedían. La base es la build del plan rehecha, con el mismo mapa: los 9 trozos del layout público en las cinco páginas del nivel de <code>[locale]</code>. En producción el mapa iba al revés y Términos bajaba 41 KB de la landing; con la rama ninguna raíz puede pedir trozos de la otra por <code>next/link</code>, porque a ese nivel la app ya no lo dibuja. Lighthouse lo ve en la landing: 293 → 216 KB de JavaScript y el tiempo de bloqueo 459 → 395 ms.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code> y las siete precargas de fuente, el 13. «Antes» es <code>main</code> más el registro (la build del plan, rehecha); «después», la rama.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>La landing: rendimiento, mediana (rango)</td><td class="n">87,5 (74–93)</td><td class="n">89,5 (80–95)</td></tr>
+	<tr><td>La landing: LCP · bloqueo</td><td class="n">1,75 s · 459 ms</td><td class="n">1,75 s · 395 ms</td></tr>
+	<tr><td>Términos: rendimiento</td><td class="n">97 (92–99)</td><td class="n">96 (87–99)</td></tr>
+	<tr><td>Términos: LCP · bloqueo</td><td class="n">1,37 s · 192 ms</td><td class="n">1,37 s · 229 ms</td></tr>
+	<tr><td>Login: rendimiento</td><td class="n">71,5 (65–76)</td><td class="n">70 (65–77)</td></tr>
+	<tr><td>Login: LCP, mediana (rango)</td><td class="n">5,2 s (4,9–9,6)</td><td class="n">5,7 s (4,9–6,4)</td></tr>
+	<tr><td>Login: bloqueo</td><td class="n">370 ms</td><td class="n">348 ms</td></tr>
+	<tr><td>Transferido (KB): landing · Términos · Login</td><td class="n">676 · 955 · 1.325</td><td class="n">600 · 789 · 849</td></tr>
+	<tr><td>El adjunto y el enlace compartido, 6 anchos × 2 temas y en español: desbordes · contraste · consola</td><td class="n">0 · 0 · 0</td><td class="n">0 · 0 · 0</td></tr>
+	<tr><td>Teclado, las dos a 390 y 1440: paradas sin anillo · tapadas · fuera de la vista</td><td class="n">—</td><td class="n">0 · 0 · 0</td></tr>
+	<tr><td>Movimiento reducido, las dos a 390 y 1440, dos temas</td><td class="n">—</td><td class="n w">8/8</td></tr>
+	<tr><td>Barrido completo con las suites de interacción, inglés · español</td><td class="n">—</td><td class="n w">712/712 · 712/712</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1.433</td><td class="n">1.446</td></tr>
+</table>
+<p class="muted">Lighthouse 13.7 en el teléfono, 10 corridas por build, intercaladas y alternando el orden; CLS 0 y accesibilidad y buenas prácticas 100 en las 60. El LCP de Login es el subtítulo, que se pinta a los ~0,4 s o a los ~0,8 s; cuando es tarde, Lighthouse cuenta lo pedido antes: en la base, hasta 8 precargas y 1,3 MB pedidos antes, y da 9,5 s (4 de 10); en la rama, 3 precargas y 850 KB, y hasta 6,4 s, pero tocó tarde 7 de 10, y por eso sube la mediana. SEO: Términos 100 → 91 y Login 100 → 92 por el canonical que apunta a la portada, como en producción; la base no lo marca porque en :3001 su canonical (en :3000) es de otro origen.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>El adjunto de un entrenamiento</b> se ve como el enlace compartido del mismo entrenamiento.</li>
+	<li><b>Los errores</b> sin código dicen qué no se pudo hacer, nunca «Internal server error» ni un texto de JavaScript.</li>
+	<li><b>Las fuentes</b>: nada salta cuando llegan. El costo: en una primera visita en la que la fuente llega tarde, la página queda con la cara de reemplazo hasta la próxima carga.</li>
+	<li><b>Abrir una página legal</b> desde una página sin sesión tarda un poco más: ya no está precargada (desde Login, en 4G, 47 → 277 ms).</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Next no precarga las fuentes en una build de Windows.</b> Busca su cargador de fuentes con <code>/</code> y en Windows la ruta lleva <code>\</code>: el manifiesto queda vacío. Con <code>optional</code>, la build local no usaba nunca las fuentes en una primera visita, y las primeras capturas salieron así. Vercel (Linux) precarga las siete. Medí con esa comprobación parcheada en <code>node_modules</code>, nunca en el repositorio; queda en el <code>CLAUDE.md</code>.</li>
+	<li><b>Una primera visita sin Oswald.</b> Dos capturas del formulario con un 500 (01:58) salieron con su cara de reemplazo: la fuente llegó tarde y la visita siguió sin ella, el costo de 3a. No encontré por qué llegó tarde; repetidas, y en diez cargas más, usan Oswald.</li>
+	<li><b>Los errores de la foto de perfil</b> salen en inglés en los dos idiomas, con el texto del proveedor de almacenamiento: la regla de 5a no los cubre, porque los escribe la app. Propuesta nueva (texto 27).</li>
+	<li><b>El backend local</b> volvió a reiniciarse sin parar con <code>--watch</code>; lo levanté sin el vigilante y repetí la tanda.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Velocidad</td><td>Lo que baja cada página sin usarlo, menos (arriba). Abrir una página legal desde Login o registro tarda más: en 4G, 47 → 277 ms. El primer byte, igual: los metadatos solo leen mensajes. Lighthouse: la landing 87,5 → 89,5; Términos y Login, iguales dentro del rango.</td></tr>
+	<tr><td>Código</td><td>41 archivos, +495 −188, en 9 commits, uno por decisión. Un componente nuevo sin nada visible (<code>AppLink</code>). Sin textos nuevos ni cambiados; cuatro claves que ya nadie leía, fuera. Sin enmiendas del diseño (3a es una decisión de diseño, en Decisiones).</td></tr>
+	<tr><td>Riesgo</td><td>Medio-bajo. 3a y 9a tocan las dos raíces: el barrido completo, en los dos idiomas, y el control de CI de los trozos de cada raíz los cubren. 5a cambia qué dice cada error sin código: probado en los dos idiomas. Cada commit se deshace con su revert.</td></tr>
+</table>
+<h3>Propuesta abierta</h3>
+<ol>
+	<li><b>Texto 27</b> (nueva, la única que queda): los errores de la foto de perfil salen en inglés en los dos idiomas. Que una subida fallida diga solo su título, como un error sin código, y la sesión terminada lo diga desde los mensajes: «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» (nuevo en español).</li>
+</ol>
+<p class="muted">A «Para después» va 8c: que cada grupo de la app lleve solo sus mensajes. Cada precarga que queda (Login, registro y recuperar la contraseña) baja unos 86 KB de mensajes de toda la app.</p>
+<h3>Si das el OK al lote</h3>
+<ol>
+	<li>Traigo a la rama lo que la sesión del portfolio dejó en <code>main</code>, hago el merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>Mido en producción, sin iniciar sesión: los trozos de cada raíz, las precargas de Login y Términos, las fuentes contra el primer pintado y el primer byte de las tres páginas por pedido. Lo anoto en el registro.</li>
+	<li>Lo que sigue lo elegís vos: la propuesta 27 o «Para después».</li>
+</ol>
+
+</body>
+</html>

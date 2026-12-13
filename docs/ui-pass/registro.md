@@ -1407,6 +1407,74 @@ que contradice una regla documentada se propone como enmienda.
 - Escribí el plan del lote 16 («Plan del lote 16»), con nueve preguntas.
   Nada se construye antes del OK.
 
+### 2026-12-13 — sesión 40 (lote 16 en la rama)
+
+- El owner aprobó el plan con lo recomendado («OK, lo recomendado», a «¿Das
+  el OK al lote 16 con lo recomendado: todas en (a), salvo la 8 en (b)?»).
+- Construí las nueve en la rama, un commit cada una y en el orden del plan,
+  de `a0317846` (1a) a `753d2d5f` (9a): 41 archivos, +495 −188. Sin textos
+  nuevos ni cambiados; un componente nuevo, sin nada visible (`AppLink`). Lo
+  que decidí al construir está en Decisiones.
+- `npm run lint`, `npm run typecheck` y `npm test` pasan (1.446 tests en 174
+  archivos). La prueba de las dos raíces falla con el árbol de la base, como
+  esperaba el plan, y pasa con la rama.
+- La primera tanda de la crítica salió con las caras de reemplazo: la build
+  de Windows no precarga ninguna fuente (Next 15.5 busca su cargador de
+  fuentes con `/`, y en Windows la ruta lleva `\`), y con `optional` una
+  fuente sin precarga no llega a tiempo a una primera visita. Producción
+  precarga las siete (base del lote 16). Para medir lo que ve producción
+  parcheé esa comprobación en `node_modules`, nunca en el repositorio, y
+  rehice las dos builds: las mismas siete precargas que producción. Descarté
+  esa tanda. La trampa queda en el `CLAUDE.md` (Gotchas) y en Decisiones.
+- La segunda tanda falló de entrada: el backend local se reiniciaba sin
+  parar con `--watch`, como en la sesión 37. Lo levanté sin el vigilante
+  (`backend-nowatch`, de nuevo en el `launch.json` del workspace), comprobé
+  `/api/health` (200) y la verificación (401 a un token malo) y la repetí
+  entera.
+- Dos capturas de esa tanda, el formulario de Arrepentimiento con un 500 en
+  inglés y en español (01:58), salieron con la cara de reemplazo de Oswald:
+  la fuente llegó tarde a esa primera visita, y con `optional` la visita
+  sigue con la cara de reemplazo, que es el costo aprobado en 3a. No
+  encontré por qué llegó tarde. Repetidas dos veces más tarde (la misma
+  sonda, y con la intercepción de pedidos después de cargar), las cuatro
+  usan Oswald; una sonda aparte, cinco cargas con intercepción y cinco sin
+  ella, también (las siete fuentes terminan a los 30 ms, el primer pintado a
+  los 124–140). Las figuras usan las repetidas.
+- La base de la comparación es una build nueva de `43ee4c74`, la del plan,
+  con el mismo parche (`lote16-antes`, en :3001), contra la rama en :3000.
+  Las dos builds, servidas a la vez; Lighthouse y el primer byte,
+  intercalados y alternando el orden. La sonda de los trozos tenía fijo el
+  id de `next/link` de la rama, y la base, construida en otra carpeta, tiene
+  otro (72451): en la base no encontraba la fila y daba 0; la repetí con el
+  suyo, y da lo del plan (76,2 KB en la landing).
+- A las 02:44 la sesión se cortó y bajaron los tres servidores; quedaban
+  cuatro corridas de Lighthouse y las sondas de fuentes, clics y saltos. A
+  las 10, con el «continua» del owner, los levanté igual (el backend sin el
+  vigilante), comprobé la salud y la verificación, calenté las dos builds y
+  corrí lo que faltaba.
+- Al leer la tanda de saltos miré un campo que los resultados no tienen y
+  los di por 0 (se lo dije así al owner); releídos, ninguno llega a 0,001
+  (Mediciones), y se lo corregí.
+- La sesión del workflow Portfolio capture dejó en `main` el arreglo de los
+  targets que fallaban (`506b1a8c..9b5498d8`) y después el paso de
+  publicación sin PR (`6339c04e`; Frontend CI y End-to-end en verde). Le
+  pregunta al owner si cierra el PR 31 (los frames de la corrida anterior) y
+  dispara otra corrida. `ui-pass-1` tiene que traer `origin/main` antes del
+  próximo push; `git merge-tree` dice que no choca.
+- Movimiento reducido (las dos pantallas que cambian, 390 y 1440, dos
+  temas): 8/8, sin desbordes, contraste bajo, áreas chicas ni errores de
+  consola. Barrido completo con las suites de interacción, 2 workers: inglés
+  712/712 (18,0 min); español 712/712 (19,0 min); sin inestables. `npm run
+  verify` pasa con el parche de las fuentes ya deshecho: 1.446 tests en 174
+  archivos y la build.
+- Limpieza: deshice el parche de `next-font-manifest-plugin.js` (con la
+  copia del original) antes de `npm run verify`, borré el worktree de la
+  base (`base16w`, primero su enlace a `node_modules`) y las dos entradas
+  que agregué al `launch.json` del workspace (`frontend-base16w-3001` y
+  `backend-nowatch`), y paré los tres servidores.
+- Propuesta nueva: el texto 27 (los errores de la foto de perfil, en inglés
+  en los dos idiomas).
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -4266,6 +4334,11 @@ contra el primer pintado, en producción.
 | 2026-12-12 | Lighthouse con la base y la rama por turnos en :3000, en bloques de cinco intercalados (base, rama, base, rama), con la pestaña del navegador de la app en `/api/health` | El backend acepta solo `http://localhost:3000` (CORS): una base en :3001 mediría su error. Con la pestaña en una página de la app, la máquina medía también esa página (TBT 4,65 s en un bloque, que quedó afuera) |
 | 2026-12-12 | Si el backend local se reinicia sin parar con `--watch`, levantarlo sin él (`node -r ts-node/register -r tsconfig-paths/register src/main.ts`) y comprobar `/api/health` y la verificación antes de seguir | Sesión 37: el vigilante se reiniciaba con archivos de `node_modules` que no cambiaban; sin él, la tanda corrió entera |
 | 2026-12-12 | Los dos textos del sitio público que cambian de renglón cuando llega la fuente (`/reembolsos` y la rutina compartida, a 390) quedan como están; propuesta nueva, componente 30 | Decisión al medir. El margen de 16 px está aprobado (3a) y el corrimiento es de la cara de reemplazo: un alto reservado o un ancho a medida arreglaría esas dos frases y no la próxima. Llevarlo a cero en todas es no cambiar de fuente después de pintar, una decisión de diseño |
+| 2026-12-13 | 2a: se borran las cuatro claves que solo leía el resumen viejo del adjunto (`messaging`: `duration`, `sets`, `volume` y `recordsHeading`, en los dos idiomas) | Decisión al construir. Ninguna otra pantalla las lee: quedaban como texto muerto en los dos archivos |
+| 2026-12-13 | 4a: la siembra del estado de la conexión es `seedOnlineState`, en `hooks/use-connection.ts`, y el proveedor la llama al crear el cliente | Decisión al construir. Su test la importa sin el proveedor: Vitest corre en Node y no compila el JSX de un `.tsx`. Ese archivo ya era el dueño del estado de la conexión (TRUST-03) |
+| 2026-12-13 | 5a: empezar un día con un 4xx sin código dice «Unexpected error. Please try again.» / «Error inesperado. Inténtalo de nuevo.», la frase que su 5xx ya decía | Decisión al construir. El aviso no tiene otra línea que lo explique; es un lugar más que los once del plan |
+| 2026-12-13 | 5a: el 401 que escribe el propio cliente sin código («Session expired», en `httpClient`) pasa a la frase de su lugar | La regla mira la clase del error, no quién escribió el texto: un `HttpError` sin un código conocido dice el título o la frase. Ese texto salía en inglés en los dos idiomas |
+| 2026-12-13 | Para medir, la comprobación de `next-font-manifest-plugin.js` en `node_modules` acepta las dos barras (copia del original en el scratchpad); nunca se commitea, y `npm ci` la deshace | Decisión al medir. Con `optional`, la build de Windows, que no precarga ninguna fuente, no las usa nunca en una primera visita: medía otra cosa que producción, que precarga las siete. Con el parche, la build local precarga las mismas siete. Queda en el `CLAUDE.md` (Gotchas) |
 
 ## Aprobado por el owner
 
@@ -4304,6 +4377,7 @@ contra el primer pintado, en producción.
 | 2026-12-12 | Lote 14 (PDF `lote14-ui-pass-1.pdf`): OK para merge, push y despliegue («Sí, mergeá», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 | 2026-12-12 | Plan del lote 15 («OK, todas en (a)», a «¿Das el OK al plan del lote 15 con las nueve decisiones en (a)?»): el plan entero; cada página aparece una vez: el layout público guarda la primera pantalla y Búsqueda, Logros y el perfil de otro miembro esperan su primera respuesta (1a); la rutina compartida con su carga mientras se sabe si hay sesión (2a); la etiqueta del día con «…», el botón del perfil en dos renglones y el enlace del dueño a 44 (3a); el encabezado del perfil de otro miembro con los botones en su renglón cuando no entran, y sus estados como el perfil público (4a); sin el texto crudo del servidor, con el texto 25 (5a); «Siguiente» y «Compare {name}» (6a, texto 23); los 26 en sentence case (7a, texto 24); el masthead en las páginas legales y de consumo, el layout público a 16 px, «← All messages» arriba y un `h1` mientras cargan (8a); el anillo del mes y los siete enlaces subrayados con una clase compartida (9a). Tres textos nuevos. Fuera: componente 29 y lógica 11 y 12 |
 | 2026-12-12 | Lote 15 (PDF `lote15-ui-pass-1.pdf`): OK para merge, push y despliegue («Si», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
+| 2026-12-13 | Plan del lote 16 («OK, lo recomendado», a «¿Das el OK al lote 16 con lo recomendado: todas en (a), salvo la 8 en (b)?»): el plan entero (16.1 a 16.3); la página de error del sitio dice su descripción, nunca el texto del error (1a); el adjunto de entrenamiento con las cifras y los récords del resumen de Historial y los ejercicios debajo (2a); `font-display: optional` en las fuentes de las dos raíces (3a); `navigator.onLine` solo en el navegador (4a); un pedido que falla sin un código que la app conozca dice solo su título, o la frase que ya tenía su lugar (5a); los metadatos en el `<head>` para cualquiera (6a); `prefetch={false}` en la marca del layout público y en los siete enlaces de Precios a la app (7a); los enlaces a las cinco páginas legales sin precarga, estén donde estén (8b); `AppLink` en los tres archivos de la app, y la prueba de las dos raíces y el e2e que cuentan los paquetes y los trozos de cada raíz (9a) |
 
 ## Mediciones
 
@@ -5296,6 +5370,33 @@ Base del lote 16 (build local `lote16-antes`, `43ee4c74`, y producción
 | 2026-12-13 | La página de error del sitio, con un `IntersectionObserver` que falla en los efectos de la landing, 320, 390 y 1440, dos idiomas y dos temas | base | qué dice | los 12 casos: «Something went wrong» / «Ocurrió un error», el texto del error en un recuadro de letra de código, en inglés en los dos idiomas, y Reintentar e Ir al inicio; sin desborde; en consola, solo los dos errores de la prueba |
 | 2026-12-13 | El adjunto de entrenamiento de un mensaje y el enlace compartido, 320/375/390/768/1280/1440, dos temas, y en español a 320 y 390 | base | capturas; lo que dibuja cada uno | el adjunto (390, oscuro): cifras en tres columnas sin iconos (Duration 1h 10m, Sets 17, Volume 5,977 kg), «Records set» con cuatro récords y el trofeo gris, «Exercises» con cinco ejercicios y sus series. El enlace compartido del mismo entrenamiento: las cifras en filas con icono («Completed sets»), «Personal records» con el trofeo de honor, los cambios de progresión y las notas. Los 32 casos sin desborde, sin errores de consola, sin objetivos chicos ni contraste bajo (las primeras capturas en inglés salieron con el backend reiniciándose; están repetidas) |
 
+Lote 16, rama (`lote16-despues`, build de producción local con el código
+de `753d2d5f`), contra la base (`lote16-antes`, una build nueva de
+`43ee4c74` en :3001). Las dos, con la comprobación de fuentes de Next
+parcheada para medir: las siete precargas, como producción (Decisiones):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-13 | Manifiestos de cliente de la landing, Términos, Login, un perfil, Inicio, `/offline` y Precios | base → rama | a qué trozos lleva `next/link` | los 9 de la entrada `(app)/(public)/layout` en las cinco del nivel de `[locale]`, la landing incluida (como en la base del plan) → los 14 de `(site)/page` en las cinco: a ese nivel solo el sitio dibuja `next/link`; `/offline` y Precios, los suyos, en las dos |
+| 2026-12-13 | La landing (con la cookie de vista previa), Términos, Login, registro, un perfil, `/offline` | base → rama | trozos que solo pide la fila de `next/link`, al cargar | la landing: 6, 76,2 KB (el trozo del layout público y cinco con el cliente de Supabase) → 0: su fila lista 14 trozos del sitio, que la landing ya pide; las páginas de la app: una fila con los 9, ninguno de más → sin fila; `/offline`, solo los suyos en las dos. El id de `next/link` cambia con la carpeta de la build (72451 en la base, 52619 en la rama): la sonda lo lee del manifiesto |
+| 2026-12-13 | `root-chunks.spec.ts` (el control nuevo de CI): la landing no carga trozos de la app; Login y Términos, ninguno del sitio | base → rama | casos | 2/3 (la landing carga 3 trozos de la app) → 3/3 |
+| 2026-12-13 | Rutina compartida, entrenamiento compartido y perfil público, sin sesión, 7 pedidos por caso, nueve rondas con las dos builds intercaladas | base → rama | título, `noindex` y canonical; primer byte, mediana | con un navegador, en el cuerpo → en el `<head>` en las tres (con el bot, en el `<head>` en las dos); primer byte, mediana de 9 rondas: navegador 39 · 33 · 30 → 37 · 24 · 29 ms, bot 38 · 32 · 29 → 28 · 28 · 29 (Términos, estática, 8 → 8). Los metadatos de las tres leen solo los mensajes, sin pedir nada al backend: esperarlos no cuesta, y las diferencias son ruido (las medianas de cada ronda van de 21 a 101 ms en las dos) |
+| 2026-12-13 | Términos, Privacidad, Login y registro, teléfono, 3 cargas por caso | base → rama | lo bajado después de cargar, mediana; lo que precarga | Términos 920 → 766 KB (`/` y Privacidad, fuera; quedan Login y registro); Privacidad 842 → 766 (`/`, fuera); Login 1.267 → 819 (las cinco legales, fuera; quedan recuperar la contraseña y registro); registro 1.111 → 663 (las cinco legales, fuera; queda Login). Sin ninguna precarga, 570 / 569 / 659 / 579 en las dos |
+| 2026-12-13 | Las 12 páginas del sitio (la landing con la cookie de vista previa), teléfono, recorridas hasta el final y con todas sus preguntas abiertas | base → rama | precargas de la app; lo bajado después de cargar | solo Precios precargaba la app (Reembolsos, Baja y Arrepentimiento, al llegar al pie): 622 → 249 KB, sin ninguna; las otras 11, nada de la app en las dos (172 a 288 KB, iguales ± 0,2) |
+| 2026-12-13 | La página de error del sitio, con un `IntersectionObserver` que falla en los efectos de la landing, 320 · 390 · 1440, dos idiomas y dos temas | base → rama | qué dice | el texto del error en un recuadro de letra de código, en inglés en los dos idiomas → «An unexpected error occurred.» / «Ocurrió un error inesperado.» debajo del título; los 12, sin desborde y con Reintentar e Ir al inicio; en consola, los dos errores de la prueba, como en la base |
+| 2026-12-13 | Arrepentimiento (sin sesión, 390) y Ajustes › Privacidad (con sesión: 390 en los dos idiomas, 1440 en inglés), con el envío en 500 sin código | base → rama | qué dice | el título y debajo «Internal server error», en los dos idiomas → solo el título: «The request could not be sent» / «No se pudo enviar el pedido» y «Could not update discovery» / «No se pudo actualizar el descubrimiento» |
+| 2026-12-13 | El adjunto de un entrenamiento y el enlace compartido del mismo, 320 · 375 · 390 · 768 · 1280 · 1440, dos temas, y en español a 320 y 390 (`audit.spec.ts`) | base → rama | casos; desborde, contraste, áreas < 44, consola | 32 → 32/32; ninguno en las dos |
+| 2026-12-13 | ídem, el adjunto | base → rama | lo que dibuja; alto de `<main>` a 390 | cifras en tres columnas sin iconos y «Records set» con el trofeo gris → el resumen de Historial (filas con icono, «Completed sets», «Personal records» con el trofeo de honor), con un `h2` para el lector, y «Exercises» con sus series debajo; 1.479 → 1.594 px (en español, 1.500 → 1.615). El enlace compartido, igual (1.456) |
+| 2026-12-13 | Teclado (`focus.spec.ts`): el adjunto y el enlace compartido, 390 y 1440 | rama | paradas; sin anillo / tapadas / fuera de la vista | 105; 0 / 0 / 0 |
+| 2026-12-13 | Las seis pantallas que saltaban con la fuente (la rutina compartida, la conversación, Moderación, Búsqueda, Actividad › Tuyas y Reembolsos), 375 · 390 · 1440, normal, fuente tarde, error y scroll (`cls.spec.ts`) | base → rama | casos; ≥ 0,001 | la base, la rama del lote 15 (el mismo código, sin precargas): con la fuente tarde, la rutina compartida 0,0141, la conversación 0,0087, Moderación 0,0055 (1440), Reembolsos 0,0024, Actividad › Tuyas 0,0016 (390) y Búsqueda 0,0013 (375); Reembolsos también en normal y error, y Moderación 0,0026–0,0027 a 1440 → 72/72, ninguno: lo más alto, Moderación a 375 y 390, 0,0005–0,0006, el salto de «Dismissed» que la base ya tenía |
+| 2026-12-13 | La landing, Términos y Login, teléfono (Lighthouse 13.7, 10 corridas por build, intercaladas y alternando el orden) | base → rama | rendimiento, mediana (rango) / FCP / LCP / TBT / CLS | landing 87,5 (74–93) / 1.215 / 1.747 / 459 / 0 → 89,5 (80–95) / 1.215 / 1.748 / 395 / 0; Términos 97 (92–99) / 1.365 / 1.365 / 192 / 0 → 96 (87–99) / 1.368 / 1.368 / 229 / 0; Login 71,5 (65–76) / 1.367 / 5.206 (4.904–9.565) / 370 / 0 → 70 (65–77) / 1.367 / 5.746 (4.906–6.359) / 348 / 0. El LCP de Login es el subtítulo, que se pinta a los ~0,4 s o a los ~0,8 s; cuando es tarde, Lighthouse cuenta lo pedido antes: en la base, hasta 8 precargas y 1,3 MB pedidos antes, y da 9,5 s (4 de 10); en la rama, 3 precargas y 850 KB, y hasta 6,4 s, pero tocó tarde 7 de 10. Transferido: landing 676 → 600 KB (JavaScript 293 → 216), Términos 955 → 789, Login 1.325 → 849 |
+| 2026-12-13 | ídem | base → rama | accesibilidad / buenas prácticas / SEO | 100 / 100 en las seis; SEO: la landing 66 en las dos (`noindex` hasta el lanzamiento); Términos 100 → 91 y Login 100 → 92 por el canonical que apunta a la portada, como en producción (lotes 14 y 15): en :3001 el canonical de la base (en :3000) es de otro origen y Lighthouse no lo compara |
+| 2026-12-13 | Login y Términos, teléfono (Pixel 7), 5 cargas por caso: sin limitar la red, 4G y la red del teléfono de Lighthouse | base → rama | primer pintado / fin de la última de las 7 fuentes, medianas; cargas sin las fuentes | Login 128 / 32 → 128 / 31, 380 / 351 → 356 / 340, 1.448 / 1.387 → 1.456 / 1.379 ms; Términos 144 / 35 → 148 / 37, 360 / 335 → 396 / 353, 1.628 / 1.402 → 1.636 / 1.393 ms; en las 30 cargas de cada build, ninguna fuente termina después del primer pintado: con `optional` se usan las siete |
+| 2026-12-13 | Login → Términos, teléfono, 5 por caso | base → rama | lo bajado antes del clic; del clic al `h1` nuevo, mediana (sin limitar / 4G / lenta) | Términos ya no se precarga desde Login: 1.267 → 820 KB antes del clic; 42 → 75, 47 → 277 y 249 → 954 ms. Sin ninguna precarga, la rama: 78 / 269 / 1.020 ms. Navegación suave en todas |
+| 2026-12-13 | La landing, el script de scroll | base → rama | CLS; saltos | al cargar y al bajar, 0 en las dos (390 y 1440, inglés y español); con las fuentes 3 s tarde, 0,0004–0,0008 → 0 en los cuatro |
+| 2026-12-13 | Barrido completo con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés 712/712 (18,0 min); español 712/712 (19,0 min); sin inestables |
+| 2026-12-13 | `npm run verify` | rama | tests; build | 1.446 en 174 archivos (la base, 1.433 en 173); la build pasa |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -5450,6 +5551,19 @@ Textos:
     app antes del lote 15 (5a). Que diga su descripción
     (`core.appError.fallbackMessage`), como el de la app: sin textos
     nuevos. Visto al construir el lote 15.
+    **Aprobada en el plan del lote 16 (OK 1a); construida en el lote 16
+    (`a0317846`).**
+27. La foto de perfil: si la subida falla, el aviso de Ajustes («Your photo
+    was not changed» / «Tu foto no se cambió») dice debajo el texto que
+    escribe `avatarService`, en inglés en los dos idiomas: «Your photo could
+    not be uploaded: » seguido del texto del proveedor de almacenamiento, y
+    sin sesión «Your session has ended. Sign in again to change your
+    photo.». La regla del lote 16 (5a) no lo cubre: un error que escribe la
+    app conserva sus palabras. Que la subida fallida diga solo su título,
+    como un error sin código, y la sesión terminada lo diga desde los
+    mensajes: «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu
+    foto.», un texto nuevo en español (el inglés ya existe, como literal).
+    Visto al construir el lote 16.
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -5461,6 +5575,25 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 16:
+
+- Next 15.5 no precarga las fuentes en una build de Windows (ya en «Para
+  después»), y con `optional` (3a) eso pesa más: una primera visita a la
+  build local no usa nunca las fuentes, y las primeras capturas salieron
+  así. Medí con la comprobación parcheada en `node_modules` (Decisiones y
+  `CLAUDE.md`, Gotchas). Es local; producción precarga las siete.
+- Dos capturas del formulario de Arrepentimiento con un 500 (01:58)
+  salieron sin Oswald: la fuente llegó tarde a esa primera visita y la
+  visita siguió con la cara de reemplazo, que es el costo aprobado en 3a.
+  No encontré por qué llegó tarde; repetidas, y en diez cargas más, usan
+  Oswald. En producción lo dice la medición de las fuentes contra el
+  primer pintado, después del merge.
+- Los errores de la foto de perfil salen en inglés en los dos idiomas: los
+  escribe `avatarService`, y la regla de 5a deja las palabras de un error
+  que escribe la app: texto 27.
+- El backend local con `--watch` volvió a reiniciarse sin parar, como en
+  la sesión 37. Es del backend; no lo propongo acá.
 
 Encontrado al medir el lote 15 en `main`:
 
@@ -6081,6 +6214,8 @@ Tokens y componentes:
     datos llevados a su forma como hace el enlace compartido
     (`sharedRecapToRecapView`). Cambia lo que muestra el adjunto: las series
     de cada ejercicio no están en el resumen. Visto en la base del lote 15.
+    **Aprobada en el plan del lote 16 (OK 2a: los ejercicios siguen debajo);
+    construida en el lote 16 (`658ff2d0`).**
 30. Que la fuente no cambie después de pintar: `font-display: optional` en
     las fuentes de la app y del sitio (hoy `swap`). Lo que salta cuando la
     fuente llega tarde pasa a 0: en la rama del lote 15, con la fuente 3 s
@@ -6090,6 +6225,8 @@ Tokens y componentes:
     costo, el del lote 8: en una primera visita lenta la página queda con
     la cara de reemplazo hasta la próxima carga, y la app casi no recarga.
     Es una decisión de diseño. Visto al medir el lote 15.
+    **Aprobada en el plan del lote 16 (OK 3a); construida en el lote 16
+    (`32d59ad4`).**
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -6164,12 +6301,16 @@ Fuera de alcance (lógica; solo con OK):
     error en el HTML. Hoy lo sufre la rutina compartida (2a del lote 15 lo
     evita en la página). Que solo el navegador lo tome. Visto en la base
     del lote 15.
+    **Aprobada en el plan del lote 16 (OK 4a); construida en el lote 16
+    (`0e1d6b25`).**
 12. Al guardar, un 5xx sin código dice «Internal server error» debajo del
     título: Planes (empezar y confirmar el pago), los pedidos de consumo,
     Cobros, la revisión de Progreso, los borradores de rutina, el
     asistente y cancelar la suscripción. Que sin código se diga solo el
     título, decidido en un lugar (`useApiErrorMessage`); un rechazo con
     código dice por qué y se queda. Visto en la base del lote 15.
+    **Aprobada en el plan del lote 16 (OK 5a); construida en el lote 16
+    (`dcf9f05b`).**
 13. Los metadatos de las páginas que el servidor dibuja por pedido (los
     dos enlaces compartidos y el perfil público: título, descripción,
     `noindex`, canonical) llegan en el cuerpo del HTML, no en el `<head>`,
@@ -6182,6 +6323,8 @@ Fuera de alcance (lógica; solo con OK):
     `next.config`), medido contra lo que cuesta en la primera respuesta.
     Visto al medir el lote 15; ya pasaba en la base con el entrenamiento
     compartido.
+    **Aprobada en el plan del lote 16 (OK 6a); construida en el lote 16
+    (`83beac6f`).**
 14. La marca del layout público enlaza `/` sin `prefetch={false}`, y
     producción sirve la landing en `/` a quien no inició sesión: cada página
     pública (las legales y de consumo, los dos enlaces compartidos y el
@@ -6191,6 +6334,8 @@ Fuera de alcance (lógica; solo con OK):
     `CLAUDE.md` del frontend pide `prefetch={false}` en esos enlaces. Que lo
     lleve. Visto al medir el lote 15 en `main` (Lighthouse de Términos en
     producción).
+    **Aprobada en el plan del lote 16 (OK 7a: la marca y los siete enlaces
+    de Precios a la app); construida en el lote 16 (`b7116913`).**
 15. Desde una página sin sesión, cada enlace a la vista hacia otra ruta de
     la app se precarga con los mensajes de toda la app (`AppMessages`): unos
     86 KB cada uno, 290 KB sin comprimir. En Términos a 390 son tres (Login
@@ -6200,6 +6345,10 @@ Fuera de alcance (lógica; solo con OK):
     esos enlaces no precarguen, medido contra lo que tarda después abrir la
     página, o que cada grupo lleve solo los mensajes que lee (arquitectura).
     Visto al medir el lote 15 en `main`.
+    **Aprobada en el plan del lote 16 en (b): solo los enlaces a las cinco
+    páginas legales dejan de precargar, estén donde estén; construida en el
+    lote 16 (`cfc7f29a`). Los mensajes de cada grupo (c) pasan a «Para
+    después».**
 16. En producción, el HTML de las páginas sin sesión que miré (todas salvo
     `/offline`) le asigna a `next/link` los trozos de la landing: cada carga
     baja `(site)/page` y otros cinco trozos que nada más en la página pide,
@@ -6208,6 +6357,8 @@ Fuera de alcance (lógica; solo con OK):
     busqué la causa. Que se investigue y, si se puede, que la build no lo
     haga, con un chequeo que lo detecte. Visto al medir el lote 15 en
     `main`.
+    **Aprobada en el plan del lote 16 (OK 9a); construida en el lote 16
+    (`753d2d5f`).**
 
 ## Para después
 
@@ -6223,7 +6374,14 @@ Fuera de alcance (lógica; solo con OK):
   busca los módulos de `/next-font-loader/index.js?` y en Windows la ruta
   del cargador lleva `\`, así que el manifiesto queda vacío y la build
   local no precarga ninguna (la de Vercel, en Linux, sí). Solo afecta las
-  mediciones locales, igual antes y después.
+  mediciones locales. Con `optional` (lote 16) pesa más: sin precarga, una
+  primera visita a la build local no usa nunca las fuentes. Para medir como
+  producción, el parche que dice el `CLAUDE.md` (Gotchas), sin commitear.
+- **Los mensajes de cada grupo de la app** (lote 16, 8c): un enlace de una
+  página sin sesión a la app se precarga con los mensajes de toda la app,
+  unos 86 KB (290 sin comprimir); con 8b siguen así los de Login, registro
+  y recuperar la contraseña. Que cada grupo lleve solo los mensajes que lee:
+  es arquitectura (qué mensajes lee cada página), no de esta pasada.
 - **Inicio, el aviso de pasos nuevos** (lote 1): «N new setup choices are
   waiting» aparece cuando llega el perfil, arriba de «This Week», y la baja
   (CLS 0,023 a 390, sesión 16). Solo lo ve quien tiene pasos pendientes.
