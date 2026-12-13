@@ -28,6 +28,8 @@ const VIEWPORT = { width: 1440, height: 900 }
 const SCREENSHOT_DIR = 'docs/portfolio/screenshots'
 const MANIFEST_PATH = 'docs/portfolio/manifest.json'
 const PUBLIC_EMAIL = 'eze@sunnsteel.app'
+/** What a target that was not ready looked like; CI keeps it with the frames. */
+const FAILURE_DIR = 'test-results/portfolio-failures'
 
 type ManifestEntry = {
 	slug: string
@@ -209,6 +211,41 @@ async function waitUntilReady(page: Page, target: PortfolioTarget) {
 	}
 }
 
+/**
+ * A toast is news about the moment, not the page: "New weight record" sat
+ * over the corner of all three live-session frames of the 2026-12-13 CI run.
+ * Toasts dismiss themselves (4s by default), so this waits for the region to
+ * empty. Found by attribute, not by role: an open menu hides the rest of the
+ * page from the accessibility tree.
+ */
+async function waitForToastsToLeave(page: Page) {
+	await expect(
+		page.locator('[role="region"][aria-live="polite"] > *'),
+		'a toast is still showing and would cover the frame',
+	).toHaveCount(0, { timeout: 15_000 })
+}
+
+/**
+ * The whole page and its text, for a target that never became ready: the
+ * assertion only names the text that was missing, not what was there instead.
+ */
+async function recordFailure(page: Page, slug: string) {
+	try {
+		mkdirSync(FAILURE_DIR, { recursive: true })
+		await page.screenshot({
+			path: `${FAILURE_DIR}/${slug}.png`,
+			fullPage: true,
+			animations: 'disabled',
+		})
+		writeFileSync(
+			`${FAILURE_DIR}/${slug}.txt`,
+			await page.locator('body').innerText(),
+		)
+	} catch {
+		// Diagnostics only: the target's own error is the one to report.
+	}
+}
+
 /** Width and height from the PNG's IHDR chunk. */
 function pngSize(path: string) {
 	const header = readFileSync(path).subarray(16, 24)
@@ -291,7 +328,13 @@ for (const target of PORTFOLIO_TARGETS) {
 			// setup has clicked it.
 			if (target.mutates) mutatedAt = new Date().toISOString()
 			if (target.setup) cleanup = await target.setup(shot)
-			await waitUntilReady(shot, target)
+			try {
+				await waitUntilReady(shot, target)
+			} catch (error) {
+				await recordFailure(shot, target.slug)
+				throw error
+			}
+			await waitForToastsToLeave(shot)
 			await shot.waitForLoadState('networkidle')
 			await shot.mouse.move(0, 0)
 			await shot.waitForTimeout(400)

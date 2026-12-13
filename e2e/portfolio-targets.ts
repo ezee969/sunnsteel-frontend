@@ -439,6 +439,33 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 		slug: 'starter-templates',
 		route: '/routines/new',
 		features: ['ROUT-03'],
+		// The templates sit under the Basic info form, below the fold: without
+		// this the frame was the empty form and no template. The list ends
+		// just above the wizard's Previous/Next bar (65px, opaque), so the
+		// draft box under it, which is `routine-draft`'s frame and reads
+		// "Drafting isn't available" on a stack with no model key, stays out.
+		setup: async page => {
+			const list = page.locator('section[aria-labelledby="starter-templates"]')
+			await expect(list).toBeVisible()
+			await list.evaluate(section => {
+				const WIZARD_BAR = 65
+				const GAP = 12
+				let scroller: HTMLElement | null = section.parentElement
+				while (scroller) {
+					const { overflowY } = getComputedStyle(scroller)
+					if (
+						/(auto|scroll)/.test(overflowY) &&
+						scroller.scrollHeight > scroller.clientHeight
+					)
+						break
+					scroller = scroller.parentElement
+				}
+				const target = scroller ?? document.scrollingElement ?? document.body
+				target.scrollTop +=
+					section.getBoundingClientRect().bottom -
+					(window.innerHeight - WIZARD_BAR - GAP)
+			})
+		},
 		ready: ['Start from a template', 'Full Body Foundations', 'Use template'],
 		caption:
 			'Starting a routine from a curated template: each opens in the builder as an editable draft, with the loads left to the member.',
@@ -783,7 +810,9 @@ export const PORTFOLIO_TARGETS: PortfolioTarget[] = [
 					heading.closest('section')?.scrollIntoView({ block: 'start' }),
 				)
 		},
-		ready: ['Body progress', 'Log measurements'],
+		// A logged weight, so the frame is never the "No measurements yet"
+		// empty state: the seed dates twelve weekly entries (PROG-12).
+		ready: ['Body progress', 'Log measurements', /\d kg/],
 		caption:
 			'Body weight and measurements over time, read against a body-weight goal, and shared on the profile only when the member chooses.',
 	},

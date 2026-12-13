@@ -170,17 +170,43 @@ without a capture session:
   frame, so its committed one stays; the run summary lists the failures and
   every decision.
 - **Publishing.** The updated frames go up as a PR from
-  `portfolio-capture/<date>-<run>`. The job starts `e2e.yml` on it (`main`
-  requires `e2e`, and a PR opened with `GITHUB_TOKEN` starts no workflow),
-  squash-merges once it passes, then sends the portfolio `sunnsteel-shipped`
-  so its sync copies the frames and rewrites their alt text. If `e2e` fails the
-  PR stays open for the owner.
+  `portfolio-capture/<date>-<run>`, opened as the owner with
+  `PORTFOLIO_PR_TOKEN`. The job waits for the PR's own `e2e`, which `main`
+  requires, squash-merges, then sends the portfolio `sunnsteel-shipped` so
+  its sync copies the frames and rewrites their alt text. It has to be the
+  owner's token: GitHub holds the workflows of a PR opened with
+  `GITHUB_TOKEN` for approval, and an `e2e` the job starts itself on the
+  branch does not count for `main`, on a merge or on a push of that commit
+  (PRs 31 and 32, 2026-12-13). Without the token, or when `e2e` fails, the
+  PR stays open for the owner, and no run captures while one is open. **Only a run on `main` publishes**: started by
+  hand on another branch (to try a change to the workflow), the run stops after
+  the review, since a PR from there would carry that branch's commits into
+  `main`. A branch run may also name a backend branch (`backend_ref`, to try
+  a seed change before it ships); a run on `main` always uses the backend's
+  `main`.
+- **What every run keeps.** The frames that came out different, old and new,
+  with the review list and the decisions, as the run's `portfolio-frames`
+  artifact for seven days: the way to check a run that published nothing, and
+  the frames a run kept back. For a target that never became ready it also
+  holds `failures/<slug>.png` (the whole page) and `<slug>.txt` (its text):
+  the error names only the text that was missing.
+- **The CI account.** Created by the run, so the workflow dates it back eight
+  months: its profile read "Joined 4 minutes ago" over three months of
+  history, and marks onboarding as offered: a new account's first visit to
+  the dashboard opens `/welcome`, so `dashboard` was never ready on this
+  stack. A toast is never photographed: the capture waits for the toast
+  region to empty before every shot (a fresh account's first heavy set is a
+  "New weight record").
 - **Setup the owner does once.** Secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude
   setup-token`; without it nothing runs). Secret `PORTFOLIO_DISPATCH_TOKEN`
   (optional): a fine-grained token on `ezee969/personal-portfolio` with
   "Contents: read and write"; without it the portfolio's weekly run picks the
-  frames up. And "Allow GitHub Actions to create and approve pull requests"
-  under Settings → Actions → General.
+  frames up. Secret `PORTFOLIO_PR_TOKEN`: a fine-grained token on this
+  repository with "Contents" and "Pull requests" read and write, which opens
+  and merges the frames' PR; it expires, and renewing it is a new token in
+  the same secret. And "Allow GitHub Actions to create and approve pull
+  requests" under Settings → Actions → General, for the PR a run without the
+  token leaves.
 
 What it cannot photograph: targets that need a live model call or a real
 payment provider (the job has no Anthropic key and no Mercado Pago token) fail
