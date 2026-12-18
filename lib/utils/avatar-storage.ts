@@ -1,3 +1,6 @@
+import type { Translator } from '@/i18n/translator'
+import { AvatarUploadError } from '@/lib/api/services/avatar-upload-error'
+
 /**
  * PROF-01. Where a member's avatar lives in Supabase Storage.
  *
@@ -48,4 +51,22 @@ export function avatarOutputSize(
 		width: Math.max(1, Math.round(width * scale)),
 		height: Math.max(1, Math.round(height * scale)),
 	}
+}
+
+/**
+ * What Settings says under "Your photo was not changed" when a new photo
+ * fails (ui-pass lote 17). A file Storage did not store says nothing of its
+ * own, like a failure without a code (ui-pass lote 16): Storage's words are
+ * English, and the title already says the photo did not change. A device
+ * with no session says so in the member's language. Anything else, such as
+ * the profile update that follows the upload, goes to `otherwise`: the page's
+ * `useApiErrorMessage`.
+ */
+export function avatarUploadErrorText(
+	error: unknown,
+	t: Translator<'settings.profilePage'>,
+	otherwise: (error: unknown) => string,
+): string {
+	if (!(error instanceof AvatarUploadError)) return otherwise(error)
+	return error.reason === 'session-ended' ? t('photoSessionEnded') : ''
 }

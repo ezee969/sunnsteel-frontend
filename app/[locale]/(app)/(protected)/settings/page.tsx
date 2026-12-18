@@ -43,6 +43,7 @@ import { useWeightUnit } from '@/hooks/use-weight-unit'
 import { useUpdateUser } from '@/lib/api/hooks/useUpdateUser'
 import { useUploadAvatar } from '@/lib/api/hooks/useUploadAvatar'
 import { useUser } from '@/lib/api/hooks/useUser'
+import { avatarUploadErrorText } from '@/lib/utils/avatar-storage'
 import { sanitizeDecimalInput } from '@/lib/utils/decimal-input'
 import {
 	convertHeightDraft,
@@ -256,7 +257,7 @@ export default function SettingsProfilePage() {
 				logger.error('Error uploading avatar:', error)
 				push({
 					title: t('photoNotChanged'),
-					description: errorText(error),
+					description: avatarUploadErrorText(error, t, errorText),
 					variant: 'warning',
 				})
 			},

@@ -5,6 +5,8 @@ import {
 	staleAvatarPaths,
 } from '@/lib/utils/avatar-storage'
 
+import { AvatarUploadError } from './avatar-upload-error'
+
 /**
  * PROF-01: the one place the app talks to Supabase Storage. The upload goes
  * straight from the browser to Storage under the member's own session, which
@@ -16,11 +18,8 @@ export const avatarService = {
 			data: { session },
 		} = await supabase.auth.getSession()
 		const authUid = session?.user.id
-		if (!authUid) {
-			throw new Error(
-				'Your session has ended. Sign in again to change your photo.',
-			)
-		}
+		// ui-pass lote 17: no sentence here; Settings says it.
+		if (!authUid) throw new AvatarUploadError('session-ended')
 
 		const path = avatarObjectPath(authUid)
 		const bucket = supabase.storage.from(AVATAR_BUCKET)
@@ -30,9 +29,8 @@ export const avatarService = {
 			cacheControl: '31536000',
 			upsert: false,
 		})
-		if (error) {
-			throw new Error(`Your photo could not be uploaded: ${error.message}`)
-		}
+		// Storage's words are English; Settings says it (ui-pass lote 17).
+		if (error) throw new AvatarUploadError('not-stored', error)
 		return { path, publicUrl: bucket.getPublicUrl(path).data.publicUrl }
 	},
 
