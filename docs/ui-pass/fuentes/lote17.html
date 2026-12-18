@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 17</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+
+<body><section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 17 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 17: La foto de perfil</h1>
+		<p style="margin-top:12px;font-size:12px">Lo que aprobaste con «OK, 1a y 2a»: cuando una foto nueva no se guarda, el aviso habla en el idioma del miembro y llega enseguida. Una subida rechazada dice solo «Tu foto no se cambió»; sin sesión, «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.»; y un rechazo ya no se intenta tres veces.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 18 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 1a53274d</code> (el lote 16) · 2 commits de código, uno por decisión: <code>1169de20</code> (1a) y <code>2810c834</code> (2a).</p>
+		<p><b>Qué toca</b> 9 archivos, +204 −11 líneas: 4 de código (+60 −9; un error nuevo sin nada visible, <code>AvatarUploadError</code>), 2 de tests (+141 −1), los dos archivos de mensajes (una clave) y <code>feature-rules.md</code>.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>, con las siete precargas de fuente) de la base (<code>main</code> más el registro, la del plan) y de la rama, con el backend local y la cuenta de prueba. La sonda sube una imagen desde Ajustes › Perfil y contesta o corta cada pedido al almacenamiento y la escritura del perfil: no se guardó nada.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">2,46 → 0,17 s</div>
+	<p>Lo que tarda el aviso cuando el almacenamiento rechaza la foto: antes la subida se intentaba tres veces, un segundo entre una y otra; ahora una. Sin sesión, 2,46 → 0,12 s. Sin red, como antes (2,45 s): ahí reintentar sirve.</p>
+</div>
+<ol>
+	<li><b>El aviso (1a)</b> dice solo «Tu foto no se cambió» cuando la foto no se guardó, en vez de la frase del proveedor en inglés. Sin sesión, la frase nueva en español; en inglés, la de siempre.</li>
+	<li><b>Los reintentos (2a)</b>: un rechazo y la sesión terminada no se reintentan; sin red, sí.</li>
+	<li><b>Nada más cambia</b>: la subida que funciona dice lo mismo, y el resto de Ajustes no se movió (barrido en los dos idiomas).</li>
+	<li><b>Encontré dos cosas de antes del lote</b>, para proponer: los avisos a 320 salen 16 px fuera de la pantalla, y el foco se pierde después de guardar la foto con el teclado.</li>
+</ol>
+
+<h2>1 · Lo que dice el aviso</h2>
+<figure><img data-src="capturas/_pdf/l17-photo-390.png"><figcaption>A 390 en español y oscuro, antes a la izquierda. Arriba, el almacenamiento rechaza la foto: antes, la frase del proveedor en inglés debajo del título; ahora, solo el título. Abajo, sin sesión: antes en inglés, ahora en español.</figcaption></figure>
+<figure><img data-src="capturas/_pdf/l17-photo-1440.png"><figcaption>A 1440 en inglés y claro, antes a la izquierda: el rechazo, solo con el título; sin sesión, la frase de siempre, que ahora sale de los mensajes.</figcaption></figure>
+<p>En los 24 casos de la sonda (tres fallas, dos idiomas, 390 y 1440, dos temas) y en los 48 de los otros anchos (320, 375, 768 y 1280, con la subida que funciona), el aviso dice lo de arriba. Sin red dice lo mismo que el rechazo: solo el título.</p>
+
+<h2>2 · Los reintentos</h2>
+<table>
+	<tr><th>Caso</th><th class="n">Antes</th><th class="n">Ahora</th></tr>
+	<tr><td>El almacenamiento rechaza la foto (413): pedidos · del clic al aviso</td><td class="n">3 · 2,46 s</td><td class="n">1 · 0,17 s</td></tr>
+	<tr><td>Sin red</td><td class="n">3 · 2,45 s</td><td class="n">3 · 2,45 s</td></tr>
+	<tr><td>Sin sesión</td><td class="n">0 · 2,46 s</td><td class="n">0 · 0,12 s</td></tr>
+	<tr><td>La subida que funciona</td><td class="n">—</td><td class="n">1 · 0,17 s</td></tr>
+	<tr><td>Errores de consola: rechazo · sin red · sin sesión</td><td class="n">4 · 4 · 1</td><td class="n">2 · 4 · 1</td></tr>
+</table>
+<p class="muted">Medianas de 8 casos (dos idiomas, 390 y 1440, dos temas); rangos: el rechazo, 0,15–0,27 s; sin sesión, 0,10–0,16 s; antes, 2,40–2,51 s en los tres. La regla de reintentos de las escrituras no cambió: deja en paz un 4xx y reintenta lo demás dos veces, un segundo entre una y otra. El error de la foto ahora lleva el código del almacenamiento (o 401 sin sesión), y la regla lo lee. En la consola quedan los pedidos que fallaron y el registro del error.</p>
+
+<h2>Mediciones</h2>
+<p class="muted">Builds de producción locales con <code>VERCEL_ENV=production</code> y las siete precargas de fuente. «Antes» es <code>main</code> más el registro, medida el 13; «después», la rama, el 18.</p>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>El aviso: contraste del título · de la frase, oscuro / claro</td><td class="n">—</td><td class="n w">15,1 / 15,6 · 9,3 / 8,6</td></tr>
+	<tr><td>El cierre del aviso: área</td><td class="n">—</td><td class="n">46 px</td></tr>
+	<tr><td>CLS del flujo, en todos los casos</td><td class="n">—</td><td class="n">0</td></tr>
+	<tr><td>Desbordes del documento: 6 anchos × 2 temas × 2 idiomas</td><td class="n">—</td><td class="n">0</td></tr>
+	<tr><td>Movimiento reducido: rechazo y sin sesión, 390 y 1440, dos temas y dos idiomas</td><td class="n">—</td><td class="n">16/16</td></tr>
+	<tr><td>Teclado: «Cambiar foto», recortar y guardar con Enter, los tres casos, 390 y 1440, dos idiomas</td><td class="n">—</td><td class="n">12/12</td></tr>
+	<tr><td>Barrido de Ajustes con las suites de interacción, inglés · español</td><td class="n">—</td><td class="n w">129/129 · 129/129</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1.446</td><td class="n">1.453</td></tr>
+</table>
+<p class="muted">Sin Lighthouse: ninguna página cambia lo que pinta al cargar. El único salto del flujo es 1 px del botón Guardar del formulario cuando se cierra el diálogo de recorte: cae dentro del medio segundo después del clic, así que no cuenta, y es del diálogo, no de este lote.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>Una foto que no se guardó</b> dice solo «Tu foto no se cambió». El porqué que daba el proveedor en inglés (por ejemplo, el tamaño) ya no se ve; Ajustes revisa el tamaño y el formato antes de recortar.</li>
+	<li><b>Sin sesión</b>, el aviso habla en el idioma del miembro.</li>
+	<li><b>Un rechazo</b> avisa enseguida en vez de a los dos segundos y medio, y la foto se manda una vez, no tres.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>Los avisos a 320 salen 16 px fuera de la pantalla.</b> El contenedor mide 320 px y está a 16 px del borde derecho: a 320 empieza en −16 y se pierde la marca de color de la izquierda; el texto se lee entero. Pasa con todos los avisos de la app. Propuesta nueva (componente 31).</li>
+	<li><b>El foco se pierde después de guardar la foto con el teclado.</b> Al cerrarse el recorte vuelve a «Cambiar foto», que en ese momento está deshabilitado porque sube, y cae en el cuerpo: el siguiente Tab empieza en «Saltar al contenido». Pasa también cuando la foto se guarda bien. Propuesta nueva (componente 32).</li>
+	<li><b>El backend local</b> volvió a reiniciarse sin parar con <code>--watch</code> al medir la base; lo levanté sin el vigilante.</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Velocidad</td><td>Un rechazo avisa 2,3 s antes y manda la foto una vez. Nada cambia al cargar ninguna página.</td></tr>
+	<tr><td>Código</td><td>9 archivos, +204 −11, en 2 commits, uno por decisión. Un error nuevo sin nada visible (<code>AvatarUploadError</code>). Un texto nuevo (el español de la sesión terminada) y uno que deja de verse (la frase del proveedor). La regla de reintentos, sin tocar.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. Toca solo la subida de la foto: probada en los dos idiomas, los cuatro casos, seis anchos y dos temas, con teclado y con movimiento reducido. Cada commit se deshace solo.</td></tr>
+</table>
+<h3>Propuestas abiertas</h3>
+<ol>
+	<li><b>Componente 31</b> (los avisos a 320): que el contenedor no pase del ancho de la pantalla menos sus márgenes. Toca a todos los avisos: barrido completo.</li>
+	<li><b>Componente 32</b> (el foco después de guardar la foto): que vuelva a «Cambiar foto» cuando termina la subida.</li>
+</ol>
+<h3>Si das el OK al lote</h3>
+<ol>
+	<li>Hago el merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>En producción no mido este flujo: pide una sesión, y las cuentas de producción son reales. Confirmo que la build nueva sirve la frase en español.</li>
+	<li>Lo que sigue lo elegís vos: un lote 18 con las dos propuestas nuevas, o cerrar la pasada con el resumen en el registro.</li>
+</ol>
+
+</body>
+</html>

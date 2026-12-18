@@ -1540,6 +1540,40 @@ que contradice una regla documentada se propone como enmienda.
 - El plan del lote 17, en su sección. Paré los dos servidores y deshice el
   parche de las fuentes hasta el OK.
 
+### 2026-12-18 — sesión 42 (lote 17 en la rama)
+
+- El owner aprobó el plan con lo recomendado («OK, 1a y 2a», a «¿Das el OK
+  al lote 17 con lo recomendado, 1a y 2a?»).
+- `main` no se movió desde el push del lote 16 (`1a53274d`), y la tabla
+  In-flight sigue vacía.
+- Construí las dos en la rama, un commit cada una: `1169de20` (1a) y
+  `2810c834` (2a), 9 archivos, +204 −11. `avatarService` tira un
+  `AvatarUploadError` (nuevo, sin nada visible) en vez de una frase, y
+  Ajustes elige el texto con `avatarUploadErrorText`. El error lleva el
+  código del almacenamiento, o 401 sin sesión, y la regla de reintentos, sin
+  tocar, lo lee. Un texto nuevo: `settings.profilePage.photoSessionEnded`
+  (el español; el inglés es el de siempre). La regla quedó en
+  `feature-rules.md` (PROF-01). Lo que decidí al construir está en
+  Decisiones.
+- `npm run lint`, `npm run typecheck` y `npm test` pasan: 1.453 tests en 175
+  archivos (la base, 1.446 en 174).
+- La crítica, sobre una build de producción local de `2810c834` con la
+  comprobación de fuentes parcheada y el backend sin el vigilante: la sonda
+  de la base más la subida que funciona (el almacenamiento y la escritura
+  del perfil, contestados por la sonda: no se escribió nada), seis anchos,
+  dos temas, dos idiomas, movimiento reducido y teclado. Mediciones, «Lote
+  17, rama».
+- Encontré dos cosas de antes del lote: los avisos a 320 salen 16 px fuera
+  de la pantalla, y el foco cae en el cuerpo después de guardar la foto con
+  el teclado. Propuestas nuevas: componentes 31 y 32.
+- Barrido de Ajustes (sus cinco pestañas) con las suites de interacción, 2
+  workers: inglés 129/129 (4,5 min); español 129/129 (4,4 min); sin
+  inestables. `npm run verify` pasa con el parche de las fuentes ya
+  deshecho: 1.453 tests en 175 archivos (la base, 1.446 en 174) y la build.
+- Limpieza: deshice el parche de `next-font-manifest-plugin.js` antes de
+  `npm run verify`, saqué `backend-nowatch` del `launch.json` del workspace
+  y paré los dos servidores. PDF: `lote17-ui-pass-1.pdf`.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -4492,6 +4526,10 @@ que pinta al cargar.
 | 2026-12-13 | 5a: empezar un día con un 4xx sin código dice «Unexpected error. Please try again.» / «Error inesperado. Inténtalo de nuevo.», la frase que su 5xx ya decía | Decisión al construir. El aviso no tiene otra línea que lo explique; es un lugar más que los once del plan |
 | 2026-12-13 | 5a: el 401 que escribe el propio cliente sin código («Session expired», en `httpClient`) pasa a la frase de su lugar | La regla mira la clase del error, no quién escribió el texto: un `HttpError` sin un código conocido dice el título o la frase. Ese texto salía en inglés en los dos idiomas |
 | 2026-12-13 | Para medir, la comprobación de `next-font-manifest-plugin.js` en `node_modules` acepta las dos barras (copia del original en el scratchpad); nunca se commitea, y `npm ci` la deshace | Decisión al medir. Con `optional`, la build de Windows, que no precarga ninguna fuente, no las usa nunca en una primera visita: medía otra cosa que producción, que precarga las siete. Con el parche, la build local precarga las mismas siete. Queda en el `CLAUDE.md` (Gotchas) |
+| 2026-12-18 | 1a: el error de la foto es una clase propia, `AvatarUploadError`, en `lib/api/services/avatar-upload-error.ts`, junto a `http-error.ts`; lo que dice Ajustes, `avatarUploadErrorText`, va con las demás reglas de la foto en `lib/utils/avatar-storage.ts` | Decisión al construir. Es el patrón de `HttpError`: un error con lo que la app necesita saber, en un archivo sin el cliente de Supabase, para que la función que lo dice se pruebe en Node en los dos idiomas |
+| 2026-12-18 | 1a: el mensaje del error es para los registros («No session to store the photo with», «Storage did not store the photo (413)»), y el error del proveedor queda en su `cause` | Decisión al construir. Nunca llega a la pantalla, que lo dice desde los mensajes; los registros siguen diciendo qué contestó el almacenamiento |
+| 2026-12-18 | 2a: la regla de reintentos de las escrituras (`query-provider.tsx`) queda como está; el error lleva `status`, que la regla ya lee, y sin sesión, 401 | Decisión al construir. Es lo que hizo `HttpError` (TD-23). Cambiar la regla tocaba todas las escrituras de la app; sin sesión, reintentar no cambia nada |
+| 2026-12-18 | Un commit por decisión aunque las dos tocan las mismas líneas: 1a sin el código, 2a con él | Decisión al construir, como en el lote 16: cada commit se deshace solo |
 
 ## Aprobado por el owner
 
@@ -4532,6 +4570,7 @@ que pinta al cargar.
 | 2026-12-12 | Lote 15 (PDF `lote15-ui-pass-1.pdf`): OK para merge, push y despliegue («Si», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push, que despliega en Vercel?») |
 | 2026-12-13 | Plan del lote 16 («OK, lo recomendado», a «¿Das el OK al lote 16 con lo recomendado: todas en (a), salvo la 8 en (b)?»): el plan entero (16.1 a 16.3); la página de error del sitio dice su descripción, nunca el texto del error (1a); el adjunto de entrenamiento con las cifras y los récords del resumen de Historial y los ejercicios debajo (2a); `font-display: optional` en las fuentes de las dos raíces (3a); `navigator.onLine` solo en el navegador (4a); un pedido que falla sin un código que la app conozca dice solo su título, o la frase que ya tenía su lugar (5a); los metadatos en el `<head>` para cualquiera (6a); `prefetch={false}` en la marca del layout público y en los siete enlaces de Precios a la app (7a); los enlaces a las cinco páginas legales sin precarga, estén donde estén (8b); `AppLink` en los tres archivos de la app, y la prueba de las dos raíces y el e2e que cuentan los paquetes y los trozos de cada raíz (9a) |
 | 2026-12-13 | Lote 16 (PDF `lote16-ui-pass-1.pdf`): OK para traer `main`, merge, push y despliegue («OK, a main», a «¿Das el OK para traer `main` a la rama, mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
+| 2026-12-18 | Plan del lote 17 («OK, 1a y 2a», a «¿Das el OK al lote 17 con lo recomendado, 1a y 2a?»): el plan entero (17.1 y 17.2); una foto que no se guardó dice solo su título, y sin sesión «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» / «Your session has ended. Sign in again to change your photo.» (1a, texto nuevo en español); un rechazo y la sesión terminada no se reintentan (2a) |
 
 ## Mediciones
 
@@ -5575,6 +5614,23 @@ cuenta de prueba):
 | 2026-12-13 | ídem | base | pedidos al almacenamiento; del clic en Guardar al aviso | 3 con el 413 y sin red, 0 sin sesión; el aviso, de 2,40 a 2,51 s en los 24 (dos reintentos, 1 s entre cada uno) |
 | 2026-12-13 | ídem | base | errores de consola | 4 con el 413 y sin red (los tres pedidos y el registro del error), 1 sin sesión (el registro del error) |
 
+Lote 17, rama (`lote17-despues`, build de producción local de `2810c834` con
+la comprobación de fuentes parcheada), contra la base (`lote17-antes`, sesión
+41); el backend local sin el vigilante y la cuenta de prueba:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 | Ajustes › Perfil, una foto nueva con el almacenamiento en 413, sin red y sin sesión; inglés y español, 390 y 1440, dos temas: 24 casos | base → rama | qué dice el aviso | el título en los 24, como antes; debajo, con el 413 y sin red, la frase del proveedor en inglés → nada; sin sesión, «Your session has ended. Sign in again to change your photo.» en los dos idiomas → en español, «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» |
+| 2026-12-18 | ídem | base → rama | pedidos al almacenamiento; del clic en Guardar al aviso, mediana (rango) | con el 413, 3 → 1 y 2,46 → 0,17 s (0,15–0,27); sin red, 3 → 3 y 2,45 → 2,45 s; sin sesión, 0 → 0 y 2,46 → 0,12 s (0,10–0,16) |
+| 2026-12-18 | ídem | base → rama | errores de consola | con el 413, 4 → 2; sin red, 4 → 4; sin sesión, 1 → 1 (los pedidos que fallaron y el registro del error) |
+| 2026-12-18 | La subida que funciona, con el almacenamiento y la escritura del perfil contestados por la sonda: dos idiomas, 390 y 1440, dos temas | rama | qué dice; pedidos; del clic al aviso | «Avatar updated» / «Avatar actualizado» con su frase, como antes; una subida, la lista de la carpeta y la imagen nueva; 0,17 s (0,13–0,20); sin errores de consola |
+| 2026-12-18 | El rechazo, sin sesión y la que funciona a 320, 375, 768 y 1280, dos temas y dos idiomas: 48 casos | rama | desborde; dónde queda el aviso | sin desbordes; a 320 el aviso empieza en x −16, como cualquier aviso (componente 31); de 375 en adelante, entero |
+| 2026-12-18 | El aviso, en todos los casos de la sonda | rama | contraste del título / de la frase, oscuro · claro; área del cierre; CLS | 15,11 · 15,56 / 9,28 · 8,64; 46 px; 0 (el único salto, 1 px del botón Guardar del formulario al cerrarse el recorte, 0,00005–0,00006, cae dentro del medio segundo del clic) |
+| 2026-12-18 | Movimiento reducido: el rechazo y sin sesión, 390 y 1440, dos temas y dos idiomas | rama | casos | 16/16: el mismo aviso, a 0,09–0,19 s |
+| 2026-12-18 | Teclado: «Cambiar foto» con Enter, el selector, recortar y guardar con Enter; los tres casos, 390 y 1440, dos idiomas | rama | casos; dónde queda el foco | 12/12; en el cuerpo, y el siguiente Tab va a «Saltar al contenido», también al guardar bien (componente 32) |
+| 2026-12-18 | Barrido de Ajustes (sus cinco pestañas) con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés 129/129 (4,5 min); español 129/129 (4,4 min); sin inestables |
+| 2026-12-18 | `npm run verify` | rama | tests; build | 1.453 tests en 175 archivos (la base, 1.446 en 174) y la build |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -5742,6 +5798,8 @@ Textos:
     mensajes: «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu
     foto.», un texto nuevo en español (el inglés ya existe, como literal).
     Visto al construir el lote 16.
+    **Aprobada en el plan del lote 17 (OK 1a); construida en el lote 17
+    (`1169de20`).**
 
 Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 
@@ -5753,6 +5811,16 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 17:
+
+- Los avisos a 320 salen 16 px fuera de la pantalla, por la izquierda:
+  componente 31.
+- Al guardar la foto con el teclado, el foco cae en el cuerpo de la página:
+  componente 32.
+- Al cerrarse el diálogo de recorte, el botón Guardar del formulario de
+  Ajustes se mueve 1 px (0,00005–0,00006): cae dentro del medio segundo del
+  clic, así que no cuenta en el CLS. No lo propongo.
 
 Encontrado al medir la base del lote 17:
 
@@ -6412,6 +6480,18 @@ Tokens y componentes:
     Es una decisión de diseño. Visto al medir el lote 15.
     **Aprobada en el plan del lote 16 (OK 3a); construida en el lote 16
     (`32d59ad4`).**
+31. Los avisos a 320: su contenedor mide 320 px (`w-80`) y está a 16 px del
+    borde derecho, así que a 320 empieza en −16: se pierde la marca de color
+    de la izquierda y el ícono queda pegado al borde; el texto se lee
+    entero. Pasa con todos los avisos de la app. Que el contenedor no pase
+    del ancho de la pantalla menos sus márgenes. Toca a todos los avisos:
+    barrido completo. Visto al medir el lote 17.
+32. El foco después de guardar la foto con el teclado: al cerrarse el
+    recorte vuelve a «Cambiar foto», que en ese momento está deshabilitado
+    porque la foto sube, y cae en el cuerpo de la página: el siguiente Tab
+    empieza en «Saltar al contenido». Pasa también cuando la foto se guarda
+    bien. Que el foco vuelva a «Cambiar foto» cuando termina la subida.
+    Visto al medir el lote 17.
 
 Fuera de alcance (lógica; solo con OK):
 
@@ -6551,6 +6631,8 @@ Fuera de alcance (lógica; solo con OK):
     de reintentos (un 4xx no se reintenta) no lo ve. Que lo lleve: un
     rechazo y la sesión terminada, sin reintentos; sin red, como hoy. Va con
     el texto 27, que cambia el mismo error. Visto en la base del lote 17.
+    **Aprobada en el plan del lote 17 (OK 2a); construida en el lote 17
+    (`2810c834`).**
 
 ## Para después
 
