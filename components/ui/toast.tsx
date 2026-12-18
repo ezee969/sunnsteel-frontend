@@ -105,8 +105,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 		<ToastContext.Provider value={{ toasts, push, remove }}>
 			{children}
 			{mounted && (
+				// ui-pass lote 18: never wider than the screen less its margins. At
+				// 320px wide and 16px from the right it began off-screen below 336px.
 				<div
-					className="fixed bottom-4 right-4 z-[9999] flex w-80 flex-col gap-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"
+					className="fixed bottom-4 right-4 z-[9999] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"
 					role="region"
 					aria-live="polite"
 					aria-relevant="additions removals"
