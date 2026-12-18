@@ -45,6 +45,7 @@ import { useUploadAvatar } from '@/lib/api/hooks/useUploadAvatar'
 import { useUser } from '@/lib/api/hooks/useUser'
 import { avatarUploadErrorText } from '@/lib/utils/avatar-storage'
 import { sanitizeDecimalInput } from '@/lib/utils/decimal-input'
+import { returnLostFocus } from '@/lib/utils/focus-return'
 import {
 	convertHeightDraft,
 	type HeightDraft,
@@ -114,6 +115,20 @@ export default function SettingsProfilePage() {
 	const uploadAvatar = useUploadAvatar()
 	const uploading = uploadAvatar.isPending
 	const avatarInputRef = useRef<HTMLInputElement>(null)
+	const changePhotoRef = useRef<HTMLButtonElement>(null)
+	const wasUploading = useRef(false)
+
+	// ui-pass lote 18: closing the cropper hands focus back to "Change photo"
+	// while it is disabled for the upload, and the browser drops it on the
+	// body. Once the upload ends, either way, focus goes back to the button,
+	// unless the member moved it somewhere else meanwhile.
+	useEffect(() => {
+		if (uploading) wasUploading.current = true
+		else if (wasUploading.current) {
+			wasUploading.current = false
+			returnLostFocus(changePhotoRef.current)
+		}
+	}, [uploading])
 
 	const [cropperOpen, setCropperOpen] = useState(false)
 	const [selectedImageSrc, setSelectedImageSrc] = useState<string | null>(null)
@@ -366,6 +381,7 @@ export default function SettingsProfilePage() {
 							/>
 						</div>
 						<Button
+							ref={changePhotoRef}
 							type="button"
 							variant="outline"
 							size="sm"
