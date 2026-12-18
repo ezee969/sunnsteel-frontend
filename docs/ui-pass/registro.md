@@ -1574,6 +1574,25 @@ que contradice una regla documentada se propone como enmienda.
   `npm run verify`, saqué `backend-nowatch` del `launch.json` del workspace
   y paré los dos servidores. PDF: `lote17-ui-pass-1.pdf`.
 
+### 2026-12-18 — sesión 43 (lote 17 en `main`; plan del lote 18)
+
+- El owner dio el OK al lote 17 («OK, a main», a «¿Das el OK para mergear
+  `ui-pass-1` a `main` y hacer push (Vercel despliega)?»).
+- `main` no se había movido (`1a53274d`): empujé `ui-pass-1:main`,
+  `1a53274d..8cb41247`, cinco commits (los dos de código del lote 17 y tres
+  del registro). Frontend CI (2 min 38 s) y End-to-end (5 min 32 s), en
+  verde. Vercel desplegó `dpl_FSYw2ykpaDQb6G96znvbCMEgbPau` en producción
+  (READY, 3 min 8 s de build).
+- En producción no medí el flujo de la foto: pide una sesión, y las cuentas
+  de producción son reales. Comprobé que la build nueva sirve la frase: el
+  HTML de `/settings`, pedido con la marca de sesión que lee el middleware
+  (`ss_session=1`, sin cuenta ni token, así que no se lee ningún dato), trae
+  «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» en
+  español y «Your session has ended. Sign in again to change your photo.» en
+  inglés; antes del despliegue, la frase en español no estaba.
+- El plan del lote 18, en su sección: los componentes 31 y 32, con la base
+  del lote 17, que es el código de `main`.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -4363,6 +4382,79 @@ los dos idiomas; que un rechazo y la sesión terminada no se reintenten y la
 red sí), typecheck, lint y build. Sin Lighthouse: ninguna página cambia lo
 que pinta al cargar.
 
+## Plan del lote 18 (los avisos a 320 y el foco de la foto)
+
+Las dos propuestas que dejó el lote 17: los componentes 31 y 32. Base: las
+mediciones de la rama del lote 17 (`lote17-despues`, sesión 42), que es el
+código de `main` (`8cb41247`), así que no hizo falta otra build. Números en
+Mediciones, «Lote 17, rama».
+
+### Hoy
+
+- **Los avisos a 320** (componente 31). Su contenedor mide 320 px (`w-80`) y
+  está a 16 px del borde derecho: por debajo de 336 px de ancho empieza
+  fuera de la pantalla (a 320, en −16), y de 336 a 351 su margen izquierdo
+  es menor que el derecho (de 0 a 15 px). Se pierde la marca de color de la
+  izquierda y el ícono queda pegado al borde; el texto se lee entero. Lo vi
+  con los avisos de la foto (advertencia y éxito), en los dos temas y los
+  dos idiomas; el contenedor es uno solo para todos. De 352 en adelante,
+  entero.
+- **El foco después de guardar la foto** (componente 32). Con el teclado:
+  «Cambiar foto» con Enter, el selector, recortar y guardar con Enter. Al
+  cerrarse el recorte, el foco vuelve a «Cambiar foto», que en ese momento
+  está deshabilitado porque la foto sube, y cae en el cuerpo de la página:
+  el siguiente Tab empieza en «Saltar al contenido». Pasó en los 12 casos
+  (los tres de la sonda, a 390 y 1440, en dos idiomas), también al guardar
+  bien.
+
+### 18.1 Componentes
+
+- Los avisos a 320: OK 1.
+- El foco de la foto: OK 2.
+
+### Necesitan tu OK (sin él no entran)
+
+1. **Los avisos a 320** (componente 31): (a) el contenedor nunca pasa del
+   ancho de la pantalla menos sus márgenes: a 320 mide 288 px, con 16 a cada
+   lado; de 352 en adelante, como hoy. (b) Debajo de `sm`, los avisos ocupan
+   el ancho de la pantalla menos sus márgenes: a 390, 358 px en vez de 320.
+   (c) Como hoy. Recomiendo (a): cambia solo lo que hoy se corta. Toca a
+   todos los avisos: barrido completo.
+2. **El foco de la foto** (componente 32): (a) cuando termina la subida,
+   salga bien o mal, el foco vuelve a «Cambiar foto» si se había perdido (si
+   quedó en el cuerpo de la página); si la persona ya se movió a otro lado,
+   no lo toca. Mientras sube, el botón sigue deshabilitado, como hoy. (b) El
+   botón no se deshabilita mientras sube, como los campos del entrenamiento,
+   que nunca se deshabilitan al guardar (§27): queda enfocable, con su ícono
+   girando, y no hace nada hasta que termina. Cambia cómo se ve mientras
+   sube, y para verse apagado haría falta un estado nuevo en `Button`. (c)
+   Como hoy. Recomiendo (a).
+
+Textos nuevos: ninguno. Cambiados: ninguno. Componentes nuevos: ninguno.
+Enmiendas del diseño: ninguna (con 2b, una regla de §27 pasaría a un botón:
+habría que anotarla).
+
+### Fuera de este lote
+
+- El salto de 1 px del botón Guardar del formulario al cerrarse el recorte:
+  cae dentro del medio segundo del clic y no cuenta. No lo propongo.
+- Con el 18 en `main` no queda ninguna propuesta abierta; «Para después»
+  tiene ocho, que entran solo con tu OK. Cierro la pasada con un resumen en
+  este registro.
+
+### Cómo se verifica
+
+Builds de producción limpias antes y después (`VERCEL_ENV=production`), con
+la comprobación de fuentes parcheada para medir. Los avisos de la foto, de
+advertencia y de éxito, a 320, 336, 352, 375, 390 y 1440, en los dos temas y
+en español: dónde quedan, la marca de color, desbordes. La sonda de teclado
+del lote 17 contra la build nueva: dónde queda el foco y adónde va el
+siguiente Tab, en los tres casos; y con el ratón, que el foco no muestre su
+anillo donde nadie lo pidió. Movimiento reducido; consola. Barrido completo
+con las suites de interacción, en inglés y en español: el contenedor de los
+avisos es del shell. Tests (el foco vuelve solo si se perdió), typecheck,
+lint y build. Sin Lighthouse: ninguna página cambia lo que pinta al cargar.
+
 ## Decisiones
 
 | Fecha | Decisión | Por qué |
@@ -4571,6 +4663,7 @@ que pinta al cargar.
 | 2026-12-13 | Plan del lote 16 («OK, lo recomendado», a «¿Das el OK al lote 16 con lo recomendado: todas en (a), salvo la 8 en (b)?»): el plan entero (16.1 a 16.3); la página de error del sitio dice su descripción, nunca el texto del error (1a); el adjunto de entrenamiento con las cifras y los récords del resumen de Historial y los ejercicios debajo (2a); `font-display: optional` en las fuentes de las dos raíces (3a); `navigator.onLine` solo en el navegador (4a); un pedido que falla sin un código que la app conozca dice solo su título, o la frase que ya tenía su lugar (5a); los metadatos en el `<head>` para cualquiera (6a); `prefetch={false}` en la marca del layout público y en los siete enlaces de Precios a la app (7a); los enlaces a las cinco páginas legales sin precarga, estén donde estén (8b); `AppLink` en los tres archivos de la app, y la prueba de las dos raíces y el e2e que cuentan los paquetes y los trozos de cada raíz (9a) |
 | 2026-12-13 | Lote 16 (PDF `lote16-ui-pass-1.pdf`): OK para traer `main`, merge, push y despliegue («OK, a main», a «¿Das el OK para traer `main` a la rama, mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
 | 2026-12-18 | Plan del lote 17 («OK, 1a y 2a», a «¿Das el OK al lote 17 con lo recomendado, 1a y 2a?»): el plan entero (17.1 y 17.2); una foto que no se guardó dice solo su título, y sin sesión «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» / «Your session has ended. Sign in again to change your photo.» (1a, texto nuevo en español); un rechazo y la sesión terminada no se reintentan (2a) |
+| 2026-12-18 | Lote 17 (PDF `lote17-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, a main», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
 
 ## Mediciones
 
@@ -5630,6 +5723,13 @@ la comprobación de fuentes parcheada), contra la base (`lote17-antes`, sesión
 | 2026-12-18 | Teclado: «Cambiar foto» con Enter, el selector, recortar y guardar con Enter; los tres casos, 390 y 1440, dos idiomas | rama | casos; dónde queda el foco | 12/12; en el cuerpo, y el siguiente Tab va a «Saltar al contenido», también al guardar bien (componente 32) |
 | 2026-12-18 | Barrido de Ajustes (sus cinco pestañas) con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés 129/129 (4,5 min); español 129/129 (4,4 min); sin inestables |
 | 2026-12-18 | `npm run verify` | rama | tests; build | 1.453 tests en 175 archivos (la base, 1.446 en 174) y la build |
+
+Lote 17 en `main` (producción, `8cb41247`, Vercel
+`dpl_FSYw2ykpaDQb6G96znvbCMEgbPau`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 | `/settings`, el HTML pedido con la marca de sesión que lee el middleware (`ss_session=1`, sin cuenta ni token) y el idioma en la cookie | base → prod | la frase de la sesión terminada | en español, no está → «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.»; en inglés, «Your session has ended. Sign in again to change your photo.» (antes, un literal en el código) |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
