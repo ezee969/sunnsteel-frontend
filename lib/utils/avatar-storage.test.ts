@@ -49,7 +49,7 @@ describe('ui-pass lote 17: what a photo that was not stored says', () => {
 	const otherwise = vi.fn(() => 'the API error, in words')
 
 	it("says a device with no session in the member's language", () => {
-		const ended = new AvatarUploadError('session-ended')
+		const ended = new AvatarUploadError('session-ended', 401)
 		expect(avatarUploadErrorText(ended, en, otherwise)).toBe(
 			'Your session has ended. Sign in again to change your photo.',
 		)
@@ -60,6 +60,13 @@ describe('ui-pass lote 17: what a photo that was not stored says', () => {
 
 	it('keeps only the title when Storage did not store the file', () => {
 		for (const t of [en, es]) {
+			expect(
+				avatarUploadErrorText(
+					new AvatarUploadError('not-stored', 413),
+					t,
+					otherwise,
+				),
+			).toBe('')
 			expect(
 				avatarUploadErrorText(
 					new AvatarUploadError('not-stored'),

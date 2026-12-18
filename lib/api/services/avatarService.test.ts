@@ -25,6 +25,10 @@ vi.mock('@/lib/supabase/client', () => ({
 const UID = '3bbf4c7b-e874-49eb-98a5-aaca79dbf5db'
 const file = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })
 
+/** What the writes' retry rule in `query-provider.tsx` leaves alone. */
+const isRefusal = (status: number | undefined) =>
+	typeof status === 'number' && status >= 400 && status < 500
+
 async function failure(): Promise<AvatarUploadError> {
 	const error = await avatarService.upload(file).catch(caught => caught)
 	expect(error).toBeInstanceOf(AvatarUploadError)
@@ -40,14 +44,15 @@ describe('ui-pass lote 17: why the avatar upload failed', () => {
 		})
 	})
 
-	it('says the session ended, and asks Storage nothing', async () => {
+	it('says the session ended, with a status that is not retried', async () => {
 		getSession.mockResolvedValue({ data: { session: null } })
 		const error = await failure()
 		expect(error.reason).toBe('session-ended')
+		expect(isRefusal(error.status)).toBe(true)
 		expect(upload).not.toHaveBeenCalled()
 	})
 
-	it('says Storage did not store the file, keeping its error for the logs', async () => {
+	it('keeps Storage refusing the file as a 4xx, so it is not retried', async () => {
 		const refusal = {
 			message: 'The object exceeded the maximum allowed size',
 			status: 413,
@@ -55,8 +60,21 @@ describe('ui-pass lote 17: why the avatar upload failed', () => {
 		upload.mockResolvedValue({ data: null, error: refusal })
 		const error = await failure()
 		expect(error.reason).toBe('not-stored')
+		expect(error.status).toBe(413)
+		expect(isRefusal(error.status)).toBe(true)
 		expect(error.message).not.toContain(refusal.message)
 		expect(error.cause).toBe(refusal)
+	})
+
+	it('has no status when the request never reached Storage, so it is retried', async () => {
+		upload.mockResolvedValue({
+			data: null,
+			error: { message: 'Failed to fetch', status: undefined },
+		})
+		const error = await failure()
+		expect(error.reason).toBe('not-stored')
+		expect(error.status).toBeUndefined()
+		expect(isRefusal(error.status)).toBe(false)
 	})
 
 	it('writes the file into the member’s folder and returns its address', async () => {

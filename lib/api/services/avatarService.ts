@@ -18,8 +18,9 @@ export const avatarService = {
 			data: { session },
 		} = await supabase.auth.getSession()
 		const authUid = session?.user.id
-		// ui-pass lote 17: no sentence here; Settings says it.
-		if (!authUid) throw new AvatarUploadError('session-ended')
+		// ui-pass lote 17: no sentence here, Settings says it; a 401 keeps the
+		// writes' retry rule from trying again.
+		if (!authUid) throw new AvatarUploadError('session-ended', 401)
 
 		const path = avatarObjectPath(authUid)
 		const bucket = supabase.storage.from(AVATAR_BUCKET)
@@ -29,8 +30,9 @@ export const avatarService = {
 			cacheControl: '31536000',
 			upsert: false,
 		})
-		// Storage's words are English; Settings says it (ui-pass lote 17).
-		if (error) throw new AvatarUploadError('not-stored', error)
+		// Storage's refusal keeps its status, so a 4xx is not tried again; a
+		// request that never reached it has none and is (ui-pass lote 17).
+		if (error) throw new AvatarUploadError('not-stored', error.status, error)
 		return { path, publicUrl: bucket.getPublicUrl(path).data.publicUrl }
 	},
 
