@@ -116,22 +116,25 @@ export default function SettingsProfilePage() {
 	const uploading = uploadAvatar.isPending
 	const avatarInputRef = useRef<HTMLInputElement>(null)
 	const changePhotoRef = useRef<HTMLButtonElement>(null)
-	const wasUploading = useRef(false)
-
-	// ui-pass lote 18: closing the cropper hands focus back to "Change photo"
-	// while it is disabled for the upload, and the browser drops it on the
-	// body. Once the upload ends, either way, focus goes back to the button,
-	// unless the member moved it somewhere else meanwhile.
-	useEffect(() => {
-		if (uploading) wasUploading.current = true
-		else if (wasUploading.current) {
-			wasUploading.current = false
-			returnLostFocus(changePhotoRef.current)
-		}
-	}, [uploading])
 
 	const [cropperOpen, setCropperOpen] = useState(false)
 	const [selectedImageSrc, setSelectedImageSrc] = useState<string | null>(null)
+	const returnFocus = useRef(false)
+
+	// ui-pass lote 18: the cropper has no trigger of its own, so closing it,
+	// any way, handed focus back to nothing and the next Tab started at the top
+	// of the page. Once it has closed, focus goes back to "Change photo": at
+	// once, or when the upload ends, since the button is disabled while the
+	// photo uploads. Focus the member moved somewhere else stays there.
+	useEffect(() => {
+		if (cropperOpen) {
+			returnFocus.current = true
+			return
+		}
+		if (!returnFocus.current || uploading) return
+		returnFocus.current = false
+		returnLostFocus(changePhotoRef.current)
+	}, [cropperOpen, uploading])
 
 	useEffect(() => {
 		if (user) {
