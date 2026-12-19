@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sunnsteel · UI pass 1 · Lote 18</title>
+<style>
+@page { size: 390px 844px; margin: 22px 18px 26px; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ede8de; color: #1d1b17; font: 10.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.15; padding-bottom: 5px; border-bottom: 2px solid #1d1b17; margin-bottom: 9px; break-before: page; break-after: avoid; }
+h3 { font-size: 13px; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; }
+ol, ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin-bottom: 4px; }
+li::marker { font-weight: 600; }
+.cover { height: 796px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .kicker { font-size: 11px; color: #5c564b; }
+.cover .rule { height: 3px; background: #a0782c; width: 64px; margin: 14px 0; }
+.meta { font-size: 10px; color: #5c564b; }
+.meta b { color: #1d1b17; font-weight: 600; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #b9b1a2; }
+figure.narrow img { width: 62%; margin: 0 auto; }
+figcaption { font-size: 9.5px; color: #5c564b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 4px 0 10px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid #c9c1b2; vertical-align: top; }
+th { font-weight: 600; border-bottom: 1.5px solid #1d1b17; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n.w { white-space: normal; }
+.box { border-left: 3px solid #a0782c; padding: 4px 0 4px 9px; margin: 6px 0 10px; }
+.big { font-family: Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.muted { color: #5c564b; }
+code { font-family: Consolas, monospace; font-size: 9.5px; }
+</style>
+</head>
+
+<body><section class="cover">
+	<div>
+		<div class="kicker">Sunnsteel · UI pass 1 · lote 18 · paso 5</div>
+		<div class="rule"></div>
+		<h1>Lote 18: Los avisos y el foco</h1>
+		<p style="margin-top:12px;font-size:12px">Lo que aprobaste con «OK, 1a y 2a»: los avisos ya no se salen de la pantalla en los teléfonos angostos, y el foco vuelve a «Cambiar foto» cuando se cierra el recorte de la foto.</p>
+	</div>
+	<div class="meta">
+		<p><b>Fecha</b> 19 dic 2026 · <b>Rama</b> <code>ui-pass-1</code> desde <code>main @ 8cb41247</code> (el lote 17) · 3 commits de código: <code>af9938b4</code> (1a), <code>66183a12</code> y <code>d0884943</code> (2a).</p>
+		<p><b>Qué toca</b> 5 archivos, +97 −2 líneas: 3 de código (+51 −1; una función nueva sin nada visible, <code>returnLostFocus</code>), 1 de tests (+45) y <code>feature-rules.md</code>. Sin textos nuevos ni cambiados.</p>
+		<p><b>Cómo se midió</b> Builds de producción locales (<code>VERCEL_ENV=production</code>) de <code>main</code> (la base) y de la rama, con el backend local y la cuenta de prueba. La sonda sube una imagen desde Ajustes › Perfil y contesta o corta cada pedido al almacenamiento y la escritura del perfil: no se guardó nada.</p>
+	</div>
+</section>
+
+<h2>En una página</h2>
+<div class="box">
+	<div class="big">0 → 36 de 36</div>
+	<p>Las veces que el foco vuelve a «Cambiar foto» al cerrarse el recorte: guardar (rechazada, sin sesión o guardada), Cancelar y Escape, con el teclado y con el ratón, en dos idiomas, a 390 y 1440. Antes caía en el cuerpo de la página en los 36.</p>
+</div>
+<ol>
+	<li><b>Los avisos (1a)</b>: a 320 miden 288 px, con 16 a cada lado; antes empezaban 16 px fuera de la pantalla. A 336, 304 px. De 352 en adelante, como antes.</li>
+	<li><b>El foco (2a)</b> vuelve a «Cambiar foto» de cualquier forma que se cierre el recorte: enseguida, o cuando termina la subida. Con el teclado, con su anillo, y el siguiente Tab sigue al campo de abajo; con el ratón, sin anillo.</li>
+	<li><b>Un poco más que el plan</b>: el plan decía «cuando termina la subida». Al medir vi que el recorte no devuelve nunca el foco, porque se abre sin un disparador propio: también lo perdían Cancelar, Escape y guardar sin sesión. Lo cubrí en el mismo cambio (Decisiones).</li>
+	<li><b>Nada más cambia</b>: barrido completo en los dos idiomas.</li>
+</ol>
+
+<h2>1 · Los avisos a 320</h2>
+<figure><img data-src="capturas/_pdf/l18-toast-320.png"><figcaption>A 320 en español y oscuro, antes a la izquierda: arriba, el aviso de una foto rechazada; abajo, el de una guardada. Antes empezaba 16 px fuera de la pantalla y se perdía su marca de color; ahora tiene 16 px a cada lado. La base sale con la letra de reemplazo (su build local no precargaba las fuentes); la posición no depende de eso.</figcaption></figure>
+<table>
+	<tr><th>Ancho</th><th class="n">Antes: x · ancho</th><th class="n">Ahora</th></tr>
+	<tr><td>320</td><td class="n">−16 · 320</td><td class="n">16 · 288</td></tr>
+	<tr><td>336</td><td class="n">0 · 320</td><td class="n">16 · 304</td></tr>
+	<tr><td>352</td><td class="n">16 · 320</td><td class="n">16 · 320</td></tr>
+	<tr><td>375</td><td class="n">39 · 320</td><td class="n">39 · 320</td></tr>
+	<tr><td>390</td><td class="n">54 · 320</td><td class="n">54 · 320</td></tr>
+	<tr><td>1440</td><td class="n">1.104 · 320</td><td class="n">1.104 · 320</td></tr>
+</table>
+<p class="muted">Los avisos de la foto (advertencia y éxito), en los dos temas y los dos idiomas: 48 casos, más 16 con movimiento reducido. Sin desbordes; contraste del título 15,1 / 15,6 y de la frase 9,3 / 8,6 (oscuro / claro), como antes. A 320 y 336, la frase en inglés de una foto guardada pasa a dos renglones.</p>
+
+<h2>2 · El foco</h2>
+<figure><img data-src="capturas/_pdf/l18-focus-390.png"><figcaption>A 390 en español, con el teclado, antes a la izquierda. Arriba, después de guardar una foto que el almacenamiento rechaza; abajo, después de Cancelar. Antes, el foco quedaba en el cuerpo de la página y nada lo marcaba; ahora, en «Cambiar foto», con su anillo.</figcaption></figure>
+<table>
+	<tr><th>Cómo se cierra el recorte</th><th class="n">Antes</th><th class="n">Ahora</th></tr>
+	<tr><td>Guardar: el almacenamiento la rechaza</td><td class="n">cuerpo</td><td class="n w">«Cambiar foto», 0,08–0,19 s</td></tr>
+	<tr><td>Guardar sin sesión</td><td class="n">cuerpo</td><td class="n w">«Cambiar foto», 0,08–0,17 s</td></tr>
+	<tr><td>Guardar: se guarda</td><td class="n">cuerpo</td><td class="n w">«Cambiar foto», 0,10–0,30 s</td></tr>
+	<tr><td>Cancelar</td><td class="n">cuerpo</td><td class="n w">«Cambiar foto», 0,04–0,07 s</td></tr>
+	<tr><td>Escape</td><td class="n">cuerpo</td><td class="n w">«Cambiar foto», 0,03–0,04 s</td></tr>
+</table>
+<p class="muted">Cada caso con el teclado y con el ratón (Escape, solo con el teclado), en inglés y en español, a 390 y 1440: 36 en cada build. Con el teclado, el siguiente Tab va al campo de abajo (antes, a «Saltar al contenido»), y el anillo se ve porque el foco llegó con el teclado; con el ratón vuelve sin anillo. Si la persona movió el foco a otro lado mientras sube, se queda donde está (test en Node).</p>
+
+<h2>Mediciones</h2>
+<table>
+	<tr><th>Lo demás</th><th class="n">Antes</th><th class="n">Después</th></tr>
+	<tr><td>Barrido completo con las suites de interacción, inglés · español</td><td class="n">—</td><td class="n w">712/712 · 712/712</td></tr>
+	<tr><td>Movimiento reducido: los avisos a 320 y 390, dos temas y dos idiomas</td><td class="n">—</td><td class="n">16/16</td></tr>
+	<tr><td>CLS del flujo, en todos los casos</td><td class="n">—</td><td class="n">0</td></tr>
+	<tr><td>Tests de <code>npm run verify</code></td><td class="n">1.453</td><td class="n">1.458</td></tr>
+</table>
+<p class="muted">Sin Lighthouse: ninguna página cambia lo que pinta al cargar. Los errores de consola son los de antes: los pedidos que fallan y el registro del error.</p>
+
+<h2>Efectos visibles</h2>
+<ol>
+	<li><b>En un teléfono de 320 a 351 px</b>, los avisos quedan dentro de la pantalla con su marca de color. A 320 y 336 son más angostos, y una frase larga puede pasar a otro renglón.</li>
+	<li><b>Al cerrar el recorte de la foto</b>, el foco vuelve a «Cambiar foto»: quien usa el teclado sigue desde ahí, no desde el principio de la página.</li>
+</ol>
+<h3>Encontrado al medir</h3>
+<ol>
+	<li><b>El recorte no devuelve el foco</b>, porque se abre sin un disparador propio: también lo perdían Cancelar, Escape y guardar sin sesión. Lo cubre este lote (2a).</li>
+</ol>
+
+<h2>Costo y siguiente paso</h2>
+<table>
+	<tr><th>Costo</th><th>Cuánto</th></tr>
+	<tr><td>Velocidad</td><td>Nada cambia al cargar ninguna página.</td></tr>
+	<tr><td>Código</td><td>5 archivos, +97 −2, en 3 commits: 1a, y 2a en dos (el segundo cubre todas las formas de cerrar el recorte). Una función nueva sin nada visible (<code>returnLostFocus</code>). Sin textos nuevos ni cambiados; sin enmiendas del diseño.</td></tr>
+	<tr><td>Riesgo</td><td>Bajo. 1a cambia el ancho de todos los avisos, pero solo por debajo de 352 px: barrido completo en los dos idiomas. 2a solo mueve el foco cuando se perdió; nunca lo saca de donde la persona lo puso. Cada commit se deshace solo.</td></tr>
+</table>
+<h3>Propuestas abiertas</h3>
+<p>Ninguna. «Para después» tiene ocho, que entran solo con tu OK.</p>
+<h3>Si das el OK al lote</h3>
+<ol>
+	<li>Hago el merge de <code>ui-pass-1</code> a <code>main</code> y push: Vercel despliega. Confirmo CI y el despliegue de producción del commit.</li>
+	<li>En producción no mido estos cambios: los avisos y el recorte aparecen después de iniciar sesión o de enviar algo, y las cuentas de producción son reales. Confirmo que la build nueva trae los dos cambios en su JavaScript.</li>
+	<li>Cierro la pasada con el resumen en el registro: qué cambió en los 19 lotes, lo que se midió y lo que queda.</li>
+</ol>
+
+</body>
+</html>

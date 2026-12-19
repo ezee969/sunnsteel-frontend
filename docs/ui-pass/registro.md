@@ -1593,6 +1593,46 @@ que contradice una regla documentada se propone como enmienda.
 - El plan del lote 18, en su sección: los componentes 31 y 32, con la base
   del lote 17, que es el código de `main`.
 
+### 2026-12-19 — sesión 44 (lote 18 en la rama)
+
+- El owner aprobó el plan con lo recomendado el 18 («OK, 1a y 2a», a «¿Das
+  el OK al lote 18 con lo recomendado, 1a y 2a, o cerramos la pasada acá?»).
+- `main` no se movió (`8cb41247`), y la tabla In-flight sigue vacía.
+- Construí las dos en la rama: `af9938b4` (1a: el contenedor de los avisos
+  con `max-w-[calc(100vw-2rem)]`) y `66183a12` (2a: el foco vuelve a
+  «Cambiar foto» cuando termina la subida, con `returnLostFocus`, nueva, en
+  `lib/utils/focus-return.ts`).
+- Al criticar, guardar sin sesión seguía dejando el foco en el cuerpo. La
+  causa: el recorte se abre sin un disparador propio y al cerrarse no le
+  devuelve el foco a nadie; el foco ya se perdía antes, cuando su botón
+  Guardar se deshabilita mientras recorta. Sin sesión, la subida falla antes
+  de que «Cambiar foto» llegue a deshabilitarse, así que el efecto que
+  esperaba el fin de la subida no corría; Cancelar y Escape también lo
+  perdían. `d0884943` lo devuelve cuando el recorte se cierra, de cualquier
+  forma: enseguida o, después de guardar, cuando termina la subida; el foco
+  que queda dentro del recorte mientras se cierra también cuenta como
+  perdido (Decisiones).
+- La app se cerró a mitad de la build de la crítica, el 18. El 19 retomé: la
+  build, los servidores y las sondas, desde el principio.
+- `npm run lint`, `npm run typecheck` y `npm test` pasan: 1.458 tests en 176
+  archivos (la base, 1.453 en 175).
+- La crítica, sobre builds de producción locales con la comprobación de
+  fuentes parcheada. La base del foco es una build de `main` en un worktree
+  temporal (`base18`, con un enlace a los `node_modules` de la rama); la de
+  las posiciones de los avisos, la build de `npm run verify` del lote 17, el
+  mismo código. Los avisos de la foto a 320, 336, 352, 375, 390 y 1440, dos
+  temas y dos idiomas, y con movimiento reducido; el foco en las cinco
+  formas de cerrar el recorte, con teclado y ratón, dos idiomas, 390 y 1440.
+  Mediciones, «Lote 18, rama».
+- Barrido completo con las suites de interacción, 2 workers: inglés 712/712
+  (19,8 min); español 712/712 (18,8 min); sin inestables. `npm run verify`
+  pasa con el parche de las fuentes ya deshecho: 1.458 tests en 176 archivos
+  (la base, 1.453 en 175) y la build.
+- Limpieza: borré el worktree `base18` (primero su enlace a `node_modules`)
+  y su entrada en el `launch.json`; deshice el parche de las fuentes antes
+  de `npm run verify`; saqué `backend-nowatch` del `launch.json` y paré los
+  servidores. PDF: `lote18-ui-pass-1.pdf`.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -4622,6 +4662,10 @@ lint y build. Sin Lighthouse: ninguna página cambia lo que pinta al cargar.
 | 2026-12-18 | 1a: el mensaje del error es para los registros («No session to store the photo with», «Storage did not store the photo (413)»), y el error del proveedor queda en su `cause` | Decisión al construir. Nunca llega a la pantalla, que lo dice desde los mensajes; los registros siguen diciendo qué contestó el almacenamiento |
 | 2026-12-18 | 2a: la regla de reintentos de las escrituras (`query-provider.tsx`) queda como está; el error lleva `status`, que la regla ya lee, y sin sesión, 401 | Decisión al construir. Es lo que hizo `HttpError` (TD-23). Cambiar la regla tocaba todas las escrituras de la app; sin sesión, reintentar no cambia nada |
 | 2026-12-18 | Un commit por decisión aunque las dos tocan las mismas líneas: 1a sin el código, 2a con él | Decisión al construir, como en el lote 16: cada commit se deshace solo |
+| 2026-12-19 | 1a: `max-w-[calc(100vw-2rem)]` en el contenedor de los avisos, con `right-4` como está | Decisión al construir. El margen izquierdo queda igual al derecho (16 px), y nada cambia de 352 en adelante |
+| 2026-12-19 | 2a: el foco vuelve cuando el recorte se cierra, de cualquier forma (guardar, Cancelar, Escape), no solo cuando termina la subida; si la subida sigue, cuando termina | Decisión al construir, al criticar. El recorte se abre sin un disparador propio y al cerrarse no devuelve el foco: con la regla del plan, guardar sin sesión (la subida falla antes de que el botón se deshabilite), Cancelar y Escape lo seguían perdiendo. Es el mismo defecto que el componente 32 |
+| 2026-12-19 | 2a: el foco que queda dentro de un diálogo que se cierra (`[role="dialog"][data-state="closed"]`) cuenta como perdido, como el que queda en el cuerpo | Decisión al construir. Con Cancelar, el foco sigue en el botón del recorte mientras sale, y al terminar de salir cae al cuerpo. Un diálogo abierto no cuenta: si la persona abrió otro, el foco se queda ahí |
+| 2026-12-19 | La base de las posiciones de los avisos es la build de `npm run verify` del lote 17 (el código de `main`, sin el parche de las fuentes); la del foco, una build de `main` con el parche, en un worktree temporal | Decisión al medir. La posición y el ancho no dependen de la letra; para Cancelar y Escape hacía falta medir `main` |
 
 ## Aprobado por el owner
 
@@ -4664,6 +4708,7 @@ lint y build. Sin Lighthouse: ninguna página cambia lo que pinta al cargar.
 | 2026-12-13 | Lote 16 (PDF `lote16-ui-pass-1.pdf`): OK para traer `main`, merge, push y despliegue («OK, a main», a «¿Das el OK para traer `main` a la rama, mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
 | 2026-12-18 | Plan del lote 17 («OK, 1a y 2a», a «¿Das el OK al lote 17 con lo recomendado, 1a y 2a?»): el plan entero (17.1 y 17.2); una foto que no se guardó dice solo su título, y sin sesión «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» / «Your session has ended. Sign in again to change your photo.» (1a, texto nuevo en español); un rechazo y la sesión terminada no se reintentan (2a) |
 | 2026-12-18 | Lote 17 (PDF `lote17-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, a main», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
+| 2026-12-18 | Plan del lote 18 («OK, 1a y 2a», a «¿Das el OK al lote 18 con lo recomendado, 1a y 2a, o cerramos la pasada acá?»): el plan entero (18.1); los avisos nunca pasan del ancho de la pantalla menos sus márgenes (1a); el foco vuelve a «Cambiar foto» cuando termina la subida, si se había perdido (2a) |
 
 ## Mediciones
 
@@ -5731,6 +5776,22 @@ Lote 17 en `main` (producción, `8cb41247`, Vercel
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | `/settings`, el HTML pedido con la marca de sesión que lee el middleware (`ss_session=1`, sin cuenta ni token) y el idioma en la cookie | base → prod | la frase de la sesión terminada | en español, no está → «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.»; en inglés, «Your session has ended. Sign in again to change your photo.» (antes, un literal en el código) |
 
+Lote 18, rama (`lote18-despues`, build de producción local de `d0884943` con
+la comprobación de fuentes parcheada), contra la base: para los avisos, la
+build de `npm run verify` del lote 17 (el código de `main`); para el foco, una
+build de `main` (`8cb41247`) con el parche, en un worktree temporal. El
+backend local sin el vigilante y la cuenta de prueba:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-19 | Los avisos de la foto (advertencia y éxito) a 320, 336, 352, 375, 390 y 1440; en la rama, dos temas y dos idiomas (48 casos); en la base, en oscuro (24) | base → rama | x · ancho del aviso | 320: −16 · 320 → 16 · 288; 336: 0 · 320 → 16 · 304; 352: 16 · 320, igual; 375, 390 y 1440: igual (39, 54 y 1.104 · 320) |
+| 2026-12-19 | ídem, en la rama | rama | desborde; contraste del título / de la frase, oscuro · claro; CLS | sin desbordes; 15,11 · 15,56 / 9,28 · 8,64; 0. A 320 y 336, la frase en inglés del aviso de éxito pasa a dos renglones (alto 79 → 100) |
+| 2026-12-19 | Movimiento reducido: los avisos a 320 y 390, dos temas y dos idiomas | rama | casos | 16/16, en su lugar |
+| 2026-12-19 | El recorte de la foto cerrado de cinco formas (guardar con el almacenamiento en 413, sin sesión y guardada; Cancelar; Escape), con el teclado y con el ratón (Escape, solo teclado); inglés y español, 390 y 1440: 36 casos | base → rama | dónde queda el foco; el siguiente Tab | en el cuerpo en los 36, y el Tab va a «Saltar al contenido» → en «Cambiar foto» en los 36 (con el teclado, con anillo; con el ratón, sin él), y el Tab va al campo de abajo |
+| 2026-12-19 | ídem | rama | del cierre al foco en «Cambiar foto» | rechazada 0,08–0,19 s; sin sesión 0,08–0,17; guardada 0,10–0,30; Cancelar 0,04–0,07; Escape 0,03–0,04 |
+| 2026-12-19 | Barrido completo con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés 712/712 (19,8 min); español 712/712 (18,8 min); sin inestables |
+| 2026-12-19 | `npm run verify` | rama | tests; build | 1.458 tests en 176 archivos (la base, 1.453 en 175) y la build |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -5911,6 +5972,16 @@ Encontrado al medir el lote 0 (va con el lote de cada pantalla):
 - Inicio y Entrenar cargan con un ícono que gira (lote 1).
 - Landing: Lighthouse 66–68 en el teléfono (meta ≥ 90) y el enlace «Empezar»
   sin texto que diga adónde lleva (lote 8).
+
+Encontrado al medir el lote 18:
+
+- El recorte de la foto se abre sin un disparador propio, y al cerrarse no
+  le devuelve el foco a nadie: también lo perdían Cancelar, Escape y guardar
+  sin sesión. Lo cubre el lote 18 (2a, Decisiones).
+- La pestaña del navegador interno que seguía abierta en la landing de la
+  base mostró «Failed to fetch RSC payload» cuando el puerto pasó a la build
+  de la rama: precargas de una build pedidas a otra. Recargada, 11 precargas
+  sin errores. No es del código.
 
 Encontrado al medir el lote 17:
 
@@ -6586,12 +6657,17 @@ Tokens y componentes:
     entero. Pasa con todos los avisos de la app. Que el contenedor no pase
     del ancho de la pantalla menos sus márgenes. Toca a todos los avisos:
     barrido completo. Visto al medir el lote 17.
+    **Aprobada en el plan del lote 18 (OK 1a); construida en el lote 18
+    (`af9938b4`).**
 32. El foco después de guardar la foto con el teclado: al cerrarse el
     recorte vuelve a «Cambiar foto», que en ese momento está deshabilitado
     porque la foto sube, y cae en el cuerpo de la página: el siguiente Tab
     empieza en «Saltar al contenido». Pasa también cuando la foto se guarda
     bien. Que el foco vuelva a «Cambiar foto» cuando termina la subida.
     Visto al medir el lote 17.
+    **Aprobada en el plan del lote 18 (OK 2a); construida en el lote 18
+    (`66183a12` y `d0884943`): el foco vuelve de cualquier forma que se
+    cierre el recorte (Decisiones).**
 
 Fuera de alcance (lógica; solo con OK):
 
