@@ -4,6 +4,89 @@
 `sunnsteel-workspace/.claude/worktrees/ui-pass-1/sunnsteel-frontend`.
 Nada de esto va a `main` ni se pushea sin el OK explícito del owner.
 
+**La pasada cerró el 2026-12-19**, con el lote 18 en `main`: el resumen está
+en la sección siguiente.
+
+## Cierre de la pasada (2026-12-19)
+
+La pasada terminó con el lote 18 en `main` (`7d12b60c`) el 2026-12-19: 19
+lotes, del 0 al 18, entre el 8 y el 19 de diciembre. Cada uno siguió el
+proceso de las reglas del owner: auditoría o base medida, plan aprobado,
+construcción en la rama, crítica sobre una build de producción, PDF y el OK
+antes de ir a `main`. Después de cada merge, CI y el despliegue de Vercel, y
+en producción lo que se podía medir sin iniciar sesión. No queda ninguna
+propuesta abierta.
+
+### Qué cambió, lote por lote
+
+| Lote | Qué cambió | La cifra de su PDF |
+| --- | --- | --- |
+| 0 · Transversal | Áreas de 44 px en `Button`, la casilla y el interruptor; un solo formato de error (`InlineError`); cargas con su masthead (`LoadingRows`) | Controles de menos de 44 px a 390, en 37 pantallas: 448 → 106 |
+| 1 · Entrenar, Inicio y el vivo | El aviso del vivo cuando el servidor falla, en la cabecera fija; el error y el masthead de Entrenar; Inicio con un solo nombre y su carga con esqueleto | CLS de Inicio a 390: 0,062 → 0 (Entrenar, 0,034 → 0) |
+| 2 · Rutinas, el detalle y el asistente | El detalle con `RouteError` cuando el servidor falla (un 4xx sigue diciendo «Routine not found»); sin el mensaje crudo del servidor; la barra fija del asistente ya no tapa el control enfocado | Controles tapados al avanzar con Tab por el asistente: 62 → 0 |
+| 3 · Historial, el detalle de sesión y Progreso | Las series del detalle en tabla desde 375 px (unos dos renglones por serie, no seis); `RouteError` en el detalle; sin el mensaje crudo; el Resumen y Historial aparecen una vez; la página siguiente se pide 600 px antes | CLS de Progreso › Resumen a 390: 0,229 → 0,0001 (Historial, 0,068–0,080 → 0) |
+| 4 · Ejercicios, el detalle de ejercicio y el Calendario | Ejercicios espera al historial y aparece una vez; el Calendario sin saltos al cargar; «Retry» → «Try again» en el aviso de historial | CLS a 390: Calendario 0,032 → 0, Ejercicios 0,045 → 0,004 |
+| 5 · Actividad, Mensajes y Notificaciones | «Updates» aparece cuando respondió «Today»; los errores de Mensajes sin «Internal server error»; «Try again» en el menú de la campana | CLS de Notificaciones a 390: 0,066 → 0 |
+| 6 · Perfil, Ajustes y Planes | Ajustes con `HeroSection`; seis textos de error nuevos; el pie del perfil público; la cabecera con rango llega al contraste AA | CLS del perfil público a 390: 0,12 → 0 |
+| 7 · Entrada | Login, registro, recuperar y restablecer, Bienvenida: el pie legal con áreas de 44 (`LegalLinks`); la barra de fuerza con su marca de riesgo; el pie llega con la página; Bienvenida con `InlineError` si la lectura falla | Controles de menos de 44 px a 390 en las seis pantallas: 32 → 0 |
+| 8 · Fuentes | Caras de reemplazo con las medidas de las reales (Space Mono sobre Consolas, Menlo o Courier New; Android sobre Roboto); `--font-mono` con `ui-monospace` | Textos que cambian de renglón cuando llega la fuente, en 114 vistas: 79 → 33 |
+| 9 · La landing | La acción del hero compacta; el título con una oración por renglón (enmienda de §33.3); sin precarga hacia la app; la barra dice «Empezá gratis», como el hero | Lighthouse en el teléfono, mediana de 10: 79,5 → 90 (escritorio, 88 → 99) |
+| 10 · Lo que toca una sola pantalla | Rangos con sus seis paneles desde el principio; las etiquetas de la banda de la landing a 12 px en el teléfono; cinco textos; el nombre de las reacciones a la vista en el teléfono; `InlineError` en «Your plan»; Entrada sin reintentos | Salto al volver a subir por la landing a 390: 0,0249 → 0 |
+| 11 · Lo que toca toda la app | Sentence case en 65 títulos en inglés; «Try again» en cinco reintentos; `SkipLink` y `BackLink`; el aviso de un fallo en advertencia; `<main>` reserva el alto de la fila fija; una cara de reemplazo para los botones | Pasos de teclado con el foco debajo de la fila fija, unos 5.500 medidos: 481 → 5 |
+| 12 · Las propuestas que quedan | El renglón de la serie pinta solo su borde de arriba; la serie que no se guardó en advertencia (enmienda de §11.7); la semana de Inicio de borde a borde; la calculadora con sus tres estados; Volumen espera a Distribución muscular | Salto de Progreso › Carga con una cuenta nueva a 390: 0,149 → 0 |
+| 13 · Las propuestas que quedan | La tira de días en dos renglones; los errores de Entrada traducidos; la banda de la sesión activa desde el primer cuadro; una sesión terminada pasa a Historial; la barra pública sin «Sign in» para quien tiene sesión | Salto de la banda de la sesión activa a 390: 0,0626 → 0 |
+| 14 · Las tres propuestas nuevas | Restablecer con la contraseña actual lo dice; el detalle de Historial aparece una vez; un 429 dice «Demasiados intentos» | Salto del detalle de Historial a 390: 0,43 → 0 |
+| 15 · Toda la app, otra vez | Cada página aparece una vez (Búsqueda, Logros, el perfil de otro miembro, los enlaces compartidos); sin el texto crudo del servidor; 26 títulos más en sentence case; masthead en las páginas legales y de consumo | Salto de Búsqueda al cargar en el teléfono: 0,38 → 0 |
+| 16 · Las nueve propuestas | La página de error del sitio; el adjunto de entrenamiento como el resumen de Historial; `font-display: optional`; un error sin código dice solo su título; los metadatos en el `<head>`; sin precarga hacia las páginas legales; cada raíz carga solo lo suyo (`AppLink`, con su prueba en CI) | Lo que baja Login después de cargar: 1.267 → 819 KB (en producción, 1.488 → 999) |
+| 17 · La foto de perfil | Una foto que no se guardó dice solo su título, y sin sesión una frase en el idioma del miembro; un rechazo no se reintenta | Del clic en Guardar al aviso con un rechazo: 2,46 → 0,17 s |
+| 18 · Los avisos y el foco | Los avisos nunca pasan del ancho de la pantalla menos sus márgenes; el foco vuelve a «Cambiar foto» al cerrarse el recorte | Veces que el foco vuelve a «Cambiar foto», en 36 casos: 0 → 36 |
+
+### Lo que se midió
+
+- En cada lote, builds de producción locales (`VERCEL_ENV=production`) de la
+  base y de la rama, con el backend local y la cuenta de prueba: capturas a
+  320, 375, 390, 768, 1280 y 1440 en los dos temas y en español; teclado;
+  movimiento reducido; contraste AA; áreas de 44 px; consola; CLS al cargar,
+  al desplazarse y con la fuente 3 s tarde; Lighthouse cuando cambiaba lo
+  que una página pinta al cargar; el barrido en inglés y en español,
+  completo (712 casos) o la parte que el cambio tocaba; `npm run verify`.
+- Desde el lote 16, las builds locales se miden con la comprobación de
+  fuentes de Next parcheada, sin commitear: una build de Windows no precarga
+  ninguna fuente, y con `optional` medía otra cosa que producción.
+- En producción, siempre sin iniciar sesión y solo con lecturas. Lo que pide
+  una cuenta se midió solo en las builds locales, con la cuenta de prueba.
+
+### En números
+
+|  |  |
+| --- | --- |
+| Commits propios en `main` | 129, del `dc569c24` al `7d12b60c`; 62 de ellos, de documentación de la pasada (`docs(ui-pass)`) |
+| Código | 220 archivos, +5.336 −2.826 (sumando cada commit) |
+| Tests | 16 archivos, +827 −38; `npm run verify`: 1.410 tests en el lote 0, 1.458 al cerrar |
+| Mensajes | 23 archivos de los dos idiomas, +173 −169 |
+| Arnés (`e2e/`) | 16 archivos: la auditoría, las capturas, los PDF, las sondas de CLS, foco, fuentes y la landing, la prueba de las dos raíces que corre en CI, y el barrido y la prueba de CI del entrenamiento, ajustados a los cambios |
+| Propuestas | 76: 27 de textos, 32 de tokens y componentes y 17 de lógica. 73 hechas; una reemplazada por otra (el texto 6, por el 10); dos cerradas sin cambio después de medir (los componentes 21 y 27) |
+| Sistema de diseño | `docs/ui-design-system.md` cambió en los lotes 8, 9, 11 y 12, siempre dentro de un plan aprobado |
+| Último barrido completo | Lote 18: 712/712 en inglés y 712/712 en español |
+
+### Lo que queda
+
+- «Para después», al final de este registro: ocho puntos que entran solo con
+  el OK del owner. Los assets con Nano Banana Pro; las fuentes desde el
+  repositorio (`next/font/local`); Next en Windows sin precarga de fuentes;
+  los mensajes de cada grupo de la app (unos 86 KB en cada precarga hacia la
+  app); el aviso de pasos nuevos de Inicio (CLS 0,023 a 390); el arranque de
+  JavaScript de la landing (el teléfono queda en 92,5 de mediana en
+  producción, el 95 de §33 no se alcanzó); las precargas de fuente que
+  comparten la red con el póster de la landing; y la nota del roadmap: esta
+  pasada no fue un ítem suyo.
+- Sin verificar en producción: lo que pide una sesión (los avisos, el
+  recorte de la foto, el entrenamiento en vivo, Ajustes). Se midió en builds
+  de producción locales con la cuenta de prueba.
+- Fuera de la pasada: el backend local con `--watch` se reinicia sin parar
+  al arrancar (sesiones 37, 40 y 41). Para medir usé una entrada sin el
+  vigilante en el `launch.json` del workspace, que ya saqué.
+
 ## Reglas del owner (2026-12-08)
 
 - No tocar lógica, datos, llamadas a la API, rutas, eventos de analytics ni
@@ -1632,6 +1715,35 @@ que contradice una regla documentada se propone como enmienda.
   y su entrada en el `launch.json`; deshice el parche de las fuentes antes
   de `npm run verify`; saqué `backend-nowatch` del `launch.json` y paré los
   servidores. PDF: `lote18-ui-pass-1.pdf`.
+
+### 2026-12-19 — sesión 45 (lote 18 en `main`; cierre de la pasada)
+
+- El owner dio el OK al lote 18 («OK, a main», a «¿Das el OK para mergear
+  `ui-pass-1` a `main` y hacer push (Vercel despliega)?»).
+- `main` no se había movido (`8cb41247`): empujé `ui-pass-1:main`,
+  `8cb41247..7d12b60c`, cinco commits (los tres de código del lote 18 y dos
+  del registro). Frontend CI (2 min 54 s) y End-to-end (5 min 36 s), en
+  verde. Vercel desplegó `dpl_9aDrBHiGzYx9k8vfvNQvJ3YaNU2q` en producción
+  (READY, 3 min 12 s de build).
+- En producción no medí los avisos ni el recorte: aparecen después de
+  iniciar sesión o de enviar algo, y las cuentas de producción son reales.
+  Comprobé que la build nueva trae los dos cambios: el HTML de `/settings`,
+  pedido con la marca de sesión que lee el middleware (`ss_session=1`, sin
+  cuenta ni token), lista 46 scripts en cada idioma; la clase del contenedor
+  de los avisos (`w-80 max-w-[calc(100vw-2rem)]`) está en el trozo del
+  layout de la app y en uno compartido, y el selector que lee
+  `returnLostFocus` (`[role="dialog"][data-state="closed"]`), en el de la
+  página de Ajustes. Antes del despliegue no estaba ninguno de los dos.
+- Cerré la pasada: el resumen está en «Cierre de la pasada», arriba de todo.
+  Lo armé con la cifra de la primera página de cada PDF, la tabla de lo
+  aprobado, el estado de cada propuesta y la historia de la rama (`git log
+  --first-parent` desde `dc569c24`, el primer commit de la pasada).
+- Queda como estaba: la rama y su worktree, con las capturas y los PDF
+  (ignorados por git); la comprobación de fuentes de `node_modules`,
+  original (`cmp`); ningún servidor corriendo. El `launch.json` del
+  workspace vuelve a sus dos entradas, `backend` y `frontend`: saqué
+  `frontend-ui-pass-1` y `frontend-ui-pass-1-prod`, que agregué para la
+  pasada (la segunda, «a revertir al cerrar», sesión 3).
 
 ## Auditoría
 
@@ -4709,6 +4821,7 @@ lint y build. Sin Lighthouse: ninguna página cambia lo que pinta al cargar.
 | 2026-12-18 | Plan del lote 17 («OK, 1a y 2a», a «¿Das el OK al lote 17 con lo recomendado, 1a y 2a?»): el plan entero (17.1 y 17.2); una foto que no se guardó dice solo su título, y sin sesión «Tu sesión terminó. Inicia sesión de nuevo para cambiar tu foto.» / «Your session has ended. Sign in again to change your photo.» (1a, texto nuevo en español); un rechazo y la sesión terminada no se reintentan (2a) |
 | 2026-12-18 | Lote 17 (PDF `lote17-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, a main», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
 | 2026-12-18 | Plan del lote 18 («OK, 1a y 2a», a «¿Das el OK al lote 18 con lo recomendado, 1a y 2a, o cerramos la pasada acá?»): el plan entero (18.1); los avisos nunca pasan del ancho de la pantalla menos sus márgenes (1a); el foco vuelve a «Cambiar foto» cuando termina la subida, si se había perdido (2a) |
+| 2026-12-19 | Lote 18 (PDF `lote18-ui-pass-1.pdf`): OK para merge, push y despliegue («OK, a main», a «¿Das el OK para mergear `ui-pass-1` a `main` y hacer push (Vercel despliega)?») |
 
 ## Mediciones
 
@@ -5791,6 +5904,13 @@ backend local sin el vigilante y la cuenta de prueba:
 | 2026-12-19 | ídem | rama | del cierre al foco en «Cambiar foto» | rechazada 0,08–0,19 s; sin sesión 0,08–0,17; guardada 0,10–0,30; Cancelar 0,04–0,07; Escape 0,03–0,04 |
 | 2026-12-19 | Barrido completo con las suites de interacción, inglés / español, 2 workers | rama | casos | inglés 712/712 (19,8 min); español 712/712 (18,8 min); sin inestables |
 | 2026-12-19 | `npm run verify` | rama | tests; build | 1.458 tests en 176 archivos (la base, 1.453 en 175) y la build |
+
+Lote 18 en `main` (producción, `7d12b60c`, Vercel
+`dpl_9aDrBHiGzYx9k8vfvNQvJ3YaNU2q`):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-19 | `/settings`, el HTML pedido con la marca de sesión que lee el middleware (`ss_session=1`, sin cuenta ni token), en inglés y en español, y los 46 scripts que lista | base → prod | dónde está la clase del contenedor de los avisos (`w-80 max-w-[calc(100vw-2rem)]`); dónde está el selector de `returnLostFocus` (`[role="dialog"][data-state="closed"]`) | en ningún script → en el layout de la app y en un trozo compartido; en ningún script → en la página de Ajustes. La página contesta 200 en los dos idiomas |
 
 ## Propuestas pendientes (textos, tokens, componentes)
 
