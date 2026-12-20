@@ -1622,11 +1622,12 @@ adds its own subsection.
 
 ### 23.1 The body face (UX-14)
 
-**Body and body small are Source Sans 3**, loaded through `next/font` as one
-variable file (`--font-source-sans`) and exposed as `--font-sans`, so every
-unranked run of text and every input inherits it. Oswald keeps the jobs it
-does well at small sizes and short lengths: item titles (`type-panel`),
-labels (`type-label`) and buttons (`type-button`).
+**Body and body small are Source Sans 3**, loaded from the repository
+(`app/styles/fonts.css`) as one variable file (`--font-source-sans`) and
+exposed as `--font-sans`, so every unranked run of text and every input
+inherits it. Oswald keeps the jobs it does well at small sizes and short
+lengths: item titles (`type-panel`), labels (`type-label`) and buttons
+(`type-button`).
 
 - **Why:** Oswald is a condensed display face. As running text it set every
   paragraph tight and tall, which is most of what "condensed" meant in the

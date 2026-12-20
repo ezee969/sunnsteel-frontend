@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { withSentryConfig } from '@sentry/nextjs/config'
 import withSerwistInit from '@serwist/next'
@@ -55,6 +55,18 @@ const nextConfig: NextConfig = {
 				source: '/:path*',
 				headers: securityHeaders,
 			},
+			// The fonts in public/fonts are named by their content, so a name never
+			// changes what it serves: a year in the cache, never revalidated, as
+			// next/font's files in /_next/static were.
+			{
+				source: '/fonts/:file*',
+				headers: [
+					{
+						key: 'Cache-Control',
+						value: 'public, max-age=31536000, immutable',
+					},
+				],
+			},
 		]
 	},
 }
@@ -71,6 +83,15 @@ const nextConfig: NextConfig = {
 const fileRevision = (path: string) =>
 	createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
 
+// The fonts come from the repository, not from the build's output any more,
+// so they are listed here to keep them in the precache, where next/font's
+// files were: a launch from the home screen offline still draws in them.
+const FONT_DIR = 'public/fonts'
+const fontEntries = readdirSync(FONT_DIR).map(file => ({
+	url: `/fonts/${file}`,
+	revision: fileRevision(`${FONT_DIR}/${file}`),
+}))
+
 const withSerwist = withSerwistInit({
 	swSrc: 'worker/sw.ts',
 	swDest: 'public/sw.js',
@@ -83,6 +104,7 @@ const withSerwist = withSerwistInit({
 			revision: fileRevision('public/site.webmanifest'),
 		},
 		{ url: '/icon-192.png', revision: fileRevision('public/icon-192.png') },
+		...fontEntries,
 		// Served by the app router from app/favicon.ico, not from public/.
 		{ url: '/favicon.ico', revision: fileRevision('app/favicon.ico') },
 		{
