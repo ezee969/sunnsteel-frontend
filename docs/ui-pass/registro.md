@@ -1790,6 +1790,46 @@ que contradice una regla documentada se propone como enmienda.
   sin commitear, la sonda de caras con todo menos parte de las páginas con
   sesión.
 
+### 2026-12-20 — sesión 47 (Para después: en `main`; los mensajes por grupo y las precargas)
+
+- Las fuentes desde el repositorio e Inicio, en `main`: `ca75ae39..907dd323`
+  (tres commits: `9b001372`, `b1fb6ff1` y el registro). Frontend CI (3 min
+  18 s) y End-to-end (4 min 51 s), en verde; Vercel
+  `dpl_HH9ynXw9FgsLiZCwAzGvviEMVTAg` READY en producción. En producción, sin
+  iniciar sesión: la landing, Login, Términos y Ajustes (con la marca de
+  sesión) precargan los 7 archivos de `/fonts/` con `crossorigin`; sus hojas
+  tienen las 43 reglas de `/fonts/` y ninguna de `/_next/static/media`; un
+  archivo responde 200, `font/woff2`, `immutable` por un año, y su contenido
+  da el hash de su nombre; el service worker precarga los 25. La nota de
+  `ARCHITECTURE.md` (el precache) va en el repositorio del workspace
+  (`0b08ad3`).
+- **Los mensajes de cada grupo de la app** (lote 16, 8c): cada grupo le da
+  al navegador solo las áreas que leen sus páginas (`AUTH_AREAS`,
+  `PUBLIC_AREAS`, `APP_AREAS` en `messages/index.ts`, por `AppMessages`).
+  Login, registro y las páginas de la contraseña leen `core` y `shell`, y
+  llevaban todas las áreas de la app; las públicas leen todas menos planning
+  y onboarding; ninguna página de la app lee las del sitio (`site`, que
+  llevaban las tres). `messages/group-areas.test.ts` recorre los imports de
+  cada grupo y falla si una página lee un área que su grupo no da; lo
+  comprobé quitando `shell` de Login: falla y nombra el área. En producción
+  un mensaje que falta no se registra: se ve su clave.
+- **Las precargas de fuente**: cada página precarga las caras que dibuja,
+  una lista por raíz o grupo: RootDocument las cuatro que dibuja toda página
+  (Archivo, Cinzel, Oswald, Source Sans 3), el shell con sesión, el perfil
+  de un miembro y las páginas compartidas suman Space Mono (los dos pesos) y
+  Bebas, y el sitio Space Mono y Bebas. Probé primero una lista por página
+  en el sitio: el prefetch de un enlace trae las precargas de la página a la
+  que apunta, así que las páginas del sitio se bajaban las caras de las
+  otras después de cargar (42 avisos de «precargada y no usada» en la
+  consola); con una lista por raíz, ninguno. Space Mono bold, que en el
+  sitio dibuja solo la página de progresión, ya no se precarga ahí: esa
+  página, en una primera visita lenta, puede dibujar sus números en negrita
+  con la cara de reemplazo (medida para no correr nada).
+- Barrido completo con las suites de interacción sobre la build de los dos
+  cambios, 2 workers: inglés 712/712 (17,7 min), español 712/712 (18,0 min).
+  `npm run verify` pasa: 1.468 tests en 177 archivos y la build. Commits:
+  `7594722d` (los mensajes) y `571072fe` (las precargas).
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -5975,6 +6015,18 @@ de prueba:
 | 2026-12-19 | Inicio a 390, normal, 8 corridas | base → rama | del inicio a la página compuesta | 554–579 ms (4 corridas) → 508–617 ms: las lecturas de la semana van en paralelo con las de la puerta |
 | 2026-12-19 | La línea de «This week» de la cuenta de prueba | rama | renglones | inglés: 2 hasta 430, 1 desde 640; español: 3 a 320, 2 de 360 a 1440 |
 
+Para después, rama (build de producción local de los mensajes por grupo y las
+precargas), contra la base: la build de `main` con las fuentes desde el
+repositorio (`907dd323`). El backend local sin el vigilante y la cuenta de
+prueba:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-20 | Login, registro, recuperar, Términos, el perfil de un miembro e Inicio, 390, en inglés / español (2 corridas) | base → rama | el documento; los prefetch de sus enlaces (cuántos) | Login 80 → 18 KB / 86 → 19, prefetch 152 → 32 / 164 → 33 (2); registro y recuperar 80 → 18 / 86 → 19, prefetch 76 → 16 / 82 → 17 (1); Términos 84 → 75 / 90 → 79, prefetch 152 → 32 / 164 → 33 (2); el perfil 83 → 74 / 89 → 79, prefetch 152 → 32 / 164 → 33 (2); Inicio 83 → 78 / 88 → 84, prefetch 1.000 → 944 / 1.077 → 1.015 (13) |
+| 2026-12-20 | Las páginas de entrada y públicas (Login, registro, recuperar y restablecer, el enlace vencido, las cinco legales y de consumo, `/baja` con sesión, el perfil con y sin sesión, uno que no existe, una sesión y una rutina compartidas y dos enlaces que no existen), inglés y español, cada formulario enviado vacío | rama | claves de mensaje a la vista (texto, `aria-label`, `placeholder`, `title`, `alt`) | 0 en los 36 casos |
+| 2026-12-20 | Las 12 páginas del sitio, las 4 de entrada y las 6 públicas, 390 y 1440, inglés y español (88 casos) | base → rama | precargas de fuente; caras dibujadas sin precarga; avisos de «precargada y no usada» | el sitio 7 → 6 (la landing dibuja las 6), la entrada 7 → 4 (las 4 que dibuja), las legales y de consumo 7 → 4, el perfil 7 → 7; sin precarga solo Space Mono bold en la página de progresión (4 casos, a propósito); avisos 0 → 0 (42 con una lista por página en el sitio) |
+| 2026-12-20 | 12 páginas con sesión, 390 y 1440, inglés y español | base → rama | caras dibujadas | todas Archivo, Cinzel, Oswald, Source Sans 3 y Space Mono; Bebas en Inicio, Ajustes y el perfil; Space Mono bold en el perfil y en Inicio según los datos del día: el shell sigue precargando las 7 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -7022,6 +7074,8 @@ Fuera de alcance (lógica; solo con OK):
   unos 86 KB (290 sin comprimir); con 8b siguen así los de Login, registro
   y recuperar la contraseña. Que cada grupo lleve solo los mensajes que lee:
   es arquitectura (qué mensajes lee cada página), no de esta pasada.
+  **Hecho el 2026-12-20 (sesión 47):** cada grupo lleva solo las áreas que
+  leen sus páginas; Login 80 → 18 KB y sus prefetch 152 → 32 KB.
 - **Inicio, el aviso de pasos nuevos** (lote 1): «N new setup choices are
   waiting» aparece cuando llega el perfil, arriba de «This Week», y la baja
   (CLS 0,023 a 390, sesión 16). Solo lo ve quien tiene pasos pendientes.
@@ -7041,3 +7095,6 @@ Fuera de alcance (lógica; solo con OK):
 - **Precargas de fuente** (lote 9): las 7 de `RootDocument` se piden junto
   con el póster del hero en el teléfono y comparten la red con él. Son
   comunes a la app.
+  **Hecho el 2026-12-20 (sesión 47):** cada página precarga las caras que
+  dibuja, una lista por raíz o grupo; la landing, 6 (sin Space Mono bold),
+  Login y las legales, 4.
