@@ -56,15 +56,58 @@ const en = {
 
 export type Messages = typeof en
 
+/** The app's areas: every one but the public site's, which only its own root reads. */
+export type AppArea = Exclude<keyof Messages, 'site' | 'sitePages'>
+export const APP_AREAS = [
+	'core',
+	'shell',
+	'workout',
+	'catalog',
+	'routines',
+	'planning',
+	'progress',
+	'social',
+	'settings',
+	'achievements',
+	'onboarding',
+	'messaging',
+	'billing',
+] as const satisfies readonly AppArea[]
+
 /**
- * SITE-01: the public pages' copy is read on the server only, so it is left
- * out of what the layout hands the browser on every page.
+ * Each app route group hands the browser only the areas its pages read
+ * (`AppMessages`), so a page carries, and a link to it prefetches, its own
+ * group's vocabulary (ui-pass, Para después: lote 16, 8c). Login, sign-up and
+ * the password pages read `core` and `shell`, and used to carry every area
+ * of the app, about 270 KB of messages in each document and each prefetch;
+ * the public pages read all but planning and onboarding. No app page reads
+ * the site's areas. messages/group-areas.test.ts walks each group's imports
+ * and fails when one reads an area its list leaves out.
  */
-export type ClientMessages = Omit<Messages, 'sitePages'>
-export function clientMessages(messages: Messages): ClientMessages {
-	const client: Partial<Messages> = { ...messages }
-	delete client.sitePages
-	return client as ClientMessages
+export const AUTH_AREAS = [
+	'core',
+	'shell',
+] as const satisfies readonly AppArea[]
+export const PUBLIC_AREAS = [
+	'core',
+	'shell',
+	'workout',
+	'catalog',
+	'routines',
+	'progress',
+	'social',
+	'settings',
+	'achievements',
+	'messaging',
+	'billing',
+] as const satisfies readonly AppArea[]
+
+export type GroupMessages = Partial<Pick<Messages, AppArea>>
+export function groupMessages(
+	messages: Messages,
+	areas: readonly AppArea[],
+): GroupMessages {
+	return Object.fromEntries(areas.map(area => [area, messages[area]]))
 }
 
 /**

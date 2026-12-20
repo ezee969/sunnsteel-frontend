@@ -8,6 +8,7 @@ import { ModeToggle } from '@/components/mode-toggle'
 import { touchTarget } from '@/components/ui/touch-target'
 import type { Locale } from '@/i18n/config'
 import { cn } from '@/lib/utils'
+import { PUBLIC_AREAS } from '@/messages'
 import { AppMessages } from '@/providers/app-messages'
 
 export default async function PublicLayout({
@@ -20,7 +21,7 @@ export default async function PublicLayout({
 	const { locale } = await params
 	// SITE-01: the root carries `core` only; the app's messages come here.
 	return (
-		<AppMessages locale={locale as Locale}>
+		<AppMessages locale={locale as Locale} areas={PUBLIC_AREAS}>
 			<div className="min-h-screen bg-background">
 				{/* WCAG 2.4.1 (ui-pass lote 11): the first stop, before the header. */}
 				<SkipLink />

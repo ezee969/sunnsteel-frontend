@@ -4,7 +4,7 @@ import { IntlErrorCode, NextIntlClientProvider } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import type { ClientMessages, RootMessages, SiteMessages } from '@/messages'
+import type { GroupMessages, RootMessages, SiteMessages } from '@/messages'
 
 /**
  * I18N-01: the client half of the translations. Every page here is a client
@@ -25,7 +25,7 @@ export function IntlProvider({
 	children,
 }: {
 	locale: Locale
-	messages: ClientMessages | RootMessages | SiteMessages
+	messages: GroupMessages | RootMessages | SiteMessages
 	children: ReactNode
 }) {
 	return (
