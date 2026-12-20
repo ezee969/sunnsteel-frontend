@@ -87,6 +87,24 @@ propuesta abierta.
   al arrancar (sesiones 37, 40 y 41). Para medir usé una entrada sin el
   vigilante en el `launch.json` del workspace, que ya saqué.
 
+### Después del cierre (2026-12-19 y 20)
+
+Con el permiso del owner de seguir con lo que faltaba y subirlo directo una
+vez verificado («sigue con todos los arreglos que faltan…», sesión 46), los
+ocho puntos de «Para después»:
+
+- Hechos y en producción: las fuentes desde el repositorio, y con ellas la
+  precarga en las builds de Windows (`9b001372`); la semana de Inicio que
+  llega con la página (`b1fb6ff1`; el aviso de pasos nuevos ya no saltaba);
+  los mensajes de cada grupo (`7594722d`: Login baja 80 → 18 KB de documento
+  y 152 → 32 KB de prefetch); las precargas de fuente por grupo (`571072fe`:
+  Login y las legales 7 → 4, la landing 7 → 6).
+- Medido, sin arreglo de código seguro: el arranque de JavaScript de la
+  landing. Partir la hidratación por secciones empeoró el bloqueo (mediana
+  467 → 685 ms); lo que queda es diseño de la página y necesita al owner.
+- Necesitan al owner: los assets con Nano Banana Pro. El claim del roadmap
+  no era un arreglo: la tabla In-flight siguió vacía.
+
 ## Reglas del owner (2026-12-08)
 
 - No tocar lógica, datos, llamadas a la API, rutas, eventos de analytics ni
@@ -1829,6 +1847,42 @@ que contradice una regla documentada se propone como enmienda.
   cambios, 2 workers: inglés 712/712 (17,7 min), español 712/712 (18,0 min).
   `npm run verify` pasa: 1.468 tests en 177 archivos y la build. Commits:
   `7594722d` (los mensajes) y `571072fe` (las precargas).
+
+### 2026-12-20 — sesión 48 (Para después: lo que queda)
+
+- Los mensajes por grupo y las precargas, en `main`: `907dd323..35717732`
+  (tres commits). Frontend CI (4 min 31 s) y End-to-end (5 min 46 s), en
+  verde; Vercel `dpl_5H1y7i8NkU5EnCjrgDzcTT6cJpom` READY en producción. En
+  producción, sin iniciar sesión: el documento de Login pesa 18 KB en inglés
+  y 19 en español, y sus dos prefetch 31 y 33 KB; registro y recuperar,
+  18–19 y 16–17 (uno); Términos, 76 y 81, y 31 y 33. Login, registro,
+  recuperar y Términos precargan 4 fuentes, la landing 6 y Ajustes (con la
+  marca de sesión) 7; ninguna clave de mensaje en el HTML.
+- **El arranque de JavaScript de la landing**: medido sin arreglo.
+  Lighthouse en el teléfono sobre la build local de `main`: el trabajo del
+  hilo principal se va en evaluar scripts (sobre todo los del marco, React y
+  Next), estilo y diseño, y la hidratación en tareas largas; el script
+  propio de la landing son unos 14 KB comprimidos de componentes de cliente,
+  sin datos de más. Probé partir la hidratación con un `Suspense` por
+  sección debajo de la región nocturna: con 6 corridas intercaladas el
+  bloqueo empeoró (mediana 467 → 685 ms, rendimiento 88 → 82,5) y las
+  secciones pasaron a llegar como marcadores que un script reemplaza. Lo
+  deshice. Lo que queda para bajarlo es de diseño de la página (menos islas
+  de cliente, menos SVG en línea, unos 2.000 elementos hoy): necesita una
+  decisión del owner.
+- **Los assets con Nano Banana Pro**: necesitan al owner, que tiene el
+  acceso; no los genero yo (generarlos por otra vía es gasto y dirección de
+  arte). Candidatos, sin cambio: los estados vacíos, la primera pantalla de
+  Login y la landing.
+- **El claim del roadmap**: no era un arreglo; la tabla In-flight siguió
+  vacía en todo el trabajo y nada de lo hecho tocó módulos de otra rama
+  abierta.
+- Limpieza: borré el worktree `base19` (primero su enlace a `node_modules`)
+  y su entrada en el `launch.json`; paré los servidores; saqué del
+  `launch.json` del workspace las entradas de la pasada
+  (`frontend-ui-pass-1-prod`, `backend-nowatch`). La sesión de la cuenta de
+  prueba tiene un enlace de sesión compartida nuevo
+  (`mq5lQgUn5-QEHym8b2qT76oA`), creado para medir: datos de prueba.
 
 ## Auditoría
 
@@ -6027,6 +6081,17 @@ prueba:
 | 2026-12-20 | Las 12 páginas del sitio, las 4 de entrada y las 6 públicas, 390 y 1440, inglés y español (88 casos) | base → rama | precargas de fuente; caras dibujadas sin precarga; avisos de «precargada y no usada» | el sitio 7 → 6 (la landing dibuja las 6), la entrada 7 → 4 (las 4 que dibuja), las legales y de consumo 7 → 4, el perfil 7 → 7; sin precarga solo Space Mono bold en la página de progresión (4 casos, a propósito); avisos 0 → 0 (42 con una lista por página en el sitio) |
 | 2026-12-20 | 12 páginas con sesión, 390 y 1440, inglés y español | base → rama | caras dibujadas | todas Archivo, Cinzel, Oswald, Source Sans 3 y Space Mono; Bebas en Inicio, Ajustes y el perfil; Space Mono bold en el perfil y en Inicio según los datos del día: el shell sigue precargando las 7 |
 
+Para después, el arranque de JavaScript de la landing (build de producción
+local de `35717732` en :3001, la prueba en :3000; Lighthouse 13.7 en el
+teléfono, 6 corridas intercaladas):
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-20 | La landing, 5 corridas previas | base | rendimiento; bloqueo; LCP | 69–91; 348–2.298 ms; 1,60–1,64 s (el índice de CPU de la máquina varió de 877 a 2.068: la dispersión es de la máquina) |
+| 2026-12-20 | ídem, la corrida de 91 | base | dónde va el hilo principal | evaluar scripts 1.094 ms, otro 998, estilo y diseño 869, pintar 257, compilar 153; el trozo del marco de Next 713 ms de script; tareas largas de hidratación de 213 y 172 ms |
+| 2026-12-20 | La landing con un `Suspense` por sección debajo de la región nocturna | base → prueba | rendimiento (mediana); bloqueo (mediana); LCP; CLS | 88 → 82,5; 467 → 685 ms; 1,60 → 1,60 s; 0 → 0. Las secciones pasan a llegar como marcadores (`<!--$?-->`) que un script reemplaza. Deshecho |
+| 2026-12-20 | El HTML de la landing | base | tamaño; datos de RSC; SVG; elementos | 393 KB (63 comprimido); 196 KB de datos en línea; 88 SVG, 82 KB; unos 1.984 elementos |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -7051,6 +7116,7 @@ Fuera de alcance (lógica; solo con OK):
   imágenes, vectores o assets mejorarían la app o la landing; se generan
   después, no en esta pasada. Candidatos: estados vacíos, primera pantalla de
   Login (hoy nada característico de Sunnsteel salvo el logo), landing.
+  **Sigue (2026-12-20):** necesita al owner, que tiene el acceso.
 - **Las fuentes desde el repositorio** (`next/font/local`): hoy el build
   descarga las seis de Google, y el 2026-12-09 un archivo que Google devolvió
   sin extensión tumbó el e2e de `main` (sesión 16). Es infraestructura, no
@@ -7086,12 +7152,18 @@ Fuera de alcance (lógica; solo con OK):
   semana empiezan con las de Inicio.
 - **Claim en el roadmap**: la tabla In-flight de `main` está vacía; esta pasada
   no es un ítem del roadmap. Si al construir toca módulos de otro claim, parar.
+  **Sin cambio (2026-12-20):** la tabla siguió vacía en todo el trabajo de
+  las sesiones 46 a 48.
 - **Arranque de JavaScript de la landing** (lote 9): unos 0,6 s a CPU ×4
   entre evaluar el código y la hidratación, lo que queda del hilo principal
   después de 9.1. Es arquitectura de la página (qué se hidrata y cuándo),
   no de esta pasada. En producción, el teléfono queda en 92,5 de mediana
   (89–97; con el lote 10, 92,5 en la segunda tanda, 83–95): lo que le
   falta para el 95 de §33.
+  **Medido el 2026-12-20 (sesión 48), sin arreglo de código seguro:** partir
+  la hidratación por secciones empeoró el bloqueo (467 → 685 ms); lo que
+  queda es diseño de la página (menos islas de cliente, menos SVG en línea)
+  y necesita una decisión del owner.
 - **Precargas de fuente** (lote 9): las 7 de `RootDocument` se piden junto
   con el póster del hero en el teléfono y comparten la red con él. Son
   comunes a la app.
