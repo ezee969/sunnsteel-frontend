@@ -1745,6 +1745,51 @@ que contradice una regla documentada se propone como enmienda.
   `frontend-ui-pass-1` y `frontend-ui-pass-1-prod`, que agregué para la
   pasada (la segunda, «a revertir al cerrar», sesión 3).
 
+### 2026-12-19 — sesión 46 (Para después, con el permiso del owner)
+
+- El owner pidió seguir con todo lo que falta, sin frenar salvo que haga
+  falta algo suyo, y subirlo directo a producción una vez verificado («sigue
+  con todos los arreglos que faltan terminalos verifica que funcionan y
+  subelos directamente a produccion no frenes salvo que necesites algo mas
+  de mi, te doy perimso»). Lo que faltaba son los ocho puntos de «Para
+  después». Sigo en `ui-pass-1`, cada cambio con su base y su verificación,
+  sin PDF ni OK por lote; el registro sigue.
+- La tabla In-flight de `main` sigue vacía. Las otras dos ramas abiertas
+  (`fix/training-review-billing-copy`, `fix/month-nav-stable`, del 27 de
+  noviembre) tocan billing y el calendario, nada de lo que sigue.
+- **Las fuentes desde el repositorio** (y con ellas **Next en Windows**):
+  los 25 archivos que `next/font/google` bajaba en cada build, byte por byte
+  (los mismos nombres de contenido que sirve producción), pasan a
+  `public/fonts/`, nombrados por su contenido; `app/styles/fonts.css` tiene
+  las mismas 43 reglas `@font-face` (las subsets y los rangos de Google,
+  `optional`) y las variables `--font-*`; RootDocument precarga los siete
+  archivos latinos (`font-preloads.ts`); `next.config.ts` los sirve
+  `immutable` y el service worker los sigue precargando. Sin `next/font`, la
+  build no le pide nada a Google, y una build de Windows precarga lo mismo
+  que la de Vercel sin el parche de `node_modules` (deshecho y comprobado
+  con `cmp`). El test de las fuentes ata los archivos (el nombre es su
+  hash), las reglas, las precargas, las caras de reemplazo y el encabezado
+  de caché.
+- **Inicio, el aviso de pasos nuevos**: ya no salta. Con la cuenta de prueba
+  (siete pasos nuevos), el aviso aparece en el mismo cuadro que «This week»,
+  CLS 0 a 390 y 1440, en inglés y en español: lo arregló la puerta de
+  Inicio, que espera al perfil. Al medirlo en un teléfono lento (4G y CPU
+  ×4) apareció otro salto chico: la línea de «This week» crecía de uno a dos
+  renglones medio segundo después (0,0063 a 390), porque las lecturas de la
+  semana empezaban recién al montarse la sección, después de la puerta.
+  Ahora empiezan con las de Inicio y la puerta las espera (salvo si el
+  miembro ocultó la sección): la semana llega con la página.
+- La crítica, sobre builds de producción locales sin el parche de Next; la
+  base, una build de `main` con el parche, como mide producción. Mediciones,
+  «Para después, rama».
+- Barrido completo con las suites de interacción, 2 workers: inglés 712/712
+  (18,7 min), español 712/712 (18,9 min), sin inestables. `npm run verify`
+  pasa: 1.463 tests en 176 archivos (antes, 1.458) y la build.
+- La app se cerró dos veces en el medio (después del barrido y durante la
+  sonda de caras por página). Retomé desde lo que quedaba en disco: la rama
+  sin commitear, la sonda de caras con todo menos parte de las páginas con
+  sesión.
+
 ## Auditoría
 
 Completa en `fuentes/auditoria.html` (por pantalla, con severidad y
@@ -5912,6 +5957,24 @@ Lote 18 en `main` (producción, `7d12b60c`, Vercel
 | --- | --- | --- | --- | --- |
 | 2026-12-19 | `/settings`, el HTML pedido con la marca de sesión que lee el middleware (`ss_session=1`, sin cuenta ni token), en inglés y en español, y los 46 scripts que lista | base → prod | dónde está la clase del contenedor de los avisos (`w-80 max-w-[calc(100vw-2rem)]`); dónde está el selector de `returnLostFocus` (`[role="dialog"][data-state="closed"]`) | en ningún script → en el layout de la app y en un trozo compartido; en ningún script → en la página de Ajustes. La página contesta 200 en los dos idiomas |
 
+Para después, rama (build de producción local, sin el parche de Next), contra
+la base: una build de `main` (`ca75ae39`) con la comprobación de fuentes
+parcheada, como mide producción. El backend local sin el vigilante y la cuenta
+de prueba:
+
+| Fecha | Pantalla | Build | Métrica | Valor |
+| --- | --- | --- | --- | --- |
+| 2026-12-19 | Las fuentes de `main` en producción y en la build local | prod / base | los archivos | los 25 de producción tienen el mismo nombre de contenido que los de la build local: el mismo archivo, byte por byte; las 7 precargas de producción son los 7 latinos |
+| 2026-12-19 | Landing, Login, Términos, Inicio, Ajustes y Progreso, 390 y 1440 (12 casos) | base → rama | precargas de fuente; pedidos de fuente; caché | 7 → 7, con `crossorigin` y `type` (Inicio: 0 → 7); 7 → 7, ninguno dos veces, 200; `immutable` por un año |
+| 2026-12-19 | ídem | base → rama | archivos que llegan antes del primer pintado | 7/7 en los 12 casos, antes y después (la landing a 390, primer pintado 204–236 ms en tres corridas; una corrida con el servidor recién arrancado, 4,2 s, fuera) |
+| 2026-12-19 | ídem | base → rama | ancho y alto de 12 a 39 textos por página (títulos, botones, párrafos, números) | idénticos en los 12 casos: las mismas caras |
+| 2026-12-19 | ídem, captura de la segunda carga (fuentes en caché), movimiento reducido | base → rama | píxeles distintos | 0 en 10 casos; 26 y 24 en Inicio y Ajustes a 1440: el ícono de «History» del menú lateral, no texto |
+| 2026-12-19 | La build | base → rama | archivos de fuente en `/_next/static/media`; en el precache del service worker | 25 → 0; los 25 de `public/fonts` (antes, los de `/_next/static/media`) |
+| 2026-12-19 | Inicio, la cuenta de prueba con 7 pasos nuevos: 390 y 1440, normal (2 y 3 corridas) y 4G con CPU ×4 (2 y 3) | base → rama | CLS; cuándo aparecen el aviso y «This week» | normal: 0 → 0, en el mismo cuadro; 4G a 390: 0,0002–0,0063 → 0 (la línea de «This week», de uno a dos renglones, medio segundo después de la página: 0,0063 en 4 de 5 corridas); a 1440, 0 → 0 |
+| 2026-12-19 | ídem, en español, 4G | rama | CLS | 0 a 390 y 1440 (2 corridas cada uno) |
+| 2026-12-19 | Inicio a 390, normal, 8 corridas | base → rama | del inicio a la página compuesta | 554–579 ms (4 corridas) → 508–617 ms: las lecturas de la semana van en paralelo con las de la puerta |
+| 2026-12-19 | La línea de «This week» de la cuenta de prueba | rama | renglones | inglés: 2 hasta 430, 1 desde 640; español: 3 a 320, 2 de 360 a 1440 |
+
 ## Propuestas pendientes (textos, tokens, componentes)
 
 Textos:
@@ -6940,6 +7003,9 @@ Fuera de alcance (lógica; solo con OK):
   descarga las seis de Google, y el 2026-12-09 un archivo que Google devolvió
   sin extensión tumbó el e2e de `main` (sesión 16). Es infraestructura, no
   de esta pasada.
+  **Hecho el 2026-12-19 (sesión 46):** los 25 archivos, byte por byte, en
+  `public/fonts`, con sus reglas en `app/styles/fonts.css`; la build no le
+  pide nada a Google.
 - **Next en Windows no precarga las fuentes**: `NextFontManifestPlugin`
   busca los módulos de `/next-font-loader/index.js?` y en Windows la ruta
   del cargador lleva `\`, así que el manifiesto queda vacío y la build
@@ -6947,6 +7013,10 @@ Fuera de alcance (lógica; solo con OK):
   mediciones locales. Con `optional` (lote 16) pesa más: sin precarga, una
   primera visita a la build local no usa nunca las fuentes. Para medir como
   producción, el parche que dice el `CLAUDE.md` (Gotchas), sin commitear.
+  **Resuelto el 2026-12-19 (sesión 46)** con las fuentes desde el
+  repositorio: RootDocument precarga los archivos él mismo, sin el
+  manifiesto de `next/font`, así que una build de Windows precarga lo mismo
+  que la de Vercel, sin parche.
 - **Los mensajes de cada grupo de la app** (lote 16, 8c): un enlace de una
   página sin sesión a la app se precarga con los mensajes de toda la app,
   unos 86 KB (290 sin comprimir); con 8b siguen así los de Login, registro
@@ -6955,6 +7025,11 @@ Fuera de alcance (lógica; solo con OK):
 - **Inicio, el aviso de pasos nuevos** (lote 1): «N new setup choices are
   waiting» aparece cuando llega el perfil, arriba de «This Week», y la baja
   (CLS 0,023 a 390, sesión 16). Solo lo ve quien tiene pasos pendientes.
+  **Medido el 2026-12-19 (sesión 46): ya no salta** (CLS 0 a 390 y 1440, en
+  los dos idiomas; lo arregló la puerta de Inicio, que espera al perfil). Al
+  medirlo apareció otro salto en un teléfono lento, la línea de «This week»
+  que crecía un renglón (0,0063 a 390 en 4G): arreglado, las lecturas de la
+  semana empiezan con las de Inicio.
 - **Claim en el roadmap**: la tabla In-flight de `main` está vacía; esta pasada
   no es un ítem del roadmap. Si al construir toca módulos de otro claim, parar.
 - **Arranque de JavaScript de la landing** (lote 9): unos 0,6 s a CPU ×4
