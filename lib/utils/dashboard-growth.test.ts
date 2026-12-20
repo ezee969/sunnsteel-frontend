@@ -7,6 +7,7 @@ import {
 	GETTING_STARTED_WORKOUTS,
 	gettingStartedSteps,
 	isGettingStarted,
+	showsThisWeek,
 } from './dashboard-growth'
 import { dashboardRows } from './dashboard-layout'
 
@@ -141,5 +142,38 @@ describe('gettingStartedSteps (UX-19)', () => {
 				trainingLocations: 1,
 			}).every(step => step.done),
 		).toBe(true)
+	})
+})
+
+describe('showsThisWeek', () => {
+	it('agrees with the layout the page draws, for every kind of account', () => {
+		const accounts: DashboardGrowthSignals[] = [
+			NEW_ACCOUNT,
+			{ ...NEW_ACCOUNT, completedWorkouts: GETTING_STARTED_WORKOUTS },
+		]
+		const hidden = DEFAULT_DASHBOARD_LAYOUT.map(entry => ({
+			...entry,
+			hidden: entry.id === 'this-week',
+		}))
+		const moved = [...DEFAULT_DASHBOARD_LAYOUT].reverse()
+		for (const stored of [undefined, DEFAULT_DASHBOARD_LAYOUT, hidden, moved])
+			for (const signals of accounts)
+				expect(showsThisWeek(stored)).toBe(
+					effectiveDashboardLayout(stored, signals).some(
+						entry => entry.id === 'this-week' && !entry.hidden,
+					),
+				)
+	})
+
+	it('is off only when the member hid it', () => {
+		expect(showsThisWeek(undefined)).toBe(true)
+		expect(
+			showsThisWeek(
+				DEFAULT_DASHBOARD_LAYOUT.map(entry => ({
+					...entry,
+					hidden: entry.id === 'this-week',
+				})),
+			),
+		).toBe(false)
 	})
 })

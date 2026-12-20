@@ -14,9 +14,13 @@ import { localDateKey } from '@/lib/utils/schedule-week'
  * The reads behind the week and month schedules: the cached routines, the
  * active session and every terminal session in the range. The range is
  * bounded (a week or a month grid), so all its pages are read rather than
- * showing part of it.
+ * showing part of it. `enabled: false` holds the range's own reads (the
+ * dashboard starts This week's once it knows the member's week).
  */
-export function useScheduleData(range: { from: string; to: string }) {
+export function useScheduleData(
+	range: { from: string; to: string },
+	{ enabled = true }: { enabled?: boolean } = {},
+) {
 	const routines = useRoutines()
 	const active = useActiveSession()
 	// SCHED-06: today's sessions decide where a rotation's plan starts, so a
@@ -29,7 +33,10 @@ export function useScheduleData(range: { from: string; to: string }) {
 			to: range.to,
 		}
 	}, [range.from, range.to])
-	const sessions = useSessions({ ...read, sort: 'startedAt:asc', limit: 50 })
+	const sessions = useSessions(
+		{ ...read, sort: 'startedAt:asc', limit: 50 },
+		{ enabled },
+	)
 	const { hasNextPage, isFetchingNextPage, fetchNextPage } = sessions
 	// SCHED-04: the overrides whose date or target falls in the range.
 	const overrideRange = useMemo(
@@ -39,7 +46,7 @@ export function useScheduleData(range: { from: string; to: string }) {
 		}),
 		[range.from, range.to],
 	)
-	const overrides = useScheduleOverrides(overrideRange)
+	const overrides = useScheduleOverrides(overrideRange, { enabled })
 
 	useEffect(() => {
 		if (hasNextPage && !isFetchingNextPage) void fetchNextPage()

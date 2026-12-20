@@ -78,6 +78,18 @@ export function effectiveDashboardLayout(
 	}))
 }
 
+/**
+ * Whether the dashboard shows This week: unless the member's own layout hides
+ * it. A getting-started account keeps the default layout, where it always shows
+ * (`HAS_SOMETHING`), so the stored layout alone decides, before the stats
+ * that tell a getting-started account apart have arrived.
+ */
+export function showsThisWeek(stored: DashboardLayout | undefined): boolean {
+	return !normalizeDashboardLayout(stored).some(
+		entry => entry.id === 'this-week' && entry.hidden,
+	)
+}
+
 export type GettingStartedStepId = 'setup' | 'routine' | 'workout' | 'gym'
 
 export interface GettingStartedStep {

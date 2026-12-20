@@ -15,10 +15,14 @@ export const scheduleOverrideKeys = {
 }
 
 /** SCHED-04: the owner's overrides whose date or target falls in the range. */
-export const useScheduleOverrides = (range: ScheduleOverridesQuery) =>
+export const useScheduleOverrides = (
+	range: ScheduleOverridesQuery,
+	{ enabled = true }: { enabled?: boolean } = {},
+) =>
 	useQuery<ScheduleOverridesResponse, Error>({
 		queryKey: scheduleOverrideKeys.range(range),
 		queryFn: () => scheduleService.getOverrides(range),
+		enabled,
 	})
 
 /** Moves stay pending until every overrides read has refetched. */

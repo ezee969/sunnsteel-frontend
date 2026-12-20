@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
+import { useScheduleData } from '@/features/schedule/use-schedule-data'
+import { useWeekStartsOn } from '@/hooks/use-week-starts-on'
 import { useRoutines } from '@/lib/api/hooks/useRoutines'
 import { useTrainingLocations } from '@/lib/api/hooks/useTrainingLocations'
 import { useUser } from '@/lib/api/hooks/useUser'
@@ -15,7 +17,9 @@ import {
 	effectiveDashboardLayout,
 	gettingStartedSteps,
 	isGettingStarted,
+	showsThisWeek,
 } from '@/lib/utils/dashboard-growth'
+import { scheduleWeekRange, startOfWeek } from '@/lib/utils/schedule-week'
 import { useSupabaseAuth } from '@/providers/supabase-auth-provider'
 
 import { useTodaysWorkouts } from './useTodaysWorkouts'
@@ -52,6 +56,22 @@ export function useDashboardData() {
 		isGettingStarted(user.dashboardLayout, completedWorkouts)
 	const locations = useTrainingLocations({ enabled: gettingStarted })
 
+	// This week's own reads (the week's sessions and moves) start here, with
+	// the rest, once the profile has said which week is the member's, and the
+	// page waits for them: they used to start when This week mounted after
+	// the gate, a round trip later, and on a phone its line then grew from one
+	// line to two under the page (ui-pass, CLS 0.0063 at 390 on 4G). The range
+	// is This week's own, so it reads them from the cache. Hidden, it reads
+	// nothing (DASH-05).
+	const weekStartsOn = useWeekStartsOn()
+	const [now] = useState(() => new Date())
+	const weekRange = useMemo(
+		() => scheduleWeekRange(startOfWeek(now, weekStartsOn)),
+		[now, weekStartsOn],
+	)
+	const showsWeek = !!user && showsThisWeek(user.dashboardLayout)
+	const week = useScheduleData(weekRange, { enabled: showsWeek })
+
 	// No session means the protected layout / middleware is about to redirect.
 	// Hold the loader rather than flashing an empty dashboard on the way out.
 	const isBootstrapping = isAuthLoading || !session
@@ -62,7 +82,8 @@ export function useDashboardData() {
 		stats.isPending ||
 		progress.isPending ||
 		todaysWorkouts.isPending ||
-		(gettingStarted && locations.isPending)
+		(gettingStarted && locations.isPending) ||
+		(showsWeek && week.isPending)
 
 	// The gate is first-paint only. Once the dashboard has been revealed, a later
 	// refetch (or a query-key change — the stats key carries the current week)

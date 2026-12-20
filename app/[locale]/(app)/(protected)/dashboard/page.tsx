@@ -178,7 +178,9 @@ export default function Dashboard() {
 					 * Recent Activity and Personal Records share a row from `lg`
 					 * only when both are shown and adjacent. Every section below
 					 * the readiness gate owns its own skeleton, so a slow read
-					 * never holds the dashboard back.
+					 * never holds the dashboard back -- save This week, whose
+					 * reads the gate starts and waits for, so the week arrives
+					 * with the page (useDashboardData).
 					 */}
 					{dashboardRows(layout).map(row => {
 						if (row.kind === 'pair') {
