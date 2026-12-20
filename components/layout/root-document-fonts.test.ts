@@ -11,7 +11,7 @@ import {
 	fontFallbackCss,
 } from '@/scripts/font-fallbacks.mjs'
 
-import { FONT_PRELOADS } from './font-preloads'
+import { BASE_FONTS, DATA_FONTS, FONT_FILES } from './font-preloads'
 
 /**
  * The fonts come from the repository: public/fonts holds the files,
@@ -189,7 +189,7 @@ describe('fonts from the repository', () => {
 			expect(files, url).toContain(url.replace('/fonts/', ''))
 	})
 
-	it('RootDocument preloads the latin files, and nothing else', () => {
+	it("the preloads are the latin files, each family's, split into the base and the data faces", () => {
 		const latin = [
 			...new Set(
 				declaredFonts()
@@ -197,14 +197,44 @@ describe('fonts from the repository', () => {
 					.map(face => face.url),
 			),
 		]
-		expect([...FONT_PRELOADS].sort()).toEqual(latin.sort())
+		expect(Object.values(FONT_FILES).sort()).toEqual(latin.sort())
 		// One latin file per family, two for Space Mono (a file per weight).
 		expect(new Set(declaredFonts().map(face => face.family)).size).toBe(6)
-		const source = read('components', 'layout', 'root-document.tsx')
-		expect(source).toMatch(
-			/FONT_PRELOADS\.map\(href => \(\n\s*<link\n\s*key=\{href\}\n\s*rel="preload"\n\s*href=\{href\}\n\s*as="font"\n\s*type="font\/woff2"\n\s*crossOrigin=""/,
+		expect([...BASE_FONTS, ...DATA_FONTS].sort()).toEqual(
+			Object.keys(FONT_FILES).sort(),
 		)
-		expect(source).not.toMatch(/from 'next\/font/)
+		const preloads = read('components', 'layout', 'font-preloads.ts')
+		expect(preloads).toMatch(
+			/preload\(FONT_FILES\[file\], \{\n\s*as: 'font',\n\s*type: 'font\/woff2',\n\s*crossOrigin: '',/,
+		)
+	})
+
+	// ui-pass, Para después (las precargas de fuente): every page preloads the
+	// base faces; the pages that draw numbers add the data faces, so Login, the
+	// password and the legal pages download no face they never draw.
+	it('RootDocument preloads the base faces, and the pages of data add theirs', () => {
+		const root = read('components', 'layout', 'root-document.tsx')
+		expect(root).toContain('preloadFonts(BASE_FONTS)')
+		expect(root).not.toMatch(/from 'next\/font/)
+		for (const layout of [
+			['(protected)', 'layout.tsx'],
+			['(public)', 'members', '[identifier]', 'layout.tsx'],
+			['(public)', 'shared', 'sessions', '[token]', 'layout.tsx'],
+			['(public)', 'shared', 'routines', '[token]', 'layout.tsx'],
+		])
+			expect(
+				read('app', '[locale]', '(app)', ...layout),
+				layout.join('/'),
+			).toContain('preloadFonts(DATA_FONTS)')
+		for (const group of ['(auth)', '(public)'])
+			expect(
+				read('app', '[locale]', '(app)', group, 'layout.tsx'),
+			).not.toContain('preloadFonts(')
+		// One set for the whole site: a prefetch brings the preloads of the page
+		// it points to, so site pages that differed downloaded each other's.
+		expect(read('app', '[locale]', '(site)', 'layout.tsx')).toContain(
+			"preloadFonts(['spaceMono', 'bebas'])",
+		)
 	})
 
 	it('the server keeps the files for a year, and the worker precaches them', () => {

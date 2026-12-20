@@ -7,7 +7,7 @@ import { PUBLIC_ORIGIN } from '@/lib/config/env'
 import { DISPLAY_PREFERENCE_SCRIPT } from '@/lib/utils/display-preference'
 import { MOTION_PREFERENCE_SCRIPT } from '@/lib/utils/motion-preference'
 
-import { FONT_PRELOADS } from './font-preloads'
+import { BASE_FONTS, preloadFonts } from './font-preloads'
 
 /**
  * SITE-01: the document both root layouts render -- the app's
@@ -119,6 +119,13 @@ export function RootDocument({
 	locale: Locale
 	children: ReactNode
 }) {
+	// The faces every page draws come from the repository
+	// (app/styles/fonts.css), their latin files preloaded so they are there for
+	// the first paint, which `font-display: optional` asks of them (ui-pass
+	// lote 16); a layout or page of data adds the faces it draws
+	// (font-preloads.ts). A local Windows build preloads them too, which
+	// next/font's manifest never did there.
+	preloadFonts(BASE_FONTS)
 	// `lang` is the page's language on the first byte, so screen readers
 	// pronounce it right. It said "es" over English text until I18N-01.
 	return (
@@ -135,21 +142,6 @@ export function RootDocument({
 				<script
 					dangerouslySetInnerHTML={{ __html: DISPLAY_PREFERENCE_SCRIPT }}
 				/>
-				{/* The faces come from the repository (app/styles/fonts.css). Each
-				    one's latin file is preloaded so it is there for the first
-				    paint, which `font-display: optional` asks of it (ui-pass lote
-				    16); a local Windows build preloads them too, which next/font's
-				    manifest never did there. */}
-				{FONT_PRELOADS.map(href => (
-					<link
-						key={href}
-						rel="preload"
-						href={href}
-						as="font"
-						type="font/woff2"
-						crossOrigin=""
-					/>
-				))}
 			</head>
 			<body className="antialiased" suppressHydrationWarning>
 				{children}

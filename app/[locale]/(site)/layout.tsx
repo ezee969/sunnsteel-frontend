@@ -6,6 +6,7 @@ import { hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
+import { preloadFonts } from '@/components/layout/font-preloads'
 import {
 	ROOT_VIEWPORT,
 	RootDocument,
@@ -49,6 +50,13 @@ export default async function SiteRootLayout({
 	if (!hasLocale(LOCALES, locale)) notFound()
 	setRequestLocale(locale)
 	const messages = (await getMessages({ locale })) as Messages
+	// The site's pages draw numbers in Space Mono and the landing's headline
+	// numbers in Bebas: they join the base faces on every site page, one set
+	// for the whole site, because a link's prefetch brings the page's preloads
+	// with it, and pages that differed made each other's downloads. Space Mono
+	// bold, which only the progression page draws, is not preloaded: on the
+	// landing it competed with the hero's poster (ui-pass, Para después).
+	preloadFonts(['spaceMono', 'bebas'])
 	return (
 		<RootDocument locale={locale}>
 			<SiteRootProviders locale={locale} messages={siteMessages(messages)}>

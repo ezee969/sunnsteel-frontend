@@ -2,12 +2,12 @@
    files next/font/google downloaded at build time until 2026-12-19, byte for
    byte, under public/fonts and named by their content (served immutable and
    precached, see next.config.ts). Google's own subsets and unicode ranges, so
-   a page downloads only the subsets its text uses; RootDocument preloads the
-   latin files (font-preloads.ts). `optional`: a face that is not there within
-   about 0.1 s of the first paint is not used for that visit (ui-pass lote
-   16); until it arrives, the faces in font-fallbacks.css draw the text.
-   root-document-fonts.test.ts holds this file, the files and the preloads
-   together. */
+   a page downloads only the subsets its text uses; each page preloads the
+   latin files of the faces it draws (font-preloads.ts). `optional`: a face
+   that is not there within about 0.1 s of the first paint is not used for
+   that visit (ui-pass lote 16); until it arrives, the faces in
+   font-fallbacks.css draw the text. root-document-fonts.test.ts holds this
+   file, the files and the preloads together. */
 
 :root {
   --font-oswald: 'Oswald', 'Oswald Fallback Arial', 'Oswald Fallback Roboto';
